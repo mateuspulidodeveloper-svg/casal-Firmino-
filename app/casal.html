@@ -1,0 +1,2093 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Casal Firmino</title>
+<style>/*LEAFLET_CSS*/</style>
+<script>/*LEAFLET_JS*/</script>
+<style>
+:root{
+  --bg0:#07141B;
+  --bg1:#0B222B;
+  --bg2:#0E252E;
+  --bg3:#12333D;
+  --bg4:#1D3943;
+  --accent:#43C5B0;
+  --text:#F5F7F7;
+  --muted:#8199A1;
+  --danger:#E0645A;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;height:100%;background:var(--bg0);color:var(--text);font-family:-apple-system,Roboto,Segoe UI,Helvetica,Arial,sans-serif;overflow:hidden;}
+#app{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;}
+::-webkit-scrollbar{display:none;}
+a,button{font-family:inherit;}
+
+/* HEADER */
+#header{padding:18px 18px 12px 18px;background:linear-gradient(180deg,var(--bg1),var(--bg0));flex:0 0 auto;}
+#header .brand{font-size:22px;font-weight:800;letter-spacing:0.5px;}
+#header .subtitle{font-size:12px;color:var(--muted);margin-top:2px;}
+#header .updated{font-size:10px;color:var(--muted);margin-top:8px;display:flex;align-items:center;gap:6px;}
+#header .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);}
+#header .dot.off{background:var(--danger);}
+.couple-names{font-size:10px;color:var(--accent);letter-spacing:0.5px;margin-top:4px;font-weight:600;}
+#loading .couple-names{margin-top:14px;}
+
+/* SCROLL AREAS */
+.screen{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:90px;display:none;}
+.screen.active{display:block;}
+
+/* SECTION */
+.section{padding:9px 16px;}
+.section-title{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:6px;font-weight:700;}
+
+/* PANEL CARD */
+.panel{background:var(--bg2);border:1px solid var(--bg4);border-radius:16px;padding:12px;margin-bottom:9px;}
+.panel-hero{background:linear-gradient(135deg,var(--bg3),var(--bg2));border-radius:18px;padding:14px;margin:0 16px 10px 16px;border:1px solid var(--bg4);}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;}
+.hero-temp{font-size:44px;font-weight:800;line-height:1;}
+.hero-loc{font-size:12px;color:var(--muted);margin-top:4px;}
+.hero-desc{font-size:12px;color:var(--accent);margin-top:2px;font-weight:600;}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px;}
+.hero-item{text-align:center;}
+.hero-item .lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;}
+.hero-item .val{font-size:15px;font-weight:700;margin-top:2px;}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.stat-mini{background:var(--bg3);border-radius:12px;padding:8px;}
+.stat-mini .lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;}
+.stat-mini .val{font-size:16px;font-weight:700;margin-top:4px;}
+.stat-mini .sub{font-size:10px;color:var(--muted);margin-top:2px;}
+
+.note{font-size:10px;color:var(--muted);margin-top:7px;font-style:italic;line-height:1.35;}
+
+/* COLLAPSIBLE DETAILS */
+
+/* AGENDA DE PESCA */
+.agenda-card{background:linear-gradient(160deg,var(--bg2),var(--bg1));border:1px solid var(--bg4);border-radius:18px;padding:13px;}
+.agenda-head{margin-bottom:8px;}
+.agenda-title{font-size:15px;font-weight:800;letter-spacing:0.2px;}
+.agenda-subtitle{font-size:11px;color:var(--muted);margin-top:2px;}
+
+.agenda-row{display:flex;align-items:flex-start;gap:10px;padding:6px 0;}
+.agenda-dot{flex:0 0 auto;width:10px;height:10px;border-radius:50%;margin-top:5px;background:var(--muted);}
+.agenda-dot.good{background:var(--accent);box-shadow:0 0 0 3px rgba(67,197,176,0.18);}
+.agenda-dot.mid{background:#C9A24B;box-shadow:0 0 0 3px rgba(201,162,75,0.16);}
+.agenda-dot.bad{background:var(--danger);box-shadow:0 0 0 3px rgba(224,100,90,0.16);}
+.agenda-icon{flex:0 0 auto;width:22px;text-align:center;font-size:14px;color:var(--accent);margin-top:1px;}
+.agenda-row-text{flex:1;min-width:0;}
+.agenda-row-title{font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.agenda-row-sub{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.4;}
+.agenda-row-when{font-size:14px;font-weight:800;margin-top:1px;}
+.agenda-badge{font-size:9px;font-weight:800;padding:2px 7px;border-radius:7px;background:var(--bg3);color:var(--muted);text-transform:uppercase;letter-spacing:0.3px;}
+.agenda-badge.good{background:var(--accent);color:#04211D;}
+.agenda-badge.mid{background:#C9A24B;color:#241800;}
+.agenda-badge.bad{background:var(--danger);color:#2A0B08;}
+
+.agenda-divider{height:1px;background:var(--bg4);margin:6px 0 4px 0;}
+
+.agenda-toggle{width:100%;background:var(--bg3);border:1px solid var(--bg4);color:var(--accent);font-size:11px;font-weight:800;letter-spacing:0.3px;border-radius:12px;padding:9px;margin-top:10px;text-transform:uppercase;}
+#fishingMenuBody.agenda-menu-collapsed{display:none;}
+#fishingMenuBody{margin-top:8px;background:var(--bg3);border-radius:12px;padding:10px;}
+
+/* DAY SELECTOR */
+.hscroll{display:flex;overflow-x:auto;gap:6px;padding:2px 16px 7px 16px;-webkit-overflow-scrolling:touch;}
+.chip{flex:0 0 auto;background:var(--bg2);border:1px solid var(--bg4);border-radius:12px;padding:6px 11px;font-size:12px;color:var(--muted);font-weight:600;}
+.chip.active{background:var(--accent);color:#04211D;border-color:var(--accent);}
+
+/* BUTTONS */
+.btn{display:block;width:100%;text-align:center;background:var(--accent);color:#04211D;font-weight:800;font-size:14px;border:none;border-radius:14px;padding:14px;}
+.btn:active{opacity:0.85;}
+.btn-outline{background:transparent;border:1px solid var(--bg4);color:var(--text);}
+.btn-danger{background:var(--danger);color:#2A0B08;}
+.btn-ghost{background:var(--bg3);color:var(--text);}
+.btn-row{display:flex;gap:10px;}
+.btn-row .btn{flex:1;}
+/* EMPTY */
+.empty{text-align:center;padding:40px 20px;color:var(--muted);}
+.empty .big{font-size:34px;margin-bottom:8px;}
+.empty .t1{font-size:14px;font-weight:700;color:var(--text);}
+.empty .t2{font-size:12px;margin-top:4px;}
+
+/* LOADING */
+#loading{position:fixed;top:0;left:0;right:0;bottom:0;background:var(--bg0);z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+#loading .brand{font-size:20px;font-weight:800;letter-spacing:0.5px;}
+#loading .msg{font-size:12px;color:var(--muted);margin-top:10px;}
+.spinner{width:34px;height:34px;border-radius:50%;border:3px solid var(--bg3);border-top-color:var(--accent);animation:spin 0.9s linear infinite;margin-bottom:16px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ============ CASAL FIRMINO · TEMA OCEANO VIVO ============ */
+#oceanBg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;display:block;pointer-events:none;background:#07141B;}
+html,body{background:transparent !important;}
+#app{background:transparent;z-index:1;}
+#header{background:linear-gradient(180deg,rgba(11,34,43,.82) 0%,rgba(11,34,43,.35) 70%,rgba(11,34,43,0) 100%);backdrop-filter:blur(1px);}
+#loading{background:radial-gradient(circle at 50% 38%,rgba(18,51,61,.96),rgba(7,20,27,.99));}
+
+@keyframes cfIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+@keyframes cfPulse{0%{box-shadow:0 0 0 0 rgba(67,197,176,.5);}70%{box-shadow:0 0 0 7px rgba(67,197,176,0);}100%{box-shadow:0 0 0 0 rgba(67,197,176,0);}}
+@keyframes cfSheen{0%{transform:translateX(-120%) skewX(-16deg);}55%,100%{transform:translateX(260%) skewX(-16deg);}}
+@keyframes cfBar{from{width:0;}}
+
+.panel-hero,.agenda-card,.panel{backdrop-filter:blur(3px);position:relative;overflow:hidden;}
+.panel-hero::after{content:"";position:absolute;top:0;left:0;width:38%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);animation:cfSheen 8s ease-in-out infinite;pointer-events:none;}
+.screen.active .panel-hero,.screen.active .agenda-card{animation:cfIn .4s ease both;}
+#header .dot{animation:cfPulse 2.2s infinite;}
+#header .dot.off{animation:none;}
+
+/* ---- Seção Peixes do dia ---- */
+#tabPeixes .section-title{display:flex;align-items:center;justify-content:space-between;}
+#tabPeixes .section-sub{font-size:11px;color:var(--muted);margin:-2px 0 8px 0;line-height:1.4;}
+.sp-list{display:flex;flex-direction:column;gap:7px;}
+.sp{background:var(--bg2);border:1px solid var(--bg4);border-radius:16px;overflow:hidden;transition:border-color .3s,box-shadow .3s;}
+.sp.open{border-color:var(--accent);box-shadow:0 8px 22px rgba(0,0,0,.28);}
+.sp-head{display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer;}
+.sp-badge{flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;border:2.5px solid var(--bg4);transition:border-color .5s,color .5s;}
+.sp-badge.good{border-color:var(--accent);color:var(--accent);}
+.sp-badge.mid{border-color:#E0B85C;color:#E0B85C;}
+.sp-badge.bad{border-color:var(--danger);color:var(--danger);}
+.sp-main{flex:1;min-width:0;}
+.sp-name{font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.sp-tag{font-size:8.5px;font-weight:800;padding:2px 7px;border-radius:6px;background:var(--bg3);color:var(--muted);text-transform:uppercase;letter-spacing:.4px;}
+.sp-sub{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4;}
+.sp-chev{flex:0 0 auto;font-size:18px;color:var(--accent);transition:transform .3s;}
+.sp.open .sp-chev{transform:rotate(90deg);}
+.sp-bar{height:4px;border-radius:3px;background:var(--bg3);overflow:hidden;margin:0 12px 9px 12px;}
+.sp-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#7bf0dc);animation:cfBar .8s ease both;}
+.sp-bar.mid i{background:linear-gradient(90deg,#C9A24B,#E0B85C);}
+.sp-bar.bad i{background:linear-gradient(90deg,#a4372f,var(--danger));}
+.sp-body{max-height:0;opacity:0;overflow:hidden;transition:max-height .5s ease,opacity .3s ease;padding:0 13px;}
+.sp.open .sp-body{max-height:1400px;opacity:1;padding-bottom:14px;}
+.sp-sec{font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--accent);margin:9px 0 5px 0;}
+.why{list-style:none;margin:0;padding:0;}
+.why li{display:flex;gap:8px;padding:5px 0;border-bottom:1px dashed var(--bg4);}
+.why li:last-child{border-bottom:none;}
+.why .mk{flex:0 0 20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;margin-top:1px;}
+.why li.ok .mk{background:rgba(67,197,176,.18);color:var(--accent);}
+.why li.no .mk{background:rgba(224,100,90,.18);color:var(--danger);}
+.why b{display:block;font-size:12px;font-weight:800;}
+.why span{display:block;font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:1px;}
+.how{display:grid;grid-template-columns:76px 1fr;gap:0;font-size:11.5px;}
+.how .hk{color:var(--muted);font-weight:700;padding:5px 0;border-bottom:1px solid var(--bg4);text-transform:uppercase;font-size:9.5px;letter-spacing:.5px;}
+.how .hv{padding:5px 0;border-bottom:1px solid var(--bg4);line-height:1.4;}
+.duo{margin-top:8px;background:rgba(67,197,176,.08);border:1px dashed rgba(67,197,176,.4);border-radius:12px;padding:8px 10px;font-size:11.5px;line-height:1.45;}
+.duo b{color:var(--accent);}
+.sp-empty{font-size:12px;color:var(--muted);text-align:center;padding:16px 0;}
+.sp-note{font-size:10px;color:var(--muted);text-align:center;margin-top:1px;line-height:1.4;}
+
+/* ---- Barra de horário (arrastar para selecionar) ---- */
+.time-slider{margin:2px 16px 10px 16px;background:var(--bg2);border:1px solid var(--bg4);border-radius:18px;padding:12px 16px 10px 16px;-webkit-user-select:none;user-select:none;}
+.time-slider-readout{display:flex;align-items:baseline;gap:8px;margin-bottom:9px;}
+.time-slider-hour{font-size:22px;font-weight:900;color:var(--text);letter-spacing:.3px;}
+.time-slider-badge{font-size:9px;font-weight:900;letter-spacing:.3px;padding:2px 7px;border-radius:7px;color:#04211D;display:none;}
+.time-slider-meta{font-size:12px;color:var(--muted);font-weight:600;margin-left:auto;}
+.time-slider-track{position:relative;height:34px;touch-action:pan-y;cursor:pointer;}
+.time-slider-quality{position:absolute;left:0;right:0;top:50%;height:8px;transform:translateY(-50%);border-radius:6px;overflow:hidden;}
+.time-slider-ticks{position:absolute;left:0;right:0;top:50%;height:8px;transform:translateY(-50%);pointer-events:none;}
+.time-slider-ticks i{position:absolute;top:50%;width:1px;height:3px;background:rgba(7,20,27,.35);transform:translate(-50%,-50%);}
+.time-slider-ticks i.tall{height:8px;background:rgba(7,20,27,.5);width:1.2px;}
+.time-slider-now{position:absolute;top:-4px;width:2px;height:16px;background:#fff;opacity:.55;border-radius:2px;transform:translateX(-50%);pointer-events:none;display:none;}
+.time-slider-thumb{position:absolute;top:50%;left:0%;width:26px;height:26px;margin-left:-13px;transform:translateY(-50%);border-radius:50%;background:var(--bg1);border:3px solid var(--accent);box-shadow:0 3px 10px rgba(0,0,0,.5);pointer-events:none;transition:box-shadow .15s;}
+.time-slider-track.dragging .time-slider-thumb{box-shadow:0 0 0 8px rgba(67,197,176,.22),0 3px 10px rgba(0,0,0,.5);}
+.time-slider-ends{display:flex;justify-content:space-between;font-size:9.5px;color:var(--muted);margin-top:6px;padding:0 2px;}
+/* ---- Abas (Agenda / Peixes / Detalhes) ---- */
+.tabbar{display:flex;gap:6px;margin:2px 16px 12px 16px;background:rgba(7,20,27,.45);border:1px solid var(--bg4);border-radius:14px;padding:4px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
+.tabbtn{flex:1;background:none;border:none;color:var(--muted);font-size:12px;font-weight:800;letter-spacing:.2px;padding:9px 4px;border-radius:11px;transition:background .2s,color .2s;}
+.tabbtn.active{background:linear-gradient(135deg,#4fe0c8,#27a190);color:#04211D;box-shadow:0 4px 14px rgba(39,161,144,.35);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;animation:tabIn .28s ease both;}
+@keyframes tabIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+/* ---- Acabamento translúcido (deixa o fundo animado aparecer) ---- */
+.panel-hero,.agenda-card,.panel,.sp,.time-slider{backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);}
+.panel-hero{background:linear-gradient(135deg,rgba(18,51,61,.72),rgba(14,37,46,.68));border-color:rgba(29,57,67,.75);box-shadow:0 10px 30px rgba(0,0,0,.28);}
+.agenda-card{background:linear-gradient(160deg,rgba(14,37,46,.72),rgba(11,34,43,.66));border-color:rgba(29,57,67,.75);box-shadow:0 8px 24px rgba(0,0,0,.24);}
+.panel{background:rgba(14,37,46,.62);border-color:rgba(29,57,67,.7);}
+.sp{background:rgba(6,26,34,.5);border-color:rgba(255,255,255,.07);}
+.sp.open{background:rgba(6,26,34,.72);}
+.stat-mini{background:rgba(255,255,255,.045);}
+.time-slider{background:rgba(14,37,46,.6);border-color:rgba(29,57,67,.75);}
+/* ---- Mapa (aba) ---- */
+.map-embed{position:relative;isolation:isolate;height:56vh;min-height:340px;max-height:520px;border-radius:18px;overflow:hidden;border:1px solid var(--bg4);background:#0c2731;}
+#leafletMap{position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;}
+.map-embed-top{position:absolute;top:0;left:0;right:0;z-index:1100;padding:12px 14px 14px 58px;font-size:11px;color:#dff5f0;background:linear-gradient(180deg,rgba(7,20,27,.75),rgba(7,20,27,0));pointer-events:none;}
+.map-mini-fab{position:absolute;right:12px;bottom:88px;z-index:1100;width:42px;height:42px;border-radius:50%;background:var(--accent);color:#04211D;font-size:17px;border:none;box-shadow:0 6px 16px rgba(0,0,0,.4);}
+.map-tap-banner{position:absolute;left:58px;right:12px;top:10px;z-index:1100;background:rgba(7,20,27,.88);border:1px solid rgba(127,231,214,.4);border-radius:12px;padding:9px 10px 9px 13px;display:none;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:#dff5f0;}
+.map-tap-banner.on{display:flex;}
+.map-newbtn{position:absolute;left:14px;right:14px;bottom:28px;z-index:1100;}
+.map-tap-banner button{background:rgba(255,255,255,.12);border:none;color:#fff;font-size:10px;font-weight:800;padding:6px 10px;border-radius:8px;}
+.temp-pin-drop{width:22px;height:22px;border-radius:50% 50% 50% 0;background:#ffb238;border:2.5px solid #3a2a0c;transform:rotate(-45deg);animation:tempPinPulse 1.3s infinite;}
+@keyframes tempPinPulse{0%{box-shadow:0 0 0 0 rgba(255,178,56,.55);}70%{box-shadow:0 0 0 10px rgba(255,178,56,0);}100%{box-shadow:0 0 0 0 rgba(255,178,56,0);}}
+#pinList{display:flex;flex-direction:column;gap:7px;}
+.pin-item{display:flex;justify-content:space-between;align-items:center;background:rgba(14,37,46,.62);border:1px solid rgba(29,57,67,.7);border-radius:12px;padding:10px 12px;}
+.pin-item .pi-info .pi-local{font-size:13px;font-weight:700;}
+.pin-item .pi-info .pi-date{font-size:10.5px;color:var(--muted);margin-top:2px;}
+.pin-item .pi-go{color:var(--accent);font-size:13px;font-weight:800;background:none;border:none;padding:6px 4px;}
+.pin-empty{font-size:12px;color:var(--muted);text-align:center;padding:10px 0;}
+
+/* ---- Sheets (Nova pescaria) ---- */
+.overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.55);z-index:2000;display:none;}
+.overlay.show{display:block;}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:70%;background:var(--bg1);border-radius:20px 20px 0 0;z-index:2001;transform:translateY(100%);transition:transform 0.22s ease;display:flex;flex-direction:column;}
+.sheet.show{transform:translateY(0);}
+.sheet-handle{width:40px;height:4px;background:var(--bg4);border-radius:4px;margin:10px auto 4px auto;}
+.sheet-head{padding:8px 18px 10px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bg3);}
+.sheet-head .title{font-size:16px;font-weight:800;}
+.sheet-head .close{color:var(--muted);font-size:20px;background:none;border:none;padding:4px 8px;}
+.sheet-body{padding:14px 18px 20px 18px;overflow-y:auto;}
+.sheet-foot{padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px)) 18px;border-top:1px solid var(--bg3);}
+.field{margin-bottom:10px;}
+.field label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;font-weight:700;}
+.field input{width:100%;background:var(--bg2);border:1px solid var(--bg4);border-radius:12px;padding:12px;color:var(--text);font-size:14px;}
+.field textarea{width:100%;background:var(--bg2);border:1px solid var(--bg4);border-radius:12px;padding:12px;color:var(--text);font-size:14px;font-family:inherit;resize:vertical;}
+/*CF_CSS*/
+</style>
+</head>
+<body>
+<canvas id="oceanBg"></canvas>
+<div id="app">
+
+  <div id="loading">
+    <div class="spinner"></div>
+    <div class="brand">CASAL FIRMINO</div>
+    <div class="msg" id="loadingMsg">Consultando o mar...</div>
+    <div class="couple-names">Stefani A. Firmino &amp; Fernando Firmino</div>
+  </div>
+
+  <div id="header">
+    <div class="brand">CASAL FIRMINO</div>
+    <div class="subtitle">Maré, vento e peixes de hoje.</div>
+    <div class="couple-names">Stefani A. Firmino &amp; Fernando Firmino</div>
+    <div class="updated"><span class="dot" id="statusDot"></span><span id="statusText">Atualizando...</span></div>
+  </div>
+
+  <!-- HOME -->
+  <div class="screen active" id="screen-home">
+    <div class="panel-hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-temp" id="heroTemp">--°</div>
+          <div class="hero-loc hero-place" id="heroPlace">Ubatuba, SP &#9662;</div>
+          <div class="hero-desc" id="heroDesc">--</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="hero-loc" id="heroHourLabel">--:--</div>
+          <div class="hero-loc" id="heroDateLabel">--</div>
+        </div>
+      </div>
+      <div class="hero-grid">
+        <div class="hero-item"><div class="lbl">Vento</div><div class="val" id="heroWind">--</div></div>
+        <div class="hero-item"><div class="lbl">Ondas</div><div class="val" id="heroWave">--</div></div>
+        <div class="hero-item"><div class="lbl">Chuva</div><div class="val" id="heroRain">--</div></div>
+      </div>
+    </div>
+
+    <div class="hscroll" id="daySelector"></div>
+
+    <div class="time-slider" id="timeSlider">
+      <div class="time-slider-readout">
+        <span class="time-slider-hour" id="tsHour">--:00</span>
+        <span class="time-slider-badge" id="tsBadge"></span>
+        <span class="time-slider-meta" id="tsMeta">--</span>
+      </div>
+      <div class="time-slider-track" id="tsTrack">
+        <div class="time-slider-quality" id="tsQuality"></div>
+        <div class="time-slider-ticks" id="tsTicks"></div>
+        <div class="time-slider-now" id="tsNow"></div>
+        <div class="time-slider-thumb" id="tsThumb"></div>
+      </div>
+      <div class="time-slider-ends"><span>00h</span><span>12h</span><span>23h</span></div>
+    </div>
+
+    <div class="tabbar" id="tabbar">
+      <button class="tabbtn active" data-tab="tabAgora">Agenda</button>
+      <button class="tabbtn" data-tab="tabPeixes">Peixes</button>
+      <button class="tabbtn" data-tab="tabDetalhes">Detalhes</button>
+    </div>
+
+    <div class="section tab-panel active" id="tabAgora" style="padding-top:2px;">
+      <div class="agenda-card">
+        <div class="agenda-head">
+          <div>
+            <div class="agenda-title">Agenda de pesca</div>
+            <div class="agenda-subtitle">Melhor hora para pescar e para achar tatuí &amp; corrupto</div>
+          </div>
+        </div>
+
+        <div class="agenda-row">
+          <div class="agenda-dot" id="agFishNowDot"></div>
+          <div class="agenda-row-text">
+            <div class="agenda-row-title">Pesca agora <span class="agenda-badge" id="agFishNowBadge">--</span></div>
+            <div class="agenda-row-sub" id="agFishNowSub">Avaliando condições...</div>
+          </div>
+        </div>
+        <div class="agenda-row">
+          <div class="agenda-dot" id="agBaitNowDot"></div>
+          <div class="agenda-row-text">
+            <div class="agenda-row-title">Tatuí &amp; corrupto agora <span class="agenda-badge" id="agBaitNowBadge">--</span></div>
+            <div class="agenda-row-sub" id="agBaitNowSub">Avaliando condições...</div>
+          </div>
+        </div>
+
+        <div class="agenda-divider"></div>
+
+        <div class="agenda-row">
+          <div class="agenda-icon">&#9200;</div>
+          <div class="agenda-row-text">
+            <div class="agenda-row-title">Próxima boa janela de pesca</div>
+            <div class="agenda-row-when" id="agFishNextWhen">Calculando...</div>
+            <div class="agenda-row-sub" id="agFishNextSub"></div>
+          </div>
+        </div>
+        <div class="agenda-row">
+          <div class="agenda-icon">&#9200;</div>
+          <div class="agenda-row-text">
+            <div class="agenda-row-title">Próxima boa janela: tatuí &amp; corrupto</div>
+            <div class="agenda-row-when" id="agBaitNextWhen">Calculando...</div>
+            <div class="agenda-row-sub" id="agBaitNextSub"></div>
+          </div>
+        </div>
+
+        <button class="agenda-toggle" id="btnToggleMenu">
+          <span id="toggleMenuLabel">VER SUGESTÃO COMPLETA DO DIA</span>
+        </button>
+        <div id="fishingMenuBody" class="agenda-menu-collapsed">
+          <div class="note">Calculando sugestão a partir do clima...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section tab-panel" id="tabPeixes" style="padding-top:0;">
+      <div class="section-title"><span>Peixes do dia</span></div>
+      <div class="section-sub">Por hora e espécie, cruzando maré, ondas, vento e temperatura da água. Toque num peixe para ver o porquê e como pegar.</div>
+      <div class="sp-list" id="speciesList">
+        <div class="sp-empty">Consultando o mar para saber quais peixes estão dando agora...</div>
+      </div>
+      <div class="sp-note">Estimativa a partir do modelo de clima e maré — use como guia, não como garantia, e sempre observe o mar antes de pescar.</div>
+    </div>
+
+    <div class="section tab-panel" id="tabDetalhes" style="padding-top:6px;">      <div id="detailsPanel">
+        <div class="section-title">Atmosfera</div>
+        <div class="panel">
+          <div class="grid3">
+            <div class="stat-mini"><div class="lbl">Temp.</div><div class="val" id="atTemp">--</div></div>
+            <div class="stat-mini"><div class="lbl">Sensação</div><div class="val" id="atFeel">--</div></div>
+            <div class="stat-mini"><div class="lbl">Umidade</div><div class="val" id="atHum">--</div></div>
+            <div class="stat-mini"><div class="lbl">Pressão</div><div class="val" id="atPress">--</div></div>
+            <div class="stat-mini"><div class="lbl">Nuvens</div><div class="val" id="atCloud">--</div></div>
+            <div class="stat-mini"><div class="lbl">Visibilidade</div><div class="val" id="atVis">--</div></div>
+          </div>
+        </div>
+
+        <div class="section-title">Vento</div>
+        <div class="panel">
+          <div class="grid3">
+            <div class="stat-mini"><div class="lbl">Vel.</div><div class="val" id="wSpeed">--</div></div>
+            <div class="stat-mini"><div class="lbl">Direção</div><div class="val" id="wDir">--</div></div>
+            <div class="stat-mini"><div class="lbl">Rajadas</div><div class="val" id="wGust">--</div></div>
+          </div>
+        </div>
+
+        <div class="section-title">Mar</div>
+        <div class="panel">
+          <div class="grid3">
+            <div class="stat-mini"><div class="lbl">Ondas</div><div class="val" id="mWave">--</div></div>
+            <div class="stat-mini"><div class="lbl">Direção</div><div class="val" id="mWaveDir">--</div></div>
+            <div class="stat-mini"><div class="lbl">Período</div><div class="val" id="mWavePer">--</div></div>
+            <div class="stat-mini"><div class="lbl">Swell</div><div class="val" id="mSwell">--</div></div>
+            <div class="stat-mini"><div class="lbl">Dir. Swell</div><div class="val" id="mSwellDir">--</div></div>
+            <div class="stat-mini"><div class="lbl">Per. Swell</div><div class="val" id="mSwellPer">--</div></div>
+          </div>
+        </div>
+
+        <div class="section-title">Oceano</div>
+        <div class="panel">
+          <div class="grid3">
+            <div class="stat-mini"><div class="lbl">Temp. mar</div><div class="val" id="oSst">--</div></div>
+            <div class="stat-mini"><div class="lbl">Corrente</div><div class="val" id="oCurSpeed">--</div></div>
+            <div class="stat-mini"><div class="lbl">Dir. corrente</div><div class="val" id="oCurDir">--</div></div>
+          </div>
+        </div>
+
+        <div class="section-title">Nível do mar / Tábua de maré (estimada)</div>
+        <div class="panel">
+          <div class="stat-mini" style="text-align:left;margin-bottom:10px;"><div class="lbl">Nível agora</div><div class="val" id="seaLevel">--</div></div>
+          <canvas id="tideCurveCanvas" width="600" height="120"></canvas>
+          <div id="tideEvents" style="margin-top:10px;"></div>
+          <div class="note">Extremos calculados a partir da curva do modelo oceânico (Open-Meteo Marine). Estimativa — não substitui a tábua oficial de marés da Marinha do Brasil / DHN.</div>
+        </div>
+
+        <div class="section-title">Sol e Lua</div>
+        <div class="panel">
+          <div class="grid2">
+            <div class="stat-mini"><div class="lbl">Nascer do Sol</div><div class="val" id="sunRise">--</div></div>
+            <div class="stat-mini"><div class="lbl">Pôr do Sol</div><div class="val" id="sunSet">--</div></div>
+          </div>
+          <div class="grid2" style="margin-top:10px;">
+            <div class="stat-mini"><div class="lbl">Fase da Lua</div><div class="val" id="moonPhase">--</div><div class="sub" id="moonAge">--</div></div>
+            <div class="stat-mini"><div class="lbl">Iluminação</div><div class="val" id="moonIllum">--</div></div>
+          </div>
+        </div>
+
+        <div class="section-title">Atividade solunar estimada</div>
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="val" id="solunarLevel" style="font-size:18px;">--</div>
+            <div class="val" id="solunarScore" style="font-size:18px;color:var(--accent);">--</div>
+          </div>
+          <div class="note">Estimativa astronômica. Não garante atividade de peixes.</div>
+        </div>
+      </div>
+
+      <button class="btn btn-outline" id="btnUpdate" style="margin-bottom:10px;">ATUALIZAR CONDIÇÕES</button>
+    </div>
+
+
+  </div>
+
+
+
+<!--CF_SCREENS-->
+</div>
+
+
+<script>
+(function(){
+"use strict";
+
+var LAT = -23.433;
+var LON = -45.083;
+var PLACE_NAME = "Ubatuba, SP";
+try{ var _pl = JSON.parse(localStorage.getItem("cf_place")||"null"); if(_pl && isFinite(_pl.lat) && isFinite(_pl.lon)){ LAT = +_pl.lat; LON = +_pl.lon; PLACE_NAME = _pl.nome || PLACE_NAME; } }catch(e){}var KEY_WEATHER = "casal_firmino_weather";
+var KEY_MARINE = "casal_firmino_marine";var LOAD_TIMEOUT_MS = 12000;
+
+var state = {
+  weather: null,
+  marine: null,
+  selectedDay: 0,
+  selectedHour: new Date().getHours(),
+  screen: "home",
+  currentCatches: [],
+  currentPhotos: [],
+  editingId: null,
+  duplicatingFrom: null,
+  deleteTargetId: null,
+  filter: "all",
+  search: ""
+};
+
+/* ---------- SAFE STORAGE ---------- */
+function safeGet(key, fallback){
+  try{
+    var raw = localStorage.getItem(key);
+    if(!raw) return fallback;
+    var parsed = JSON.parse(raw);
+    if(parsed === null || parsed === undefined) return fallback;
+    return parsed;
+  }catch(e){ return fallback; }
+}
+function safeSet(key, value){
+  try{ localStorage.setItem(key, JSON.stringify(value)); return true; }
+  catch(e){ return false; }
+}
+/* ---------- UTIL ---------- */
+function pad2(n){ n = Math.floor(n); return (n < 10 ? "0" : "") + n; }
+function fmtDateISO(d){ return d.getFullYear() + "-" + pad2(d.getMonth()+1) + "-" + pad2(d.getDate()); }
+function fmtTimeHM(d){ return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
+function fmtDateBR(iso){
+  if(!iso) return "--";
+  var p = iso.split("-");
+  if(p.length !== 3) return iso;
+  return p[2] + "/" + p[1] + "/" + p[0];
+}
+function weekdayShort(dateObj){
+  var names = ["DOM","SEG","TER","QUA","QUI","SEX","SAB"];
+  return names[dateObj.getDay()];
+}
+function dirToCompass(deg){
+  if(deg === null || deg === undefined || isNaN(deg)) return "--";
+  var dirs = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
+  var idx = Math.round(deg / 22.5) % 16;
+  return dirs[idx] + " " + Math.round(deg) + "°";
+}
+function n1(v){ return (v === null || v === undefined || isNaN(v)) ? "--" : (Math.round(v*10)/10); }
+function n0(v){ return (v === null || v === undefined || isNaN(v)) ? "--" : Math.round(v); }
+function safeIdx(arr, idx){
+  if(!Array.isArray(arr)) return null;
+  if(idx < 0 || idx >= arr.length) return null;
+  var v = arr[idx];
+  if(v === undefined) return null;
+  return v;
+}
+/* ---------- LOADING CONTROL ---------- */
+var loadingHidden = false;
+function hideLoading(){
+  if(loadingHidden) return;
+  loadingHidden = true;
+  var el = document.getElementById("loading");
+  if(el) el.style.display = "none";
+}
+function setLoadingMsg(t){
+  var el = document.getElementById("loadingMsg");
+  if(el) el.textContent = t;
+}
+setTimeout(function(){
+  try{ hideLoading(); setStatus(false, "Tempo esgotado - usando último cache"); }catch(e){}
+}, LOAD_TIMEOUT_MS);
+
+function setStatus(online, textOverride){
+  var dot = document.getElementById("statusDot");
+  var txt = document.getElementById("statusText");
+  if(!dot || !txt) return;
+  if(online){
+    dot.classList.remove("off");
+    txt.textContent = textOverride || "Dados atualizados agora";
+  }else{
+    dot.classList.add("off");
+    txt.textContent = textOverride || "Sem conexão - usando último cache";
+  }
+}
+
+/* ---------- FETCH WEATHER / MARINE ---------- */
+function fetchWithTimeout(url, ms){
+  return new Promise(function(resolve, reject){
+    var done = false;
+    var timer = setTimeout(function(){
+      if(done) return;
+      done = true;
+      reject(new Error("timeout"));
+    }, ms);
+    fetch(url).then(function(res){
+      if(done) return;
+      if(!res.ok){ done = true; clearTimeout(timer); reject(new Error("http_"+res.status)); return; }
+      return res.json().then(function(json){
+        if(done) return;
+        done = true;
+        clearTimeout(timer);
+        resolve(json);
+      });
+    }).catch(function(err){
+      if(done) return;
+      done = true;
+      clearTimeout(timer);
+      reject(err);
+    });
+  });
+}
+
+function buildWeatherUrl(){
+  return "https://api.open-meteo.com/v1/forecast?latitude=" + LAT + "&longitude=" + LON +
+    "&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,precipitation_probability,pressure_msl,cloud_cover,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m" +
+    "&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,sunrise,sunset" +
+    "&timezone=auto&forecast_days=7";
+}
+function buildMarineUrl(){
+  return "https://marine-api.open-meteo.com/v1/marine?latitude=" + LAT + "&longitude=" + LON +
+    "&hourly=wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_direction,swell_wave_period,sea_surface_temperature,ocean_current_velocity,ocean_current_direction,sea_level_height_msl" +
+    "&daily=wave_height_max,wave_direction_dominant,wave_period_max" +
+    "&timezone=auto&forecast_days=7";
+}
+
+function loadWeather(){ return fetchWithTimeout(buildWeatherUrl(), 10000); }
+function loadMarine(){ return fetchWithTimeout(buildMarineUrl(), 10000); }
+
+function loadAll(showLoadingUi){
+  if(showLoadingUi) setLoadingMsg("Consultando condições de " + PLACE_NAME + "...");
+  return Promise.all([loadWeather(), loadMarine()]).then(function(res){
+    state.weather = res[0];
+    state.marine = res[1];
+    safeSet(KEY_WEATHER, { data: res[0], ts: Date.now() });
+    safeSet(KEY_MARINE, { data: res[1], ts: Date.now() });
+    setStatus(true);
+    return true;
+  }).catch(function(err){
+    var wCache = safeGet(KEY_WEATHER, null);
+    var mCache = safeGet(KEY_MARINE, null);
+    if(wCache && wCache.data) state.weather = wCache.data;
+    if(mCache && mCache.data) state.marine = mCache.data;
+    var ts = (wCache && wCache.ts) ? wCache.ts : null;
+    if(ts){
+      var d = new Date(ts);
+      setStatus(false, "Sem conexão. Última atualização: " + pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + " " + fmtDateBR(fmtDateISO(d)));
+    }else{
+      setStatus(false, "Sem conexão.");
+    }
+    return false;
+  });
+}
+
+/* ---------- MOON PHASE ---------- */
+function computeMoon(date){
+  var synodic = 29.530588853;
+  var knownNewMoon = Date.UTC(2000,0,6,18,14,0);
+  var diffDays = (date.getTime() - knownNewMoon) / 86400000;
+  var phase = diffDays % synodic;
+  if(phase < 0) phase += synodic;
+  var illum = (1 - Math.cos((phase / synodic) * 2 * Math.PI)) / 2;
+  var name;
+  if(phase < 1.5) name = "Lua Nova";
+  else if(phase < 6.4) name = "Lua Crescente";
+  else if(phase < 8.4) name = "Quarto Crescente";
+  else if(phase < 13.8) name = "Lua Crescente Gibosa";
+  else if(phase < 15.5) name = "Lua Cheia";
+  else if(phase < 21.1) name = "Lua Minguante Gibosa";
+  else if(phase < 23.1) name = "Quarto Minguante";
+  else if(phase < 28.0) name = "Lua Minguante";
+  else name = "Lua Nova";
+  return { age: phase, illum: illum, name: name };
+}
+
+/* ---------- SOLUNAR ESTIMATE (astronomical heuristic) ---------- */
+function computeSolunar(moon, hour){
+  var illumScore = moon.illum;
+  var newOrFullBoost = Math.max(0, 1 - Math.min(Math.abs(moon.age - 0), Math.abs(moon.age - 29.53)) / 3);
+  newOrFullBoost = Math.max(newOrFullBoost, Math.max(0, 1 - Math.abs(moon.age - 14.77) / 3));
+  var timeBoost = 0;
+  var duskDawn = [5,6,7,17,18,19];
+  if(duskDawn.indexOf(hour) !== -1) timeBoost = 0.25;
+  var score = Math.round(Math.max(0, Math.min(100, (illumScore*30 + newOrFullBoost*50 + timeBoost*100*0.25))));
+  var level = "BAIXA";
+  if(score >= 75) level = "MUITO ALTA";
+  else if(score >= 50) level = "ALTA";
+  else if(score >= 25) level = "MODERADA";
+  return { level: level, score: score };
+}
+
+/* ---------- RENDER: DAY / HOUR SELECTORS ---------- */
+function buildDays(){
+  try{
+    var wrap = document.getElementById("daySelector");
+    wrap.innerHTML = "";
+    var daily = state.weather && state.weather.daily && state.weather.daily.time ? state.weather.daily.time : [];
+    var count = Math.min(daily.length, 7);
+    if(count === 0) count = 7;
+    for(var i = 0; i < count; i++){
+      var chip = document.createElement("div");
+      chip.className = "chip" + (i === state.selectedDay ? " active" : "");
+      var label;
+      if(i === 0) label = "HOJE";
+      else if(daily[i]) label = weekdayShort(new Date(daily[i] + "T00:00:00"));
+      else label = "DIA " + (i+1);
+      chip.textContent = label;
+      chip.setAttribute("data-day", i);
+      chip.addEventListener("click", (function(idx){
+        return function(){
+          state.selectedDay = idx;
+          if(idx !== 0){
+            var currentHours = getHoursForDay(idx);
+            if(currentHours.length > 0) state.selectedHour = 0;
+          }
+          buildDays();
+          buildTimeSlider();
+          renderSelectedHour();
+        };
+      })(i));
+      wrap.appendChild(chip);
+    }
+  }catch(e){ /* fail-safe */ }
+}
+
+function getHoursForDay(dayIndex){
+  try{
+    var hourly = state.weather && state.weather.hourly && state.weather.hourly.time ? state.weather.hourly.time : [];
+    if(!hourly.length) return [];
+    var out = [];
+    for(var i = 0; i < hourly.length; i++){
+      var d = new Date(hourly[i]);
+      var dayOffset = Math.floor((new Date(hourly[i]).setHours(0,0,0,0) - new Date(hourly[0]).setHours(0,0,0,0)) / 86400000);
+      if(dayOffset === dayIndex) out.push(i);
+    }
+    return out;
+  }catch(e){ return []; }
+}
+
+function qualityColor(score){
+  if(score === null) return "#3a4a52";
+  if(score >= 75) return "#43C5B0";
+  if(score >= 55) return "#7bd0a8";
+  if(score >= 35) return "#E0B85C";
+  return "#a4544a";
+}
+
+function buildTimeSlider(){
+  try{
+    var idxs = getHoursForDay(state.selectedDay);
+    if(idxs.length === 0){
+      setText("tsHour", "--:--");
+      setText("tsMeta", "Sem dados horários disponíveis.");
+      return;
+    }
+    if(state.selectedDay === 0){
+      var nowHour = new Date().getHours();
+      var found = -1;
+      for(var k=0;k<idxs.length;k++){
+        var hh = new Date(state.weather.hourly.time[idxs[k]]).getHours();
+        if(hh === nowHour){ found = k; break; }
+      }
+      var track = document.getElementById("tsTrack");
+      if(found !== -1 && state.selectedHour === new Date().getHours() && !track.getAttribute("data-init")){
+        state.selectedHour = found;
+        track.setAttribute("data-init","1");
+      }
+    }
+    if(state.selectedHour >= idxs.length) state.selectedHour = 0;
+
+    var n = idxs.length;
+    var stops = [];
+    for(var s = 0; s < n; s++){
+      var fs = computeFishingScore(idxs[s]);
+      var col = qualityColor(fs ? fs.score : null);
+      var p0 = (s/n*100), p1 = ((s+1)/n*100);
+      stops.push(col + " " + p0 + "%, " + col + " " + p1 + "%");
+    }
+    document.getElementById("tsQuality").style.background = "linear-gradient(90deg," + stops.join(",") + ")";
+
+    var ticksWrap = document.getElementById("tsTicks");
+    ticksWrap.innerHTML = "";
+    for(var i = 0; i < n; i += 1){
+      var tick = document.createElement("i");
+      var tall = (i % 6 === 0);
+      if(tall) tick.className = "tall";
+      tick.style.left = (i/(n-1)*100) + "%";
+      ticksWrap.appendChild(tick);
+    }
+
+    var nowMark = document.getElementById("tsNow");
+    if(state.selectedDay === 0){
+      var nh = new Date().getHours();
+      var nowIdx = -1;
+      for(var q=0;q<n;q++){ if(new Date(state.weather.hourly.time[idxs[q]]).getHours() === nh){ nowIdx = q; break; } }
+      if(nowIdx !== -1){
+        nowMark.style.display = "block";
+        nowMark.style.left = (nowIdx/(n-1)*100) + "%";
+      }else{
+        nowMark.style.display = "none";
+      }
+    }else{
+      nowMark.style.display = "none";
+    }
+
+    updateTimeSliderVisual(idxs);
+  }catch(e){ /* fail-safe */ }
+}
+
+function updateTimeSliderVisual(idxs){
+  idxs = idxs || getHoursForDay(state.selectedDay);
+  if(idxs.length === 0) return;
+  var hi = idxs[state.selectedHour] !== undefined ? idxs[state.selectedHour] : idxs[0];
+  var d = new Date(state.weather.hourly.time[hi]);
+  var pct = idxs.length > 1 ? (state.selectedHour/(idxs.length-1)*100) : 0;
+  document.getElementById("tsThumb").style.left = pct + "%";
+  setText("tsHour", pad2(d.getHours()) + ":00");
+  var temp = safeIdx(state.weather.hourly.temperature_2m, hi);
+  var wave = state.marine && state.marine.hourly ? safeIdx(state.marine.hourly.wave_height, hi) : null;
+  var rain = safeIdx(state.weather.hourly.precipitation_probability, hi);
+  var fs = computeFishingScore(hi);
+  var meta = n0(temp) + "°";
+  if(wave !== null) meta += " · " + n1(wave) + "m";
+  if(rain !== null) meta += " · " + n0(rain) + "%";
+  setText("tsMeta", meta);
+  var badge = document.getElementById("tsBadge");
+  if(fs){ badge.textContent = fs.label; badge.style.background = qualityColor(fs.score); badge.style.display = "inline-block"; }
+  else{ badge.style.display = "none"; }
+}
+
+function hourIndexFromClientX(clientX, idxsLen){
+  var track = document.getElementById("tsTrack");
+  var rect = track.getBoundingClientRect();
+  var frac = (clientX - rect.left) / rect.width;
+  frac = frac < 0 ? 0 : (frac > 1 ? 1 : frac);
+  return Math.round(frac * (idxsLen - 1));
+}
+
+function initTimeSliderEvents(){
+  var track = document.getElementById("tsTrack");
+  var dragging = false;
+
+  function setFromClientX(clientX){
+    var idxs = getHoursForDay(state.selectedDay);
+    if(idxs.length === 0) return;
+    var idx = hourIndexFromClientX(clientX, idxs.length);
+    if(idx === state.selectedHour) return;
+    state.selectedHour = idx;
+    updateTimeSliderVisual(idxs);
+    renderSelectedHour();
+  }
+
+  track.addEventListener("pointerdown", function(ev){
+    dragging = true;
+    track.classList.add("dragging");
+    try{ track.setPointerCapture(ev.pointerId); }catch(e){}
+    setFromClientX(ev.clientX);
+  });
+  track.addEventListener("pointermove", function(ev){
+    if(!dragging) return;
+    setFromClientX(ev.clientX);
+  });
+  function endDrag(){
+    dragging = false;
+    track.classList.remove("dragging");
+  }
+  track.addEventListener("pointerup", endDrag);
+  track.addEventListener("pointercancel", endDrag);
+}
+
+function currentHourIndexGlobal(){
+  var idxs = getHoursForDay(state.selectedDay);
+  if(idxs.length === 0) return null;
+  if(state.selectedHour >= idxs.length) return idxs[0];
+  return idxs[state.selectedHour];
+}
+
+/* ---------- RENDER SELECTED HOUR ---------- */
+function setText(id, val){ var el = document.getElementById(id); if(el) el.textContent = val; }
+
+function renderSelectedHour(){
+  try{
+    var hi = currentHourIndexGlobal();
+    if(hi === null || !state.weather){
+      setStatus(state.weather !== null, "Sem dados disponíveis");
+      return;
+    }
+    var w = state.weather.hourly;
+    var m = state.marine ? state.marine.hourly : null;
+    var d = new Date(w.time[hi]);
+
+    setText("heroHourLabel", pad2(d.getHours())+":00");
+    setText("heroDateLabel", weekdayShort(d) + " " + fmtDateBR(fmtDateISO(d)));
+    setText("heroTemp", n0(safeIdx(w.temperature_2m, hi)) + "°");
+    var rainProb = safeIdx(w.precipitation_probability, hi);
+    setText("heroDesc", (rainProb !== null && rainProb >= 50) ? "Chance de chuva" : "Tempo estável");
+    setText("heroWind", n0(safeIdx(w.wind_speed_10m, hi)) + " km/h");
+    setText("heroWave", m ? (n1(safeIdx(m.wave_height, hi)) + " m") : "--");
+    setText("heroRain", (rainProb !== null ? rainProb+"%" : "--"));
+
+    setText("atTemp", n1(safeIdx(w.temperature_2m, hi)) + " °C");
+    setText("atFeel", n1(safeIdx(w.apparent_temperature, hi)) + " °C");
+    setText("atHum", n0(safeIdx(w.relative_humidity_2m, hi)) + " %");
+    setText("atPress", n0(safeIdx(w.pressure_msl, hi)) + " hPa");
+    setText("atCloud", n0(safeIdx(w.cloud_cover, hi)) + " %");
+    var vis = safeIdx(w.visibility, hi);
+    setText("atVis", vis !== null ? n1(vis/1000) + " km" : "--");
+
+    setText("wSpeed", n0(safeIdx(w.wind_speed_10m, hi)) + " km/h");
+    setText("wDir", dirToCompass(safeIdx(w.wind_direction_10m, hi)));
+    setText("wGust", n0(safeIdx(w.wind_gusts_10m, hi)) + " km/h");
+
+    if(m){
+      setText("mWave", n1(safeIdx(m.wave_height, hi)) + " m");
+      setText("mWaveDir", dirToCompass(safeIdx(m.wave_direction, hi)));
+      setText("mWavePer", n1(safeIdx(m.wave_period, hi)) + " s");
+      setText("mSwell", n1(safeIdx(m.swell_wave_height, hi)) + " m");
+      setText("mSwellDir", dirToCompass(safeIdx(m.swell_wave_direction, hi)));
+      setText("mSwellPer", n1(safeIdx(m.swell_wave_period, hi)) + " s");
+      setText("oSst", n1(safeIdx(m.sea_surface_temperature, hi)) + " °C");
+      setText("oCurSpeed", n1(safeIdx(m.ocean_current_velocity, hi)) + " km/h");
+      setText("oCurDir", dirToCompass(safeIdx(m.ocean_current_direction, hi)));
+      setText("seaLevel", n1(safeIdx(m.sea_level_height_msl, hi)) + " m (modelo oceânico)");
+    }else{
+      ["mWave","mWaveDir","mWavePer","mSwell","mSwellDir","mSwellPer","oSst","oCurSpeed","oCurDir","seaLevel"].forEach(function(id){ setText(id,"--"); });
+    }
+
+    var daily = state.weather.daily;
+    var dayIso = fmtDateISO(d);
+    var dayIdx = daily.time ? daily.time.indexOf(dayIso) : -1;
+    if(dayIdx !== -1){
+      setText("sunRise", daily.sunrise[dayIdx] ? daily.sunrise[dayIdx].substr(11,5) : "--");
+      setText("sunSet", daily.sunset[dayIdx] ? daily.sunset[dayIdx].substr(11,5) : "--");
+    }
+
+    var moon = computeMoon(d);
+    setText("moonPhase", moon.name);
+    setText("moonAge", "Idade lunar: " + n1(moon.age) + " dias");
+    setText("moonIllum", Math.round(moon.illum*100) + "%");
+
+    var sol = computeSolunar(moon, d.getHours());
+    setText("solunarLevel", sol.level);
+    setText("solunarScore", sol.score + "/100");
+
+  }catch(e){
+    setStatus(false, "Erro ao exibir dados");
+  }
+  try{ renderTidePanel(); }catch(e){}
+  try{ renderAgenda(); }catch(e){}
+  try{ renderFishingMenu(); }catch(e){}
+  try{ renderSpeciesDay(); }catch(e){}
+  try{ updateOceanFromState(); }catch(e){}
+}
+
+/* ---------- TIDE (extremos calculados a partir da curva do modelo) ---------- */
+function computeTideExtremes(){
+  try{
+    if(!state.marine || !state.marine.hourly || !state.marine.hourly.sea_level_height_msl) return [];
+    var times = state.marine.hourly.time;
+    var levels = state.marine.hourly.sea_level_height_msl;
+    var events = [];
+    for(var i = 1; i < levels.length - 1; i++){
+      var prev = levels[i-1], cur = levels[i], next = levels[i+1];
+      if(prev === null || cur === null || next === null) continue;
+      if(prev === undefined || cur === undefined || next === undefined) continue;
+      if(cur > prev && cur >= next){
+        events.push({ idx: i, time: times[i], level: cur, type: "alta" });
+      }else if(cur < prev && cur <= next){
+        events.push({ idx: i, time: times[i], level: cur, type: "baixa" });
+      }
+    }
+    return events;
+  }catch(e){ return []; }
+}
+
+function renderTidePanel(){
+  var canvas = document.getElementById("tideCurveCanvas");
+  var eventsWrap = document.getElementById("tideEvents");
+  if(!canvas || !eventsWrap) return;
+  var ctx = canvas.getContext("2d");
+  var w = canvas.width, h = canvas.height;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle = "#0E252E";
+  ctx.fillRect(0,0,w,h);
+
+  if(!state.marine || !state.marine.hourly || !state.marine.hourly.sea_level_height_msl){
+    eventsWrap.innerHTML = "<div class='note'>Sem dados de nível do mar disponíveis.</div>";
+    return;
+  }
+
+  var idxs = getHoursForDay(state.selectedDay);
+  var levels = state.marine.hourly.sea_level_height_msl;
+  var times = state.marine.hourly.time;
+
+  if(idxs.length === 0){
+    eventsWrap.innerHTML = "<div class='note'>Sem dados de nível do mar para este dia.</div>";
+    return;
+  }
+
+  var dayLevels = idxs.map(function(i){ return safeIdx(levels, i); }).filter(function(v){ return v !== null && v !== undefined; });
+  if(dayLevels.length === 0){
+    eventsWrap.innerHTML = "<div class='note'>Sem dados de nível do mar para este dia.</div>";
+    return;
+  }
+  var minL = Math.min.apply(null, dayLevels);
+  var maxL = Math.max.apply(null, dayLevels);
+  var rangeL = (maxL - minL) || 0.1;
+
+  ctx.strokeStyle = "#1D3943";
+  ctx.lineWidth = 1;
+  for(var gy = 0; gy <= 3; gy++){
+    var gyy = (h/3)*gy;
+    ctx.beginPath(); ctx.moveTo(0,gyy); ctx.lineTo(w,gyy); ctx.stroke();
+  }
+
+  ctx.strokeStyle = "#43C5B0";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for(var p = 0; p < idxs.length; p++){
+    var lv = safeIdx(levels, idxs[p]);
+    if(lv === null || lv === undefined) continue;
+    var x = (p / (idxs.length - 1 || 1)) * (w - 20) + 10;
+    var y = h - 15 - (((lv - minL) / rangeL) * (h - 30));
+    if(p === 0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+
+  var allEvents = computeTideExtremes();
+  var dayIsoSet = {};
+  idxs.forEach(function(i){ dayIsoSet[times[i]] = true; });
+  var dayEvents = allEvents.filter(function(ev){ return dayIsoSet[ev.time]; });
+
+  dayEvents.forEach(function(ev){
+    var posInDay = idxs.indexOf(ev.idx);
+    if(posInDay === -1) return;
+    var x = (posInDay / (idxs.length - 1 || 1)) * (w - 20) + 10;
+    var y = h - 15 - (((ev.level - minL) / rangeL) * (h - 30));
+    ctx.fillStyle = ev.type === "alta" ? "#43C5B0" : "#8199A1";
+    ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fill();
+  });
+
+  if(dayEvents.length === 0){
+    eventsWrap.innerHTML = "<div class='note'>Nenhuma preamar/baixamar clara identificada neste período.</div>";
+  }else{
+    dayEvents.sort(function(a,b){ return new Date(a.time) - new Date(b.time); });
+    eventsWrap.innerHTML = dayEvents.map(function(ev){
+      var d = new Date(ev.time);
+      var label = ev.type === "alta" ? "PREAMAR" : "BAIXAMAR";
+      return "<div class='kv'><div class='k'>" + label + " · " + pad2(d.getHours()) + ":00</div><div class='v'>" + n1(ev.level) + " m</div></div>";
+    }).join("");
+  }
+}
+
+/* ---------- ALERTA TATUÍ / CORRUPTO ---------- */
+function nearestTideEventDistanceHours(targetTime, type){
+  try{
+    var events = computeTideExtremes().filter(function(ev){ return ev.type === type; });
+    if(events.length === 0) return null;
+    var t = new Date(targetTime).getTime();
+    var best = null;
+    events.forEach(function(ev){
+      var diffH = Math.abs(new Date(ev.time).getTime() - t) / 3600000;
+      if(best === null || diffH < best) best = diffH;
+    });
+    return best;
+  }catch(e){ return null; }
+}
+
+function computeBaitCondition(hiParam){
+  var hi = (hiParam !== undefined && hiParam !== null) ? hiParam : currentHourIndexGlobal();
+  if(hi === null || !state.weather){
+    return { level:"none", title:"Sem dados suficientes", sub:"Atualize as condições para avaliar tatuí e corrupto." };
+  }
+  var m = state.marine ? state.marine.hourly : null;
+  var wave = m ? safeIdx(m.wave_height, hi) : null;
+  var rain = safeIdx(state.weather.hourly.precipitation_probability, hi);
+  var targetTime = state.weather.hourly.time[hi];
+  var distLow = nearestTideEventDistanceHours(targetTime, "baixa");
+
+  if(wave === null){
+    return { level:"none", title:"Sem dados de ondas", sub:"Atualize as condições para avaliar tatuí e corrupto.", time: targetTime };
+  }
+
+  var nearLowTide = (distLow !== null && distLow <= 1.5);
+  var chuvaForte = (rain !== null && rain >= 70);
+
+  if(chuvaForte){
+    return { level:"bad", icon:"&#9888;", title:"Condição ruim para tatuí e corrupto", sub:"Chuva forte prevista - mar sujo e areia instável.", time: targetTime };
+  }
+  if(wave <= 0.6){
+    return { level:"good", icon:"&#10003;", title: nearLowTide ? "Ótimo para tatuí e corrupto" : "Bom para tatuí e corrupto", sub: nearLowTide ? "Mar calmo e próximo da baixamar - areia bem exposta." : "Mar calmo - boa condição para cavar na arrebentação.", time: targetTime };
+  }
+  if(wave <= 1.0){
+    return { level: nearLowTide ? "good" : "mid", icon:"&#9679;", title:"Condição razoável para tatuí e corrupto", sub: nearLowTide ? "Mar moderado, mas maré baixa ajuda a expor a areia." : "Mar um pouco agitado, ainda dá para tentar.", time: targetTime };
+  }
+  return { level:"bad", icon:"&#9888;", title:"Mar agitado - difícil achar tatuí e corrupto", sub:"Ondas altas dificultam localizar e cavar na arrebentação.", time: targetTime };
+}
+
+function dotClassFromLabel(label){
+  if(!label) return "";
+  if(label === "ÓTIMA" || label === "BOA" || label === "good") return "good";
+  if(label === "REGULAR" || label === "mid") return "mid";
+  return "bad";
+}
+
+function setAgendaNow(dotId, badgeId, subId, label, subText){
+  try{
+    var dot = document.getElementById(dotId);
+    var badge = document.getElementById(badgeId);
+    var sub = document.getElementById(subId);
+    if(!dot) return;
+    var cls = label ? dotClassFromLabel(label) : "";
+    dot.className = "agenda-dot" + (cls ? (" " + cls) : "");
+    badge.className = "agenda-badge" + (cls ? (" " + cls) : "");
+    badge.textContent = label || "--";
+    sub.textContent = subText || "";
+  }catch(e){}
+}
+
+function setAgendaNext(whenId, subId, res){
+  try{
+    var whenEl = document.getElementById(whenId);
+    var subEl = document.getElementById(subId);
+    if(!whenEl) return;
+    if(!res || !res.time){
+      whenEl.textContent = "Sem dados suficientes";
+      subEl.textContent = "Atualize as condições.";
+      return;
+    }
+    var d = new Date(res.time);
+    var now = new Date();
+    var sameDay = d.toDateString() === now.toDateString();
+    var dayLabel = sameDay ? "Hoje" : (weekdayShort(d) + " " + fmtDateBR(fmtDateISO(d)));
+    whenEl.textContent = dayLabel + ", " + pad2(d.getHours()) + ":00";
+    var text = (res.reasons && res.reasons.length) ? res.reasons.join(" · ") : (res.sub || "Melhor opção disponível nas próximas horas.");
+    subEl.textContent = text;
+  }catch(e){}
+}
+
+function renderAgenda(){
+  try{
+    var hi = currentHourIndexGlobal();
+    var fishNow = (hi !== null) ? computeFishingScore(hi) : null;
+    var baitNow = computeBaitCondition(hi);
+    var baitNowLabel = (baitNow.level === "good") ? "BOA" : (baitNow.level === "mid" ? "REGULAR" : (baitNow.level === "bad" ? "FRACA" : null));
+
+    setAgendaNow("agFishNowDot", "agFishNowBadge", "agFishNowSub",
+      fishNow ? fishNow.label : null,
+      fishNow ? (fishNow.reasons.length ? fishNow.reasons.join(" · ") : "Condição neutra no momento.") : "Sem dados suficientes.");
+
+    setAgendaNow("agBaitNowDot", "agBaitNowBadge", "agBaitNowSub", baitNowLabel, baitNow.sub || baitNow.title);
+
+    setAgendaNext("agFishNextWhen", "agFishNextSub", findNextGoodWindow());
+    setAgendaNext("agBaitNextWhen", "agBaitNextSub", findNextGoodBaitWindow());
+  }catch(e){ /* fail-safe */ }
+}
+
+/* ---------- PRÓXIMA JANELA BOA PARA PESCAR ---------- */
+function scoreCalm(v, good, bad){
+  if(v === null || v === undefined) return 60;
+  if(v <= good) return 100;
+  if(v >= bad) return 20;
+  return 100 - ((v-good)/(bad-good))*80;
+}
+
+function computeFishingScore(hi){
+  try{
+    if(!state.weather || !state.weather.hourly) return null;
+    var w = state.weather.hourly;
+    var m = state.marine ? state.marine.hourly : null;
+    var wind = safeIdx(w.wind_speed_10m, hi);
+    var rain = safeIdx(w.precipitation_probability, hi);
+    var wave = m ? safeIdx(m.wave_height, hi) : null;
+    var timeIso = w.time[hi];
+    var d = new Date(timeIso);
+    var moon = computeMoon(d);
+    var sol = computeSolunar(moon, d.getHours());
+
+    var calmWave = scoreCalm(wave, 0.7, 1.6);
+    var calmWind = scoreCalm(wind, 12, 30);
+    var dry = scoreCalm(rain, 20, 70);
+
+    var total = Math.round(sol.score*0.35 + calmWave*0.25 + calmWind*0.20 + dry*0.20);
+
+    var reasons = [];
+    if(sol.score >= 50) reasons.push("atividade solunar " + sol.level.toLowerCase());
+    if(wave !== null && wave <= 0.8) reasons.push("mar calmo (" + n1(wave) + " m)");
+    if(wind !== null && wind <= 15) reasons.push("vento fraco (" + n0(wind) + " km/h)");
+    if(rain !== null && rain <= 20) reasons.push("baixa chance de chuva");
+
+    var label = "FRACA";
+    if(total >= 75) label = "ÓTIMA";
+    else if(total >= 55) label = "BOA";
+    else if(total >= 35) label = "REGULAR";
+
+    return { time: timeIso, score: total, label: label, reasons: reasons };
+  }catch(e){ return null; }
+}
+
+function findNextGoodWindow(){
+  try{
+    if(!state.weather || !state.weather.hourly) return null;
+    var times = state.weather.hourly.time;
+    var now = new Date();
+    var best = null;
+    var firstGood = null;
+    for(var i=0; i<times.length; i++){
+      var t = new Date(times[i]);
+      if(t.getTime() < now.getTime() - 3600000) continue;
+      var res = computeFishingScore(i);
+      if(!res) continue;
+      if(res.label === "ÓTIMA" || res.label === "BOA"){
+        firstGood = res;
+        break;
+      }
+      if(!best || res.score > best.score) best = res;
+    }
+    return firstGood || best;
+  }catch(e){ return null; }
+}
+
+function findNextGoodBaitWindow(){
+  try{
+    if(!state.weather || !state.weather.hourly) return null;
+    var times = state.weather.hourly.time;
+    var now = new Date();
+    var best = null;
+    var firstGood = null;
+    for(var i=0; i<times.length; i++){
+      var t = new Date(times[i]);
+      if(t.getTime() < now.getTime() - 3600000) continue;
+      var res = computeBaitCondition(i);
+      if(!res || res.level === "none") continue;
+      if(res.level === "good"){ firstGood = res; break; }
+      if(!best || (res.level === "mid" && best.level === "bad")) best = res;
+      if(!best) best = res;
+    }
+    return firstGood || best;
+  }catch(e){ return null; }
+}
+
+/* ---------- MENU DE PESCA (recomendação a partir do clima) ---------- */
+function computeFishingMenu(){
+  try{
+    var hi = currentHourIndexGlobal();
+    if(hi === null || !state.weather) return null;
+    var w = state.weather.hourly;
+    var m = state.marine ? state.marine.hourly : null;
+    var wave = m ? safeIdx(m.wave_height, hi) : null;
+    var wind = safeIdx(w.wind_speed_10m, hi);
+    var d = new Date(w.time[hi]);
+    var moon = computeMoon(d);
+    var sol = computeSolunar(moon, d.getHours());
+    var bait = computeBaitCondition(hi);
+
+    var local, tecnica, iscas, especies, dica;
+
+    if(wave === null || wind === null){
+      return null;
+    }
+
+    if(wave <= 0.7 && wind <= 18){
+      local = "Praia";
+      tecnica = "Pesca de praia (surfcasting leve)";
+      iscas = (bait.level === "good") ? ["Tatuí", "Corrupto", "Camarão"] : ["Camarão", "Sardinha em pedaços"];
+      especies = ["Corvina", "Robalo", "Parati", "Xerelete"];
+      dica = "Mar calmo favorece linhas mais finas e chumbadas leves, cobrindo a arrebentação.";
+    }else if(wave <= 1.4){
+      local = "Costão ou pier";
+      tecnica = "Pesca de fundo em pedras/costão";
+      iscas = ["Camarão", "Lula", "Marisco"];
+      especies = ["Sargo", "Garoupa", "Xerelete", "Cocoroca"];
+      dica = "Mar moderado - prefira chumbada mais pesada e linha mais resistente perto das pedras.";
+    }else{
+      local = "Canal, rio ou área protegida";
+      tecnica = "Pesca em água parada/protegida";
+      iscas = ["Minhoca", "Camarão", "Isca artificial pequena"];
+      especies = ["Tainha", "Carapeba", "Robalo (em canais)"];
+      dica = "Mar agitado na praia/costão - considere um ponto abrigado do vento e das ondas hoje.";
+    }
+
+    var solunarNote = sol.score >= 50 ? ("Atividade solunar " + sol.level.toLowerCase() + " - bom horário para tentar.") : "Atividade solunar mais baixa agora - resultado pode ser mais lento.";
+
+    return { local: local, tecnica: tecnica, iscas: iscas, especies: especies, dica: dica, solunarNote: solunarNote };
+  }catch(e){ return null; }
+}
+
+function renderFishingMenu(){
+  try{
+    var wrap = document.getElementById("fishingMenuBody");
+    if(!wrap) return;
+    var menu = computeFishingMenu();
+    if(!menu){
+      wrap.innerHTML = "<div class='note'>Atualize as condições para gerar uma sugestão.</div>";
+      return;
+    }
+    wrap.innerHTML =
+      "<div class='kv'><div class='k'>Local recomendado</div><div class='v'>" + escapeHtml(menu.local) + "</div></div>" +
+      "<div class='kv'><div class='k'>Técnica</div><div class='v'>" + escapeHtml(menu.tecnica) + "</div></div>" +
+      "<div class='kv'><div class='k'>Iscas sugeridas</div><div class='v'>" + escapeHtml(menu.iscas.join(", ")) + "</div></div>" +
+      "<div class='kv'><div class='k'>Espécies-alvo</div><div class='v'>" + escapeHtml(menu.especies.join(", ")) + "</div></div>" +
+      "<div class='note' style='margin-top:8px;'>" + escapeHtml(menu.dica) + " " + escapeHtml(menu.solunarNote) + "</div>";
+  }catch(e){ /* fail-safe */ }
+}
+
+
+function renderAll(){
+  try{ buildDays(); }catch(e){}
+  try{ buildTimeSlider(); }catch(e){}
+  try{ renderSelectedHour(); }catch(e){}
+  try{ renderAgenda(); }catch(e){}
+  try{ renderFishingMenu(); }catch(e){}
+}
+
+function escapeHtml(s){
+  if(s === null || s === undefined) return "";
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+/* ---------- EVENT WIRING (single binding, no duplicates) ---------- */
+function switchTab(name){
+  var panels = document.querySelectorAll(".tab-panel");
+  for(var i=0;i<panels.length;i++){ panels[i].classList.toggle("active", panels[i].id === name); }
+  var btns = document.querySelectorAll(".tabbtn");
+  for(var j=0;j<btns.length;j++){ btns[j].classList.toggle("active", btns[j].getAttribute("data-tab") === name); }
+  var scr = document.getElementById("screen-home");
+  if(scr) scr.scrollTop = 0;
+}
+
+function wireEvents(){
+  initTimeSliderEvents();
+
+  var tabs = document.querySelectorAll(".tabbtn");
+  for(var t=0;t<tabs.length;t++){
+    tabs[t].addEventListener("click", function(){ switchTab(this.getAttribute("data-tab")); });
+  }
+
+  document.getElementById("btnUpdate").addEventListener("click", function(){
+    setStatus(true, "Atualizando...");
+    loadAll(false).then(function(){ renderAll(); });
+  });
+
+  document.getElementById("btnToggleMenu").addEventListener("click", function(){
+    var panel = document.getElementById("fishingMenuBody");
+    var label = document.getElementById("toggleMenuLabel");
+    var collapsed = panel.classList.toggle("agenda-menu-collapsed");
+    label.textContent = collapsed ? "VER SUGESTÃO COMPLETA DO DIA" : "OCULTAR SUGESTÃO";
+  });
+}
+
+/* ---------- INIT ---------- */
+function init(){
+  wireEvents();
+
+  var wCache = safeGet(KEY_WEATHER, null);
+  var mCache = safeGet(KEY_MARINE, null);
+  var hadCache = false;
+  if(wCache && wCache.data){ state.weather = wCache.data; hadCache = true; }
+  if(mCache && mCache.data){ state.marine = mCache.data; }
+  if(hadCache){
+    try{ renderAll(); }catch(e){}
+    setStatus(true, "Exibindo último cache enquanto atualiza...");
+  }
+
+  loadAll(!hadCache).then(function(){
+    try{ renderAll(); }catch(e){}
+  }).catch(function(){
+    /* loadAll already handles fallback internally */
+  }).then(function(){
+    hideLoading();
+  });
+
+  setTimeout(function(){
+    if(!loadingHidden){
+      hideLoading();
+      try{ renderAll(); }catch(e){}
+    }
+  }, LOAD_TIMEOUT_MS + 500);
+}
+
+if(document.readyState === "loading"){
+  document.addEventListener("DOMContentLoaded", init);
+}else{
+  init();
+}
+
+/* ================= ESPÉCIES: PERFIL, ONDE, ISCA, TÉCNICA ================= */
+var MESES_EST=["verão","verão","outono","outono","outono","inverno","inverno","inverno","primavera","primavera","primavera","verão"];
+var WLBL={NE:"NE/E (tempo firme)",SE:"SE",S:"S/SW (frente fria)",T:"de terra (N/NW/W)"};
+var SPECIES=[
+{id:"corvina",nome:"Corvina",hab:["praia"],habTxt:"Praia",forma:"med",cor:"#8fd3c8",
+ wave:[0.3,0.8,1.8,2.8],wind:[18,40],sst:[16,19,25,29],turb:0.75,
+ tide:{enchente:1,preamar:.95,vazante:.6,baixamar:.45},light:{amanhecer:.9,dia:.45,entardecer:1,noite:1},
+ dir:{NE:.55,SE:.9,S:1,T:.6},meses:[3,4,5,6,7,8],ruins:[11,0,1],
+ w:{tide:2.2,wave:2,clar:1.6,light:1.5,sst:1,season:1.2,front:1,moon:.5,wind:1,dir:.6,cur:.8},
+ why:{
+  tide:{ok:"A maré enchendo empurra a água para as valas da praia e a corvina vem junto, atrás de crustáceos e vermes.",bad:"Com a água parada ou vazando ela recua da arrebentação e fica mais difícil de alcançar."},
+  wave:{ok:"Mar mexido solta comida do fundo e esconde a linha, do jeito que a corvina gosta.",bad:"Mar liso demais deixa a água limpa e ela desconfia; grande demais atrapalha manter a linha no fundo."},
+  clar:{ok:"Água meio turva é o ambiente dela: protegida, ela come mais perto da areia.",bad:"Água limpa demais deixa a corvina arisca e mais afastada."},
+  light:{ok:"Pouca luz ou noite: é quando ela chega perto da praia para comer.",bad:"Sol alto deixa a corvina mais funda e desconfiada."},
+  sst:{ok:"Água na faixa fresca-morna que ela prefere.",bad:"Temperatura da água fora do conforto dela."},
+  season:{ok:"Outono e inverno costumam ser a melhor época de corvina no litoral.",bad:"No calor forte ela aparece bem menos na beira."}},
+ how:{onde:"Praia aberta, nas valas (canaletas mais fundas onde a onda quebra e volta) entre os bancos de areia.",
+  isca:"Camarão, tatuí, lula em tiras ou sardinha em filé.",
+  montagem:"Vara de praia 3,6–4,2 m, linha 0,35–0,45 mm, chumbada pirâmide 60–120 g e 1–2 anzóis 1/0 a 3/0.",
+  tecnica:"Pesca de fundo parada: lance além da arrebentação, deixe a linha esticada e ferre depois da segunda batida firme.",
+  dica:"Lance na direção da vala mais escura da água: é por ali que o cardume passa.",
+  casal:"Um cuida da vara, o outro fica com a lanterna e a isca à mão. Corvina come bem ao entardecer e à noite."}},
+
+{id:"betara",nome:"Betara / Papa-terra",hab:["praia"],habTxt:"Praia",forma:"med",cor:"#c8dcb0",
+ wave:[0.2,0.4,1.2,2.0],wind:[18,38],sst:[17,20,27,30],turb:0.5,
+ tide:{enchente:1,preamar:.9,vazante:.7,baixamar:.5},light:{amanhecer:.9,dia:.75,entardecer:.95,noite:.8},
+ dir:{NE:.8,SE:.9,S:.8,T:.75},meses:[3,4,5,6,7,8,9,10],ruins:[],
+ w:{tide:2,wave:2,clar:1,light:1,sst:1,season:.8,front:.7,moon:.4,wind:1.2,dir:.4,cur:.6},
+ why:{
+  tide:{ok:"Na enchente ela cruza a zona de espuma atrás de tatuí e minhocas trazidos pela água.",bad:"Com a água parada ou muito baixa ela se afasta da beira."},
+  wave:{ok:"Ondas leves a moderadas deixam a espuma cheia de comida na beirada, onde ela caça.",bad:"Mar muito liso ou muito grande tira a betara da zona de espuma."},
+  wind:{ok:"Vento fraco deixa sentir a batida delicada dela na ponta da vara.",bad:"Vento forte esconde a batida leve da betara."},
+  light:{ok:"Ela é discreta, mas come bem de manhã cedo e ao fim da tarde.",bad:"No meio do dia com sol forte ela dá menos sinal."},
+  clar:{ok:"Água nem clara nem barrenta demais: dá confiança para ela chegar perto.",bad:"Água muito diferente do meio-termo deixa a pesca mais lenta."}},
+ how:{onde:"Bem rente à arrebentação, na linha de espuma, a 20–40 m da areia.",
+  isca:"Tatuí é a melhor; corrupto ou camarão pequeno também funcionam.",
+  montagem:"Vara 3,3–4 m, linha 0,30–0,35 mm, chumbada 40–80 g, anzol nº 2 a 1/0 curto.",
+  tecnica:"Fundo, lance curto e linha esticada. Ela belisca, então ferre no segundo toque.",
+  dica:"Troque a isca a cada 10 min: a betara adora tatuí bem fresco.",
+  casal:"Um cata tatuí na baixamar enquanto o outro monta as linhas; na hora de pescar cada um cuida de uma vara."}},
+
+{id:"pampo",nome:"Pampo",hab:["praia"],habTxt:"Praia",forma:"deep",cor:"#f0e2a0",
+ wave:[0.3,0.6,1.5,2.4],wind:[18,40],sst:[19,22,28,31],turb:0.3,
+ tide:{enchente:1,preamar:.9,vazante:.55,baixamar:.4},light:{amanhecer:.9,dia:.85,entardecer:.9,noite:.45},
+ dir:{NE:1,SE:.7,S:.5,T:.8},meses:[9,10,11,0,1,2,3],ruins:[5,6,7],
+ w:{tide:2,wave:1.8,clar:1.4,light:1,sst:1.4,season:1.3,front:.5,moon:.5,wind:1,dir:.6,cur:.7},
+ why:{
+  tide:{ok:"Na enchente o pampo entra com a água limpa rente à arrebentação, em cardume.",bad:"Na vazante e na baixamar ele sai da beira e some da zona de pesca."},
+  wave:{ok:"Ondas moderadas criam espuma e valas onde ele passeia procurando tatuí.",bad:"Mar liso demais ou bagunçado demais afasta o pampo."},
+  clar:{ok:"Água limpa a levemente turva: ele caça à vista e chega bem perto.",bad:"Água barrenta demais atrapalha, pois o pampo caça com os olhos."},
+  sst:{ok:"Água morna: é a temperatura em que o pampo fica ativo e na beira.",bad:"Água fria demais deixa o pampo longe da praia."},
+  season:{ok:"Primavera e verão são a temporada dele.",bad:"No inverno ele quase não aparece."},
+  dir:{ok:"Vento de nordeste traz água limpa e quente para a praia.",bad:"Vento sul costuma esfriar e turvar a água, o que afasta o pampo."}},
+ how:{onde:"Linha de espuma e valas próximas da arrebentação, com água clara.",
+  isca:"Tatuí (favorita), corrupto ou camarão.",
+  montagem:"Vara 3,3–4 m, linha 0,30–0,40 mm, chumbada leve 40–80 g e anzol 1/0 a 2/0.",
+  tecnica:"Lance curto e recolha devagar, ou fundo com isca fresca. A ferrada é firme e a briga, forte e rápida.",
+  dica:"Se pegou um, fique no ponto: pampo anda em grupo.",
+  casal:"Revezem: um pesca, o outro prepara a próxima isca, e o ritmo dobra."}},
+
+{id:"robalo",nome:"Robalo",hab:["estuario","costao"],habTxt:"Canal / Estuário",forma:"long",cor:"#ffd9a0",
+ wave:[0,0,1.2,2.2],wind:[16,34],sst:[19,22,29,32],turb:0.55,
+ tide:{vazante:1,enchente:.8,baixamar:.75,preamar:.55},light:{amanhecer:1,dia:.35,entardecer:1,noite:.95},
+ dir:{NE:.8,SE:.7,S:.55,T:.8},meses:[9,10,11,0,1,2,3],ruins:[6,7],
+ w:{tide:2.2,wave:1,clar:1.2,light:2,sst:1.3,season:1.2,front:1,moon:.6,wind:1,dir:.3,cur:1.8},
+ why:{
+  tide:{ok:"Maré em movimento faz correnteza na boca do canal e o robalo espera a comida passar.",bad:"Sem movimento de água o robalo fica escondido perto das estruturas."},
+  cur:{ok:"Correnteza forte: ele se posta na beirada dela emboscando peixinhos e camarões.",bad:"Água quase parada, sem correnteza ele quase não caça."},
+  light:{ok:"Pouca luz e noite: robalo caça de emboscada quando não é visto.",bad:"Sol forte deixa o robalo escondido na sombra e no fundo."},
+  sst:{ok:"Água morna é a que deixa o robalo agressivo.",bad:"Água fria deixa ele lento e mais fundo."},
+  clar:{ok:"Água com leve turbidez (chuva recente) o deixa mais ousado perto da margem.",bad:"Água muito limpa ou muito barrenta o deixa mais desconfiado."},
+  season:{ok:"Época de calor é a melhor para robalo no litoral.",bad:"No inverno ele fica bem mais difícil."}},
+ how:{onde:"Boca de rio/barra, canais, pontas de pedra e sombra de píer ou ponte, onde a água corre.",
+  isca:"Camarão vivo, sardinha, tainha pequena. Artificiais: plug de meia-água 9–11 cm, soft plastic com jig head, isca de superfície ao amanhecer.",
+  montagem:"Linha 0,25–0,35 mm com líder de fluorocarbono 0,40–0,50 mm (60 cm) e anzol 1/0 a 3/0.",
+  tecnica:"Arremesse contra a correnteza e trabalhe a isca a favor, junto à margem ou à sombra. Fique ali na virada da maré e nas duas horas seguintes.",
+  dica:"Confira tamanho mínimo e período de defeso do robalo antes de levar peixe.",
+  casal:"Um trabalha a artificial, o outro fica com o puçá e o alicate: robalo dá boas brigas e o segundo par de mãos ajuda muito."}},
+
+{id:"parati",nome:"Parati / Tainha",hab:["estuario","praia"],habTxt:"Canal / Praia calma",forma:"med",cor:"#d0e0ea",
+ wave:[0,0,0.9,1.8],wind:[15,35],sst:[17,20,26,30],turb:0.4,
+ tide:{enchente:1,preamar:.8,vazante:.7,baixamar:.5},light:{amanhecer:.9,dia:1,entardecer:.8,noite:.3},
+ dir:{NE:.8,SE:.6,S:.7,T:.9},meses:[3,4,5,6,7],ruins:[],
+ w:{tide:1.6,wave:1.8,clar:1,light:1.4,sst:1,season:1,front:.8,moon:.4,wind:1.3,dir:.3,cur:.5},
+ why:{
+  tide:{ok:"A água subindo leva o cardume para dentro de canais e prainhas, comendo o limo do fundo.",bad:"Maré parada deixa o cardume disperso e sem rumo."},
+  wave:{ok:"Mar calmo deixa ver o cardume passando e a boinha bem quieta.",bad:"Com o mar mexido o cardume se dispersa e a boinha oscila demais."},
+  light:{ok:"Luz do dia: tainha e parati comem vendo, na superfície, e você vê o cardume.",bad:"À noite o cardume se dispersa e é difícil de pescar."},
+  wind:{ok:"Pouco vento deixa a boinha parada, sinal de batida fácil de ver.",bad:"Vento forte enruga a água e esconde as batidas."},
+  season:{ok:"Outono/inverno é a época das corridas de tainha na costa.",bad:"Fora da época, só o parati pequeno."},
+  front:{ok:"Pressão caindo e frente fria chegando costuma disparar as corridas de tainha.",bad:"Pressão subindo depois da frente costuma diminuir a movimentação."}},
+ how:{onde:"Canais, foz de rios, beira de manguezal e prainhas calmas onde se vê o cardume 'nadando'.",
+  isca:"Massa (farinha, pão e sardinha), minhoca ou pedacinhos de camarão.",
+  montagem:"Linha 0,20–0,25 mm, anzol nº 10 a 14 e boinha pequena. Faça ceva com a massa.",
+  tecnica:"Ceva e espera. Ferre assim que a boia afundar de leve. Linha fina é o segredo: parati é arisco.",
+  dica:"Quanto menor o anzol, mais batidas. Mantenha a ceva constante, em pequenas bolinhas.",
+  casal:"Um faz a ceva e vigia o cardume, o outro cuida da boia: a dupla certa para pesca de paciência."}},
+
+{id:"xerelete",nome:"Xerelete / Xaréu",hab:["costao"],habTxt:"Costão / Píer",forma:"long",cor:"#b8d8ff",
+ wave:[0.2,0.5,1.5,2.4],wind:[20,40],sst:[21,24,29,31],turb:0.15,
+ tide:{enchente:1,preamar:.9,vazante:.8,baixamar:.5},light:{amanhecer:1,dia:.7,entardecer:1,noite:.5},
+ dir:{NE:1,SE:.7,S:.5,T:.8},meses:[10,11,0,1,2,3],ruins:[5,6,7],
+ w:{tide:1.6,wave:1.6,clar:1.6,light:1.5,sst:1.4,season:1.2,front:.6,moon:.5,wind:1,dir:.6,cur:1.4},
+ why:{
+  tide:{ok:"A água em movimento leva peixe-isca até as pedras e o xerelete aparece para caçar.",bad:"Na virada de maré parada ele se afasta do costão."},
+  cur:{ok:"Correnteza forte forma 'linhas' na água onde ele fica caçando.",bad:"Sem correnteza ele quase não cruza o costão."},
+  clar:{ok:"Água limpa: ele caça à vista e chega até a isca.",bad:"Água turva demais atrapalha, pois ele precisa enxergar a isca."},
+  light:{ok:"Amanhecer e entardecer são os horários em que ele sobe para caçar.",bad:"À noite ou com sol fraco ele fica mais fundo e difícil de achar."},
+  sst:{ok:"Água morna: temperatura ideal para o xerelete ficar ativo.",bad:"Água fria afasta o xerelete do costão."},
+  season:{ok:"Primavera e verão são o melhor período para ele.",bad:"No inverno quase não aparece."}},
+ how:{onde:"Pontas do costão, píer e bocas de barra, onde a corrente forma linha na água.",
+  isca:"Sardinha inteira ou em posta, camarão, lula. Artificiais: jig metálico 20–40 g, popper.",
+  montagem:"Linha 0,35–0,45 mm, líder 0,50–0,60 mm, anzol 2/0 a 4/0, chumbada corrediça.",
+  tecnica:"Isca lançada rápido e recolhida veloz (artificial) ou isca viva à deriva na correnteza. Segure firme na primeira arrancada.",
+  dica:"Se vir peixe-isca pulando ou gaivotas mergulhando, lance ali na hora.",
+  casal:"Um pesca e o outro vigia o mar e as séries de ondas: costão pede um par de olhos extra."}},
+
+{id:"marimba",nome:"Marimbá / Sargo",hab:["costao"],habTxt:"Costão",forma:"deep",cor:"#e6d8ff",
+ wave:[0.2,0.5,1.3,2.0],wind:[18,35],sst:[17,20,26,29],turb:0.15,
+ tide:{enchente:1,preamar:.9,vazante:.6,baixamar:.4},light:{amanhecer:.9,dia:1,entardecer:.8,noite:.3},
+ dir:{NE:.9,SE:.7,S:.5,T:.85},meses:[4,5,6,7,8,9],ruins:[],
+ w:{tide:1.8,wave:2,clar:1.4,light:1.2,sst:1,season:.8,front:.4,moon:.4,wind:1.2,dir:.4,cur:.6},
+ why:{
+  tide:{ok:"Na enchente a água cobre as lajes e mexilhões, e o marimbá vem comer nas pedras.",bad:"Na baixamar as lajes secam e ele recua para o fundo."},
+  wave:{ok:"Pequena ondulação arranca mexilhão das pedras e ele fica na espuma comendo.",bad:"Mar liso demais, ele fica escondido; grande demais, o costão é perigoso."},
+  clar:{ok:"Água limpa: ele vê a isca e chega bem perto das pedras.",bad:"Água turva demais deixa ele mais recuado."},
+  light:{ok:"Com luz do dia ele fica ativo, beliscando junto às pedras.",bad:"À noite ele quase não come."},
+  wind:{ok:"Pouco vento deixa a linha fina trabalhar rente à pedra.",bad:"Vento forte tira o controle da linha fina."}},
+ how:{onde:"Costão com lavagem (água entrando e saindo entre as pedras) e poças fundas.",
+  isca:"Mexilhão (marisco), camarão pequeno ou tatuí. Ceva com marisco triturado.",
+  montagem:"Linha 0,25–0,30 mm, anzol nº 4 a 8 curto e chumbada pequena ou boinha.",
+  tecnica:"Isca rente à pedra, toque leve e ferrada rápida. Ele belisca e some, então espere a batida firme.",
+  dica:"Uma ceva de marisco triturado atrai o cardume para onde você quer.",
+  casal:"Um segura a linha e o outro vigia as ondas: costão só com dupla, nunca sozinhos."}},
+
+{id:"anchova",nome:"Anchova",hab:["praia","costao"],habTxt:"Praia / Costão",forma:"long",cor:"#c0e0ff",
+ wave:[0.3,0.7,2.0,3.0],wind:[20,45],sst:[16,18,23,26],turb:0.5,
+ tide:{enchente:1,preamar:.9,vazante:.7,baixamar:.5},light:{amanhecer:1,dia:.5,entardecer:1,noite:.7},
+ dir:{NE:.3,SE:.9,S:1,T:.5},meses:[4,5,6,7,8],ruins:[11,0,1,2],
+ w:{tide:1.2,wave:1.2,clar:.8,light:1.6,sst:1.8,season:1.6,front:1.8,moon:.5,wind:.8,dir:1,cur:.6},
+ why:{
+  front:{ok:"Frente fria chegando: a pressão cai e a anchova sai caçando sardinha na beira.",bad:"Pressão estável ou subindo, a anchova costuma ficar mais quieta."},
+  sst:{ok:"Água fresca: é a que a anchova procura, e ela chega perto da costa.",bad:"Água morna demais mantém a anchova longe da beira."},
+  season:{ok:"Outono e inverno são a época das anchovas na costa.",bad:"No verão ela quase não aparece perto da praia."},
+  light:{ok:"Amanhecer e entardecer: ela caça em bando na luz baixa.",bad:"Sol alto deixa a anchova mais fundo."},
+  dir:{ok:"Vento sul empurra peixe-isca para a beira, e a anchova vem atrás.",bad:"Vento nordeste traz água limpa e quente, que afasta a anchova."},
+  wave:{ok:"Mar mexido reúne sardinha na arrebentação: banquete para a anchova.",bad:"Mar liso demais e ela fica longe."}},
+ how:{onde:"Em frente a valas e pontas, sempre procurando sardinhas saltando ou gaivotas mergulhando.",
+  isca:"Sardinha inteira ou tainha em posta. Artificiais: jig metálico 30–60 g ou shad.",
+  montagem:"Linha 0,40–0,50 mm com líder de aço ou fluorocarbono grosso (dentes afiados!), anzol 3/0 a 5/0.",
+  tecnica:"Lance longe e recolha em velocidade média a rápida. Quando uma pegar, jogue de novo no mesmo ponto rápido.",
+  dica:"Nunca use líder fino: a anchova corta a linha com os dentes.",
+  casal:"Quando um prende o peixe, o outro fica pronto com o alicate e o puçá."}},
+
+{id:"carapeba",nome:"Carapeba",hab:["estuario"],habTxt:"Canal / Manguezal",forma:"deep",cor:"#e8e0b0",
+ wave:[0,0,0.8,1.6],wind:[15,35],sst:[20,23,29,32],turb:0.6,
+ tide:{vazante:1,enchente:.9,baixamar:.6,preamar:.8},light:{amanhecer:.9,dia:.8,entardecer:.9,noite:.7},
+ dir:{NE:.8,SE:.7,S:.6,T:.85},meses:[9,10,11,0,1,2,3],ruins:[5,6,7],
+ w:{tide:1.6,wave:1.4,clar:1.4,light:.8,sst:1.4,season:1.2,front:.4,moon:.3,wind:1,dir:.2,cur:.6},
+ why:{
+  tide:{ok:"Com a água correndo pelo manguezal ela vem comer o que o canal traz.",bad:"Sem movimento de água ela fica escondida entre as raízes."},
+  clar:{ok:"Água levemente turva com chuva recente é do gosto dela.",bad:"Água muito limpa deixa a carapeba desconfiada."},
+  sst:{ok:"Água morna deixa a carapeba ativa nas margens do canal.",bad:"Água fria a deixa mais no fundo e lenta."},
+  wave:{ok:"Água calma dentro do canal é o ambiente dela.",bad:"Mar agitado bagunça o canal e ela some."},
+  season:{ok:"Meses de calor são os melhores para carapeba.",bad:"No inverno ela quase não aparece."}},
+ how:{onde:"Manguezal, margem de canal e fundo de lama junto a raízes.",
+  isca:"Minhoca, camarão em pedacinhos ou tatuí.",
+  montagem:"Linha 0,25 mm, anzol nº 4 a 8 e chumbada pequena deslizante.",
+  tecnica:"Fundo leve e ceva com restos de camarão. Espere a puxada suave e ferre sem pressa.",
+  dica:"Chuva recente traz comida: procure logo depois de um aguaceiro.",
+  casal:"Boa pesca a dois: ficar lado a lado no canal, conversando, com lanche e garrafa térmica."}},
+
+{id:"garoupa",nome:"Garoupa",hab:["costao"],habTxt:"Costão / Fundo de pedra",forma:"deep",cor:"#b08050",
+ wave:[0.2,0.4,1.2,2.0],wind:[15,32],sst:[19,22,27,30],turb:0.2,
+ tide:{enchente:1,preamar:.9,vazante:.7,baixamar:.5},light:{amanhecer:.9,dia:.8,entardecer:.9,noite:1},
+ dir:{NE:.9,SE:.7,S:.5,T:.8},meses:[10,11,0,1,2,3],ruins:[6,7],
+ w:{tide:1.6,wave:1.6,clar:1.6,light:1.2,sst:1.2,season:1,front:.5,moon:.6,wind:1,dir:.5,cur:1.2},
+ why:{
+  tide:{ok:"Na enchente a correnteza leva peixinhos para perto das pedras, onde ela fica de tocaia.",bad:"Água parada, ela recolhe para dentro da toca e quase não ataca."},
+  wave:{ok:"Mar com pouca ondulação deixa a água limpa para ela enxergar a isca de longe.",bad:"Mar grande revira sedimento e agita demais o fundo rochoso."},
+  clar:{ok:"Água limpa é essencial: a garoupa é uma emboscadora visual.",bad:"Água turva esconde a isca dela e ela nem se move para atacar."},
+  light:{ok:"Ela ataca bem em luz baixa ou à noite, quando sai da toca para caçar.",bad:"Sol forte a mantém mais recolhida na estrutura."},
+  season:{ok:"Água mais quente do fim do ano até o começo do outono ativa a garoupa.",bad:"No meio do inverno ela fica mais parada e come menos."}},
+ how:{onde:"Buracos, fendas e a base de pedras grandes do costão, sempre perto de estrutura.",
+  isca:"Peixe-isca vivo (like corcoroca ou parati pequeno) ou lula inteira.",
+  montagem:"Linha grossa 0,45–0,60 mm, chumbada pesada para descer rápido, anzol 4/0 a 6/0 — ela puxa direto para a toca.",
+  tecnica:"Desça a isca bem junto à pedra e segure a linha firme: na primeira bicada, ferre rápido e forte antes que ela entre na toca.",
+  dica:"Linha de fuga é curta: mantenha o carretilho travado e nunca dê folga depois da fisgada.",}},
+
+{id:"cacao",nome:"Cação",hab:["praia"],habTxt:"Praia / Fundo",forma:"long",cor:"#9aa8ad",
+ wave:[0.3,0.6,1.8,2.8],wind:[18,42],sst:[18,21,27,30],turb:0.55,
+ tide:{enchente:.9,preamar:.8,vazante:.9,baixamar:.7},light:{amanhecer:.8,dia:.4,entardecer:.85,noite:1},
+ dir:{NE:.5,SE:.8,S:.8,T:.6},meses:[3,4,5,9,10,11],ruins:[],
+ w:{tide:1,wave:1,clar:.6,light:1.8,sst:1,season:.8,front:.6,moon:.7,wind:.8,dir:.4,cur:1},
+ why:{
+  light:{ok:"Cação caça sobretudo à noite e no fim de tarde, usando o olfato mais que a visão.",bad:"Em pleno sol do meio-dia costuma ficar mais fundo e longe da praia."},
+  tide:{ok:"Maré em movimento espalha o cheiro da isca por uma área maior, atraindo o cação de longe.",bad:"Com a água parada o rastro de cheiro não se espalha tão bem."},
+  wave:{ok:"Aceita bem mar de fraco a moderado sem se importar muito com a agitação.",bad:"Mar violento além do normal também afasta a maioria dos cações da arrebentação."},
+  season:{ok:"Outono e primavera costumam trazer mais cação para perto da praia.",bad:"No pico do verão ou do inverno a presença cai um pouco."}},
+ how:{onde:"Fundo de praia, além da arrebentação, principalmente em pescarias noturnas.",
+  isca:"Peixe oleoso como sardinha ou corvina em posta grande; quanto mais cheiro, melhor.",
+  montagem:"Linha 0,50–0,70 mm, líder de aço 40–60 cm (ele tem dentes), anzol 4/0 a 7/0, chumbada pesada 100–150 g.",
+  tecnica:"Lance o mais longe possível, deixe a isca parada no fundo e espere — a picada costuma ser lenta e constante antes da fisgada.",
+  dica:"Pescarias de noite, com isca bem cheirosa e parada, dão os melhores resultados.",}},
+
+{id:"linguado",nome:"Linguado",hab:["praia"],habTxt:"Praia / Fundo arenoso",forma:"deep",cor:"#c9b48a",
+ wave:[0.2,0.4,1.2,2.0],wind:[15,35],sst:[17,20,26,29],turb:0.45,
+ tide:{enchente:1,preamar:.85,vazante:.6,baixamar:.45},light:{amanhecer:.8,dia:.6,entardecer:.85,noite:.75},
+ dir:{NE:.7,SE:.85,S:.7,T:.7},meses:[4,5,6,7,8,9],ruins:[],
+ w:{tide:1.8,wave:2,clar:1,light:.6,sst:1,season:1,front:.6,moon:.4,wind:1,dir:.4,cur:.7},
+ why:{
+  tide:{ok:"Na enchente ele se enterra na areia perto da arrebentação esperando passar um camarão.",bad:"Maré parada, ele some no fundo mais longe da praia."},
+  wave:{ok:"Mar fraco a moderado mexe a areia e solta os camarões que ele caça.",bad:"Mar grande demais o enterra fundo demais para a isca alcançar."},
+  season:{ok:"Outono e inverno são a temporada tradicional do linguado no litoral.",bad:"No verão ele costuma estar mais raro na beira."}},
+ how:{onde:"Fundo arenoso liso, sem pedras, logo depois da arrebentação.",
+  isca:"Camarão vivo ou fresco é disparado a melhor isca.",
+  montagem:"Linha fina 0,30–0,35 mm, anzol pequeno nº 8 a 12, chumbada leve para sentir a bicada sutil.",
+  tecnica:"Deixe a isca bem parada e rente ao fundo. A bicada do linguado é fraca e demorada — espere a linha esticar de verdade antes de ferir.",
+  dica:"Pescaria de paciência: troque de lugar a cada 20-30 minutos se nada acontecer.",}},
+
+{id:"pescada",nome:"Pescada",hab:["praia","estuario"],habTxt:"Praia / Canal",forma:"long",cor:"#d8d0c0",
+ wave:[0.2,0.5,1.5,2.4],wind:[15,36],sst:[19,22,28,31],turb:0.4,
+ tide:{enchente:1,preamar:.85,vazante:.65,baixamar:.5},light:{amanhecer:.85,dia:.5,entardecer:1,noite:.85},
+ dir:{NE:.7,SE:.85,S:.7,T:.7},meses:[9,10,11,0,1,2,3],ruins:[6,7],
+ w:{tide:1.6,wave:1.4,clar:1.2,light:1.6,sst:1.2,season:1.2,front:.6,moon:.6,wind:1,dir:.4,cur:.8},
+ why:{
+  light:{ok:"Entardecer e começo da noite são os horários clássicos para a pescada atacar em cardume.",bad:"No meio do dia ela costuma ficar mais funda e dispersa."},
+  tide:{ok:"Na enchente ela acompanha o cardume de peixinhos que entra com a água.",bad:"Maré parada, o cardume se dispersa e fica mais difícil de encontrar."},
+  season:{ok:"Do fim da primavera ao verão é quando ela mais aparece perto da costa.",bad:"No inverno costuma migrar para águas mais fundas."}},
+ how:{onde:"Praia com alguma profundidade e canais próximos à costa, onde o cardume de isca se movimenta.",
+  isca:"Camarão vivo ou artificiais tipo isca de borracha (soft plastic) em tons claros.",
+  montagem:"Linha 0,30–0,40 mm, anzol 1/0 a 2/0, ou jig head leve para trabalhar o artificial.",
+  tecnica:"Recolhimento lento e irregular do artificial, com pequenas pausas — ela ataca justamente na pausa.",
+  dica:"Ao entardecer, fique de olho em água mexida ou peixinhos saltando: é sinal de cardume de pescada por perto.",}},
+
+{id:"bagre",nome:"Bagre",hab:["estuario"],habTxt:"Canal / Estuário",forma:"deep",cor:"#7a8a90",
+ wave:[0,0,1,1.8],wind:[15,35],sst:[19,22,29,32],turb:0.75,
+ tide:{vazante:1,enchente:.85,baixamar:.7,preamar:.7},light:{amanhecer:.8,dia:.8,entardecer:.85,noite:.9},
+ dir:{NE:.7,SE:.7,S:.6,T:.8},meses:[9,10,11,0,1,2,3,4],ruins:[],
+ w:{tide:1.4,wave:1,clar:.4,light:.6,sst:1,season:.8,front:.4,moon:.3,wind:.8,dir:.2,cur:.8},
+ why:{
+  clar:{ok:"Água turva é o ambiente natural do bagre — ele acha comida pelo cheiro, não pela visão.",bad:"Água muito limpa não muda muito, mas ele prefere mesmo a água barrenta do canal."},
+  tide:{ok:"A vazante concentra comida nos canais mais estreitos, onde ele se alimenta em grupo.",bad:"Com pouco movimento de água ele se espalha mais e fica mais difícil de encontrar em quantidade."},
+  season:{ok:"Meses mais quentes trazem cardumes maiores de bagre para dentro dos canais.",bad:"No inverno ele fica mais escasso e disperso."}},
+ how:{onde:"Fundo de lama em canais, margens de manguezal e perto de pontes.",
+  isca:"Praticamente qualquer isca de cheiro forte: peixe em pedaços, camarão ou tripa.",
+  montagem:"Linha 0,30–0,40 mm, anzol nº 6 a 1/0, chumbada média para fundo.",
+  tecnica:"Fundo parado e espera — o bagre belisca bastante antes de levar a isca de vez.",
+  dica:"Cuidado ao soltar: os espinhos das nadadeiras peitorais doem bastante.",}}
+];
+
+/* ============ MOTOR DE ESPÉCIES: por que estão / como pegar ============ */
+var openSpeciesId = null;
+
+function windLabelFromDeg(deg){
+  if(deg === null || deg === undefined || isNaN(deg)) return "SE";
+  var d = ((deg % 360) + 360) % 360;
+  if(d >= 20 && d < 100) return "NE";
+  if(d >= 100 && d < 170) return "SE";
+  if(d >= 170 && d < 250) return "S";
+  return "T";
+}
+function periodOfHour(h, sr, ss){
+  sr = (sr === null || sr === undefined) ? 6 : sr;
+  ss = (ss === null || ss === undefined) ? 18 : ss;
+  if(h >= sr - 1 && h <= sr + 1) return "amanhecer";
+  if(h >= ss - 1 && h <= ss + 1) return "entardecer";
+  if(h > sr + 1 && h < ss - 1) return "dia";
+  return "noite";
+}
+function tidePhaseNow(hi){
+  try{
+    if(!state.marine || !state.marine.hourly || !state.marine.hourly.sea_level_height_msl) return "preamar";
+    var times = state.marine.hourly.time;
+    var levels = state.marine.hourly.sea_level_height_msl;
+    var targetTime = times[hi];
+    var distHigh = nearestTideEventDistanceHours(targetTime, "alta");
+    var distLow = nearestTideEventDistanceHours(targetTime, "baixa");
+    if(distHigh !== null && distHigh <= 0.75) return "preamar";
+    if(distLow !== null && distLow <= 0.75) return "baixamar";
+    var prev = safeIdx(levels, hi - 1), cur = safeIdx(levels, hi);
+    if(prev !== null && cur !== null) return cur > prev ? "enchente" : "vazante";
+    return "preamar";
+  }catch(e){ return "preamar"; }
+}
+function tri(v, a, b, c, d){
+  if(v === null || v === undefined || isNaN(v)) return 0.5;
+  if(v <= a || v >= d) return 0.08;
+  if(v >= b && v <= c) return 1;
+  if(v < b) return 0.08 + 0.92 * ((v - a) / (b - a));
+  return 0.08 + 0.92 * ((d - v) / (d - c));
+}
+function seasonFactor(sp, month){
+  if(sp.meses.indexOf(month) !== -1) return 1;
+  if(sp.ruins.indexOf(month) !== -1) return 0.22;
+  return 0.55;
+}
+function scoreSpecies(sp, hi){
+  var w = state.weather.hourly, m = state.marine ? state.marine.hourly : null;
+  var wave = m ? safeIdx(m.wave_height, hi) : null;
+  var windSpd = safeIdx(w.wind_speed_10m, hi);
+  var windDeg = safeIdx(w.wind_direction_10m, hi);
+  var sst = m ? safeIdx(m.sea_surface_temperature, hi) : null;
+  var rainProb = safeIdx(w.precipitation_probability, hi);
+  var d = new Date(w.time[hi]);
+  var hour = d.getHours(), month = d.getMonth();
+  var daily = state.weather.daily, dayIso = fmtDateISO(d);
+  var dayIdx = daily.time ? daily.time.indexOf(dayIso) : -1;
+  var sr = (dayIdx !== -1 && daily.sunrise[dayIdx]) ? parseInt(daily.sunrise[dayIdx].substr(11,2),10) : 6;
+  var ss = (dayIdx !== -1 && daily.sunset[dayIdx]) ? parseInt(daily.sunset[dayIdx].substr(11,2),10) : 18;
+
+  var phase = tidePhaseNow(hi);
+  var period = periodOfHour(hour, sr, ss);
+  var dirLbl = windLabelFromDeg(windDeg);
+  var clar = rainProb === null ? 0.5 : rainProb / 100;
+
+  var fTide = sp.tide[phase] !== undefined ? sp.tide[phase] : 0.6;
+  var fWave = tri(wave, sp.wave[0], sp.wave[1], sp.wave[2], sp.wave[3]);
+  var fSst = tri(sst, sp.sst[0], sp.sst[1], sp.sst[2], sp.sst[3]);
+  var fLight = sp.light[period] !== undefined ? sp.light[period] : 0.6;
+  var fSeason = seasonFactor(sp, month);
+  var fWind = windSpd === null ? 0.6 : tri(windSpd, sp.wind[0]-14, sp.wind[0], sp.wind[1], sp.wind[1]+14);
+  var fDir = sp.dir[dirLbl] !== undefined ? sp.dir[dirLbl] : 0.6;
+  var fClar = 1 - Math.abs(clar - sp.turb);
+  var fCur = fWave;
+
+  var wgt = sp.w;
+  var num = fTide*wgt.tide + fWave*wgt.wave + fClar*wgt.clar + fLight*wgt.light + fSst*wgt.sst + fSeason*wgt.season + fWind*wgt.wind + fDir*wgt.dir + fCur*wgt.cur;
+  var den = wgt.tide+wgt.wave+wgt.clar+wgt.light+wgt.sst+wgt.season+wgt.wind+wgt.dir+wgt.cur;
+  var score = Math.round(clamp01(num/den) * 100);
+
+  return {
+    score: score, phase: phase, period: period, dirLbl: dirLbl,
+    factors: {tide:fTide, wave:fWave, clar:fClar, light:fLight, sst:fSst, season:fSeason, wind:fWind, dir:fDir},
+    ctx: {wave:wave, windSpd:windSpd, sst:sst, rainProb:rainProb, hour:hour, month:month, sr:sr, ss:ss}
+  };
+}
+function clamp01(v){ return v<0?0:(v>1?1:v); }
+function badgeClass(score){ return score>=64 ? "good" : (score>=40 ? "mid" : "bad"); }
+
+var PHASE_LBL = {enchente:"maré enchendo", vazante:"maré vazando", preamar:"preamar (maré cheia)", baixamar:"baixamar (maré seca)"};
+var PERIOD_LBL = {amanhecer:"amanhecer", dia:"meio do dia", entardecer:"entardecer", noite:"noite"};
+
+function buildWhy(sp, r){
+  var items = [];
+  function push(key, label, val){
+    if(!sp.why[key]) return;
+    var ok = val >= 0.55;
+    items.push({ok:ok, label:label, text: ok ? sp.why[key].ok : sp.why[key].bad});
+  }
+  push("tide", "Maré — " + PHASE_LBL[r.phase], r.factors.tide);
+  push("wave", "Mar / ondas (" + (r.ctx.wave!==null?n1(r.ctx.wave)+" m":"--") + ")", r.factors.wave);
+  if(sp.why.wind) push("wind", "Vento (" + (r.ctx.windSpd!==null?n0(r.ctx.windSpd)+" km/h":"--") + ")", r.factors.wind);
+  if(sp.why.dir) push("dir", "Direção do vento — " + WLBL[r.dirLbl], r.factors.dir);
+  push("light", "Luz — " + PERIOD_LBL[r.period], r.factors.light);
+  if(sp.why.clar) push("clar", "Cor da água", r.factors.clar);
+  if(sp.why.sst) push("sst", "Temperatura da água" + (r.ctx.sst!==null?(" ("+n1(r.ctx.sst)+"°C)"):""), r.factors.sst);
+  push("season", "Época do ano (" + MESES_EST[r.ctx.month] + ")", r.factors.season);
+  items.sort(function(a,b){ return (a.ok===b.ok) ? 0 : (a.ok? -1:1); });
+  return items.slice(0,4);
+}
+
+function renderSpeciesDay(){
+  var wrap = document.getElementById("speciesList");
+  if(!wrap) return;
+  if(!state.weather || !state.marine){
+    wrap.innerHTML = "<div class='sp-empty'>Consultando o mar para saber quais peixes estão dando agora...</div>";
+    return;
+  }
+  var hi = currentHourIndexGlobal();
+  if(hi === null){ wrap.innerHTML = "<div class='sp-empty'>Selecione um horário para ver os peixes do dia.</div>"; return; }
+
+  var results = SPECIES.map(function(sp){ return {sp:sp, r:scoreSpecies(sp, hi)}; });
+  results.sort(function(a,b){ return b.r.score - a.r.score; });
+
+  wrap.innerHTML = results.map(function(item, idx){
+    var sp = item.sp, r = item.r, cls = badgeClass(r.score), open = (openSpeciesId === sp.id);
+    var why = buildWhy(sp, r);
+    var whyHtml = why.map(function(w){
+      return "<li class='" + (w.ok?"ok":"no") + "'><div class='mk'>" + (w.ok?"&#10003;":"&#33;") + "</div>" +
+        "<div><b>" + w.label + "</b><span>" + w.text + "</span></div></li>";
+    }).join("");
+    return (
+      "<div class='sp" + (open?" open":"") + "' data-id='" + sp.id + "'>" +
+        "<div class='sp-head'>" +
+          "<div class='sp-badge " + cls + "'>" + r.score + "</div>" +
+          "<div class='sp-main'>" +
+            "<div class='sp-name'>" + sp.nome + " <span class='sp-tag'>" + sp.habTxt + "</span></div>" +
+            "<div class='sp-sub'>" + (cls==="good" ? "Boa chance agora" : cls==="mid" ? "Chance razoável agora" : "Difícil agora") + " · " + PHASE_LBL[r.phase] + "</div>" +
+          "</div>" +
+          "<div class='sp-chev'>&#8250;</div>" +
+        "</div>" +
+        "<div class='sp-bar " + cls + "'><i style='width:" + r.score + "%'></i></div>" +
+        "<div class='sp-body'>" +
+          "<div class='sp-sec'>Por que ela está (ou não) dando agora</div>" +
+          "<ul class='why'>" + whyHtml + "</ul>" +
+          "<div class='sp-sec'>Como pegar</div>" +
+          "<div class='how'>" +
+            "<div class='hk'>Onde</div><div class='hv'>" + sp.how.onde + "</div>" +
+            "<div class='hk'>Isca</div><div class='hv'>" + sp.how.isca + "</div>" +
+            "<div class='hk'>Molinha</div><div class='hv'>" + sp.how.montagem + "</div>" +
+            "<div class='hk'>Técnica</div><div class='hv'>" + sp.how.tecnica + "</div>" +
+          "</div>" +
+          "<div class='duo'><b>Dica do guia:</b> " + sp.how.dica + "</div>" +
+        "</div>" +
+      "</div>"
+    );
+  }).join("");
+
+  var cards = wrap.querySelectorAll(".sp");
+  for(var i=0;i<cards.length;i++){
+    cards[i].querySelector(".sp-head").addEventListener("click", (function(id){
+      return function(){ openSpeciesId = (openSpeciesId === id) ? null : id; renderSpeciesDay(); };
+    })(cards[i].getAttribute("data-id")));
+  }
+}
+
+/* ---- liga o fundo animado às condições reais ---- */
+function updateOceanFromState(){
+  try{
+    if(!window.Ocean || !state.weather) return;
+    var hi = currentHourIndexGlobal();
+    if(hi === null) return;
+    var w = state.weather.hourly, m = state.marine ? state.marine.hourly : null;
+    var d = new Date(w.time[hi]);
+    var daily = state.weather.daily, dayIso = fmtDateISO(d);
+    var dayIdx = daily.time ? daily.time.indexOf(dayIso) : -1;
+    var sr = (dayIdx !== -1 && daily.sunrise[dayIdx]) ? parseInt(daily.sunrise[dayIdx].substr(11,2),10) : 6;
+    var ss = (dayIdx !== -1 && daily.sunset[dayIdx]) ? parseInt(daily.sunset[dayIdx].substr(11,2),10) : 18;
+    var hourFrac = d.getHours() + d.getMinutes()/60;
+    var wave = m ? safeIdx(m.wave_height, hi) : null;
+    var windSpd = safeIdx(w.wind_speed_10m, hi);
+    var windDeg = safeIdx(w.wind_direction_10m, hi);
+    var rainProb = safeIdx(w.precipitation_probability, hi);
+    var cloud = safeIdx(w.cloud_cover, hi);
+    var levels = m ? m.sea_level_height_msl : null;
+    var tideFrac = 0.5;
+    if(levels){
+      var idxs = getHoursForDay(state.selectedDay);
+      var dayLevels = idxs.map(function(i){ return safeIdx(levels, i); }).filter(function(v){ return v!==null; });
+      if(dayLevels.length){
+        var mn = Math.min.apply(null, dayLevels), mx = Math.max.apply(null, dayLevels);
+        var cur = safeIdx(levels, hi);
+        tideFrac = (mx>mn && cur!==null) ? (cur-mn)/(mx-mn) : 0.5;
+      }
+    }
+    var moon = computeMoon(d);
+    Ocean.setEnv({ hour: hourFrac, sr: sr, ss: ss, wave: wave, wind: windSpd, wdir: windDeg,
+      tide: tideFrac, rain: rainProb!==null ? rainProb/100 : 0, cloud: cloud!==null ? cloud : 20, age: moon.age });
+  }catch(e){}
+}
+
+/*CF_EXPOSE*/
+})();
+</script>
+<!--CF_SHEETS-->
+<!--CF_SCRIPT-->
+<script>
+/* ================= FUNDO OCEANO INTERATIVO ================= */
+var Ocean = (function(){
+  var cv=null, cx=null, W=0, H=0, running=false, lastT=0, time=0, raf=0, quality=1, fN=0, fAcc=0;
+  var reduce=false;
+  try{ reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }catch(e){}
+  var tgt={nh:12, wave:0.8, wind:10, wdir:60, tide:0.5, rain:0, cloud:20, age:10, sunUp:true};
+  var cur={nh:12, wave:0.8, wind:10, tide:0.5, rain:0, cloud:20};
+  var bubbles=[], fish=[], ripples=[], stars=[], plank=[], jumpers=[], schools=[], shadows=[], drops=[], clouds=[];
+  var touch={x:-999,y:-999,t:-9,down:false};
+  var evT=4, phaseKick=0, tilt=0, lastScroll=0;
+  var KEYS=[
+   {h:0,   sT:[5,13,24],   sB:[10,29,44],   wT:[10,42,58],  wB:[5,15,24]},
+   {h:5,   sT:[11,26,46],  sB:[29,47,74],   wT:[16,53,74],  wB:[7,19,30]},
+   {h:6.5, sT:[42,58,92],  sB:[201,118,90], wT:[27,74,92],  wB:[8,32,44]},
+   {h:9,   sT:[18,74,99],  sB:[79,163,168], wT:[15,90,107], wB:[7,48,64]},
+   {h:12,  sT:[14,92,122], sB:[87,184,178], wT:[13,106,122],wB:[8,52,74]},
+   {h:16,  sT:[15,84,112], sB:[74,166,166], wT:[13,94,112], wB:[7,47,66]},
+   {h:18,  sT:[43,63,107], sB:[217,133,90], wT:[22,74,94],  wB:[7,28,42]},
+   {h:19.5,sT:[22,34,63],  sB:[90,63,99],   wT:[14,51,70],  wB:[6,21,32]},
+   {h:21,  sT:[5,13,24],   sB:[10,29,44],   wT:[10,42,58],  wB:[5,15,24]},
+   {h:24,  sT:[5,13,24],   sB:[10,29,44],   wT:[10,42,58],  wB:[5,15,24]}
+  ];
+  function lerp(a,b,t){ return a+(b-a)*t; }
+  function mix(a,b,t){ return [lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)]; }
+  function rgb(c,a){ return "rgba("+Math.round(c[0])+","+Math.round(c[1])+","+Math.round(c[2])+","+(a===undefined?1:a)+")"; }
+  function pal(h){
+    h=((h%24)+24)%24;
+    for(var i=0;i<KEYS.length-1;i++){
+      var a=KEYS[i], b=KEYS[i+1];
+      if(h>=a.h && h<=b.h){
+        var t=(h-a.h)/(b.h-a.h); t=t*t*(3-2*t);
+        return {sT:mix(a.sT,b.sT,t), sB:mix(a.sB,b.sB,t), wT:mix(a.wT,b.wT,t), wB:mix(a.wB,b.wB,t)};
+      }
+    }
+    return KEYS[0];
+  }
+  function rnd(a,b){ return a+Math.random()*(b-a); }
+  function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+
+  function resize(){
+    if(!cv) return;
+    var dpr=window.devicePixelRatio||1;
+    var sc=Math.min(dpr,1.5)*0.75;
+    var w=window.innerWidth||360, h=window.innerHeight||640;
+    W=Math.max(200,Math.round(w*sc)); H=Math.max(300,Math.round(h*sc));
+    cv.width=W; cv.height=H;
+    initStuff();
+  }
+  function initStuff(){
+    stars=[]; for(var i=0;i<70;i++) stars.push({x:Math.random()*W,y:Math.random()*H*0.36,r:rnd(.5,1.6)*(W/360),p:rnd(0,6.28),s:rnd(.8,2.4)});
+    plank=[]; for(i=0;i<46;i++) plank.push({x:Math.random()*W,y:H*0.3+Math.random()*H*0.7,r:rnd(.6,1.7)*(W/360),a:rnd(.1,.35),v:rnd(.3,1)});
+    clouds=[]; for(i=0;i<6;i++) clouds.push({x:Math.random()*W,y:rnd(.03,.26)*H,w:rnd(.35,.7)*W,h:rnd(.05,.09)*H,v:rnd(4,12)*(W/360)});
+    fish=[]; for(i=0;i<6;i++) fish.push(newFish(true));
+    bubbles=[]; ripples=[]; jumpers=[]; schools=[]; shadows=[]; drops=[];
+  }
+  function newFish(anywhere){
+    var s=rnd(7,15)*(W/360), dir=Math.random()<.5?-1:1;
+    return {x: anywhere?Math.random()*W:(dir>0?-40:W+40), y:H*rnd(.46,.9), bx:0, s:s, dir:dir, sp:rnd(14,34)*(W/360), ph:rnd(0,6.28), vx:0, vy:0, a:rnd(.16,.36), gold:Math.random()<.2, wob:rnd(.6,1.6)};
+  }
+  function waterY(){ return H*(0.36-0.10*cur.tide); }
+
+  function spawnBubble(x,y,big){
+    if(bubbles.length>34*quality) return;
+    bubbles.push({x:x,y:y,r:rnd(1.6,big?6:4.2)*(W/360),v:rnd(18,44)*(W/360),ph:rnd(0,6.28),w:rnd(6,16)*(W/360),a:rnd(.25,.5)});
+  }
+  function ripple(x,y,strong){
+    ripples.push({x:x*W/(window.innerWidth||360), y:y*H/(window.innerHeight||640), t:0, s:strong?1.5:1});
+    if(ripples.length>14) ripples.shift();
+  }
+  function spawnEvent(){
+    var r=Math.random(), wy=waterY();
+    if(r<.36){
+      var dir=Math.random()<.5?-1:1, x=rnd(.15,.85)*W;
+      jumpers.push({x:x,y:wy+4,vx:dir*rnd(70,130)*(W/360),vy:-rnd(330,470)*(H/640),s:rnd(11,17)*(W/360),t:0,dir:dir,done:false});
+    }else if(r<.62){
+      var d2=Math.random()<.5?-1:1, yy=H*rnd(.5,.85), n=Math.round(rnd(9,14));
+      var sch={x:d2>0?-30:W+30,y:yy,dir:d2,sp:rnd(120,190)*(W/360),fs:[],t:0};
+      for(var i=0;i<n;i++) sch.fs.push({ox:-d2*rnd(0,60)*(W/360),oy:rnd(-22,22)*(W/360),ph:rnd(0,6.28)});
+      schools.push(sch);
+    }else if(r<.82){
+      var d3=Math.random()<.5?-1:1;
+      shadows.push({x:d3>0?-140:W+140,y:H*rnd(.62,.9),dir:d3,sp:rnd(16,28)*(W/360),s:rnd(60,100)*(W/360),ph:rnd(0,6.28)});
+    }else{
+      var bx=rnd(.1,.9)*W;
+      for(var j=0;j<10;j++){ var b={x:bx+rnd(-12,12),y:H*rnd(.88,1),r:rnd(1.6,5)*(W/360),v:rnd(30,60)*(W/360),ph:rnd(0,6.28),w:rnd(6,14),a:rnd(.3,.55)}; bubbles.push(b); }
+    }
+  }
+  function drawFish(x,y,s,dir,tail,alpha,col){
+    cx.save(); cx.translate(x,y); cx.scale(dir,1);
+    cx.fillStyle=col||("rgba(170,240,230,"+alpha+")");
+    cx.beginPath();
+    cx.moveTo(s,0);
+    cx.quadraticCurveTo(s*.3,-s*.58,-s*.55,-s*.14);
+    cx.lineTo(-s*1.0-tail,-s*.46);
+    cx.lineTo(-s*.82,0);
+    cx.lineTo(-s*1.0-tail,s*.46);
+    cx.lineTo(-s*.55,s*.14);
+    cx.quadraticCurveTo(s*.3,s*.58,s,0);
+    cx.closePath(); cx.fill();
+    cx.fillStyle="rgba(4,20,28,"+Math.min(.8,alpha*2)+")";
+    cx.beginPath(); cx.arc(s*.55,-s*.1,Math.max(.8,s*.08),0,6.28); cx.fill();
+    cx.restore();
+  }
+  function drawMoon(x,y,r,age){
+    var f=age/29.53, waxing=f<0.5, ph=f*6.2832, k=(1-Math.cos(ph))/2, rx=r*Math.abs(Math.cos(ph));
+    cx.save(); cx.translate(x,y);
+    var g=cx.createRadialGradient(0,0,r*.6,0,0,r*4.2); g.addColorStop(0,"rgba(190,220,255,.32)"); g.addColorStop(1,"rgba(190,220,255,0)");
+    cx.fillStyle=g; cx.beginPath(); cx.arc(0,0,r*4.2,0,6.28); cx.fill();
+    cx.fillStyle="rgba(200,215,235,.14)"; cx.beginPath(); cx.arc(0,0,r,0,6.28); cx.fill();
+    cx.fillStyle="rgba(244,248,255,.95)";
+    cx.beginPath();
+    cx.arc(0,0,r,-Math.PI/2,Math.PI/2,!waxing);
+    var ccw = waxing ? (k<.5) : !(k<.5);
+    cx.ellipse(0,0,Math.max(.01,rx),r,0,Math.PI/2,-Math.PI/2,ccw);
+    cx.closePath(); cx.fill();
+    cx.restore();
+  }
+  function update(dt){
+    var e=Math.min(1,dt*1.6);
+    var d=((tgt.nh-cur.nh+36)%24)-12; cur.nh=(cur.nh+d*Math.min(1,dt*2.4)+24)%24;
+    cur.wave+=(tgt.wave-cur.wave)*e; cur.wind+=(tgt.wind-cur.wind)*e; cur.tide+=(tgt.tide-cur.tide)*e*.8;
+    cur.rain+=(tgt.rain-cur.rain)*e; cur.cloud+=(tgt.cloud-cur.cloud)*e;
+    time+=dt; phaseKick*=Math.pow(.05,dt);
+    var wy=waterY();
+    // bolhas
+    if(Math.random()<dt*(3.2*quality)) spawnBubble(Math.random()*W,H*rnd(.6,1.02),false);
+    for(var i=bubbles.length-1;i>=0;i--){
+      var b=bubbles[i]; b.y-=b.v*dt; b.ph+=dt*2.2; b.x+=Math.sin(b.ph)*b.w*dt;
+      if(b.y<wy+5){ if(Math.random()<.5) ripples.push({x:b.x,y:wy+3,t:0,s:.35}); bubbles.splice(i,1); }
+    }
+    // peixes
+    var tt=time-touch.t;
+    for(i=0;i<fish.length;i++){
+      var f=fish[i];
+      f.ph+=dt*4*f.wob;
+      var base=f.dir*f.sp*(0.7+cur.wind/60);
+      f.x+=(base+f.vx)*dt; f.y+=f.vy*dt+Math.sin(f.ph*.4)*6*dt;
+      f.vx*=Math.pow(.08,dt); f.vy*=Math.pow(.08,dt);
+      if(tt<1.6){
+        var dx=f.x-touch.x, dy=f.y-touch.y, dd=Math.sqrt(dx*dx+dy*dy)+.01;
+        if(dd<150*(W/360)){ f.vx+=dx/dd*520*dt*(W/360); f.vy+=dy/dd*380*dt*(W/360); if(Math.random()<.3) spawnBubble(f.x,f.y,false); }
+      }
+      f.y=clamp(f.y,wy+H*.06,H*.95);
+      if(f.x<-80||f.x>W+80){ fish[i]=newFish(false); }
+    }
+    // eventos repentinos
+    evT-=dt; if(evT<=0){ spawnEvent(); evT=rnd(5,12); }
+    for(i=jumpers.length-1;i>=0;i--){
+      var j=jumpers[i]; j.t+=dt; j.vy+=900*(H/640)*dt; j.x+=j.vx*dt; j.y+=j.vy*dt;
+      if(j.vy>0 && j.y>=wy+3){ ripples.push({x:j.x,y:wy+3,t:0,s:1.3}); for(var q=0;q<6;q++) spawnBubble(j.x+rnd(-8,8),wy+rnd(6,26),true); jumpers.splice(i,1); }
+    }
+    for(i=schools.length-1;i>=0;i--){ var s=schools[i]; s.x+=s.dir*s.sp*dt; s.t+=dt; if(s.x<-160||s.x>W+160) schools.splice(i,1); }
+    for(i=shadows.length-1;i>=0;i--){ var sh=shadows[i]; sh.x+=sh.dir*sh.sp*dt; sh.ph+=dt*1.4; if(sh.x<-260||sh.x>W+260) shadows.splice(i,1); }
+    for(i=ripples.length-1;i>=0;i--){ ripples[i].t+=dt/(1.5*ripples[i].s); if(ripples[i].t>=1) ripples.splice(i,1); }
+    for(i=0;i<plank.length;i++){ var p=plank[i]; p.x+=(8+cur.wind*.4)*p.v*dt*(tgt.wdir<180?1:-1); p.y+=Math.sin(time*.5+i)*3*dt; if(p.x>W+5)p.x=-5; if(p.x<-5)p.x=W+5; }
+    for(i=0;i<clouds.length;i++){ var c=clouds[i]; c.x+=c.v*(0.6+cur.wind/30)*dt*(tgt.wdir<180?1:-1); if(c.x>W+c.w)c.x=-c.w; if(c.x<-c.w)c.x=W+c.w; }
+    // chuva
+    var want=Math.round(cur.rain*90*quality);
+    while(drops.length<want) drops.push({x:Math.random()*W,y:Math.random()*H*.5,v:rnd(500,800)*(H/640),l:rnd(8,18)*(H/640)});
+    if(drops.length>want) drops.length=want;
+    for(i=0;i<drops.length;i++){ var dr=drops[i]; dr.y+=dr.v*dt; dr.x-=cur.wind*.5*dt; if(dr.y>wy+rnd(0,30)){ if(Math.random()<.12) ripples.push({x:dr.x,y:wy+rnd(4,20),t:0,s:.3}); dr.y=-20; dr.x=Math.random()*W; } }
+  }
+  function waveLine(y0,amp,f,sp,ph,step,dir){
+    var pts=[]; 
+    for(var x=0;x<=W+step;x+=step){
+      pts.push(y0+amp*Math.sin(x*f+time*sp*dir+ph+phaseKick)+amp*.45*Math.sin(x*f*2.3-time*sp*1.35*dir+ph*2+phaseKick*.6));
+    }
+    return pts;
+  }
+  function draw(){
+    var wy=waterY(), P=pal(cur.nh), nh=cur.nh, step=Math.round(8-2*quality);
+    var dir=(tgt.wdir<180)?1:-1;
+    // céu
+    var g=cx.createLinearGradient(0,0,0,wy+30); g.addColorStop(0,rgb(P.sT)); g.addColorStop(1,rgb(P.sB));
+    cx.fillStyle=g; cx.fillRect(0,0,W,wy+40);
+    // estrelas
+    var dark=(nh<=5||nh>=20)?1:(nh>18?(nh-18)/2:(nh<6.5?(6.5-nh)/1.5:0)); dark=clamp(dark,0,1);
+    if(dark>0.02){ for(var i=0;i<stars.length;i++){ var s=stars[i]; var a=dark*(.35+.5*Math.sin(time*s.s+s.p)*.5+.25); if(s.y<wy){ cx.fillStyle="rgba(255,255,255,"+clamp(a,0,1)+")"; cx.fillRect(s.x+tilt*6*(s.r),s.y,s.r,s.r);} } }
+    // sol / lua
+    var isDay=(nh>=6.5&&nh<=18);
+    var arcH=H*0.24;
+    if(isDay){
+      var p=(nh-6.5)/11.5, sx=W*(0.08+0.84*p)+tilt*10, sy=wy-arcH*Math.sin(Math.PI*p)-2;
+      var low=1-Math.sin(Math.PI*p);
+      var col=[255,lerp(232,150,low),lerp(170,80,low)];
+      var rg=cx.createRadialGradient(sx,sy,2,sx,sy,W*.42); rg.addColorStop(0,rgb(col,.55)); rg.addColorStop(.25,rgb(col,.18)); rg.addColorStop(1,rgb(col,0));
+      cx.fillStyle=rg; cx.fillRect(0,0,W,wy+40);
+      cx.fillStyle=rgb([255,244,214],.95); cx.beginPath(); cx.arc(sx,sy,W*.045,0,6.28); cx.fill();
+    }else{
+      var nn=(nh<6.5?nh+24:nh)-18; var pn=nn/12.5, mx=W*(0.08+0.84*pn)+tilt*10, my=wy-arcH*Math.sin(Math.PI*pn)-2;
+      drawMoon(mx,my,W*.04,tgt.age);
+    }
+    // nuvens
+    var ca=.05+.20*(cur.cloud/100);
+    for(i=0;i<clouds.length;i++){ var c=clouds[i]; if(c.y>wy) continue; var cg=cx.createRadialGradient(c.x,c.y,2,c.x,c.y,c.w*.5); var cc=dark>.5?[120,140,170]:[255,255,255]; cg.addColorStop(0,rgb(cc,ca)); cg.addColorStop(1,rgb(cc,0)); cx.fillStyle=cg; cx.save(); cx.translate(c.x,c.y); cx.scale(1,c.h/(c.w*.5)); cx.translate(-c.x,-c.y); cx.beginPath(); cx.arc(c.x,c.y,c.w*.5,0,6.28); cx.fill(); cx.restore(); }
+    // mar
+    var sg=cx.createLinearGradient(0,wy,0,H); sg.addColorStop(0,rgb(P.wT)); sg.addColorStop(1,rgb(P.wB));
+    cx.fillStyle=sg; cx.fillRect(0,wy,W,H-wy);
+    // raios de luz
+    var sunF=isDay?Math.sin(Math.PI*(nh-6.5)/11.5):0; var rayA=(0.03+0.07*sunF)*(1-cur.cloud/160)+(dark>.5?0.012:0);
+    cx.save(); cx.globalCompositeOperation="lighter";
+    for(i=0;i<5;i++){
+      var bx=W*(.1+i*.2)+Math.sin(time*.25+i*1.7)*W*.05+tilt*14, wd=W*(.05+.02*Math.sin(time*.4+i));
+      var rg2=cx.createLinearGradient(0,wy,0,wy+H*.6); rg2.addColorStop(0,"rgba(200,255,245,"+rayA+")"); rg2.addColorStop(1,"rgba(200,255,245,0)");
+      cx.fillStyle=rg2; cx.beginPath(); cx.moveTo(bx-wd*.4,wy); cx.lineTo(bx+wd*.4,wy); cx.lineTo(bx+wd*1.8+W*.06,wy+H*.6); cx.lineTo(bx-wd*1.2+W*.06,wy+H*.6); cx.closePath(); cx.fill();
+    }
+    cx.restore();
+    // plâncton
+    for(i=0;i<plank.length;i++){ var pk=plank[i]; if(pk.y<wy+6) continue; cx.fillStyle="rgba(200,255,245,"+(pk.a*(.6+.4*Math.sin(time+i)))+")"; cx.fillRect(pk.x,pk.y,pk.r,pk.r); }
+    // sombras grandes
+    for(i=0;i<shadows.length;i++){ var sd=shadows[i]; drawFish(sd.x,sd.y,sd.s,sd.dir,Math.sin(sd.ph)*sd.s*.14,.075); }
+    // peixes
+    for(i=0;i<fish.length;i++){ var f=fish[i]; var fd=(f.vx+f.dir*f.sp)>=0?1:-1; drawFish(f.x,f.y,f.s,fd,Math.sin(f.ph)*f.s*.28,f.a,f.gold?"rgba(255,214,120,"+(f.a+.08)+")":null); }
+    for(i=0;i<schools.length;i++){ var sc=schools[i]; for(var k=0;k<sc.fs.length;k++){ var q=sc.fs[k]; drawFish(sc.x+q.ox+Math.sin(sc.t*3+q.ph)*4,sc.y+q.oy+Math.sin(sc.t*5+q.ph)*5,4.4*(W/360),sc.dir,Math.sin(sc.t*14+q.ph)*1.6,.5,"rgba(210,255,248,.5)"); } }
+    // bolhas
+    for(i=0;i<bubbles.length;i++){ var b=bubbles[i]; cx.strokeStyle="rgba(200,250,244,"+b.a+")"; cx.lineWidth=Math.max(.8,W/360); cx.beginPath(); cx.arc(b.x,b.y,b.r,0,6.28); cx.stroke(); cx.fillStyle="rgba(255,255,255,"+(b.a*.6)+")"; cx.fillRect(b.x-b.r*.4,b.y-b.r*.5,Math.max(1,b.r*.3),Math.max(1,b.r*.3)); }
+    // ondas (3 camadas)
+    var amp=(2.5+cur.wave*7)*(W/360), sp0=0.7+cur.wind*0.05;
+    var L=[{off:-6,k:.55,f:.014,sp:sp0*.7,ph:0,al:.30},{off:2,k:.8,f:.019,sp:sp0,ph:2.1,al:.36},{off:10,k:1,f:.026,sp:sp0*1.25,ph:4.2,al:.44}];
+    for(i=0;i<L.length;i++){
+      var Ly=L[i], pts=waveLine(wy+Ly.off*(W/360),amp*Ly.k,Ly.f/(W/360),Ly.sp,Ly.ph,step,dir);
+      var wg=cx.createLinearGradient(0,wy-amp,0,wy+70*(W/360)); wg.addColorStop(0,rgb(mix(P.wT,[190,255,245],.35),Ly.al)); wg.addColorStop(1,rgb(P.wT,0));
+      cx.fillStyle=wg; cx.beginPath(); cx.moveTo(0,H);
+      cx.lineTo(0,pts[0]); for(var x=1;x<pts.length;x++) cx.lineTo(x*step,pts[x]);
+      cx.lineTo(W,H); cx.closePath(); cx.fill();
+      if(i===2||i===0){ cx.strokeStyle="rgba(230,255,250,"+(i===2?.28:.14)+")"; cx.lineWidth=Math.max(1,1.4*(W/360)); cx.beginPath(); cx.moveTo(0,pts[0]); for(x=1;x<pts.length;x++) cx.lineTo(x*step,pts[x]); cx.stroke(); }
+    }
+    // peixes saltando
+    for(i=0;i<jumpers.length;i++){ var j=jumpers[i]; var ang=Math.atan2(j.vy,j.vx*j.dir); cx.save(); cx.translate(j.x,j.y); cx.rotate(ang*.8*j.dir*(j.dir)); cx.restore(); drawFish(j.x,j.y,j.s,j.vx>=0?1:-1,Math.sin(j.t*30)*j.s*.3,.9,"rgba(235,255,250,.92)"); }
+    // ondulações
+    for(i=0;i<ripples.length;i++){ var r=ripples[i], tt=r.t, rr=(6+tt*70*(r.s>1?1.3:1))*(W/360)*(r.s<.5?.6:1), al=(1-tt)*(r.s<.5?.3:.55); cx.strokeStyle="rgba(120,245,225,"+al+")"; cx.lineWidth=Math.max(1,2*(W/360)*(1-tt)); cx.beginPath(); cx.ellipse(r.x,r.y,rr,rr*(r.y<wy+40?.32:1),0,0,6.28); cx.stroke(); if(tt>.15){ cx.strokeStyle="rgba(200,255,248,"+(al*.5)+")"; cx.beginPath(); cx.ellipse(r.x,r.y,rr*.6,rr*.6*(r.y<wy+40?.32:1),0,0,6.28); cx.stroke(); } }
+    // chuva
+    if(drops.length){ cx.strokeStyle="rgba(190,225,240,.30)"; cx.lineWidth=Math.max(1,W/360); cx.beginPath(); for(i=0;i<drops.length;i++){ var d=drops[i]; cx.moveTo(d.x,d.y); cx.lineTo(d.x-cur.wind*.04*d.l,d.y+d.l); } cx.stroke(); }
+    // vinheta
+    var vg=cx.createLinearGradient(0,0,0,H); vg.addColorStop(0,"rgba(2,8,12,.34)"); vg.addColorStop(.28,"rgba(2,8,12,0)"); vg.addColorStop(.7,"rgba(2,8,12,.0)"); vg.addColorStop(1,"rgba(2,8,12,.45)");
+    cx.fillStyle=vg; cx.fillRect(0,0,W,H);
+  }
+  function loop(ts){
+    if(!running) return;
+    raf=requestAnimationFrame(loop);
+    var dt=(ts-lastT)/1000; lastT=ts; if(!(dt>0)) return; if(dt>.08) dt=.08;
+    if(reduce) dt*=.4;
+    fN++; fAcc+=dt; if(fN>=70){ var avg=fAcc/fN; if(avg>.036&&quality>.55) quality-=.2; else if(avg<.02&&quality<1) quality+=.1; fN=0; fAcc=0; }
+    try{ update(dt); draw(); }catch(e){}
+  }
+  function start(){
+    cv=document.getElementById("oceanBg"); if(!cv) return;
+    cx=cv.getContext("2d"); if(!cx) return;
+    resize();
+    window.addEventListener("resize",function(){ setTimeout(resize,60); });
+    document.addEventListener("visibilitychange",function(){ if(document.hidden){ running=false; if(raf) cancelAnimationFrame(raf); } else if(!running){ running=true; lastT=performance.now(); raf=requestAnimationFrame(loop); } });
+    document.addEventListener("pointerdown",function(e){ touch.down=true; touch.x=e.clientX*W/(window.innerWidth||360); touch.y=e.clientY*H/(window.innerHeight||640); touch.t=time; ripple(e.clientX,e.clientY,true); for(var i=0;i<4;i++) spawnBubble(touch.x+rnd(-14,14),touch.y+rnd(-6,14),true); },{capture:true,passive:true});
+    document.addEventListener("pointermove",function(e){ if(!touch.down) return; touch.x=e.clientX*W/(window.innerWidth||360); touch.y=e.clientY*H/(window.innerHeight||640); touch.t=time; if(Math.random()<.22) ripple(e.clientX,e.clientY,false); },{capture:true,passive:true});
+    var up=function(){ touch.down=false; };
+    document.addEventListener("pointerup",up,{capture:true,passive:true}); document.addEventListener("pointercancel",up,{capture:true,passive:true});
+    document.addEventListener("scroll",function(e){ var t=e.target; if(!t||t.scrollTop===undefined) return; var d=t.scrollTop-lastScroll; lastScroll=t.scrollTop; phaseKick+=clamp(d*.03,-1.4,1.4); if(Math.abs(d)>26&&Math.random()<.5) spawnBubble(Math.random()*W,H*1.01,true); },{capture:true,passive:true});
+    try{ window.addEventListener("deviceorientation",function(e){ if(e.gamma!==null&&e.gamma!==undefined) tilt=clamp(e.gamma/35,-1,1); }); }catch(e2){}
+    running=true; lastT=performance.now(); raf=requestAnimationFrame(loop);
+  }
+  function normHour(h,sr,ss){
+    if(h>=sr&&h<=ss) return 6.5+(h-sr)/(ss-sr)*11.5;
+    var nl=24-(ss-sr); var hh=(h>ss)?(h-ss):(h+24-ss);
+    return (18+hh/nl*12.5)%24;
+  }
+  function setEnv(o){
+    if(o.hour!==undefined) tgt.nh=normHour(o.hour,o.sr||6,o.ss||18);
+    if(o.wave!==undefined&&o.wave!==null) tgt.wave=clamp(o.wave,0,3);
+    if(o.wind!==undefined&&o.wind!==null) tgt.wind=clamp(o.wind,0,60);
+    if(o.wdir!==undefined&&o.wdir!==null) tgt.wdir=o.wdir;
+    if(o.tide!==undefined&&o.tide!==null) tgt.tide=clamp(o.tide,0,1);
+    if(o.rain!==undefined&&o.rain!==null) tgt.rain=clamp(o.rain,0,1);
+    if(o.cloud!==undefined&&o.cloud!==null) tgt.cloud=clamp(o.cloud,0,100);
+    if(o.age!==undefined&&o.age!==null) tgt.age=o.age;
+  }
+  return {start:start,setEnv:setEnv,ripple:ripple,burst:function(){ evT=0; }};
+})();
+
+</script>
+<script>
+try{ Ocean.start(); }catch(e){}
+</script>
+</body>
+</html>
+

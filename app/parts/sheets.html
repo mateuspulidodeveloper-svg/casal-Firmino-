@@ -1,0 +1,90 @@
+
+<!-- ================= CASAL FIRMINO: navegação, janelas e avisos ================= -->
+<nav id="cfNav">
+  <button data-go="home" class="on"><svg viewBox="0 0 24 24"><path d="M2 12c3-4 7-6 11-6 3 0 6 2 9 6-3 4-6 6-9 6-4 0-8-2-11-6z"/><path d="M2 12l-1-3M2 12l-1 3"/><circle cx="16.5" cy="11" r="1"/></svg>Pesca</button>
+  <button data-go="mapa"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Mapa</button>
+  <button class="nav-add" id="navAdd" aria-label="Novo registro"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-go="diario"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4z"/><path d="M5 17a3 3 0 013-3h11"/></svg>Diário<i class="nav-badge" id="navBadge"></i></button>
+  <button data-go="nos"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.3-9A5 5 0 0112 6a5 5 0 019.3 6C19 16.6 12 21 12 21z"/></svg>Nós</button>
+</nav>
+
+<!-- novo / editar registro -->
+<div class="cfo" id="foForm"></div>
+<div class="cfs tall" id="sheetForm">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><div class="title" id="formTitle">Novo registro</div><button class="close" data-close>&times;</button></div>
+  <div class="sheet-body">
+    <div class="seg" id="fTipo"></div>
+    <div class="field"><label>Título</label><input type="text" id="fTitulo" maxlength="80" placeholder="Ex: Pescaria no costão da Vermelha"></div>
+    <div class="row2">
+      <div class="field"><label>Data</label><input type="date" id="fData"></div>
+      <div class="field"><label>Hora</label><input type="time" id="fHora"></div>
+    </div>
+    <div class="field"><label>Onde</label>
+      <div class="locbox"><div style="font-size:22px;">&#128205;</div><div class="lt"><input type="text" id="fLocal" placeholder="Nome do lugar" style="background:none;border:none;padding:0;color:var(--text);font-size:14px;width:100%;"><small id="fCoords">Sem ponto no mapa</small></div></div>
+      <div class="locbtns"><button id="fLocGps">&#128225; ONDE ESTOU</button><button id="fLocMap">&#128506; NO MAPA</button><button id="fLocNone">SEM PONTO</button></div>
+    </div>
+    <div class="field"><label>Quem estava</label><div class="pchips" id="fPessoas"></div></div>
+
+    <div id="fPescaBox">
+      <div class="sec-t">Pescaria</div>
+      <div class="field"><label>Modalidade</label><div class="pchips" id="fModo"></div></div>
+      <div class="field"><label>Peixes</label><div id="fCapturas"></div><button class="btn-sm" id="fAddCatch">+ ADICIONAR PEIXE</button></div>
+      <div class="field"><label>Iscas usadas</label><input type="text" id="fIscas" placeholder="Ex: camarão, tatuí, sardinha"></div>
+      <div class="field"><label>Condições do mar</label><div id="fCond" class="cond"></div><div class="note" id="fCondNote" style="margin-top:6px;"></div></div>
+    </div>
+
+    <div class="field"><label>Como foi</label><div class="stars" id="fNota"></div></div>
+    <div class="field"><label>Fotos</label><div class="photos" id="fFotos"></div><input type="file" id="fFotoInput" accept="image/*" multiple style="display:none;"></div>
+    <div class="field"><label>Anotações</label><textarea id="fObs" rows="4" placeholder="Como foi o dia, o que aprenderam, quem riu de quem..."></textarea></div>
+  </div>
+  <div class="sheet-foot"><button class="btn" id="fSave">SALVAR</button></div>
+</div>
+
+<!-- adicionar peixe -->
+<div class="cfo z2" id="foCatch"></div>
+<div class="cfs z2" id="sheetCatch">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><div class="title">Peixe pescado</div><button class="close" data-close>&times;</button></div>
+  <div class="sheet-body">
+    <div class="field"><label>Espécie</label><select id="cEsp"></select></div>
+    <div class="field" id="cOutraBox" style="display:none;"><label>Qual?</label><input type="text" id="cOutra" placeholder="Nome do peixe"></div>
+    <div class="row2">
+      <div class="field"><label>Quantidade</label><input type="number" id="cQtd" min="1" value="1" inputmode="numeric"></div>
+      <div class="field"><label>Quem pegou</label><select id="cQuem"></select></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Maior peso (kg)</label><input type="number" id="cPeso" step="0.01" min="0" inputmode="decimal" placeholder="0,00"></div>
+      <div class="field"><label>Maior tamanho (cm)</label><input type="number" id="cTam" step="1" min="0" inputmode="decimal" placeholder="0"></div>
+    </div>
+    <div class="set-row"><div>Devolvido ao mar<small>Pesque e solte</small></div><label class="switch"><input type="checkbox" id="cSolto"><i></i></label></div>
+  </div>
+  <div class="sheet-foot"><button class="btn" id="cSave">ADICIONAR</button></div>
+</div>
+
+<!-- ver registro -->
+<div class="cfo" id="foView"></div>
+<div class="cfs tall" id="sheetView">
+  <button class="v-close" data-close>&times;</button>
+  <div class="v-hero" id="vHero"><div class="vh-in"><div class="vt" id="vTitle"></div><div class="vm" id="vMeta"></div></div></div>
+  <div class="sheet-body" id="vBody"></div>
+</div>
+
+<!-- local da previsão -->
+<div class="cfo" id="foPlace"></div>
+<div class="cfs" id="sheetPlace">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><div class="title">Previsão para onde?</div><button class="close" data-close>&times;</button></div>
+  <div class="sheet-body" id="placeBody"></div>
+</div>
+
+<div id="cfPhotoView"><img id="cfPhotoImg" alt=""><button>&times;</button></div>
+<div id="cfToast"></div>
+<div id="cfConfirm"><div class="box"><p id="cfConfirmText"></p><input type="text" id="cfConfirmInput" style="display:none;"><div class="btn-row"><button class="btn btn-outline sm" id="cfConfirmNo">CANCELAR</button><button class="btn sm" id="cfConfirmYes">OK</button></div></div></div>
+
+<div class="welcome" id="cfWelcome">
+  <div style="font-size:46px;">&#127907;&#10084;&#65039;</div>
+  <h2>Bem-vindos ao Casal Firmino</h2>
+  <p>O diário de pescarias e momentos de vocês dois.<br>De quem é este celular?</p>
+  <div class="owner" id="welcomeOwner"></div>
+</div>

@@ -1,0 +1,188 @@
+/* Teste de ponta a ponta: dois "celulares" (duas páginas) com uma ponte CFApp falsa que liga os dois
+   como se fosse o Bluetooth/Wi-Fi. Cada um registra coisas; quando ficam "perto", os dados se igualam.
+   Uso: node tests/sync_test.js   (precisa de dist/casal-firmino.html gerado por tools/build.py) */
+const { chromium } = require("playwright");
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+
+const HTML = fs.readFileSync(path.join(__dirname, "..", "dist", "casal-firmino.html"));
+const SHOTS = process.env.SHOTS || "";
+
+function fakeBridge(meu) {
+  /* roda dentro da página: imita a ponte Android e manda tudo para o "rádio" do teste */
+  window.__radio = [];
+  window.CFApp = {
+    versao: () => "1",
+    syncLigar: (g, id, nome) => { window.__me = { g, id, nome }; window.__radio.push(["ligar", id]); return JSON.stringify({ bt: "ok", wifi: "ok" }); },
+    syncBt: () => "ok",
+    syncDesligar: () => {},
+    syncFundo: () => "ok",
+    syncConectar: (outro, via) => window.__radio.push(["conectar", outro, via]),
+    syncConectarIp: () => {},
+    syncEnviar: (con, txt) => window.__radio.push(["enviar", con, txt]),
+    syncFechar: (con) => window.__radio.push(["fechar", con]),
+    syncDiag: () => JSON.stringify({ bt: true, perm: true, local: true, ips: "192.168.0.9" }),
+    servicoFundo: () => "ok", bateriaLivre: () => true, notificar: () => "ok", vibrar: () => {},
+    saveFile: (n, m, b) => { window.__saved = { n, b }; return "ok:Downloads/" + n + "|content://x"; },
+    share: () => "ok", shareText: (t) => { window.__shared = t; }, abrirMapa: () => {}, ajuste: () => {},
+  };
+}
+
+(async () => {
+  const srv = http.createServer((q, r) => { r.writeHead(200, { "content-type": "text/html; charset=utf-8" }); r.end(HTML); }).listen(0);
+  const url = "http://127.0.0.1:" + srv.address().port + "/";
+  const browser = await chromium.launch();
+  const errs = [];
+  async function phone(nome) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: SHOTS ? 2 : 1, geolocation: { latitude: -23.45, longitude: -45.06 }, permissions: ["geolocation"] });
+    await ctx.addInitScript(fakeBridge);
+    const p = await ctx.newPage();
+    p.on("pageerror", (e) => errs.push(nome + ": " + e.message));
+    p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|net::/.test(m.text())) errs.push(nome + " console: " + m.text()); });
+    await p.goto(url);
+    await p.waitForTimeout(800);
+    return p;
+  }
+  const A = await phone("Stefani"), B = await phone("Fernando");
+  let ok = true;
+  const check = (c, msg) => { console.log((c ? "OK   " : "FALHA") + " " + msg); if (!c) ok = false; };
+
+  // boas-vindas: escolher o dono do celular
+  check(await A.isVisible("#cfWelcome"), "tela de boas-vindas aparece");
+  await A.click("#welcomeOwner [data-own='Stefani']");
+  await B.click("#welcomeOwner [data-own='Fernando']");
+  check(!(await A.isVisible("#cfWelcome")), "boas-vindas some depois de escolher");
+
+  // Stefani registra uma pescaria pelo formulário
+  await A.click("#navAdd");
+  await A.waitForTimeout(400);
+  await A.fill("#fTitulo", "Pescaria na Praia Vermelha");
+  await A.fill("#fLocal", "Praia Vermelha");
+  await A.click("#fLocGps");
+  await A.waitForTimeout(500);
+  await A.click("#fAddCatch");
+  await A.waitForTimeout(300);
+  await A.selectOption("#cEsp", "Corvina");
+  await A.fill("#cQtd", "3");
+  await A.fill("#cPeso", "2,4".replace(",", "."));
+  await A.selectOption("#cQuem", "Stefani");
+  await A.click("#cSave");
+  await A.click("#fNota [data-nota='4']");
+  // foto
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR42mP8z8DwnwEJMDIwMDAwAAAeAgP/0Q3qkAAAAABJRU5ErkJggg==", "base64");
+  await A.setInputFiles("#fFotoInput", { name: "f.png", mimeType: "image/png", buffer: png });
+  await A.waitForTimeout(800);
+  check((await A.$$("#fFotos [data-fid]")).length === 1, "foto adicionada ao registro");
+  if (SHOTS) await A.screenshot({ path: SHOTS + "/form.png" });
+  await A.click("#fSave");
+  await A.waitForTimeout(500);
+
+  // Fernando registra um momento em família, com pessoa nova
+  await B.click("#navAdd");
+  await B.waitForTimeout(400);
+  await B.click("#fTipo [data-tipo='familia']");
+  await B.fill("#fTitulo", "Almoço na casa da vó");
+  await B.click("#fAddPes");
+  await B.fill("#cfConfirmInput", "Vó Maria");
+  await B.click("#cfConfirmYes");
+  await B.click("#fSave");
+  await B.waitForTimeout(500);
+
+  const count = (p) => p.evaluate(() => Object.values(CF._debug.regs()).filter((r) => !r.apagado).length);
+  check((await count(A)) === 1 && (await count(B)) === 1, "cada celular tem só o seu registro antes de se encontrarem");
+
+  // ---- "rádio": liga os dois celulares ----
+  const pages = { A, B };
+  const ids = { A: await A.evaluate(() => window.__me.id), B: await B.evaluate(() => window.__me.id) };
+  const links = {}; // con -> {p: outra página, con: id lá}
+  let seq = 0, trafego = 0;
+  async function pump() {
+    for (const k of ["A", "B"]) {
+      const p = pages[k], o = k === "A" ? "B" : "A";
+      const msgs = await p.evaluate(() => window.__radio.splice(0));
+      for (const m of msgs) {
+        if (m[0] === "conectar") {
+          const c1 = "w" + ++seq, c2 = "w" + ++seq;
+          links[k + c1] = { k: o, con: c2 }; links[o + c2] = { k, con: c1 };
+          await pages[o].evaluate(([c]) => CF.Sync._conectou(c, "servidor", "", "wifi"), [c2]);
+          await p.evaluate(([c, outro]) => CF.Sync._conectou(c, "cliente", outro, "wifi"), [c1, m[1]]);
+        } else if (m[0] === "enviar") {
+          const l = links[k + m[1]]; if (!l) continue;
+          trafego += m[2].length;
+          await pages[l.k].evaluate(([c, t]) => CF.Sync._quadro(c, t), [l.con, m[2]]);
+        } else if (m[0] === "fechar") {
+          const l = links[k + m[1]]; if (!l) continue;
+          delete links[k + m[1]]; delete links[l.k + l.con];
+          await p.evaluate(([c]) => CF.Sync._fechou(c, ""), [m[1]]);
+          await pages[l.k].evaluate(([c]) => CF.Sync._fechou(c, ""), [l.con]);
+        }
+      }
+    }
+  }
+  // os dois se "veem"
+  await A.evaluate(([id]) => CF.Sync._visto(id, "wifi", "192.168.0.20"), [ids.B]);
+  await B.evaluate(([id]) => CF.Sync._visto(id, "wifi", "192.168.0.10"), [ids.A]);
+  for (let i = 0; i < 40; i++) {
+    await A.evaluate(() => CF.Sync.tick()); await B.evaluate(() => CF.Sync.tick());
+    await pump(); await A.waitForTimeout(100);
+    if ((await count(A)) === 2 && (await count(B)) === 2 && Object.keys(links).length === 0) break;
+  }
+  check((await count(A)) === 2 && (await count(B)) === 2, "depois do encontro os dois têm os 2 registros");
+  const fotoB = await B.evaluate(async () => { const r = Object.values(CF._debug.regs()).find((x) => x.tipo === "pesca"); return r && r.fotos.length; });
+  check(fotoB === 1, "a foto da pescaria chegou no celular do Fernando");
+  check(trafego > 0, "dados trafegaram pelo rádio (" + trafego + " caracteres)");
+  check(Object.keys(links).length === 0, "conexão fechada ao terminar");
+
+  // edição + exclusão viajam também
+  await B.evaluate(async () => { const r = Object.values(CF._debug.regs()).find((x) => x.tipo === "pesca"); r.obs = "Fernando comentou: que dia!"; await CF._debug.save(r); });
+  await A.evaluate(async () => { const r = Object.values(CF._debug.regs()).find((x) => x.tipo === "familia"); await CF._debug.save({ id: r.id, apagado: true, tipo: r.tipo, ts: r.ts, data: r.data }); });
+  await A.evaluate(([id]) => CF.Sync._visto(id, "wifi", "x"), [ids.B]);
+  await B.evaluate(([id]) => CF.Sync._visto(id, "wifi", "x"), [ids.A]);
+  for (let i = 0; i < 40; i++) {
+    await A.evaluate(() => CF.Sync.tick()); await B.evaluate(() => CF.Sync.tick());
+    await pump(); await A.waitForTimeout(100);
+    const obsA = await A.evaluate(() => (Object.values(CF._debug.regs()).find((x) => x.tipo === "pesca") || {}).obs);
+    if (obsA && (await count(B)) === 1) break;
+  }
+  const obsA = await A.evaluate(() => (Object.values(CF._debug.regs()).find((x) => x.tipo === "pesca") || {}).obs);
+  check(obsA === "Fernando comentou: que dia!", "edição feita no Fernando chegou na Stefani");
+  check((await count(B)) === 1, "registro apagado na Stefani sumiu do Fernando");
+
+  // telas
+  await A.click("#cfNav [data-go='diario']");
+  await A.waitForTimeout(400);
+  check((await A.$$("#diaryList .rec")).length === 1, "diário lista o registro");
+  if (SHOTS) await A.screenshot({ path: SHOTS + "/diario.png" });
+  await A.click("#diaryList .rec");
+  await A.waitForTimeout(700);
+  check(await A.isVisible("#sheetView.show"), "detalhe do registro abre");
+  if (SHOTS) await A.screenshot({ path: SHOTS + "/detalhe.png" });
+  await A.click("#vBody [data-va='share']");
+  check(((await A.evaluate(() => window.__shared)) || "").includes("Corvina"), "compartilhar gera o texto com os peixes");
+  await A.evaluate(() => window.__cfBack());
+  await A.click("#cfNav [data-go='nos']");
+  await A.waitForTimeout(400);
+  const nos = await A.textContent("#nosBody");
+  check(nos.includes("Placar") && nos.includes("2,4 kg"), "estatísticas mostram placar e recorde");
+  if (SHOTS) await A.screenshot({ path: SHOTS + "/nos.png" });
+  await A.click("#cfNav [data-go='mapa']");
+  await A.waitForTimeout(1500);
+  check((await A.$$("#cfMap .mk")).length === 1, "mapa mostra o marcador da pescaria");
+  if (SHOTS) await A.screenshot({ path: SHOTS + "/mapa.png" });
+  await A.click("#btnAjustes");
+  await A.waitForTimeout(300);
+  await A.click("#btnBackup");
+  await A.waitForTimeout(800);
+  const saved = await A.evaluate(() => window.__saved);
+  check(saved && saved.n.endsWith(".json"), "cópia de segurança salva");
+  if (SHOTS) await A.screenshot({ path: SHOTS + "/ajustes.png", fullPage: false });
+  await A.evaluate(() => window.__cfBack());
+  await A.evaluate(() => CF.go("home"));
+  await A.waitForTimeout(300);
+  if (SHOTS) await A.screenshot({ path: SHOTS + "/home.png" });
+
+  check(errs.length === 0, "sem erros de JavaScript" + (errs.length ? ":\n  " + errs.join("\n  ") : ""));
+  await browser.close(); srv.close();
+  process.exit(ok ? 0 : 1);
+})();

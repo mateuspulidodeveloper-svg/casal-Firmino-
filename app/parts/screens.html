@@ -1,0 +1,80 @@
+
+  <!-- MAPA DO CASAL -->
+  <div class="screen" id="screen-mapa">
+    <div class="chips" id="mapChips"></div>
+    <div class="cfmap-wrap">
+      <div id="cfMap"></div>
+      <div class="cfmap-hint" id="mapPickBar"><span>Arraste o mapa ou toque no local</span><button id="mapPickCancel">CANCELAR</button><button class="ok" id="mapPickOk">USAR ESTE</button></div>
+      <div class="map-fabs">
+        <button class="map-fab" id="mapFit" title="Ver todos"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <button class="map-fab" id="mapMe" title="Minha localização"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg></button>
+        <button class="map-fab pri" id="mapAddHere" title="Registrar aqui"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+      <div class="map-count" id="mapCount"></div>
+    </div>
+  </div>
+
+  <!-- DIÁRIO -->
+  <div class="screen" id="screen-diario">
+    <div class="cf-head"><div class="cf-h1">Nosso diário</div><div class="cf-sub">Pescarias, passeios e momentos em família — tudo num lugar só.</div></div>
+    <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg><input type="search" id="diarySearch" placeholder="Buscar por local, peixe, pessoa..."></div>
+    <div class="chips" id="diaryChips"></div>
+    <div id="diaryMemory"></div>
+    <div id="diaryList"></div>
+  </div>
+
+  <!-- NÓS (estatísticas) -->
+  <div class="screen" id="screen-nos">
+    <div class="cf-head"><div class="cf-h1">Nós dois</div><div class="cf-sub">Os números da nossa história no mar e fora dele.</div></div>
+    <div id="nosBody"></div>
+  </div>
+
+  <!-- AJUSTES -->
+  <div class="screen" id="screen-ajustes">
+    <div class="cf-head"><div class="cf-h1">Ajustes</div><div class="cf-sub">Celulares do casal, sincronização e cópia de segurança.</div></div>
+
+    <div class="cf-card">
+      <h3>Este celular é de</h3>
+      <div class="owner" id="ownerPick"></div>
+    </div>
+
+    <div class="cf-card">
+      <h3>Sincronizar os dois celulares</h3>
+      <div class="sync-big" id="syncBig"><div class="sb-ic">&#128145;</div><div><div class="sb-t" id="syncTitle">--</div><div class="sb-s" id="syncSub">--</div></div></div>
+      <div class="note" style="font-style:normal;font-size:11px;">Quando os dois celulares estiverem perto (Bluetooth) ou na mesma rede Wi-Fi, os registros feitos em um aparecem no outro sozinhos — não precisa de internet. Basta um de vocês registrar.</div>
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="btn sm" id="btnSyncNow">SINCRONIZAR AGORA</button>
+        <button class="btn sm btn-outline" id="btnSyncIp">PELO IP</button>
+      </div>
+      <div class="set-row" style="margin-top:6px;"><div>Continuar com o app fechado<small>Mantém a troca funcionando em segundo plano (mostra um aviso fixo discreto).</small></div><label class="switch"><input type="checkbox" id="swFundo"><i></i></label></div>
+      <div class="set-row"><div>Código do casal<small>Tem que ser igual nos dois celulares.</small></div><div class="sv" id="coupleCode">--</div></div>
+      <div class="set-row"><div>Última troca<small id="lastSyncSub">--</small></div><div class="sv" id="lastSync">nunca</div></div>
+      <div class="set-row"><div>Diagnóstico<small>Bluetooth, Wi-Fi, permissões.</small></div><button class="btn btn-ghost sm" id="btnDiag" style="width:auto;padding:8px 12px;">VER</button></div>
+      <div class="diag" id="diagBox"></div>
+      <div class="sync-log" id="syncLog"></div>
+    </div>
+
+    <div class="cf-card">
+      <h3>Família</h3>
+      <div class="note" style="font-style:normal;margin:0 0 8px 0;font-size:11px;">Pessoas que aparecem nos registros (filhos, pais, sobrinhos, amigos...).</div>
+      <div class="pchips" id="famList"></div>
+    </div>
+
+    <div class="cf-card">
+      <h3>Nossa história</h3>
+      <div class="set-row"><div>Juntos desde<small>Para o contador de dias juntos.</small></div><input type="date" id="juntosDesde" style="background:var(--bg2);border:1px solid var(--bg4);border-radius:10px;color:var(--text);padding:8px;"></div>
+      <div class="set-row"><div>Local da previsão<small id="placeSub">Maré, vento e peixes calculados para este ponto.</small></div><button class="btn btn-ghost sm" id="btnPlace" style="width:auto;padding:8px 12px;">TROCAR</button></div>
+    </div>
+
+    <div class="cf-card">
+      <h3>Cópia de segurança</h3>
+      <div class="note" style="font-style:normal;margin:0 0 10px 0;font-size:11px;">Salva todos os registros e fotos num arquivo (pasta Downloads). Serve para trocar de celular ou guardar no Drive / WhatsApp.</div>
+      <div class="btn-row">
+        <button class="btn sm" id="btnBackup">SALVAR CÓPIA</button>
+        <button class="btn sm btn-outline" id="btnRestore">RESTAURAR</button>
+      </div>
+      <input type="file" id="restoreInput" accept=".json,application/json,text/plain,*/*" style="display:none;">
+      <div class="note" id="storageInfo" style="font-style:normal;"></div>
+    </div>
+    <div class="note" style="text-align:center;margin:6px 0 20px 0;">Casal Firmino · Stefani &amp; Fernando · feito com carinho</div>
+  </div>
