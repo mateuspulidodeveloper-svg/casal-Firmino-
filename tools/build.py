@@ -1,0 +1,135 @@
+"""Monta o Casal Firmino.
+
+Gera em dist/:
+  casal-firmino.html          app completo (abre no navegador para testar)
+  CasalFirmino_onCreate.java  código para colar no bloco "add source directly" (onCreate) do Sketchware
+  CasalFirmino.swb            backup do projeto para restaurar no Sketchware Pro
+
+O .swb é um zip; os arquivos project, data/file, data/view, data/resource, data/library e data/logic
+vão criptografados (AES-128-CBC, chave e IV "sketchwaresecure"), como o Sketchware grava.
+Uso: python3 tools/build.py
+"""
+import io, json, os, subprocess, sys, zipfile
+
+RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+APP = os.path.join(RAIZ, "app")
+SW = os.path.join(RAIZ, "sketchware")
+DIST = os.path.join(RAIZ, "dist")
+CHAVE = b"sketchwaresecure"
+
+
+def ler(*p):
+    with open(os.path.join(*p), encoding="utf-8") as f:
+        return f.read()
+
+
+def montar_html():
+    html = ler(APP, "casal.html")
+    trocas = {
+        "/*LEAFLET_CSS*/": ler(APP, "vendor", "leaflet.css"),
+        "/*LEAFLET_JS*/": ler(APP, "vendor", "leaflet.js"),
+        "/*CF_CSS*/": ler(APP, "parts", "cf.css"),
+        "<!--CF_SCREENS-->": ler(APP, "parts", "screens.html"),
+        "<!--CF_SHEETS-->": ler(APP, "parts", "sheets.html"),
+        "/*CF_EXPOSE*/": ler(APP, "parts", "expose.js"),
+        "<!--CF_SCRIPT-->": "<script>\n" + ler(APP, "parts", "cf.js") + "\n</script>",
+    }
+    for k, v in trocas.items():
+        assert html.count(k) == 1, k
+        html = html.replace(k, v.replace("</script", "<\\/script") if k == "/*LEAFLET_JS*/" else v)
+    return html
+
+
+def java_str(s):
+    out = []
+    for ch in s:
+        o = ord(ch)
+        if ch == "\\":
+            out.append("\\\\")
+        elif ch == '"':
+            out.append('\\"')
+        elif ch == "\n":
+            out.append("\\n")
+        elif ch == "\r":
+            continue
+        elif ch == "\t":
+            out.append("\\t")
+        elif o < 32 or o > 126:
+            if o > 0xFFFF:
+                o -= 0x10000
+                out.append("\\u%04x\\u%04x" % (0xD800 + (o >> 10), 0xDC00 + (o & 0x3FF)))
+            else:
+                out.append("\\u%04x" % o)
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+def montar_java(html):
+    linhas = ["final StringBuilder cfHtmlSb = new StringBuilder(%d);" % (len(html) + 16)]
+    passo = 1500
+    for i in range(0, len(html), passo):
+        linhas.append('cfHtmlSb.append("%s");' % java_str(html[i:i + passo]))
+    java = ler(RAIZ, "android", "onCreate.java")
+    assert java.count("/*__HTML__*/") == 1
+    return java.replace("/*__HTML__*/", "\n".join(linhas))
+
+
+def cifrar(dados):
+    p = subprocess.run(["openssl", "enc", "-aes-128-cbc", "-K", CHAVE.hex(), "-iv", CHAVE.hex()],
+                       input=dados, capture_output=True, check=True)
+    return p.stdout
+
+
+def montar_swb(java):
+    bloco = {"color": -16729254, "id": "10", "nextBlock": -1, "opCode": "addSourceDirectly",
+             "parameters": [java], "spec": "add source directly %s.inputOnly",
+             "subStack1": -1, "subStack2": -1, "type": " ", "typeName": ""}
+    logic = "@MainActivity.java_onCreate_initializeLogic\n" + json.dumps(bloco, ensure_ascii=False, separators=(",", ":")) + "\n"
+    projeto = json.dumps(json.loads(ler(SW, "project.json")), ensure_ascii=False, separators=(",", ":"))
+    perms = json.dumps(json.loads(ler(SW, "permission.json")), separators=(",", ":"))
+    entradas = [
+        ("data/project_config", ler(SW, "project_config").encode(), False),
+        ("data/permission", perms.encode(), False),
+        ("data/proguard-rules.pro", ler(SW, "proguard-rules.pro").encode(), False),
+        ("data/proguard", ler(SW, "proguard").encode(), False),
+        ("data/stringfog", ler(SW, "stringfog").encode(), False),
+        ("data/file", ler(SW, "file").encode(), True),
+        ("data/view", ler(SW, "view").encode(), True),
+        ("data/logic", logic.encode("utf-8"), True),
+        ("data/resource", ler(SW, "resource").encode(), True),
+        ("data/library", ler(SW, "library").encode(), True),
+        ("data/custom_blocks", ler(SW, "custom_blocks").encode(), False),
+        ("resources/fonts/.nomedia", b"", False),
+        ("resources/icons/icon.png", open(os.path.join(SW, "icon.png"), "rb").read(), False),
+        ("resources/images/.nomedia", b"", False),
+        ("resources/sounds/.nomedia", b"", False),
+        ("project", projeto.encode("utf-8"), True),
+        ("data/files/java/CfServico.java", ler(RAIZ, "android", "java", "CfServico.java").encode(), False),
+        ("data/Injection/androidmanifest/app_components.txt", ler(RAIZ, "android", "app_components.txt").encode(), False),
+    ]
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for nome, dados, cripto in entradas:
+            info = zipfile.ZipInfo(nome, date_time=(1980, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            z.writestr(info, cifrar(dados) if cripto else dados)
+    return buf.getvalue()
+
+
+def main():
+    os.makedirs(DIST, exist_ok=True)
+    html = montar_html()
+    with open(os.path.join(DIST, "casal-firmino.html"), "w", encoding="utf-8") as f:
+        f.write(html)
+    java = montar_java(html)
+    with open(os.path.join(DIST, "CasalFirmino_onCreate.java"), "w", encoding="utf-8") as f:
+        f.write(java)
+    swb = montar_swb(java)
+    with open(os.path.join(DIST, "CasalFirmino.swb"), "wb") as f:
+        f.write(swb)
+    print("html %d bytes, java %d bytes, swb %d bytes" % (len(html), len(java), len(swb)))
+
+
+if __name__ == "__main__":
+    main()

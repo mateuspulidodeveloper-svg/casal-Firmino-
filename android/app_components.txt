@@ -1,0 +1,1 @@
+<service android:name="com.casal.firmino.CfServico" android:exported="false" android:foregroundServiceType="connectedDevice|dataSync" />

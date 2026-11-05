@@ -1,0 +1,56 @@
+# Casal Firmino 🎣❤️
+
+App de pescaria e diário do casal **Stefani A. Firmino & Fernando Firmino** (Sketchware Pro, Android).
+
+## O que o app faz
+
+- **Pesca** — previsão de maré, vento, ondas e os peixes que estão dando, hora a hora (o app original). Agora dá para trocar o local da previsão (toque em "Ubatuba, SP ▾").
+- **Mapa** — todos os registros no mapa, com cores por tipo (pescaria, família, passeio, data especial). Botão **+** registra no ponto escolhido. O mapa guarda no celular os pedaços já vistos, então funciona sem internet nos lugares que vocês já abriram.
+- **Registrar (+)** — pescaria ou momento em família / passeio / data especial, com:
+  local (GPS ou no mapa), quem estava (o casal e a família), peixes (espécie, quantidade, peso, tamanho, quem pegou, se foi devolvido), iscas, nota de 1 a 5 estrelas, fotos (câmera ou galeria) e anotações. As condições do mar (maré, ondas, vento, água, lua) são preenchidas sozinhas.
+- **Diário** — linha do tempo por mês, busca, filtros e "Neste dia, em outros anos".
+- **Nós** — contador de dias juntos, placar do casal (quem pescou mais), recordes, peixes mais pescados, melhores pontos e a maré/lua que mais deu peixe para vocês.
+- **Sincronizar os dois celulares** — quando os celulares estão perto (**Bluetooth**) ou na mesma rede **Wi-Fi** (inclusive roteador de um dos celulares), os registros e fotos de um aparecem no outro sozinhos, sem internet. Basta um registrar. Edições e exclusões também viajam. Opção para continuar sincronizando com o app fechado.
+- **Cópia de segurança** — salva tudo (registros + fotos) num arquivo `.json` em Downloads, para enviar ao Drive/WhatsApp e restaurar depois.
+
+## Como instalar no Sketchware Pro
+
+**Opção 1 — restaurar o backup (recomendado):**
+1. Copie `dist/CasalFirmino.swb` para o celular.
+2. No Sketchware Pro: menu ⋮ → **Restaurar projeto** (Restore) → escolha o arquivo.
+3. Abra o projeto e gere o APK. Instale nos **dois** celulares.
+
+**Opção 2 — colar no seu projeto atual:**
+1. Na tela `main`, mantenha o WebView `webview1` e o View Binding ligado.
+2. Cole o conteúdo de `dist/CasalFirmino_onCreate.java` no bloco **add source directly** do `onCreate`.
+3. Adicione as permissões de `sketchware/permission.json` (Bluetooth, localização, Wi-Fi, câmera, notificações).
+4. Opcional (sincronizar com o app fechado): adicione `android/java/CfServico.java` em Java personalizado e o conteúdo de `android/app_components.txt` no AndroidManifest (componentes do app).
+
+## Primeiro uso
+
+1. Em cada celular escolha de quem ele é (Stefani ou Fernando).
+2. Aceite as permissões (Localização, Dispositivos por perto/Bluetooth, Câmera, Notificações).
+3. Deixe Bluetooth e Localização ligados. Pronto: com os dois apps abertos e perto, o selo no topo mostra "Fernando perto" / "Stefani perto" e os registros se igualam.
+   Se não achar: **Ajustes → Diagnóstico** mostra o que falta, e **PELO IP** conecta direto pela rede.
+
+O "código do casal" (padrão `FIRMINO`) precisa ser o mesmo nos dois celulares.
+
+## Para quem for mexer no código
+
+```
+app/casal.html        app original (previsão) com os pontos de encaixe
+app/parts/            novas telas: cf.css, screens.html, sheets.html, cf.js (diário, mapa, sync), expose.js
+app/vendor/           Leaflet 1.9.4 (embutido para funcionar sem internet)
+android/onCreate.java ponte Android: Bluetooth (GATT), Wi-Fi (UDP + TCP), fotos, arquivos, notificações
+android/java/         CfServico (serviço em primeiro plano)
+sketchware/           arquivos do projeto Sketchware (tela, permissões, ícone)
+tools/build.py        gera dist/ (HTML, código onCreate e o .swb criptografado)
+tests/sync_test.js    teste com dois "celulares" sincronizando (Playwright)
+```
+
+```
+python3 tools/build.py          # gera dist/
+python3 tools/verify_swb.py     # confere o .swb
+node tests/sync_test.js         # testa app + sincronização
+tools/javacheck/check.sh android-all.jar   # compila a ponte Java contra a API do Android
+```
