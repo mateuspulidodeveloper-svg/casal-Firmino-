@@ -38,9 +38,30 @@
   <div class="screen" id="screen-diario">
     <div class="cf-head"><div class="cf-h1">Diário de pesca</div><div class="cf-sub">Todas as pescarias do casal: peixes, fotos, lugares e como estava o mar.</div></div>
     <div class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="diarySearch" placeholder="Buscar por local, peixe, pessoa..."></div>
+    <div class="dv-bar"><div class="seg2" id="diaryView"><button data-dv="lista" class="on"><svg class="i"><use href="#i-list"/></svg>Lista</button><button data-dv="fotos"><svg class="i"><use href="#i-grid"/></svg>Fotos</button></div></div>
+    <div class="fishchips" id="diaryFish"></div>
     <div class="chips" id="diaryChips"></div>
     <div id="diaryMemory"></div>
     <div id="diaryList"></div>
+  </div>
+
+  <!-- PEIXES: coleção para desbloquear e metas -->
+  <div class="screen" id="screen-peixes">
+    <div class="cf-head"><div class="cf-h1">Peixes de Ubatuba</div><div class="cf-sub">Pesque para desbloquear cada espécie. Toque num peixe para conhecer.</div></div>
+    <div class="cf-card px-prog" id="pxProg"></div>
+    <div class="seg2 wide" id="pxTabs"><button data-pt="bib" class="on"><svg class="i"><use href="#i-grid"/></svg>Coleção</button><button data-pt="metas"><svg class="i"><use href="#i-target"/></svg>Metas</button></div>
+    <div id="pxBib">
+      <div class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="pxBusca" placeholder="Buscar peixe..."></div>
+      <div class="chips" id="pxChips"></div>
+      <div class="px-grid" id="pxGrid"></div>
+      <div class="note" id="pxNota" style="text-align:center;margin:10px 16px;"></div>
+    </div>
+    <div id="pxMetas" style="display:none">
+      <div id="metasList"></div>
+      <div style="padding:0 16px;"><button class="btn" id="btnNovaMeta"><svg class="i"><use href="#i-plus"/></svg>NOVA META</button></div>
+      <div class="cf-head" style="padding-top:14px;"><div class="sec-t" style="margin:0;">Ideias de metas</div></div>
+      <div class="pchips" id="metasSug" style="padding:0 16px;"></div>
+    </div>
   </div>
 
   <!-- NÓS (estatísticas) -->

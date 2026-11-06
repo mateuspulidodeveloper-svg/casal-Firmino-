@@ -58,6 +58,11 @@
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/></symbol>
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 17v3h16v-3"/></symbol>
   <symbol id="i-anchor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><path d="M12 7.2V21M5 13a7 7 0 0014 0M8.5 10.5h7"/></symbol>
+  <symbol id="i-trophy2" viewBox="0 0 24 24"><path d="M12 15a6 6 0 006-6V3H6v6a6 6 0 006 6zM9 21h6M12 15v6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
   <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
   <symbol id="i-sat" viewBox="0 0 24 24"><path d="M6.5 13.5l4 4M8 8l8 8M4.5 11l3.5-3.5 2 2L6.5 13z M13 16.5l3.5-3.5 2 2-3.5 3.5z"/><path d="M15 4a5 5 0 015 5M15 7a2 2 0 012 2"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/></symbol>
@@ -67,49 +72,54 @@
 </svg>
 
 <nav id="cfNav">
-  <button data-go="home" class="on"><svg class="i"><use href="#i-fish"/></svg>Pesca</button>
-  <button data-go="mapa"><svg class="i"><use href="#i-map"/></svg>Mapa</button>
-  <button class="nav-add" id="navAdd" aria-label="Novo registro"><svg class="i"><use href="#i-plus"/></svg></button>
+  <button data-go="home" class="on"><svg class="i"><use href="#i-sun"/></svg>Hoje</button>
   <button data-go="diario"><svg class="i"><use href="#i-book"/></svg>Diário<i class="nav-badge" id="navBadge"></i></button>
-  <button data-go="nos"><svg class="i"><use href="#i-heart"/></svg>Nós</button>
+  <button class="nav-add" id="navAdd" aria-label="Registrar pescaria"><svg class="i"><use href="#i-plus"/></svg></button>
+  <button data-go="peixes"><svg class="i"><use href="#i-fish"/></svg>Peixes</button>
+  <button data-go="mapa"><svg class="i"><use href="#i-map"/></svg>Mapa</button>
 </nav>
 
 <!-- novo / editar registro -->
 <div class="cfo" id="foForm"></div>
 <div class="cfs tall" id="sheetForm">
   <div class="sheet-handle"></div>
-  <div class="sheet-head"><div class="title" id="formTitle">Novo registro</div><button class="close" data-close><svg class="i"><use href="#i-close"/></svg></button></div>
+  <div class="sheet-head"><div class="title" id="formTitle">Nova pescaria</div><button class="close" data-close><svg class="i"><use href="#i-close"/></svg></button></div>
   <div class="sheet-body">
-    <div class="field"><label>Título</label><input type="text" id="fTitulo" maxlength="80" placeholder="Ex: Pescaria no costão da Vermelha"></div>
+    <div class="sec-t first"><svg class="i"><use href="#i-fish"/></svg>O que pescaram?</div>
+    <div id="fCapturas"></div>
+    <button class="btn-sm big" id="fAddCatch"><svg class="i"><use href="#i-plus"/></svg>ADICIONAR PEIXE</button>
+    <div class="note" style="font-style:normal;margin:4px 0 0 0;">Não pegaram nada? Pode salvar assim mesmo — faz parte!</div>
+
+    <div class="sec-t"><svg class="i"><use href="#i-camera"/></svg>Fotos do dia</div>
+    <div class="photos" id="fFotos"></div><input type="file" id="fFotoInput" accept="image/*" multiple style="display:none;">
+
+    <div class="sec-t"><svg class="i"><use href="#i-pin"/></svg>Onde e quando</div>
+    <div class="field">
+      <div class="locbox"><span class="ibox"><svg class="i"><use href="#i-pin"/></svg></span><div class="lt"><input type="text" id="fLocal" placeholder="Nome do lugar (ex: Praia Vermelha)" list="dlLocais"><small id="fCoords">Sem ponto no mapa</small></div></div>
+      <datalist id="dlLocais"></datalist>
+      <div class="locbtns"><button id="fLocGps"><svg class="i"><use href="#i-gps"/></svg>ONDE ESTOU</button><button id="fLocMap"><svg class="i"><use href="#i-map"/></svg>NO MAPA</button><button id="fLocSaved"><svg class="i"><use href="#i-flag"/></svg>SALVOS</button><button id="fLocNone"><svg class="i"><use href="#i-close"/></svg>NENHUM</button></div>
+    </div>
     <div class="row3">
       <div class="field"><label>Data</label><input type="date" id="fData"></div>
       <div class="field"><label>Início</label><input type="time" id="fHora"></div>
       <div class="field"><label>Fim</label><input type="time" id="fHoraFim"></div>
     </div>
-    <div class="field"><label>Onde</label>
-      <div class="locbox"><span class="ibox"><svg class="i"><use href="#i-pin"/></svg></span><div class="lt"><input type="text" id="fLocal" placeholder="Nome do lugar" list="dlLocais"><small id="fCoords">Sem ponto no mapa</small></div></div>
-      <datalist id="dlLocais"></datalist>
-      <div class="locbtns"><button id="fLocGps"><svg class="i"><use href="#i-gps"/></svg>ONDE ESTOU</button><button id="fLocMap"><svg class="i"><use href="#i-map"/></svg>NO MAPA</button><button id="fLocSaved"><svg class="i"><use href="#i-flag"/></svg>SALVOS</button><button id="fLocNone"><svg class="i"><use href="#i-close"/></svg>NENHUM</button></div>
-    </div>
     <div class="field"><label>Quem pescou</label><div class="pchips" id="fPessoas"></div></div>
+    <div class="field"><label>Como foi</label><div class="stars" id="fNota"></div></div>
 
-    <div id="fPescaBox">
-      <div class="sec-t"><svg class="i"><use href="#i-rod"/></svg>Pescaria</div>
+    <details class="mais" id="fMais"><summary><svg class="i"><use href="#i-down"/></svg>Mais detalhes <small>título, modalidade, isca, equipamento, tempo, mar, anotações</small></summary>
+      <div class="field"><label>Título</label><input type="text" id="fTitulo" maxlength="80" placeholder="Ex: Pescaria no costão da Vermelha"></div>
       <div class="field"><label>Modalidade</label><div class="pchips" id="fModo"></div></div>
-      <div class="field"><label>Peixes</label><div id="fCapturas"></div><button class="btn-sm" id="fAddCatch"><svg class="i"><use href="#i-plus"/></svg>ADICIONAR PEIXE</button></div>
       <div class="field"><label>Iscas usadas</label><input type="text" id="fIscas" placeholder="Ex: camarão, tatuí, sardinha" list="dlIscas"><datalist id="dlIscas"></datalist></div>
       <div class="field"><label>Equipamento</label><input type="text" id="fEquip" placeholder="Ex: vara 4,2 m, molinete 4000, linha 0,35" list="dlEquip"><datalist id="dlEquip"></datalist></div>
+      <div class="field"><label>Como estava o tempo</label><div class="pchips" id="fClima"></div></div>
       <div class="field"><label>Condições do mar (previsão)</label><div id="fCond" class="cond"></div><div class="note" id="fCondNote" style="margin-top:6px;"></div></div>
-    </div>
-
-    <div class="field"><label>Como estava o tempo</label><div class="pchips" id="fClima"></div></div>
-    <div class="field"><label>Como foi</label><div class="stars" id="fNota"></div></div>
-    <div class="field"><label>Fotos do dia</label><div class="photos" id="fFotos"></div><input type="file" id="fFotoInput" accept="image/*" multiple style="display:none;"></div>
-    <div class="field"><label>Anotações</label><textarea id="fObs" rows="4" placeholder="Como foi o dia, o que aprenderam, quem riu de quem..."></textarea></div>
-    <div class="row2">
-      <div class="field"><label>Gastos (R$)</label><input type="number" id="fGasto" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></div>
-      <div class="field"><label>Favorito</label><button class="favbtn" id="fFav"><svg class="i"><use href="#i-star"/></svg><span>Marcar</span></button></div>
-    </div>
+      <div class="field"><label>Anotações</label><textarea id="fObs" rows="4" placeholder="Como foi o dia, o que aprenderam, quem riu de quem..."></textarea></div>
+      <div class="row2">
+        <div class="field"><label>Gastos (R$)</label><input type="number" id="fGasto" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></div>
+        <div class="field"><label>Favorita</label><button class="favbtn" id="fFav"><svg class="i"><use href="#i-star"/></svg><span>Marcar</span></button></div>
+      </div>
+    </details>
   </div>
   <div class="sheet-foot"><button class="btn" id="fSave"><svg class="i"><use href="#i-check"/></svg>SALVAR</button></div>
 </div>
@@ -121,8 +131,10 @@
   <div class="sheet-head"><div class="title" id="cTitle">Peixe pescado</div><button class="close" data-close><svg class="i"><use href="#i-close"/></svg></button></div>
   <div class="sheet-body">
     <div class="field"><label>Fotos deste peixe</label><div class="photos" id="cFotos"></div><input type="file" id="cFotoInput" accept="image/*" multiple style="display:none;"></div>
-    <div class="field"><label>Peixe</label><input type="text" id="cEsp" maxlength="40" list="dlPeixes" placeholder="Toque num nome abaixo ou escreva o nome do peixe" autocomplete="off"><datalist id="dlPeixes"></datalist>
-      <div class="esp-chips" id="cEspChips"></div></div>
+    <div class="field"><label>Qual peixe?</label>
+      <div class="esp-sel" id="cEspSel"></div>
+      <div class="search" style="margin:8px 0 0 0;"><svg class="i"><use href="#i-search"/></svg><input type="search" id="cEsp" maxlength="40" placeholder="Buscar na biblioteca ou escrever o nome" autocomplete="off"></div>
+      <div class="esp-grid" id="cEspChips"></div></div>
     <div class="field"><label>Quantidade</label><div class="stepper"><button id="cMenos"><svg class="i"><use href="#i-minus"/></svg></button><input type="number" id="cQtd" min="1" value="1" inputmode="numeric"><button id="cMais"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
     <div class="field"><label>Quem pegou</label><div class="pchips" id="cQuem"></div></div>
     <div class="row2">
@@ -192,6 +204,23 @@
   <div class="sheet-handle"></div>
   <div class="sheet-head"><div class="title" id="pkTitle">Lugares</div><button class="close" data-close><svg class="i"><use href="#i-close"/></svg></button></div>
   <div class="sheet-body" id="pkBody"></div>
+</div>
+
+<!-- ficha do peixe (biblioteca) -->
+<div class="cfo" id="foPeixe"></div>
+<div class="cfs tall" id="sheetPeixe">
+  <button class="v-close" data-close><svg class="i"><use href="#i-close"/></svg></button>
+  <div class="px-hero" id="pxHero"></div>
+  <div class="sheet-body" id="pxBody"></div>
+</div>
+
+<!-- nova meta -->
+<div class="cfo z2" id="foMeta"></div>
+<div class="cfs z2 tall" id="sheetMeta">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><div class="title">Nova meta</div><button class="close" data-close><svg class="i"><use href="#i-close"/></svg></button></div>
+  <div class="sheet-body" id="mtBody"></div>
+  <div class="sheet-foot"><button class="btn" id="mtSave"><svg class="i"><use href="#i-target"/></svg>CRIAR META</button></div>
 </div>
 
 <!-- perfil (personagem) -->

@@ -31,10 +31,12 @@ function fmtDur(m){ if(!m) return ""; var h = Math.floor(m/60), r = m % 60; retu
 function hasLL(r){ return r && r.lat !== null && r.lat !== undefined && isFinite(r.lat); }
 
 var toastT = null;
-function toast(msg){
+function toast(msg, acao, fn){
   var t = $("cfToast"); if(!t) return;
-  t.textContent = msg; t.classList.add("show");
-  clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+  t.textContent = msg;
+  if(acao){ var b = document.createElement("button"); b.textContent = acao; b.onclick = function(){ t.classList.remove("show"); fn(); }; t.appendChild(b); }
+  t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove("show"); }, acao ? 5000 : 2600);
 }
 CF.toast = toast;
 var confirmCb = null;
@@ -85,7 +87,7 @@ var CLIMA = [["sol","Sol","sun"],["nublado","Nublado","cloud"],["chuva","Chuva",
 var SPOT_TIPOS = [["praia","Praia"],["costao","Costão"],["pier","Píer"],["barco","Pesqueiro de barco"],["rio","Rio / canal"],["isca","Lugar de isca"]];
 /* peixes comuns em Ubatuba (litoral norte de SP): praia, costão, píer, barco e rio / mangue.
    Os primeiros são os mais pescados por lá. Sem peixes de água doce de outras regiões. */
-var PEIXES_UBA = ["Robalo","Corvina","Betara (papa-terra)","Pampo","Tainha","Parati","Carapeba","Xerelete","Espada","Pescada","Bagre","Sargo","Marimbá","Salema","Caratinga","Cavala","Sororoca","Carapau","Lula","Baiacu","Linguado","Garoupa","Anchova","Badejo","Cação","Olhete","Olho-de-boi","Peixe-galo","Paru","Prejereba","Roncador","Corcoroca","Miraguaia","Bicuda","Agulha","Dourado","Bonito","Enchova","Sardinha","Polvo","Siri"];
+var PEIXES_UBA = CFPeixes.lista.map(function(p){ return p.nome; });
 var PEIXES_COMUNS = 16;
 
 /* ---------------- banco de dados (IndexedDB) ---------------- */
@@ -95,12 +97,13 @@ var mem = { fotos: {} };
 function dbOpen(){
   return new Promise(function(res){
     try{
-      var rq = indexedDB.open("casalfirmino", 1);
+      var rq = indexedDB.open("casalfirmino", 2);
       rq.onupgradeneeded = function(){
         var d = rq.result;
         if(!d.objectStoreNames.contains("regs")) d.createObjectStore("regs", { keyPath: "id" });
         if(!d.objectStoreNames.contains("fotos")) d.createObjectStore("fotos", { keyPath: "id" });
         if(!d.objectStoreNames.contains("tiles")) d.createObjectStore("tiles");
+        if(!d.objectStoreNames.contains("wiki")) d.createObjectStore("wiki", { keyPath: "pid" });
       };
       rq.onsuccess = function(){ DB = rq.result; res(true); };
       rq.onerror = function(){ res(false); };
@@ -123,7 +126,7 @@ function dbAllRegs(){
   return new Promise(function(res){ var r = DB.transaction("regs").objectStore("regs").getAll(); r.onsuccess = function(){ res(r.result || []); }; r.onerror = function(){ res([]); }; });
 }
 /* o app agora é só de pescarias: registros antigos de outros tipos viram pescaria */
-function normTipo(r){ if(r && r.tipo && r.tipo !== "pesca" && r.tipo !== "ponto" && r.tipo !== "perfil") r.tipo = "pesca"; return r; }
+function normTipo(r){ if(r && r.tipo && r.tipo !== "pesca" && r.tipo !== "ponto" && r.tipo !== "perfil" && r.tipo !== "meta") r.tipo = "pesca"; return r; }
 function dbPutRegs(list){
   list.forEach(function(r){ normTipo(r); regs[r.id] = r; });
   if(!DB){ try{ localStorage.setItem("cf_regs_bkp", JSON.stringify(Object.keys(regs).map(function(k){ return regs[k]; }))); }catch(e){} return Promise.resolve(); }
@@ -155,7 +158,7 @@ function regFotos(r){
 }
 function capaFoto(r){ var f = regFotos(r); return f.length ? f[0] : null; }
 function listRegs(){
-  return Object.keys(regs).map(function(k){ return regs[k]; }).filter(function(r){ return !r.apagado && r.tipo !== "ponto" && r.tipo !== "perfil"; })
+  return Object.keys(regs).map(function(k){ return regs[k]; }).filter(function(r){ return !r.apagado && (r.tipo === "pesca" || !r.tipo); })
     .sort(function(a,b){ return (b.ts || 0) - (a.ts || 0); });
 }
 function listSpots(){ return Object.keys(regs).map(function(k){ return regs[k]; }).filter(function(r){ return !r.apagado && r.tipo === "ponto"; }); }
@@ -222,6 +225,7 @@ function showPhotos(list, i){
 }
 function pvShow(){
   var it = PV.list[PV.i]; if(!it) return;
+  if($("pvOpen")) $("pvOpen").style.display = it.rid && sheetStack.indexOf("sheetView") < 0 ? "flex" : "none";
   $("pvPrev").style.display = PV.list.length > 1 ? "flex" : "none";
   $("pvNext").style.display = PV.list.length > 1 ? "flex" : "none";
   $("cfPhotoCap").innerHTML = it.cap || "";
@@ -243,6 +247,8 @@ function go(name){
   if(name === "mapa") MapC.show();
   if(name === "diario"){ renderDiary(); unseen = 0; updateBadge(); }
   if(name === "nos") renderNos();
+  if(name === "peixes") renderPeixes();
+  if(name === "home") renderHoje();
   if(name === "ajustes") renderAjustes();
 }
 CF.go = go;
@@ -495,7 +501,7 @@ var MapC = {
     if(f.tipo === "fav" && !r.fav) return false;
     if(f.pessoa && (r.pessoas || []).indexOf(f.pessoa) < 0 && !(r.capturas || []).some(function(c){ return c.quem === f.pessoa; })) return false;
     if(f.ano && (r.data || "").slice(0, 4) !== f.ano) return false;
-    if(f.esp && !(r.capturas || []).some(function(c){ return c.esp === f.esp; })) return false;
+    if(f.esp && !(r.capturas || []).some(function(c){ return c.esp === f.esp || nomePeixe(c) === f.esp; })) return false;
     if(f.fav && !r.fav) return false;
     return true;
   },
@@ -700,7 +706,7 @@ var ViewMap = {
 /* =====================================================================
    DIÁRIO
    ===================================================================== */
-var diaryFiltro = "todos", diaryBusca = "";
+var diaryFiltro = "todos", diaryBusca = "", diaryPeixe = "", diaryView = "lista";
 function totalPeixes(r){ var n = 0; (r.capturas || []).forEach(function(c){ n += (+c.qtd || 0); }); return n; }
 function chipsHtml(sel, attr, comPontos){
   var ch = function(v, txt, ic){ return "<button class='chip " + (sel === v ? "on" : "") + "' " + attr + "='" + v + "'>" + (ic ? I(ic) : "") + txt + "</button>"; };
@@ -711,16 +717,32 @@ function chipsHtml(sel, attr, comPontos){
   MODOS.forEach(function(m){ if(usados[m[0]]) out += ch(m[0], m[1]); });
   return out;
 }
+/* qual peixe da biblioteca é esta captura (pelo id escolhido ou pelo nome) */
+function pidDe(c){ if(!c) return null; if(c.pid && CFPeixes.porId[c.pid]) return c.pid; var p = CFPeixes.achar(c.esp); return p ? p.id : null; }
+function chavePeixe(c){ var p = pidDe(c); return p || "n:" + norm(c.esp); }
+function nomePeixe(c){ var p = pidDe(c); return p ? CFPeixes.porId[p].nome : c.esp; }
+function renderGaleria(list){
+  var fotos = [];
+  list.forEach(function(r){
+    (r.capturas || []).forEach(function(c){ if(diaryPeixe && chavePeixe(c) !== diaryPeixe) return; (c.fotos || []).forEach(function(f){ fotos.push({ id: f, rid: r.id, rot: nomePeixe(c), cap: "<b>" + c.qtd + "× " + esc(nomePeixe(c)) + "</b>" + [c.peso ? fmtNum(c.peso, 2) + " kg" : "", c.quem ? "pego por " + esc(c.quem) : "", brDate(r.data), esc(r.local || "")].filter(Boolean).join(" · ") }); }); });
+  });
+  list.forEach(function(r){ (r.fotos || []).forEach(function(f){ fotos.push({ id: f, rid: r.id, rot: brDate(r.data), cap: "<b>" + esc(r.titulo || "Pescaria") + "</b>" + longDate(r.data) }); }); });
+  if(!fotos.length){ $("diaryList").innerHTML = "<div class='empty-big'><div class='e1'>" + I("camera") + "</div><b>Nenhuma foto aqui</b>Adicione fotos do dia e de cada peixe ao registrar.</div>"; return; }
+  $("diaryList").innerHTML = "<div class='gal-grid'>" + fotos.map(function(f, i){ return "<div data-gi='" + i + "' data-gfid='" + f.id + "'><span>" + esc(f.rot) + "</span></div>"; }).join("") + "</div>";
+  bgFill($("diaryList"), "data-gfid");
+  $("diaryList").onclick = function(e){ var g = e.target.closest("[data-gi]"); if(g) showPhotos(fotos, +g.getAttribute("data-gi")); };
+}
 function searchText(r){
   var s = [r.titulo, r.local, r.obs, r.iscas, r.equip, r.categoria, (r.pessoas || []).join(" "), TIPOS[r.tipo] ? TIPOS[r.tipo].nome : ""];
   (r.capturas || []).forEach(function(c){ s.push(c.esp, c.quem, c.isca, c.obs); });
   return norm(s.join(" "));
 }
 function recCard(r){
-  var t = TIPOS[r.tipo] || TIPOS.pesca, peixes = totalPeixes(r), tags = "";
+  var t = TIPOS[r.tipo] || TIPOS.pesca, peixes = totalPeixes(r), tags = "", p1 = (r.capturas || []).map(pidDe).filter(Boolean)[0];
   if(r.fav) tags += "<span class='tag fav'>" + I("star", "fill") + "</span>";
   if(peixes){
     var esp = {}; (r.capturas || []).forEach(function(c){ esp[c.esp] = (esp[c.esp] || 0) + (+c.qtd || 0); });
+    esp = {}; (r.capturas || []).forEach(function(c){ var n = nomePeixe(c); esp[n] = (esp[n] || 0) + (+c.qtd || 0); });
     Object.keys(esp).slice(0, 3).forEach(function(k){ tags += "<span class='tag c'>" + I("fish") + esp[k] + " " + esc(k) + "</span>"; });
   }
   if(r.categoria) tags += "<span class='tag'>" + I("tag") + esc(r.categoria) + "</span>";
@@ -730,7 +752,7 @@ function recCard(r){
   var who = (r.pessoas || []).filter(function(p){ return p === "Stefani" || p === "Fernando"; }).map(function(p){ return avatar(p); }).join("");
   var dur = fmtDur(minutos(r.hora, r.horaFim));
   return "<div class='rec' style='--c:" + t.hex + "' data-rec='" + r.id + "'>" +
-    "<div class='thumb' data-th='" + (capaFoto(r) || "") + "'>" + I(t.ic) + "</div>" +
+    "<div class='thumb' data-th='" + (capaFoto(r) || "") + "'>" + (p1 && !capaFoto(r) ? CFPeixes.desenho(p1) : I(t.ic)) + "</div>" +
     "<div class='rb'><div class='rt' style='padding-right:" + (who ? 46 : 0) + "px'>" + esc(r.titulo || t.nome) + "</div>" +
     "<div class='rm'>" + t.nome + " · " + brDate(r.data) + (r.hora ? " " + r.hora : "") + (dur ? " (" + dur + ")" : "") + (r.local ? " · " + esc(r.local) : "") + "</div>" +
     (tags ? "<div class='rc'>" + tags + "</div>" : "") + "</div>" +
@@ -743,13 +765,20 @@ function fillThumbs(root){
 }
 function renderDiary(){
   $("diaryChips").innerHTML = chipsHtml(diaryFiltro, "data-df");
+  /* peixes pescados (para filtrar) */
+  var cont = {};
+  listRegs().forEach(function(r){ (r.capturas || []).forEach(function(c){ var k = chavePeixe(c); if(!cont[k]) cont[k] = { n: 0, nome: nomePeixe(c), pid: pidDe(c) }; cont[k].n += (+c.qtd || 1); }); });
+  var ks = Object.keys(cont).sort(function(a, b){ return cont[b].n - cont[a].n; });
+  $("diaryFish").innerHTML = ks.length ? "<button class='" + (diaryPeixe ? "" : "on") + "' data-fp=''>" + I("fish") + "Todos</button>" + ks.map(function(k){ var x = cont[k]; return "<button class='" + (diaryPeixe === k ? "on" : "") + "' data-fp='" + esc(k) + "'>" + (x.pid ? CFPeixes.desenho(x.pid) : I("fish")) + esc(x.nome) + " <em>" + x.n + "</em></button>"; }).join("") : "";
+  var bs = $("diaryView").querySelectorAll("[data-dv]"); for(var i=0;i<bs.length;i++) bs[i].classList.toggle("on", bs[i].getAttribute("data-dv") === diaryView);
   var q = norm(diaryBusca);
-  var list = listRegs().filter(function(r){ return (diaryFiltro === "todos" || (diaryFiltro === "fav" && r.fav) || (diaryFiltro === "fotos" && regFotos(r).length) || r.modo === diaryFiltro) && (!q || searchText(r).indexOf(q) >= 0); });
+  var list = listRegs().filter(function(r){ return (diaryFiltro === "todos" || (diaryFiltro === "fav" && r.fav) || (diaryFiltro === "fotos" && regFotos(r).length) || r.modo === diaryFiltro) && (!q || searchText(r).indexOf(q) >= 0) && (!diaryPeixe || (r.capturas || []).some(function(c){ return chavePeixe(c) === diaryPeixe; })); });
+  if(diaryView === "fotos"){ $("diaryMemory").innerHTML = ""; renderGaleria(list); return; }
   var hoje = new Date(), md = "-" + p2(hoje.getMonth()+1) + "-" + p2(hoje.getDate());
   var mems = listRegs().filter(function(r){ return r.data && r.data.slice(4) === md && r.data.slice(0,4) !== String(hoje.getFullYear()); });
-  $("diaryMemory").innerHTML = (!q && diaryFiltro === "todos" && mems.length) ? "<div class='tl-month'>" + I("sparkle", "i-xs") + " Neste dia, em outros anos</div>" + mems.map(function(r){ return recCard(r).replace("class='rec'", "class='rec memory'"); }).join("") : "";
+  $("diaryMemory").innerHTML = (!q && !diaryPeixe && diaryFiltro === "todos" && mems.length) ? "<div class='tl-month'>" + I("sparkle", "i-xs") + " Neste dia, em outros anos</div>" + mems.map(function(r){ return recCard(r).replace("class='rec'", "class='rec memory'"); }).join("") : "";
   if(!list.length){
-    $("diaryList").innerHTML = "<div class='empty-big'>" + (q || diaryFiltro !== "todos" ? "<div class='e1'>" + I(q ? "search" : "book") + "</div>" : "<div class='scene'>" + CFChar.casal("esperando", look("Stefani"), look("Fernando")) + "</div>") + "<b>" + (q ? "Nada encontrado" : diaryFiltro !== "todos" ? "Nada aqui ainda" : "O diário está vazio") + "</b>" + (q ? "Tente outra palavra." : "Toque no + lá embaixo para registrar a primeira pescaria de vocês.") + "</div>";
+    $("diaryList").innerHTML = "<div class='empty-big'>" + (q || diaryFiltro !== "todos" || diaryPeixe ? "<div class='e1'>" + I(q ? "search" : "book") + "</div>" : "<div class='scene'>" + CFChar.casal("esperando", look("Stefani"), look("Fernando")) + "</div>") + "<b>" + (q ? "Nada encontrado" : diaryFiltro !== "todos" || diaryPeixe ? "Nada aqui ainda" : "O diário está vazio") + "</b>" + (q ? "Tente outra palavra." : "Toque no + lá embaixo para registrar a primeira pescaria de vocês.") + "</div>";
   }else{
     var html = "", mes = "";
     list.forEach(function(r){
@@ -820,7 +849,7 @@ function novoReg(preset){
 function fillForm(r, gps){
   F = r;
   F.capturas = F.capturas || []; F.clima = F.clima || []; F.fotos = F.fotos || []; F.pessoas = F.pessoas || [];
-  $("formTitle").textContent = F._novo ? "Novo registro" : "Editar registro";
+  $("formTitle").textContent = F._novo ? "Nova pescaria" : "Editar pescaria";
   $("fTitulo").value = F.titulo || ""; $("fData").value = F.data || ""; $("fHora").value = F.hora || ""; $("fHoraFim").value = F.horaFim || "";
   $("fLocal").value = F.local || ""; $("fIscas").value = F.iscas || ""; $("fEquip").value = F.equip || "";
   $("fObs").value = F.obs || ""; $("fGasto").value = F.gasto === null || F.gasto === undefined ? "" : F.gasto;
@@ -864,8 +893,9 @@ function catchRow(c, i, editavel){
   if(c.hora) det.push("<span>" + I("clock") + c.hora + "</span>");
   if(c.solto) det.push("<span>" + I("release") + "devolvido</span>");
   var nf = (c.fotos || []).length;
-  return "<div class='catch' data-ci='" + i + "'><div class='cth' data-cth='" + (nf ? c.fotos[0] : "") + "'>" + I("fish") + (nf > 1 ? "<em>" + nf + "</em>" : "") + "</div>" +
-    "<div class='ci'><b>" + c.qtd + "× " + esc(c.esp) + "</b><div class='cic'>" + det.join("") + "</div>" + (c.obs ? "<small>" + esc(c.obs) + "</small>" : "") + "</div>" +
+  var pid = pidDe(c);
+  return "<div class='catch' data-ci='" + i + "'><div class='cth' data-cth='" + (nf ? c.fotos[0] : "") + "'>" + (pid && !nf ? CFPeixes.desenho(pid) : I("fish")) + (nf > 1 ? "<em>" + nf + "</em>" : "") + "</div>" +
+    "<div class='ci'><b>" + c.qtd + "× " + esc(pid ? CFPeixes.porId[pid].nome : c.esp) + "</b><div class='cic'>" + det.join("") + "</div>" + (c.obs ? "<small>" + esc(c.obs) + "</small>" : "") + "</div>" +
     (editavel ? "<span class='cgo'>" + I("edit", "i-xs") + "</span>" : (nf ? "<span class='cgo'>" + I("camera", "i-xs") + "</span>" : "")) + "</div>";
 }
 function renderCond(){
@@ -894,8 +924,8 @@ function openCatch(i){
   Cidx = i;
   C = i >= 0 ? JSON.parse(JSON.stringify(F.capturas[i])) : { esp: "", qtd: 1, peso: null, tam: null, quem: cfg.dono && F.pessoas.indexOf(cfg.dono) >= 0 ? cfg.dono : "", isca: "", hora: hm(new Date()), obs: "", solto: false, fotos: [] };
   C.fotos = C.fotos || [];
-  $("cEsp").value = C.esp || "";
-  $("dlPeixes").innerHTML = speciesNames().map(function(n){ return "<option value='" + esc(n) + "'>"; }).join("");
+  C.pid = pidDe(C);
+  $("cEsp").value = "";
   renderEspChips();
   $("cQtd").value = C.qtd || 1; $("cPeso").value = C.peso || ""; $("cTam").value = C.tam || ""; $("cIsca").value = C.isca || "";
   $("cHora").value = C.hora || ""; $("cObs").value = C.obs || ""; $("cSolto").checked = !!C.solto;
@@ -907,14 +937,22 @@ function openCatch(i){
   $("sheetCatch").querySelector(".sheet-body").scrollTop = 0;
 }
 function renderEspChips(){
-  var atual = norm($("cEsp").value), freq = especiesFrequentes(), q = atual;
-  var comuns = PEIXES_UBA.filter(function(n){ return freq.indexOf(n) < 0; });
-  var filtro = function(n){ return !q || norm(n).indexOf(q) >= 0; };
-  var b = function(n, cls){ return "<button class='" + (norm(n) === atual ? "on " : "") + (cls || "") + "' data-esp='" + esc(n) + "'>" + esc(n) + "</button>"; };
-  var h = "", f1 = freq.filter(filtro), f2 = comuns.filter(filtro);
-  if(f1.length) h += "<div class='sep'>Mais pescados por vocês</div>" + f1.map(function(n){ return b(n, "fr"); }).join("");
-  if(f2.length) h += "<div class='sep'>Peixes de Ubatuba</div>" + f2.map(function(n){ return b(n); }).join("");
-  if(q && !f1.concat(f2).some(function(n){ return norm(n) === q; })) h += "<div class='sep'>Nome escrito por vocês</div><button class='on'>" + esc($("cEsp").value.trim()) + "</button>";
+  /* peixe escolhido em destaque */
+  var p = C && C.pid ? CFPeixes.porId[C.pid] : null;
+  $("cEspSel").className = "esp-sel" + (C && (C.pid || C.esp) ? "" : " vazio");
+  $("cEspSel").innerHTML = p ? "<div class='es-svg'>" + CFPeixes.desenho(p.id) + "</div><div><b>" + esc(p.nome) + "</b><small>" + esc(p.sci) + "</small></div>" :
+    (C && C.esp ? "<div class='es-svg'>" + I("fish") + "</div><div><b>" + esc(C.esp) + "</b><small>Nome escrito por vocês</small></div>" : "Escolha o peixe abaixo ou escreva o nome");
+  var q = norm($("cEsp").value);
+  var cont = {}; listRegs().forEach(function(r){ (r.capturas || []).forEach(function(c){ var k = pidDe(c); if(k) cont[k] = (cont[k] || 0) + (+c.qtd || 1); }); });
+  var freq = Object.keys(cont).sort(function(a, b){ return cont[b] - cont[a]; }).slice(0, 6);
+  var todos = CFPeixes.lista.filter(function(x){ return freq.indexOf(x.id) < 0; });
+  var ok = function(x){ return !q || norm(x.nome).indexOf(q) >= 0 || norm(x.outros || "").indexOf(q) >= 0; };
+  var card = function(x, cls){ return "<button class='" + (C && C.pid === x.id ? "on " : "") + (cls || "") + "' data-pid='" + x.id + "'>" + CFPeixes.desenho(x.id) + esc(x.nome) + "</button>"; };
+  var h = "", f1 = freq.map(function(id){ return CFPeixes.porId[id]; }).filter(ok), f2 = todos.filter(ok);
+  if(f1.length) h += "<div class='sep'>Mais pescados por vocês</div>" + f1.map(function(x){ return card(x, "fr"); }).join("");
+  if(f2.length) h += "<div class='sep'>" + (q ? "Na biblioteca" : "Peixes de Ubatuba") + "</div>" + f2.map(function(x){ return card(x); }).join("");
+  var digitado = $("cEsp").value.trim();
+  if(digitado && !f1.concat(f2).some(function(x){ return norm(x.nome) === q; })) h += "<button class='novo' data-novo='1'>" + I("plus") + " Usar o nome \"" + esc(digitado) + "\"</button>";
   $("cEspChips").innerHTML = h;
 }
 function renderCatchSheet(){
@@ -981,12 +1019,18 @@ function wireForm(){
     addPhotos(files, function(id){ if(C){ C.fotos.push(id); renderCatchSheet(); } });
   });
   $("cEsp").addEventListener("input", renderEspChips);
-  $("cEspChips").addEventListener("click", function(e){ var b = e.target.closest("[data-esp]"); if(!b) return; $("cEsp").value = b.getAttribute("data-esp"); renderEspChips(); haptic(); });
+  $("cEspChips").addEventListener("click", function(e){
+    var b = e.target.closest("[data-pid], [data-novo]"); if(!b || !C) return;
+    if(b.hasAttribute("data-pid")){ C.pid = b.getAttribute("data-pid"); C.esp = CFPeixes.porId[C.pid].nome; }
+    else{ var n = $("cEsp").value.trim().replace(/\s+/g, " "); C.esp = n.charAt(0).toUpperCase() + n.slice(1); var a = CFPeixes.achar(C.esp); C.pid = a ? a.id : null; }
+    $("cEsp").value = ""; renderEspChips(); haptic();
+    $("sheetCatch").querySelector(".sheet-body").scrollTop = 0;
+  });
   $("cSave").addEventListener("click", function(){
-    var esp = $("cEsp").value.trim().replace(/\s+/g, " ");
-    if(!esp){ toast("Escreva ou escolha o nome do peixe."); $("cEsp").focus(); return; }
-    esp = esp.charAt(0).toUpperCase() + esp.slice(1);
-    C.esp = esp; C.qtd = Math.max(1, Math.round(num($("cQtd").value) || 1)); C.peso = num($("cPeso").value); C.tam = num($("cTam").value);
+    var dig = $("cEsp").value.trim().replace(/\s+/g, " ");
+    if(!C.esp && dig){ C.esp = dig.charAt(0).toUpperCase() + dig.slice(1); var ac = CFPeixes.achar(C.esp); C.pid = ac ? ac.id : null; }
+    if(!C.esp){ toast("Escolha o peixe ou escreva o nome."); $("cEsp").focus(); return; }
+    if(C.pid) C.esp = CFPeixes.porId[C.pid].nome; C.qtd = Math.max(1, Math.round(num($("cQtd").value) || 1)); C.peso = num($("cPeso").value); C.tam = num($("cTam").value);
     C.isca = $("cIsca").value.trim(); C.hora = $("cHora").value; C.obs = $("cObs").value.trim(); C.solto = $("cSolto").checked;
     if(Cidx >= 0) F.capturas[Cidx] = C; else F.capturas.push(C);
     C = null; closeSheet("sheetCatch"); renderForm(); saveDraft(); haptic(20);
@@ -1006,12 +1050,15 @@ function wireForm(){
     F.tipo = "pesca";
     var novo = F._novo; delete F._novo;
     var r = F; F = null; clearDraft();
+    var antes = colecaoPids(r.id), novosPx = [];
+    (r.capturas || []).forEach(function(c){ var p = pidDe(c); if(p && !antes[p] && novosPx.indexOf(p) < 0) novosPx.push(p); });
     saveLocal(r).then(function(){
       closeSheet("sheetForm");
       toast(novo ? "Registrado!" + (Sync.pertoNome() ? " Enviando para " + Sync.pertoNome() + "..." : "") : "Alterações salvas.");
       haptic(30);
       if(sheetStack.indexOf("sheetView") >= 0) openView(r.id);
-      if(novo && totalPeixes(r)) celebrar(r);
+      if(novosPx.length) celebrar(r, novosPx); else if(novo && totalPeixes(r)) celebrar(r);
+      setTimeout(checkMetas, novosPx.length || (novo && totalPeixes(r)) ? 2800 : 300);
     });
   });
   /* ponto salvo */
@@ -1134,7 +1181,7 @@ function wireView(){
     }
     else if(a === "share") openShare(r);
     else if(a === "nav"){ if(hasLL(r)) navTo(r.lat, r.lon, r.local || r.titulo); }
-    else if(a === "del"){ ask("Apagar \"" + (r.titulo || "este registro") + "\"? Ele também some do celular do outro.", function(){ var tomb = { id: r.id, apagado: true, tipo: r.tipo, ts: r.ts, data: r.data }; saveLocal(tomb).then(function(){ closeSheet("sheetView"); toast("Registro apagado."); }); }, { yes: "APAGAR" }); }
+    else if(a === "del"){ ask("Apagar \"" + (r.titulo || "este registro") + "\"? Ele também some do celular do outro.", function(){ var copia = JSON.parse(JSON.stringify(r)); var tomb = { id: r.id, apagado: true, tipo: r.tipo, ts: r.ts, data: r.data }; saveLocal(tomb).then(function(){ closeSheet("sheetView"); toast("Pescaria apagada.", "DESFAZER", function(){ saveLocal(copia).then(function(){ toast("Pescaria de volta."); }); }); }); }, { yes: "APAGAR" }); }
   });
   $("vHero").addEventListener("click", function(){ var r = regs[viewId]; if(r && capaFoto(r)) showPhotos(fotoCaps(r), 0); });
 }
@@ -1159,7 +1206,7 @@ function renderNos(){
     (r.capturas || []).forEach(function(c){
       var q = +c.qtd || 0; totalPx += q;
       if(porPessoa[c.quem] !== undefined) porPessoa[c.quem] += q;
-      esp[c.esp] = (esp[c.esp] || 0) + q;
+      esp[nomePeixe(c)] = (esp[nomePeixe(c)] || 0) + q;
       if(c.solto) soltos += q;
       if(c.peso && (!maiorPeso || c.peso > maiorPeso.c.peso)) maiorPeso = { c: c, r: r };
       if(c.tam && (!maiorTam || c.tam > maiorTam.c.tam)) maiorTam = { c: c, r: r };
@@ -1615,8 +1662,17 @@ function wirePerfil(){
 /* =====================================================================
    COMEMORAÇÃO (ao salvar uma pescaria com peixe)
    ===================================================================== */
-function celebrar(r){
+function celebrar(r, novosPx){
   var n = totalPeixes(r), c = {};
+  if(novosPx && novosPx.length){
+    var p = CFPeixes.porId[novosPx[0]];
+    $("ceArte").innerHTML = "<div style='max-width:300px;margin:0 auto;'>" + CFPeixes.desenho(p.id) + "</div>" + CFChar.casal("comemorando", look("Stefani"), look("Fernando"));
+    $("ceTxt").textContent = novosPx.length > 1 ? novosPx.length + " peixes novos na coleção!" : "Peixe novo na coleção: " + p.nome + "!";
+    $("ceSub").textContent = "Veja a ficha dele na aba Peixes.";
+    $("cfCelebra").classList.add("show"); haptic(80);
+    clearTimeout(celebrar.t); celebrar.t = setTimeout(function(){ $("cfCelebra").classList.remove("show"); }, 3000);
+    return;
+  }
   (r.capturas || []).forEach(function(x){ if(x.quem) c[x.quem] = (c[x.quem] || 0) + (+x.qtd || 0); });
   var quem = Object.keys(c).sort(function(a, b){ return c[b] - c[a]; })[0];
   $("ceArte").innerHTML = CFChar.casal("comemorando", look("Stefani"), look("Fernando"));
@@ -1736,6 +1792,341 @@ function wireShare(){
   $("cfCelebra").addEventListener("click", function(){ this.classList.remove("show"); });
 }
 
+
+/* =====================================================================
+   BIBLIOTECA DE PEIXES (coleção para desbloquear)
+   ===================================================================== */
+/* o que vocês já pescaram de cada espécie (ignorando um registro, se quiser) */
+function colecaoPids(semId){
+  var out = {};
+  listRegs().forEach(function(r){ if(r.id === semId) return; (r.capturas || []).forEach(function(c){ var p = pidDe(c); if(p) out[p] = true; }); });
+  return out;
+}
+function statsPeixe(pid){
+  var st = { n: 0, vezes: 0, maiorPeso: null, maiorTam: null, primeira: null, fotos: [], quem: {}, regs: [] };
+  listRegs().forEach(function(r){
+    var achou = false;
+    (r.capturas || []).forEach(function(c){
+      if(pidDe(c) !== pid) return;
+      achou = true; st.n += (+c.qtd || 1);
+      if(c.quem) st.quem[c.quem] = (st.quem[c.quem] || 0) + (+c.qtd || 1);
+      if(c.peso && (!st.maiorPeso || c.peso > st.maiorPeso.c.peso)) st.maiorPeso = { c: c, r: r };
+      if(c.tam && (!st.maiorTam || c.tam > st.maiorTam.c.tam)) st.maiorTam = { c: c, r: r };
+      (c.fotos || []).forEach(function(f){ st.fotos.push({ id: f, rid: r.id, cap: "<b>" + c.qtd + "× " + esc(nomePeixe(c)) + "</b>" + [c.peso ? fmtNum(c.peso, 2) + " kg" : "", c.quem ? "pego por " + esc(c.quem) : "", brDate(r.data)].filter(Boolean).join(" · ") }); });
+    });
+    if(achou){ st.vezes++; st.regs.push(r); if(!st.primeira || (r.ts || 0) < (st.primeira.ts || 0)) st.primeira = r; }
+  });
+  return st;
+}
+var pxTab = "bib", pxFiltro = "todos", pxBusca = "";
+function anelProgresso(v, t){
+  var p = t ? v / t : 0, c = 2 * Math.PI * 30;
+  return "<svg class='px-ring' viewBox='0 0 74 74'><circle cx='37' cy='37' r='30' fill='none' stroke='rgba(255,255,255,.08)' stroke-width='8'/><circle cx='37' cy='37' r='30' fill='none' stroke='#43C5B0' stroke-width='8' stroke-linecap='round' stroke-dasharray='" + (c * p).toFixed(1) + " " + c.toFixed(1) + "' transform='rotate(-90 37 37)'/><text x='37' y='42' text-anchor='middle' fill='#F5F7F7' font-size='16' font-weight='900' font-family='sans-serif'>" + Math.round(p * 100) + "%</text></svg>";
+}
+function renderPeixes(){
+  var col = colecaoPids(), L = CFPeixes.lista, tem = L.filter(function(p){ return col[p.id]; });
+  var porR = { 1: [0, 0], 2: [0, 0], 3: [0, 0] };
+  L.forEach(function(p){ porR[p.r][1]++; if(col[p.id]) porR[p.r][0]++; });
+  $("pxProg").innerHTML = anelProgresso(tem.length, L.length) + "<div><b>" + tem.length + " de " + L.length + " na coleção</b><small>" + (tem.length ? "Cada espécie nova pescada entra aqui." : "Registre a primeira pescaria para começar a coleção.") + "</small><div class='tiers'><span class='tier t1'>Comuns " + porR[1][0] + "/" + porR[1][1] + "</span><span class='tier t2'>Menos comuns " + porR[2][0] + "/" + porR[2][1] + "</span><span class='tier t3'>Raros " + porR[3][0] + "/" + porR[3][1] + "</span></div></div>";
+  var tb = $("pxTabs").querySelectorAll("[data-pt]"); for(var i=0;i<tb.length;i++) tb[i].classList.toggle("on", tb[i].getAttribute("data-pt") === pxTab);
+  $("pxBib").style.display = pxTab === "bib" ? "block" : "none";
+  $("pxMetas").style.display = pxTab === "metas" ? "block" : "none";
+  if(pxTab === "metas"){ renderMetas(); return; }
+  var ch = function(v, t){ return "<button class='chip " + (pxFiltro === v ? "on" : "") + "' data-pf='" + v + "'>" + t + "</button>"; };
+  $("pxChips").innerHTML = ch("todos", "Todos") + ch("tem", "Na coleção") + ch("falta", "Faltando") + ch("r3", "Raros") + Object.keys(CFPeixes.HAB).map(function(k){ return ch(k, CFPeixes.HAB[k]); }).join("");
+  var q = norm(pxBusca);
+  var lista = L.filter(function(p){
+    if(q && norm(p.nome + " " + (p.outros || "") + " " + p.sci).indexOf(q) < 0) return false;
+    if(pxFiltro === "tem") return !!col[p.id];
+    if(pxFiltro === "falta") return !col[p.id];
+    if(pxFiltro === "r3") return p.r === 3;
+    if(CFPeixes.HAB[pxFiltro]) return p.hab.indexOf(pxFiltro) >= 0;
+    return true;
+  });
+  /* os já pescados primeiro, depois por raridade */
+  lista.sort(function(a, b){ return (col[b.id] ? 1 : 0) - (col[a.id] ? 1 : 0) || a.r - b.r; });
+  var cont = {}; listRegs().forEach(function(r){ (r.capturas || []).forEach(function(c){ var p = pidDe(c); if(p) cont[p] = (cont[p] || 0) + (+c.qtd || 1); }); });
+  var capas = {};
+  listRegs().forEach(function(r){ (r.capturas || []).forEach(function(c){ var p = pidDe(c); if(p && !capas[p] && (c.fotos || []).length) capas[p] = c.fotos[0]; }); });
+  $("pxGrid").innerHTML = lista.length ? lista.map(function(p){
+    var ok = !!col[p.id];
+    return "<div class='pxc r" + p.r + (ok ? "" : " lock") + "' data-px='" + p.id + "'><div class='pxa' " + (ok && capas[p.id] ? "data-pxf='" + capas[p.id] + "'" : "") + ">" + CFPeixes.desenho(p.id) + "</div>" +
+      (ok ? "<span class='cnt'>" + cont[p.id] + "</span>" : "<span class='lk'>" + I("lock") + "</span>") +
+      "<b>" + esc(p.nome) + "</b><small>" + CFPeixes.RAR[p.r] + "</small></div>";
+  }).join("") : "<div class='empty-big' style='grid-column:1/-1'><b>Nenhum peixe</b>Tente outro filtro.</div>";
+  var fs = $("pxGrid").querySelectorAll("[data-pxf]");
+  for(var k=0;k<fs.length;k++) (function(el){ fotoMini(el.getAttribute("data-pxf")).then(function(src){ if(src){ el.style.backgroundImage = "url(" + src + ")"; el.innerHTML = ""; } }); })(fs[k]);
+  $("pxNota").textContent = "Desenhos feitos para o app. As fotos reais vêm da Wikipédia/Wikimedia Commons (com o nome do autor) e ficam guardadas no celular depois de baixadas.";
+  if(navigator.onLine) Wiki.baixarTodas();
+}
+var pxAtual = null, pxModo = "";
+function openPeixe(id){
+  var p = CFPeixes.porId[id]; if(!p) return;
+  pxAtual = id;
+  var st = statsPeixe(id), ok = st.n > 0;
+  pxModo = ok && st.fotos.length ? "nossa" : "desenho";
+  renderPxHero(p, st);
+  var h = "<div class='px-title'><div><h2>" + esc(p.nome) + "</h2><i>" + esc(p.sci) + (p.outros ? " · " + esc(p.outros) : "") + "</i></div>" +
+    "<span class='px-un " + (ok ? "" : "no") + "'>" + I(ok ? "check" : "lock") + (ok ? "Na coleção" : "Bloqueado") + "</span></div>";
+  h += "<div class='chipline' style='margin-top:8px;'><span class='tier t" + p.r + "'>" + CFPeixes.RAR[p.r] + "</span>" + p.hab.map(function(k){ return "<span class='tag'>" + CFPeixes.HAB[k] + "</span>"; }).join("") + "</div>";
+  /* está bom para ele agora? (pela previsão do mar) */
+  var ag = null; try{ if(p.prev) ag = CFPrev.speciesNow(p.prev); }catch(e){}
+  if(ag && isFinite(ag.score)) h += "<div class='px-agora'>" + I("target") + "<div style='flex:1'>Agora, pela maré e pelo mar de " + esc(CFPrev.place().nome) + "</div><b style='color:" + (ag.score >= 64 ? "#43C5B0" : ag.score >= 40 ? "#E0B85C" : "#E0645A") + "'>" + Math.round(ag.score) + "</b></div>";
+  var lin = function(ic, t, v){ return v ? I(ic) + "<div><b>" + t + "</b>" + esc(v) + "</div>" : ""; };
+  h += "<div class='sec-t'>" + I("info") + "Conhecer</div><div class='px-info'>" + lin("fish", "Sobre", p.sobre) + lin("pin", "Onde em Ubatuba", p.onde) + lin("calendar", "Época", p.epoca) + lin("worm", "Isca", p.isca) + lin("ruler", "Tamanho comum", p.tam) + lin("sparkle", "Dica", p.dica) + "</div>";
+  var como = null; try{ if(p.prev) como = CFPrev.speciesHow(p.prev); }catch(e){}
+  if(como) h += "<div class='sec-t'>" + I("rod") + "Como pescar</div><div class='px-info'>" + lin("rod", "Montagem", como.montagem) + lin("wave", "Técnica", como.tecnica) + lin("users", "A dois", como.casal) + "</div>";
+  if(p.aviso) h += "<div class='px-aviso'>" + I("alert") + "<div>" + esc(p.aviso) + " As regras mudam: confira a regra atual antes de levar o peixe.</div></div>";
+  h += "<div class='sec-t'>" + I("heart") + "Vocês e este peixe</div>";
+  if(ok){
+    var qk = Object.keys(st.quem).sort(function(a, b){ return st.quem[b] - st.quem[a]; });
+    h += "<div class='kpis'><div class='kpi'><b>" + st.n + "</b><small>Pescados</small></div><div class='kpi'><b>" + st.vezes + "</b><small>Pescarias</small></div><div class='kpi'><b>" + (st.maiorPeso ? fmtNum(st.maiorPeso.c.peso, 2) : "--") + "</b><small>Maior (kg)</small></div></div>";
+    h += "<div class='note' style='font-style:normal;font-size:12px;'>Primeira vez: " + brDate(st.primeira.data) + (st.primeira.local ? " em " + esc(st.primeira.local) : "") + (st.maiorTam ? " · maior: " + fmtNum(st.maiorTam.c.tam) + " cm" : "") + (qk.length ? " · quem mais pegou: " + esc(qk[0]) : "") + "</div>";
+    if(st.fotos.length) h += "<div class='gal' style='margin-top:10px;'>" + st.fotos.map(function(f, i){ return "<div data-pxg='" + i + "' data-pxgf='" + f.id + "'></div>"; }).join("") + "</div>";
+  }else h += "<div class='note' style='font-style:normal;font-size:12px;'>Ainda não pescaram. Quando registrarem um " + esc(p.nome.toLowerCase()) + ", ele entra na coleção com a foto de vocês.</div>";
+  h += "<div class='px-btns'><button data-pa='diario'" + (ok ? "" : " disabled style='opacity:.4'") + ">" + I("book") + "Pescarias</button><button data-pa='mapa'" + (ok ? "" : " disabled style='opacity:.4'") + ">" + I("map") + "No mapa</button><button data-pa='meta'>" + I("target") + "Criar meta</button></div>";
+  $("pxBody").innerHTML = h;
+  bgFill($("pxBody"), "data-pxgf");
+  $("pxBody").scrollTop = 0;
+  $("pxBody").onclick = function(e){
+    var g = e.target.closest("[data-pxg]"); if(g){ showPhotos(st.fotos, +g.getAttribute("data-pxg")); return; }
+    var b = e.target.closest("[data-pa]"); if(!b) return;
+    var a = b.getAttribute("data-pa");
+    if(a === "diario"){ closeSheet("sheetPeixe"); diaryPeixe = id; diaryFiltro = "todos"; go("diario"); renderDiary(); }
+    else if(a === "mapa"){ closeSheet("sheetPeixe"); MapC.f.esp = p.nome; go("mapa"); setTimeout(function(){ MapC.render(); MapC.fit(); }, 400); toast("Mapa mostrando onde pegaram " + p.nome + "."); }
+    else if(a === "meta") openMeta({ k: "especie", pid: id, n: 1, periodo: "sempre" });
+  };
+  openSheet("sheetPeixe");
+}
+function renderPxHero(p, st){
+  var tabs = [];
+  if(st.fotos.length) tabs.push(["nossa", "Nossa foto"]);
+  tabs.push(["real", "Foto real"], ["desenho", "Desenho"]);
+  var h = "", cred = "";
+  if(pxModo === "nossa" && st.fotos.length) h = "<div class='pxh-img' data-pxhf='" + st.fotos[0].id + "'></div>";
+  else if(pxModo === "real") h = "<div class='pxh-img' id='pxReal'></div><div class='note' id='pxRealMsg' style='position:relative;color:#dfe;'>Carregando foto...</div>";
+  else h = "<div class='pxh-svg'>" + CFPeixes.desenho(p.id) + "</div>";
+  $("pxHero").innerHTML = h + "<div class='pxh-tabs'>" + tabs.map(function(t){ return "<button class='" + (pxModo === t[0] ? "on" : "") + "' data-pxm='" + t[0] + "'>" + t[1] + "</button>"; }).join("") + "</div><div class='pxh-cred' id='pxCred' style='display:none'></div>";
+  bgFill($("pxHero"), "data-pxhf");
+  if(pxModo === "real") Wiki.mostrar(p, $("pxReal"), $("pxRealMsg"), $("pxCred"));
+  $("pxHero").onclick = function(e){ var b = e.target.closest("[data-pxm]"); if(b){ pxModo = b.getAttribute("data-pxm"); renderPxHero(p, st); } };
+}
+
+/* ---------- fotos reais (Wikipédia / Wikimedia Commons), baixadas no celular ---------- */
+var Wiki = {
+  urls: {}, baixando: false,
+  get: function(pid){
+    if(!DB) return Promise.resolve(null);
+    return new Promise(function(res){ try{ var r = DB.transaction("wiki").objectStore("wiki").get(pid); r.onsuccess = function(){ res(r.result || null); }; r.onerror = function(){ res(null); }; }catch(e){ res(null); } });
+  },
+  put: function(o){ if(!DB) return; try{ DB.transaction("wiki", "readwrite").objectStore("wiki").put(o); }catch(e){} },
+  url: function(pid){
+    var self = this;
+    if(this.urls[pid]) return Promise.resolve(this.urls[pid]);
+    return this.get(pid).then(function(o){ if(o && o.b){ self.urls[pid] = { src: URL.createObjectURL(o.b), cred: o.cred, lic: o.lic, pag: o.pag }; return self.urls[pid]; } return null; });
+  },
+  json: function(u){ return fetch(u).then(function(r){ if(!r.ok) throw new Error("http"); return r.json(); }); },
+  baixar: function(p){
+    var self = this, titulo = encodeURIComponent(p.wiki.replace(/ /g, "_")), img = null, pag = "";
+    var resumo = function(lang){ return self.json("https://" + lang + ".wikipedia.org/api/rest_v1/page/summary/" + titulo).then(function(j){ img = (j.thumbnail || j.originalimage || {}).source || null; pag = j.content_urls && j.content_urls.mobile ? j.content_urls.mobile.page : ""; if(!img) throw new Error("sem"); }); };
+    return resumo("pt").catch(function(){ return resumo("en"); }).then(function(){
+      var arq = decodeURIComponent((img.split("/thumb/")[1] || img.split("/commons/")[1] || "").split("/").slice(2, 3)[0] || "");
+      var grande = img.replace(/\/\d+px-/, "/640px-");
+      var cred = Promise.resolve({ cred: "Wikimedia Commons", lic: "" });
+      if(arq) cred = self.json("https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=extmetadata&titles=File:" + encodeURIComponent(arq)).then(function(j){
+        var pg = j.query && j.query.pages ? j.query.pages[Object.keys(j.query.pages)[0]] : null, m = pg && pg.imageinfo ? pg.imageinfo[0].extmetadata : {};
+        var txt = function(k){ return m[k] ? String(m[k].value).replace(/<[^>]+>/g, "").trim() : ""; };
+        return { cred: txt("Artist") || "Wikimedia Commons", lic: txt("LicenseShortName") };
+      }).catch(function(){ return { cred: "Wikimedia Commons", lic: "" }; });
+      return Promise.all([fetch(grande).then(function(r){ if(!r.ok) return fetch(img); return r; }).then(function(r){ return r.blob(); }), cred]);
+    }).then(function(x){ self.put({ pid: p.id, b: x[0], cred: x[1].cred, lic: x[1].lic, pag: pag, t: Date.now() }); return true; });
+  },
+  baixarTodas: function(){
+    if(this.baixando || !navigator.onLine || !DB) return;
+    var self = this, lista = CFPeixes.lista.slice(), i = 0;
+    this.baixando = true;
+    (function prox(){
+      if(i >= lista.length){ self.baixando = false; return; }
+      var p = lista[i++];
+      self.get(p.id).then(function(o){ if(o) return; return self.baixar(p).catch(function(){}); }).then(function(){ setTimeout(prox, 250); });
+    })();
+  },
+  mostrar: function(p, el, msg, credEl){
+    var self = this;
+    this.url(p.id).then(function(u){
+      if(u) return u;
+      if(!navigator.onLine) throw new Error("off");
+      return self.baixar(p).then(function(){ return self.url(p.id); });
+    }).then(function(u){
+      if(!u) throw new Error("sem");
+      el.style.backgroundImage = "url(" + u.src + ")"; if(msg) msg.style.display = "none";
+      if(credEl){ credEl.textContent = "Foto: " + u.cred + (u.lic ? " · " + u.lic : "") + " · Wikimedia Commons"; credEl.style.display = "block"; }
+    }).catch(function(e){ if(msg) msg.textContent = e && e.message === "off" ? "Sem internet: a foto real aparece depois que for baixada uma vez." : "Não encontrei foto deste peixe agora."; });
+  }
+};
+
+/* =====================================================================
+   METAS DE PESCA (vão para o celular do outro também)
+   ===================================================================== */
+var METAS_K = [["especie","Pescar um peixe"],["total","Total de peixes"],["especies","Espécies diferentes"],["peso","Peixe pesado"],["tamanho","Peixe grande"],["pescarias","Ir pescar"]];
+var PERIODOS = [["sempre","Sem prazo"],["ano","Este ano"],["mes","Este mês"]];
+var SUGESTOES = [
+  { k: "especie", pid: "robalo", n: 1, periodo: "sempre" }, { k: "total", n: 10, periodo: "mes" }, { k: "especies", n: 5, periodo: "ano" },
+  { k: "peso", peso: 3, periodo: "sempre" }, { k: "especies", n: 10, periodo: "sempre" }, { k: "pescarias", n: 4, periodo: "mes" },
+  { k: "especie", pid: "garoupa", n: 1, periodo: "sempre" }, { k: "tamanho", tam: 60, periodo: "sempre" }, { k: "especie", pid: "lula", n: 20, periodo: "ano" }
+];
+function listMetas(){ return Object.keys(regs).map(function(k){ return regs[k]; }).filter(function(r){ return !r.apagado && r.tipo === "meta"; }).sort(function(a, b){ return (a.feita ? 1 : 0) - (b.feita ? 1 : 0) || (b.ts || 0) - (a.ts || 0); }); }
+function metaTitulo(m){
+  var nome = m.pid && CFPeixes.porId[m.pid] ? CFPeixes.porId[m.pid].nome : "peixe";
+  var per = m.periodo === "mes" ? " este mês" : m.periodo === "ano" ? " este ano" : "";
+  var quem = m.quem && m.quem !== "casal" ? " (" + m.quem + ")" : "";
+  if(m.k === "especie") return (m.n > 1 ? "Pescar " + m.n + " " + nome.toLowerCase() + (/[aeiou]$/i.test(nome) ? "s" : "") : "Pescar um" + (/a$/i.test(nome) ? "a " : " ") + nome.toLowerCase()) + per + quem;
+  if(m.k === "total") return "Pescar " + m.n + " peixes" + per + quem;
+  if(m.k === "especies") return m.n + " espécies diferentes" + (m.periodo === "sempre" ? " na coleção" : per) + quem;
+  if(m.k === "peso") return "Um " + (m.pid ? nome.toLowerCase() : "peixe") + " com mais de " + fmtNum(m.peso, 1) + " kg" + per + quem;
+  if(m.k === "tamanho") return "Um " + (m.pid ? nome.toLowerCase() : "peixe") + " com mais de " + fmtNum(m.tam) + " cm" + per + quem;
+  if(m.k === "pescarias") return "Ir pescar " + m.n + " vezes" + per + quem;
+  return "Meta";
+}
+function metaProg(m){
+  var now = new Date(), ini = 0;
+  if(m.periodo === "mes") ini = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  if(m.periodo === "ano") ini = new Date(now.getFullYear(), 0, 1).getTime();
+  var rs = listRegs().filter(function(r){ return (r.ts || 0) >= ini; }), v = 0, alvo = m.n || 1, ks = {};
+  var vale = function(c){ return !m.quem || m.quem === "casal" || c.quem === m.quem; };
+  rs.forEach(function(r){
+    (r.capturas || []).forEach(function(c){
+      if(!vale(c)) return;
+      var p = pidDe(c), q = +c.qtd || 1;
+      if(m.k === "especie" && p === m.pid) v += q;
+      if(m.k === "total") v += q;
+      if(m.k === "especies") ks[chavePeixe(c)] = 1;
+      if(m.k === "peso" && c.peso && (!m.pid || p === m.pid)) v = Math.max(v, c.peso);
+      if(m.k === "tamanho" && c.tam && (!m.pid || p === m.pid)) v = Math.max(v, c.tam);
+    });
+    if(m.k === "pescarias" && (!m.quem || m.quem === "casal" || (r.pessoas || []).indexOf(m.quem) >= 0)) v++;
+  });
+  if(m.k === "especies") v = Object.keys(ks).length;
+  if(m.k === "peso") alvo = m.peso || 1;
+  if(m.k === "tamanho") alvo = m.tam || 1;
+  return { v: v, alvo: alvo, pct: Math.min(1, v / alvo), feito: v >= alvo,
+    txt: m.k === "peso" ? (v ? fmtNum(v, 2) : "0") + "/" + fmtNum(alvo, 1) + " kg" : m.k === "tamanho" ? fmtNum(v) + "/" + fmtNum(alvo) + " cm" : Math.min(v, alvo) + "/" + alvo };
+}
+function metaCard(m, compacto){
+  var pr = metaProg(m), ic = m.pid && CFPeixes.porId[m.pid] ? CFPeixes.desenho(m.pid) : I(m.k === "pescarias" ? "calendar" : m.k === "peso" ? "scale" : m.k === "tamanho" ? "ruler" : m.k === "especies" ? "grid" : "target");
+  return "<div class='meta" + (pr.feito ? " ok" : "") + "' data-meta='" + m.id + "'><div class='mi'>" + (pr.feito ? I("trophy2") : ic) + "</div><div class='mb'><div class='mt'>" + esc(metaTitulo(m)) + "</div>" +
+    "<div class='ms'>" + (pr.feito ? "Cumprida" + (m.feita ? " em " + brDate(isoDate(new Date(m.feita))) : "") + "!" : PERIODOS.filter(function(x){ return x[0] === (m.periodo || "sempre"); })[0][1] + (m.autor ? " · criada por " + esc(m.autor) : "")) + "</div>" +
+    "<div class='bar'><i style='width:" + Math.round(pr.pct * 100) + "%'></i></div></div><div class='mv'>" + pr.txt + "</div>" + (compacto ? "" : "<button class='mx' data-mdel='" + m.id + "'>" + I("trash", "i-xs") + "</button>") + "</div>";
+}
+function renderMetas(){
+  var ms = listMetas();
+  $("metasList").innerHTML = ms.length ? ms.map(function(m){ return metaCard(m); }).join("") : "<div class='empty-big'><div class='e1'>" + I("target") + "</div><b>Nenhuma meta ainda</b>Crie metas para o casal: pescar um robalo, 10 peixes no mês, completar a coleção...</div>";
+  var usadas = ms.map(function(m){ return metaTitulo(m); });
+  $("metasSug").innerHTML = SUGESTOES.filter(function(sg){ return usadas.indexOf(metaTitulo(sg)) < 0; }).slice(0, 6).map(function(sg, i){ return "<button class='pchip' data-sug='" + SUGESTOES.indexOf(sg) + "'>" + I("plus") + esc(metaTitulo(sg)) + "</button>"; }).join("");
+}
+var MT = null;
+function openMeta(preset){
+  MT = { k: "especie", pid: "robalo", n: 1, peso: 2, tam: 50, periodo: "sempre", quem: "casal" };
+  if(preset) for(var k in preset) MT[k] = preset[k];
+  renderMetaForm();
+  openSheet("sheetMeta");
+}
+function renderMetaForm(){
+  var m = MT, chs = function(campo, lista){ return "<div class='pchips'>" + lista.map(function(o){ return "<button class='pchip " + (m[campo] === o[0] ? "on" : "") + "' data-mf2='" + campo + "' data-v='" + o[0] + "'>" + o[1] + "</button>"; }).join("") + "</div>"; };
+  var h = "<div class='field'><label>Tipo de meta</label>" + chs("k", METAS_K) + "</div>";
+  if(m.k === "especie" || m.k === "peso" || m.k === "tamanho") h += "<div class='field'><label>Peixe</label><select id='mtPeixe'>" + (m.k !== "especie" ? "<option value=''>Qualquer peixe</option>" : "") + CFPeixes.lista.map(function(p){ return "<option value='" + p.id + "'" + (m.pid === p.id ? " selected" : "") + ">" + esc(p.nome) + "</option>"; }).join("") + "</select></div>";
+  if(m.k === "peso") h += "<div class='field'><label>Mais de quantos kg?</label><input type='number' id='mtPeso' step='0.1' min='0.1' value='" + m.peso + "' inputmode='decimal'></div>";
+  else if(m.k === "tamanho") h += "<div class='field'><label>Mais de quantos cm?</label><input type='number' id='mtTam' step='1' min='1' value='" + m.tam + "' inputmode='numeric'></div>";
+  else h += "<div class='field'><label>Quantos?</label><div class='stepper'><button data-mtn='-1'>" + I("minus") + "</button><input type='number' id='mtN' min='1' value='" + m.n + "' inputmode='numeric'><button data-mtn='1'>" + I("plus") + "</button></div></div>";
+  h += "<div class='field'><label>Prazo</label>" + chs("periodo", PERIODOS) + "</div>";
+  h += "<div class='field'><label>De quem</label>" + chs("quem", [["casal","Do casal"],["Stefani","Stefani"],["Fernando","Fernando"]]) + "</div>";
+  h += "<div class='meta' style='margin:6px 0 0 0;'><div class='mi'>" + I("target") + "</div><div class='mb'><div class='mt'>" + esc(metaTitulo(lerMetaForm())) + "</div><div class='ms'>Prévia da meta</div></div></div>";
+  $("mtBody").innerHTML = h;
+}
+function lerMetaForm(){
+  var m = MT;
+  if($("mtPeixe")) m.pid = $("mtPeixe").value || null;
+  if($("mtN")) m.n = Math.max(1, Math.round(num($("mtN").value) || 1));
+  if($("mtPeso")) m.peso = Math.max(0.1, num($("mtPeso").value) || 1);
+  if($("mtTam")) m.tam = Math.max(1, num($("mtTam").value) || 1);
+  if(m.k === "especie" && !m.pid) m.pid = "robalo";
+  return m;
+}
+/* metas cumpridas agora: marca e comemora */
+function checkMetas(){
+  listMetas().forEach(function(m){
+    if(m.feita) return;
+    if(metaProg(m).feito){
+      var c = JSON.parse(JSON.stringify(m)); c.feita = Date.now();
+      saveLocal(c);
+      $("ceArte").innerHTML = CFChar.casal("comemorando", look("Stefani"), look("Fernando"));
+      $("ceTxt").textContent = "Meta cumprida!"; $("ceSub").textContent = metaTitulo(m);
+      $("cfCelebra").classList.add("show"); haptic(80);
+      clearTimeout(celebrar.t); celebrar.t = setTimeout(function(){ $("cfCelebra").classList.remove("show"); }, 3000);
+    }
+  });
+}
+function wirePeixes(){
+  $("pxTabs").addEventListener("click", function(e){ var b = e.target.closest("[data-pt]"); if(b){ pxTab = b.getAttribute("data-pt"); renderPeixes(); } });
+  $("pxChips").addEventListener("click", function(e){ var b = e.target.closest("[data-pf]"); if(b){ pxFiltro = b.getAttribute("data-pf"); renderPeixes(); } });
+  $("pxBusca").addEventListener("input", function(){ pxBusca = this.value; renderPeixes(); });
+  $("pxGrid").addEventListener("click", function(e){ var c = e.target.closest("[data-px]"); if(c) openPeixe(c.getAttribute("data-px")); });
+  $("btnNovaMeta").addEventListener("click", function(){ openMeta(); });
+  $("metasSug").addEventListener("click", function(e){ var b = e.target.closest("[data-sug]"); if(!b) return; var sg = JSON.parse(JSON.stringify(SUGESTOES[+b.getAttribute("data-sug")])); sg.id = newId("m"); sg.tipo = "meta"; sg.quem = "casal"; sg.ts = Date.now(); sg.autor = cfg.dono || ""; saveLocal(sg).then(function(){ toast("Meta criada: " + metaTitulo(sg)); checkMetas(); }); });
+  $("metasList").addEventListener("click", function(e){
+    var d = e.target.closest("[data-mdel]");
+    if(d){ var m = regs[d.getAttribute("data-mdel")]; if(!m) return; var copia = JSON.parse(JSON.stringify(m)); saveLocal({ id: m.id, tipo: "meta", apagado: true }).then(function(){ toast("Meta apagada.", "DESFAZER", function(){ saveLocal(copia); }); }); return; }
+    var c = e.target.closest("[data-meta]"); if(c){ var mm = regs[c.getAttribute("data-meta")]; if(mm && mm.pid) openPeixe(mm.pid); }
+  });
+  $("mtBody").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b || !MT) return;
+    lerMetaForm();
+    if(b.hasAttribute("data-mf2")){ MT[b.getAttribute("data-mf2")] = b.getAttribute("data-v"); if(MT.k === "especie" && !MT.pid) MT.pid = "robalo"; }
+    else if(b.hasAttribute("data-mtn")) MT.n = Math.max(1, (MT.n || 1) + (+b.getAttribute("data-mtn")));
+    else return;
+    renderMetaForm();
+  });
+  $("mtBody").addEventListener("change", function(){ if(MT){ lerMetaForm(); renderMetaForm(); } });
+  $("mtSave").addEventListener("click", function(){
+    var m = lerMetaForm(), r = { id: newId("m"), tipo: "meta", k: m.k, pid: m.k === "especies" || m.k === "total" || m.k === "pescarias" ? null : m.pid, n: m.n, peso: m.peso, tam: m.tam, periodo: m.periodo, quem: m.quem, ts: Date.now(), autor: cfg.dono || "" };
+    MT = null;
+    saveLocal(r).then(function(){ closeSheet("sheetMeta"); pxTab = "metas"; if(screen === "peixes") renderPeixes(); toast("Meta criada."); checkMetas(); });
+  });
+}
+
+/* =====================================================================
+   HOJE: resumo no topo da tela de previsão
+   ===================================================================== */
+function renderHoje(){
+  var home = $("screen-home"); if(!home) return;
+  var card = $("hojeCard");
+  if(!card){ card = document.createElement("div"); card.id = "hojeCard"; var hero = home.querySelector(".panel-hero"); home.insertBefore(card, hero); }
+  var h = new Date().getHours(), oi = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+  var regsL = listRegs(), col = colecaoPids(), nCol = Object.keys(col).length, metas = listMetas().filter(function(m){ return !m.feita; });
+  var o = "";
+  if(!cfg.dicaVista) o += "<div class='dica'>" + I("info") + "<div>Toque no <b>+</b> para registrar uma pescaria: escolha os peixes, tire fotos e pronto. Cada peixe novo entra na coleção da aba <b>Peixes</b>.</div><button id='dicaX'>" + I("close", "i-xs") + "</button></div>";
+  o += "<div class='cf-card hoje'><div class='hoje-top'><div class='hav'>" + (cfg.dono ? CFChar.cabeca(cfg.dono, look(cfg.dono)) : I("user")) + "</div><div><b>" + oi + (cfg.dono ? ", " + esc(cfg.dono) : "") + "!</b><small>" + regsL.length + " pescaria" + (regsL.length === 1 ? "" : "s") + " registrada" + (regsL.length === 1 ? "" : "s") + " · " + nCol + " de " + CFPeixes.lista.length + " peixes na coleção</small></div></div>";
+  /* peixes que estão bons agora, pela previsão */
+  var bons = [];
+  try{ CFPeixes.lista.forEach(function(p){ if(!p.prev) return; var s = CFPrev.speciesNow(p.prev); if(s && isFinite(s.score)) bons.push({ p: p, s: s.score }); }); }catch(e){}
+  bons.sort(function(a, b){ return b.s - a.s; });
+  var vistos = {};
+  bons.filter(function(x){ if(vistos[x.p.prev]) return false; vistos[x.p.prev] = 1; return true; }).slice(0, 2).forEach(function(x){
+    o += "<div class='hoje-row' data-hpx='" + x.p.id + "'><div class='hr-i'>" + CFPeixes.desenho(x.p.id) + "</div><div class='hr-t'><b>" + esc(x.p.nome) + "</b><span>Bom para pescar agora em " + esc(CFPrev.place().nome) + "</span></div><div class='hr-v'>" + Math.round(x.s) + "</div></div>";
+  });
+  metas.slice(0, 2).forEach(function(m){ var pr = metaProg(m); o += "<div class='hoje-row' data-hmeta='1'><div class='hr-i' style='width:30px;color:var(--accent)'>" + I("target") + "</div><div class='hr-t'><b>" + esc(metaTitulo(m)) + "</b><div class='bar' style='height:6px;border-radius:3px;background:rgba(255,255,255,.07);margin-top:5px;overflow:hidden;'><i style='display:block;height:100%;width:" + Math.round(pr.pct * 100) + "%;background:var(--accent)'></i></div></div><div class='hr-v' style='font-size:12px'>" + pr.txt + "</div></div>"; });
+  if(regsL[0]){ var u = regsL[0]; o += "<div class='hoje-row' data-hrec='" + u.id + "'><div class='hr-i' style='width:30px;color:var(--accent)'>" + I("book") + "</div><div class='hr-t'><b>" + esc(u.titulo || "Pescaria") + "</b><span>Última pescaria · " + brDate(u.data) + (totalPeixes(u) ? " · " + totalPeixes(u) + " peixes" : "") + "</span></div>" + I("right", "i-xs") + "</div>"; }
+  o += "<button class='btn hoje-btn' id='hojeAdd'>" + I("plus") + "REGISTRAR PESCARIA</button></div>";
+  card.innerHTML = o;
+  card.onclick = function(e){
+    if(e.target.closest("#dicaX")){ cfg.dicaVista = 1; saveCfg(); renderHoje(); return; }
+    if(e.target.closest("#hojeAdd")){ openForm(null); return; }
+    var a = e.target.closest("[data-hpx]"); if(a){ openPeixe(a.getAttribute("data-hpx")); return; }
+    if(e.target.closest("[data-hmeta]")){ pxTab = "metas"; go("peixes"); return; }
+    var r = e.target.closest("[data-hrec]"); if(r) openView(r.getAttribute("data-hrec"));
+  };
+}
+
 /* =====================================================================
    INÍCIO
    ===================================================================== */
@@ -1746,6 +2137,8 @@ function refreshAll(soft){
     if(screen === "diario") renderDiary();
     if(screen === "nos") renderNos();
     if(screen === "ajustes") renderAjustes();
+    if(screen === "peixes") renderPeixes();
+    if(screen === "home") renderHoje();
     if(MapC.map) MapC.render();
     if(!soft && viewId && regs[viewId] && !regs[viewId].apagado && sheetStack[sheetStack.length-1] === "sheetView") openView(viewId);
   }, 120);
@@ -1763,9 +2156,10 @@ function migrateOldPins(){
 function injectHeader(){
   var h = $("header"); if(!h) return;
   var d = document.createElement("div"); d.className = "hdr-actions";
-  d.innerHTML = "<div class='sync-pill' id='syncPill'><i></i><span>...</span></div><button class='hdr-btn' id='btnAjustes' aria-label='Ajustes'>" + I("gear") + "</button>";
+  d.innerHTML = "<div class='sync-pill' id='syncPill' title='Celular do outro'><i></i>" + I("users") + "<span>...</span></div><button class='hdr-btn' id='btnNos' aria-label='Nós dois'>" + I("heart") + "</button><button class='hdr-btn' id='btnAjustes' aria-label='Ajustes'>" + I("gear") + "</button>";
   h.appendChild(d);
   $("btnAjustes").addEventListener("click", function(){ go(screen === "ajustes" ? "home" : "ajustes"); });
+  $("btnNos").addEventListener("click", function(){ go(screen === "nos" ? "home" : "nos"); });
   $("syncPill").addEventListener("click", function(){ go("ajustes"); });
   var hp = $("heroPlace"); if(hp) hp.addEventListener("click", openPlace);
 }
@@ -1844,7 +2238,13 @@ function wire(){
     closeSheet("sheetMapFilter"); MapC.render(); MapC.fit();
   });
   $("mfClear").addEventListener("click", function(){ MapC.f = { tipo: "todos", pessoa: "", ano: "", esp: "", fav: false, spots: true, cluster: true }; closeSheet("sheetMapFilter"); MapC.render(); MapC.fit(); });
-  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare();
+  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes();
+  $("diaryView").addEventListener("click", function(e){ var b = e.target.closest("[data-dv]"); if(b){ diaryView = b.getAttribute("data-dv"); renderDiary(); } });
+  $("diaryFish").addEventListener("click", function(e){ var b = e.target.closest("[data-fp]"); if(b){ diaryPeixe = b.getAttribute("data-fp"); renderDiary(); } });
+  /* botão "abrir pescaria" na foto aberta */
+  var pvOpen = document.createElement("button"); pvOpen.className = "pv-open"; pvOpen.id = "pvOpen"; pvOpen.innerHTML = I("book") + "<span>Ver pescaria</span>";
+  $("cfPhotoView").appendChild(pvOpen);
+  pvOpen.addEventListener("click", function(e){ e.stopPropagation(); var it = PV.list[PV.i]; $("cfPhotoView").classList.remove("show"); if(it && it.rid) openView(it.rid); });
   /* app em segundo plano: Bluetooth em modo econômico */
   document.addEventListener("visibilitychange", function(){ try{ if(APP && APP.syncFundo) APP.syncFundo(document.hidden); }catch(e){} if(!document.hidden) Sync.tick(); });
 }
@@ -1860,10 +2260,12 @@ function start(){
     /* primeira vez com internet: guarda o mapa de Ubatuba para usar sem sinal */
     if(!cfg.offlineUba && navigator.onLine && (!cfg.offlineErro || Date.now() - cfg.offlineErro > 6*3600*1000)) setTimeout(function(){ Offline.ubatuba(false); }, 6000);
     Sync.start();
+    renderHoje(); setTimeout(renderHoje, 4000); setTimeout(renderHoje, 12000);
+    setTimeout(function(){ Wiki.baixarTodas(); }, 20000);
     if(cfg.fundo && APP && APP.servicoFundo) try{ APP.servicoFundo(true, ""); }catch(e){}
     Sync.ui();
   });
 }
 if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
-CF._debug = { regs: function(){ return regs; }, cfg: cfg, save: saveLocal, go: go, openForm: openForm, map: MapC, offline: Offline, card: makeCard, perfil: openPerfil };
+CF._debug = { wiki: function(){ return Wiki; }, meta: function(){ return { prog: metaProg, check: checkMetas }; }, regs: function(){ return regs; }, cfg: cfg, save: saveLocal, go: go, openForm: openForm, map: MapC, offline: Offline, card: makeCard, perfil: openPerfil };
 })();

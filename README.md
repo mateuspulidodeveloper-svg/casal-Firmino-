@@ -11,6 +11,15 @@ App de pescaria e diário do casal **Stefani A. Firmino & Fernando Firmino** (Sk
 - **Diário** — linha do tempo por mês, busca, filtros e "Neste dia, em outros anos".
 - **Nós** — contador de dias juntos, placar do casal (quem pescou mais), recordes, peixes mais pescados, melhores pontos e a maré/lua que mais deu peixe para vocês.
 - **Sincronizar os dois celulares** — quando os celulares estão perto (**Bluetooth**) ou na mesma rede **Wi-Fi** (inclusive roteador de um dos celulares), os registros e fotos de um aparecem no outro sozinhos, sem internet. Basta um registrar. Edições e exclusões também viajam. Opção para continuar sincronizando com o app fechado.
+- **Novidades da versão 2.3**
+  - **Peixes de Ubatuba** (aba nova): coleção com 40 espécies para desbloquear. Cada uma tem desenho próprio, nome científico, onde aparece em Ubatuba, época, isca, tamanho comum, dica, cuidados (tamanho mínimo, defeso, espécies protegidas), "como pescar" e a nota de agora pela previsão do mar. Bloqueadas aparecem como silhueta; ao pescar, a foto de vocês vira a capa e a ficha mostra quantos pegaram, o maior, a primeira vez e as fotos.
+  - Foto real de cada espécie: com internet, o app busca na Wikipédia/Wikimedia Commons (com autor e licença) e guarda no celular.
+  - **Metas** do casal ou de cada um (pescar uma espécie, total de peixes, espécies diferentes, peixe pesado/grande, ir pescar N vezes; sem prazo, no mês ou no ano), com barra de progresso, ideias prontas e comemoração ao cumprir. Vão para o outro celular.
+  - Registrar ficou mais simples: a pescaria começa pelos peixes; o peixe é escolhido numa grade com desenhos e busca (ou nome escrito à mão); detalhes (título, modalidade, isca, equipamento, tempo, mar, anotações) ficam recolhidos em "Mais detalhes". Peixe novo na coleção ganha comemoração.
+  - Diário com filtro por peixe e modo **Fotos** (galeria): ache rápido a foto ou a pescaria de um peixe. Na foto aberta há "Ver pescaria".
+  - Tela **Hoje**: saudação, peixes que estão bons agora, metas em andamento, última pescaria e botão de registrar. "Nós" foi para o coração no topo.
+  - Apagar pescaria ou meta tem **Desfazer**.
+  - Personagens refeitos com traço mais profissional: olhos com íris, sombreado nas roupas e no rosto, vara com molinete. O cabelo cacheado da Stefani virou uma massa de cachos com volume, e cada cacho recebe a cor certa (degradê pela altura, mechas seguindo os fios), com um balanço leve.
 - **Novidades da versão 2.2**
   - App só de pescarias (saíram família, passeio e datas especiais; registros antigos desses tipos viram pescaria).
   - Mapa com **satélite** (Esri) e satélite com nomes. Na primeira vez com internet o app baixa sozinho o mapa de Ubatuba (Tabatinga a Camburi) para usar sem sinal; dá para baixar qualquer outra área pelo botão de camadas. O download respeita o limite do OpenStreetMap (até 250 partes de zoom alto por vez).
