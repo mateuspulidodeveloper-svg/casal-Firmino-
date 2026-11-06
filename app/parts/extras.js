@@ -1,0 +1,280 @@
+/* =====================================================================
+   EXTRAS (entra dentro do cf.js, no lugar de CF_EXTRAS):
+   - caixa de iscas: quais iscas o casal tem e quanto (vai para o outro celular)
+   - lembretes: avisa quando a maré/mar ficar bom para pescar ou para pegar isca
+   - widget da tela inicial: desenha o resumo do mar e manda para o Android
+   ===================================================================== */
+
+/* ---------------- caixa de iscas ---------------- */
+var PLURAL = { "dúzia": "dúzias", "unid.": "unid.", "kg": "kg", "pacote": "pacotes" };
+function unSing(un){ return un === "unid." ? "unidade" : un; }
+function fmtQtd(q, un){
+  q = +q || 0;
+  var n = (Math.round(q * 10) / 10).toString().replace(".", ",");
+  return n + " " + (q === 1 || un === "kg" || un === "unid." ? un : (PLURAL[un] || un));
+}
+function estoque(id){
+  var r = regs["isca-" + id], x = CFIscas.porId[id] || {};
+  var ok = r && !r.apagado;
+  return { qtd: ok ? +r.qtd || 0 : 0, un: ok && r.un ? r.un : x.un, min: ok && r.min != null ? +r.min : 0, obs: ok ? r.obs || "" : "", ts: ok ? r.alterado || r.ts : 0, quem: ok ? r.porQuem || "" : "" };
+}
+function salvarEstoque(id, patch){
+  var e = estoque(id), r = { id: "isca-" + id, tipo: "isca", iid: id, qtd: e.qtd, un: e.un, min: e.min, obs: e.obs, ts: Date.now() };
+  for(var k in patch) r[k] = patch[k];
+  r.qtd = Math.max(0, Math.round((+r.qtd || 0) * 10) / 10);
+  return saveLocal(r);
+}
+function passoUn(un){ return un === "kg" ? 0.5 : 1; }
+/* isca usada numa pescaria nova que está na caixa (para oferecer "tirar 1") */
+function iscaUsada(r){
+  var txt = [r.iscas].concat((r.capturas || []).map(function(c){ return c.isca; })).join(",").split(",");
+  for(var i=0;i<txt.length;i++){
+    var id = CFIscas.deTexto(txt[i]); if(!id) continue;
+    var e = estoque(id); if(e.qtd > 0) return { x: CFIscas.porId[id], e: e };
+  }
+  return null;
+}
+function nivelIsca(e){ return e.qtd <= 0 ? "zero" : (e.min && e.qtd <= e.min ? "baixo" : "ok"); }
+function quandoTxt(ms){
+  var d = new Date(ms), hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  var dia = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - hoje) / 86400000);
+  var h = String(d.getHours()).padStart(2, "0") + "h" + (d.getMinutes() ? String(d.getMinutes()).padStart(2, "0") : "");
+  if(dia === 0) return "hoje às " + h;
+  if(dia === 1) return "amanhã às " + h;
+  return ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][d.getDay()] + " às " + h;
+}
+function renderIscas(){
+  var L = CFIscas.lista, tem = [], baixo = [];
+  L.forEach(function(x){ var e = estoque(x.id); if(e.qtd > 0) tem.push({ x: x, e: e }); if(nivelIsca(e) === "baixo" || (e.min && e.qtd <= 0)) baixo.push(x.nome); });
+  var h = "<div class='cf-card isca-caixa'><div class='ic-top'>" + I("box") + "<div><b>Caixa de iscas</b><small>" + (tem.length ? tem.length + (tem.length === 1 ? " isca guardada" : " iscas guardadas") : "Vazia. Use + e − para dizer o que vocês têm.") + "</small></div></div>";
+  if(tem.length) h += "<div class='ic-tem'>" + tem.map(function(t){ return "<span class='ic-chip " + nivelIsca(t.e) + "' data-isca='" + t.x.id + "'>" + CFIscas.desenho(t.x.id) + "<b>" + fmtQtd(t.e.qtd, t.e.un) + "</b>" + esc(t.x.nome) + "</span>"; }).join("") + "</div>";
+  if(baixo.length) h += "<div class='ic-alerta'>" + I("alert") + "<span>Acabando: " + esc(baixo.join(", ")) + "</span></div>";
+  h += "</div>";
+  /* isca de praia hoje, pela previsão */
+  var cond = null; try{ cond = CFPrev.isca(); }catch(e){}
+  if(cond && cond.agora && cond.agora.level && cond.agora.level !== "none"){
+    var a = cond.agora, cor = a.level === "good" ? "good" : a.level === "mid" ? "mid" : "bad";
+    h += "<div class='cf-card isca-hoje " + cor + "'><div class='ih-dot'></div><div class='ih-t'><small>Tatuí e corrupto agora</small><b>" + esc(a.title) + "</b><span>" + esc(a.sub || "") + "</span>";
+    if(cond.prox && cond.prox.time && cond.prox.level === "good" && a.level !== "good") h += "<span class='ih-prox'>" + I("clock") + "Próxima hora boa: " + quandoTxt(new Date(cond.prox.time).getTime()) + "</span>";
+    h += "</div><button class='ih-bell " + (avisos().isca ? "on" : "") + "' data-ibell='1' aria-label='Lembrete'>" + I("bell") + "</button></div>";
+  }
+  h += "<div class='isca-lista'>" + L.map(function(x){
+    var e = estoque(x.id), nv = nivelIsca(e);
+    return "<div class='isca-row " + nv + "' data-isca='" + x.id + "'><div class='ir-f'>" + CFIscas.desenho(x.id) + "</div>" +
+      "<div class='ir-t'><b>" + esc(x.nome) + "</b><small>" + (e.qtd > 0 ? "Tem " + fmtQtd(e.qtd, e.un) : "Não tem") + (nv === "baixo" ? " · acabando" : "") + "</small></div>" +
+      "<div class='stp'><button data-im='" + x.id + "' aria-label='Menos'" + (e.qtd <= 0 ? " disabled" : "") + ">" + I("minus") + "</button><span>" + (Math.round(e.qtd * 10) / 10).toString().replace(".", ",") + "</span><button data-ip='" + x.id + "' aria-label='Mais'>" + I("plus") + "</button></div></div>";
+  }).join("") + "</div>";
+  h += "<div class='note' style='text-align:center;margin:10px 16px 4px;'>Toque numa isca para ver como conseguir, como guardar e que peixes ela pega. A caixa vai para o celular do outro também.</div>";
+  $("pxIscas").innerHTML = h;
+}
+var iscaAtual = null;
+function openIsca(id){
+  var x = CFIscas.porId[id]; if(!x) return;
+  iscaAtual = id;
+  var e = estoque(id), f = CFIscas.foto(id), cr = CFIscas.credito(id);
+  $("iscaHero").innerHTML = "<div class='ish-f'>" + CFIscas.desenho(id) + "</div>" + (f && cr ? "<div class='pxh-cred'>Foto: " + esc(cr.autor || "?") + " · " + esc(cr.licenca || "") + (cr.especie ? " (" + esc(cr.especie) + ")" : "") + " · Wikimedia Commons</div>" : "");
+  var lin = function(ic, t, v){ return v ? I(ic) + "<div><b>" + t + "</b>" + esc(v) + "</div>" : ""; };
+  var h = "<div class='px-title'><div><h2>" + esc(x.nome) + "</h2><i>" + esc(x.sci) + "</i></div><span class='px-un " + (e.qtd > 0 ? "" : "no") + "'>" + I(e.qtd > 0 ? "check" : "box") + (e.qtd > 0 ? "Na caixa" : "Não tem") + "</span></div>";
+  h += "<div class='sec-t'>" + I("box") + "Na caixa de iscas</div><div class='is-est'>" +
+    "<div class='is-big'><button data-ism='1' aria-label='Menos'>" + I("minus") + "</button><div><b id='isQtd'>" + (Math.round(e.qtd * 10) / 10).toString().replace(".", ",") + "</b><small>" + esc(PLURAL[e.un] || e.un) + "</small></div><button data-isp='1' aria-label='Mais'>" + I("plus") + "</button></div>" +
+    "<div class='is-un'>" + x.uns.map(function(u){ return "<button class='pchip " + (u === e.un ? "on" : "") + "' data-isu='" + u + "'>" + esc(u) + "</button>"; }).join("") + "</div>" +
+    "<div class='set-row'><div>Avisar que está acabando<small>Quando tiver " + (e.min ? fmtQtd(e.min, e.un) + " ou menos" : "— desligado") + "</small></div><div class='stp sm'><button data-ismin='-1'>" + I("minus") + "</button><span>" + (e.min || 0) + "</span><button data-ismin='1'>" + I("plus") + "</button></div></div>" +
+    (e.qtd > 0 ? "<button class='btn btn-ghost sm' data-isz='1' style='margin-top:6px;'>" + I("trash") + "ACABOU</button>" : "") +
+    (e.ts ? "<div class='note' style='font-style:normal;font-size:11px;margin-top:6px;'>Atualizado " + quandoTxt(e.ts).replace("às", "às") + (e.quem ? " por " + esc(e.quem) : "") + ".</div>" : "") + "</div>";
+  h += "<div class='sec-t'>" + I("info") + "Conhecer</div><div class='px-info'>" + lin("search", "Como conseguir", x.como) + lin("box", "Como guardar", x.guardar) + lin("sparkle", "Dica", x.dica) + "</div>";
+  var px = (x.peixes || []).filter(function(p){ return CFPeixes.porId[p]; });
+  if(px.length) h += "<div class='sec-t'>" + I("fish") + "Peixes que ela pega</div><div class='is-peixes'>" + px.map(function(p){ return "<button data-ispx='" + p + "'>" + CFPeixes.desenho(p) + "<span>" + esc(CFPeixes.porId[p].nome) + "</span></button>"; }).join("") + "</div>";
+  if(x.praia){
+    var c = null; try{ c = CFPrev.isca(); }catch(err){}
+    if(c && c.agora && c.agora.title) h += "<div class='px-agora'>" + I("wave") + "<div style='flex:1'>" + esc(c.agora.title) + "<small style='display:block;opacity:.75;font-weight:500'>" + esc(c.agora.sub || "") + "</small></div></div>";
+  }
+  $("iscaBody").innerHTML = h;
+  openSheet("sheetIsca");
+}
+function wireIscas(){
+  $("pxBody").addEventListener("click", function(e){ var b = e.target.closest("[data-pxisca]"); if(b){ e.stopPropagation(); openIsca(b.getAttribute("data-pxisca")); } });
+  $("pxIscas").addEventListener("click", function(e){
+    var b = e.target.closest("[data-ip],[data-im]");
+    if(b){
+      e.stopPropagation();
+      var id = b.getAttribute("data-ip") || b.getAttribute("data-im"), st = estoque(id), d = passoUn(st.un) * (b.hasAttribute("data-ip") ? 1 : -1);
+      haptic(8); b.classList.add("pop"); salvarEstoque(id, { qtd: st.qtd + d });
+      return;
+    }
+    if(e.target.closest("[data-ibell]")){ var av = avisos(); av.isca = !av.isca; salvarAvisos(av); toast(av.isca ? "Vamos avisar quando estiver bom para tatuí e corrupto." : "Lembrete de isca desligado."); renderIscas(); return; }
+    var r = e.target.closest("[data-isca]"); if(r) openIsca(r.getAttribute("data-isca"));
+  });
+  $("iscaBody").addEventListener("click", function(e){
+    var id = iscaAtual; if(!id) return;
+    var st = estoque(id), b;
+    if((b = e.target.closest("[data-isp],[data-ism]"))){ haptic(8); salvarEstoque(id, { qtd: st.qtd + passoUn(st.un) * (b.hasAttribute("data-isp") ? 1 : -1) }).then(function(){ openIsca(id); }); return; }
+    if((b = e.target.closest("[data-isu]"))){ salvarEstoque(id, { un: b.getAttribute("data-isu") }).then(function(){ openIsca(id); }); return; }
+    if((b = e.target.closest("[data-ismin]"))){ salvarEstoque(id, { min: Math.max(0, (st.min || 0) + passoUn(st.un) * +b.getAttribute("data-ismin")) }).then(function(){ openIsca(id); }); return; }
+    if(e.target.closest("[data-isz]")){ salvarEstoque(id, { qtd: 0 }).then(function(){ openIsca(id); toast("Marcado: acabou " + CFIscas.porId[id].nome.toLowerCase() + "."); }); return; }
+    if((b = e.target.closest("[data-ispx]"))){ closeSheet("sheetIsca"); openPeixe(b.getAttribute("data-ispx")); }
+  });
+}
+
+/* ---------------- lembretes (notificações agendadas no Android) ---------------- */
+function avisos(){ var a = cfg.avisos || {}; return { pesca: a.pesca !== false, isca: a.isca !== false, mare: !!a.mare, antes: a.antes || 60 }; }
+function salvarAvisos(a){ cfg.avisos = a; saveCfg(); agendarAvisos(true); }
+var ultimoAgendado = "";
+function montarAvisos(){
+  var a = avisos(), lista = [], agora = Date.now(), J = [], M = [], local = "";
+  try{ J = CFPrev.janelas(); M = CFPrev.mares(); local = CFPrev.place().nome; }catch(e){ return lista; }
+  var hm = function(ms){ var d = new Date(ms); return String(d.getHours()).padStart(2, "0") + "h" + (d.getMinutes() ? String(d.getMinutes()).padStart(2, "0") : ""); };
+  /* fora do horário de dormir: se cair de madrugada, avisa na véspera às 20h */
+  var ajusta = function(t, base){
+    var d = new Date(t), h = d.getHours();
+    if(h >= 22 || h < 6){ var v = new Date(base); v.setDate(v.getDate() - (new Date(base).getHours() < 12 ? 1 : 0)); v.setHours(20, 0, 0, 0); return { t: v.getTime(), vespera: true }; }
+    return { t: t, vespera: false };
+  };
+  var add = function(base, id, titulo, texto){
+    var aj = ajusta(base - a.antes * 60000, base);
+    if(aj.t <= agora + 60000) return;
+    lista.push({ id: id, t: aj.t, titulo: aj.vespera ? "Amanhã cedo: " + titulo.charAt(0).toLowerCase() + titulo.slice(1) : titulo, texto: texto });
+  };
+  J.forEach(function(j){
+    if(j.tipo === "pesca" && a.pesca) add(j.ini, "p" + j.ini, (j.nota >= 75 ? "Mar ótimo para pescar" : "Hora boa para pescar") + " às " + hm(j.ini), "Nota " + j.nota + " em " + local + ", até " + hm(j.fim) + (j.motivo ? ": " + j.motivo : "") + ".");
+    if(j.tipo === "isca" && a.isca) add(j.ini, "i" + j.ini, "Bom para pegar tatuí e corrupto às " + hm(j.ini), (j.motivo || "Mar calmo e maré baixa.") + " Leve balde e peneira.");
+  });
+  if(a.mare) M.forEach(function(m){ var h = new Date(m.t).getHours(); if(h >= 6 && h <= 20) add(m.t, "m" + m.t, (m.tipo === "alta" ? "Maré alta" : "Maré baixa") + " às " + hm(m.t), (m.tipo === "baixa" ? "Areia exposta: boa hora para isca de praia." : "Maré cheia: peixe chega mais perto da praia.") + " " + local + "."); });
+  lista.sort(function(x, y){ return x.t - y.t; });
+  /* no máximo 3 avisos por dia e 14 no total */
+  var porDia = {}, out = [];
+  lista.forEach(function(x){ var k = new Date(x.t).toDateString(); porDia[k] = (porDia[k] || 0) + 1; if(porDia[k] <= 3 && out.length < 14) out.push(x); });
+  return out;
+}
+function agendarAvisos(forcar){
+  var l = montarAvisos(), j = JSON.stringify(l);
+  if(!forcar && j === ultimoAgendado) return l;
+  ultimoAgendado = j;
+  try{ if(APP && APP.agendarAvisos) APP.agendarAvisos(j); }catch(e){}
+  return l;
+}
+function renderAvisos(){
+  var a = avisos(), el = $("avisosBox"); if(!el) return;
+  var l = montarAvisos();
+  var sw = function(k, t, sub){ return "<div class='set-row'><div>" + t + "<small>" + sub + "</small></div><label class='switch'><input type='checkbox' data-av='" + k + "'" + (a[k] ? " checked" : "") + "><i></i></label></div>"; };
+  var h = sw("pesca", "Hora boa para pescar", "Quando a nota da previsão passa de 55 (maré, lua, mar e vento).") +
+    sw("isca", "Hora de pegar isca", "Mar calmo e maré baixa: tatuí e corrupto, de dia.") +
+    sw("mare", "Marés alta e baixa", "Um aviso antes de cada maré (só de dia).");
+  h += "<div class='set-row'><div>Avisar antes<small>Tempo para se arrumar e chegar no ponto.</small></div><div class='pchips' style='margin:0'>" + [30, 60, 120].map(function(m){ return "<button class='pchip " + (a.antes === m ? "on" : "") + "' data-avt='" + m + "'>" + (m < 60 ? m + " min" : m / 60 + " h") + "</button>"; }).join("") + "</div></div>";
+  h += "<div class='av-prox'><b>Próximos avisos</b>" + (l.length ? l.slice(0, 4).map(function(x){ return "<div>" + I("bell") + "<span>" + quandoTxt(x.t) + " · " + esc(x.titulo) + "</span></div>"; }).join("") : "<div>" + I("info") + "<span>Nenhum por enquanto: a previsão dos próximos dias não tem hora boa ou ainda não foi baixada.</span></div>") + "</div>";
+  h += "<div class='btn-row' style='margin-top:10px;'><button class='btn sm btn-outline' id='avTeste'>" + I("bell") + "TESTAR AVISO</button></div>";
+  h += "<div class='note' style='font-style:normal;font-size:11px;'>Os avisos usam a última previsão baixada. Abra o app de vez em quando (com internet) para atualizar.</div>";
+  el.innerHTML = h;
+}
+function wireAvisos(){
+  var el = $("avisosBox"); if(!el) return;
+  el.addEventListener("change", function(e){ var k = e.target.getAttribute("data-av"); if(!k) return; var a = avisos(); a[k] = e.target.checked; salvarAvisos(a); renderAvisos(); });
+  el.addEventListener("click", function(e){
+    var b = e.target.closest("[data-avt]"); if(b){ var a = avisos(); a.antes = +b.getAttribute("data-avt"); salvarAvisos(a); renderAvisos(); return; }
+    if(e.target.closest("#avTeste")){
+      if(!APP || !APP.notificar){ toast("Os avisos aparecem no app do celular."); return; }
+      var r = ""; try{ r = APP.notificar("Casal Firmino", "Assim vai chegar o aviso de maré boa para pescar.", "teste-aviso"); }catch(err){}
+      toast(r === "perm" ? "Permita as notificações e toque de novo." : "Aviso enviado. Confira a barra de notificações.");
+    }
+  });
+  $("wgAdd") && $("wgAdd").addEventListener("click", function(){
+    if(!APP || !APP.widgetFixar){ toast("Na tela inicial do celular: segure num espaço vazio > Widgets > Casal Firmino."); return; }
+    var r = ""; try{ r = APP.widgetFixar(); }catch(err){}
+    if(r !== "ok") toast("Segure num espaço vazio da tela inicial > Widgets > Casal Firmino.");
+    atualizarWidget(true);
+  });
+}
+
+/* ---------------- widget da tela inicial ---------------- */
+var ultimoWidget = 0;
+function rr(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function desenharWidget(){
+  var R = null; try{ R = CFPrev.resumo(); }catch(e){}
+  var W = 880, H = 440, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  var c = cv.getContext("2d"), F = "Inter, Roboto, 'Segoe UI', sans-serif";
+  /* fundo: mar ao entardecer, cantos arredondados */
+  rr(c, 0, 0, W, H, 44); c.save(); c.clip();
+  var g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#0f3b4a"); g.addColorStop(.55, "#0a2733"); g.addColorStop(1, "#061820"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  var sol = c.createRadialGradient(W * .86, H * .1, 10, W * .86, H * .1, 300); sol.addColorStop(0, "rgba(255,190,110,.32)"); sol.addColorStop(1, "rgba(255,190,110,0)"); c.fillStyle = sol; c.fillRect(0, 0, W, H);
+  c.strokeStyle = "rgba(120,220,205,.07)"; c.lineWidth = 3;
+  for(var k=0;k<4;k++){ c.beginPath(); for(var x=0;x<=W;x+=10){ var y = H - 26 - k * 18 + Math.sin(x / 70 + k) * 6; if(x) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke(); }
+  /* texto; com "max" diminui a letra até caber na largura */
+  var tx = function(t, x, y, sz, cor, peso, al, max){
+    c.font = (peso || 600) + " " + sz + "px " + F;
+    while(max && sz > 12 && c.measureText(t).width > max){ sz -= 1; c.font = (peso || 600) + " " + sz + "px " + F; }
+    c.fillStyle = cor; c.textAlign = al || "left"; c.fillText(t, x, y);
+  };
+  var C = R && R.c || {}, nota = C.nota, temNota = isFinite(nota);
+  var corNota = !temNota ? "#7b9aa3" : nota >= 75 ? "#43C5B0" : nota >= 55 ? "#8fd16a" : nota >= 35 ? "#E0B85C" : "#E0645A";
+  /* cabeçalho */
+  c.fillStyle = "#43C5B0"; c.beginPath(); c.arc(50, 52, 7, 0, 7); c.fill();
+  tx((R && R.local ? R.local : "Ubatuba").slice(0, 30), 66, 61, 27, "#e8f4f2", 800);
+  var at = R && R.atualizado ? new Date(R.atualizado) : null;
+  tx(at ? "atualizado " + String(at.getHours()).padStart(2, "0") + ":" + String(at.getMinutes()).padStart(2, "0") : "abra o app para atualizar", W - 40, 60, 20, "rgba(220,240,238,.55)", 600, "right");
+  /* anel da nota */
+  var cx = 132, cy = 214, raio = 82;
+  c.lineWidth = 20; c.lineCap = "round"; c.strokeStyle = "rgba(255,255,255,.08)"; c.beginPath(); c.arc(cx, cy, raio, 0, Math.PI * 2); c.stroke();
+  if(temNota){ c.strokeStyle = corNota; c.beginPath(); c.arc(cx, cy, raio, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(.03, nota / 100)); c.stroke(); }
+  tx(temNota ? String(Math.round(nota)) : "--", cx, cy + 16, 58, "#ffffff", 900, "center");
+  tx(temNota ? (C.notaTxt || "") : "sem dados", cx, cy + 46, 19, corNota, 800, "center");
+  tx("PESCA AGORA", cx, cy + 128, 17, "rgba(220,240,238,.6)", 800, "center");
+  /* blocos de informação */
+  var bx = 268, by = 100, bw = 186, bh = 104, gap = 14;
+  var blocos = [
+    ["MARÉ", C.mare ? C.mare.charAt(0).toUpperCase() + C.mare.slice(1) : "--", R && R.mare ? (R.mare.tipo === "alta" ? "alta " : "baixa ") + String(new Date(R.mare.t).getHours()).padStart(2, "0") + ":" + String(new Date(R.mare.t).getMinutes()).padStart(2, "0") : ""],
+    ["ONDAS", C.onda != null ? fmtNum(C.onda, 1) + " m" : "--", C.agua != null ? "água " + Math.round(C.agua) + "°" : ""],
+    ["VENTO", C.vento != null ? Math.round(C.vento) + " km/h" : "--", C.ventoDir || ""],
+    ["LUA", String(C.lua || "--").replace(/^Lua /, ""), C.luaIlum != null ? C.luaIlum + "% iluminada" : ""]
+  ];
+  blocos.forEach(function(b, i){
+    var x = bx + (i % 3) * (bw + gap), y = by + Math.floor(i / 3) * (bh + gap);
+    if(i === 3){ x = bx; y = by + bh + gap; }
+    rr(c, x, y, i === 3 ? bw : bw, bh, 22); c.fillStyle = "rgba(255,255,255,.06)"; c.fill(); c.strokeStyle = "rgba(255,255,255,.08)"; c.lineWidth = 2; c.stroke();
+    tx(b[0], x + 20, y + 32, 16, "rgba(143,214,203,.85)", 800);
+    tx(String(b[1]), x + 20, y + 68, 27, "#ffffff", 800, "left", bw - 34);
+    tx(String(b[2]), x + 20, y + 92, 17, "rgba(220,240,238,.6)", 600, "left", bw - 34);
+  });
+  /* curva da maré (próximas horas) */
+  var mx = bx + bw + gap, my = by + bh + gap, mw = bw * 2 + gap, mh = bh;
+  rr(c, mx, my, mw, mh, 22); c.fillStyle = "rgba(255,255,255,.06)"; c.fill(); c.strokeStyle = "rgba(255,255,255,.08)"; c.stroke();
+  var ms = R && R.mares || [];
+  if(ms.length >= 2){
+    var t0 = Date.now() - 4 * 3600000, t1 = Date.now() + 20 * 3600000;
+    var nivel = function(t){ /* cosseno entre marés conhecidas */
+      for(var i=0;i<ms.length - 1;i++) if(t >= ms[i].t && t <= ms[i + 1].t){ var f = (t - ms[i].t) / (ms[i + 1].t - ms[i].t); return ms[i].nivel + (ms[i + 1].nivel - ms[i].nivel) * (1 - Math.cos(Math.PI * f)) / 2; }
+      return null;
+    };
+    var lo = Math.min.apply(null, ms.map(function(m){ return m.nivel; })), hi = Math.max.apply(null, ms.map(function(m){ return m.nivel; })) || lo + 1;
+    var py = function(v){ return my + mh - 30 - (v - lo) / Math.max(.01, hi - lo) * (mh - 66); };
+    var px = function(t){ return mx + 16 + (t - t0) / (t1 - t0) * (mw - 32); };
+    c.beginPath(); var ini = false;
+    for(var t=t0;t<=t1;t+=900000){ var v = nivel(t); if(v === null) continue; if(!ini){ c.moveTo(px(t), py(v)); ini = true; } else c.lineTo(px(t), py(v)); }
+    var gl = c.createLinearGradient(mx, my, mx + mw, my); gl.addColorStop(0, "rgba(67,197,176,.35)"); gl.addColorStop(1, "#43C5B0");
+    c.strokeStyle = gl; c.lineWidth = 5; c.stroke();
+    var vn = nivel(Date.now());
+    if(vn !== null){ c.fillStyle = "#fff"; c.beginPath(); c.arc(px(Date.now()), py(vn), 8, 0, 7); c.fill(); c.fillStyle = "#43C5B0"; c.beginPath(); c.arc(px(Date.now()), py(vn), 4.5, 0, 7); c.fill(); }
+    ms.forEach(function(m){ if(m.t < t0 + 1800000 || m.t > t1 - 1800000) return; var d = new Date(m.t); tx(String(d.getHours()).padStart(2, "0") + "h", px(m.t), m.tipo === "alta" ? py(m.nivel) - 12 : py(m.nivel) + 24, 16, "rgba(220,240,238,.75)", 700, "center"); });
+  }else tx("Maré: abra o app com internet", mx + 20, my + 60, 19, "rgba(220,240,238,.6)", 600);
+  tx("MARÉ", mx + 20, my + 32, 16, "rgba(143,214,203,.85)", 800);
+  /* rodapé: próxima janela boa */
+  var j = R && R.janela;
+  var hmj = function(ms){ return String(new Date(ms).getHours()).padStart(2, "0") + "h"; };
+  tx(!j ? "Sem hora boa na previsão dos próximos dias" : j.ini <= Date.now() ? "Hora boa agora, até " + hmj(j.fim) + " (nota " + j.nota + ")" : "Próxima hora boa: " + quandoTxt(j.ini) + " (nota " + j.nota + ")", 268, H - 34, 20, j ? "#ffd58a" : "rgba(220,240,238,.5)", 700, "left", W - 300);
+  tx("CASAL FIRMINO", 132, H - 34, 15, "rgba(220,240,238,.35)", 900, "center");
+  c.restore();
+  return cv;
+}
+function atualizarWidget(forcar){
+  if(!APP || !APP.widget) return;
+  if(!forcar && Date.now() - ultimoWidget < 5 * 60000) return;
+  ultimoWidget = Date.now();
+  try{ var d = desenharWidget().toDataURL("image/png").split(",")[1]; APP.widget(d); }catch(e){}
+}
+/* chamado pela previsão sempre que ela é atualizada */
+CF.aoPrev = function(){
+  try{ agendarAvisos(false); }catch(e){}
+  try{ atualizarWidget(false); }catch(e){}
+  if(screen === "peixes" && pxTab === "iscas") renderIscas();
+  if(screen === "ajustes") renderAvisos();
+};
+CF.widgetPreview = desenharWidget;
+CF.avisosPreview = montarAvisos;

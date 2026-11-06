@@ -11,6 +11,14 @@ App de pescaria e diário do casal **Stefani A. Firmino & Fernando Firmino** (Sk
 - **Diário** — linha do tempo por mês, busca, filtros e "Neste dia, em outros anos".
 - **Nós** — contador de dias juntos, placar do casal (quem pescou mais), recordes, peixes mais pescados, melhores pontos e a maré/lua que mais deu peixe para vocês.
 - **Sincronizar os dois celulares** — quando os celulares estão perto (**Bluetooth**) ou na mesma rede **Wi-Fi** (inclusive roteador de um dos celulares), os registros e fotos de um aparecem no outro sozinhos, sem internet. Basta um registrar. Edições e exclusões também viajam. Opção para continuar sincronizando com o app fechado.
+- **Novidades da versão 2.5**
+  - **Caixa de iscas** (aba Iscas, na tela Peixes): camarão, tatuí, corrupto, sardinha, lula, minhoca-da-praia, marisco, siri e iscas artificiais, cada uma com foto real sem fundo, como conseguir, como guardar, dica e os peixes que ela pega. Botões + e − para dizer quanto vocês têm (dúzia, unidade, kg), aviso de "acabando" e ao registrar uma pescaria o app oferece tirar a isca usada. A caixa vai para o celular do outro.
+  - **Lembretes de maré**: o celular avisa antes da hora boa para pescar, da hora boa para pegar tatuí e corrupto e (opcional) antes de cada maré, mesmo com o app fechado. Nada de aviso de madrugada: vira um aviso na véspera às 20h. Voltam sozinhos depois de reiniciar o celular.
+  - **Widget da tela inicial**: nota da pesca, maré (com a curva das próximas horas), ondas, temperatura da água, vento, lua e a próxima hora boa.
+  - **Mapa**: tocar em qualquer lugar mostra um alfinete com "salvar ponto aqui", "registrar pescaria aqui" e "ver previsão daqui"; segurar o dedo abre direto o cadastro do ponto.
+  - **Ícone e abertura novos**: anzol dourado e peixe sobre o mar; a abertura anima o anzol, o peixe e as ondas.
+  - **Personagens**: rosto da Stefani mais fino; movimentos mais suaves (piscar, olhar para os lados, inclinar a cabeça, a vara balança e dá umas fisgadas, aceno no tchau) e um pulinho com coração quando vocês tocam neles.
+  - Tela Hoje mostra a caixa de iscas e o próximo lembrete; a ficha de cada peixe mostra as iscas que pegam ele (e quanto tem na caixa).
 - **Novidades da versão 2.4**
   - Fotos reais das 40 espécies, já dentro do app (funcionam sem internet): cada peixe recortado sem fundo, virado para a esquerda, endireitado e com a cor acertada, todos no mesmo tamanho de quadro. A ficha mostra autor e licença (Wikimedia Commons); quando não havia boa foto da espécie exata, usa uma muito parecida e avisa.
   - Personagens em vector art feitos a partir das fotos do casal, com pequenos movimentos: piscam os olhos, respiram e o cabelo balança.
@@ -67,9 +75,12 @@ O "código do casal" (padrão `FIRMINO`) precisa ser o mesmo nos dois celulares.
 app/casal.html        app original (previsão) com os pontos de encaixe
 app/parts/            novas telas: cf.css, screens.html, sheets.html, cf.js (diário, mapa, sync), expose.js
 app/peixes_fotos/     fotos recortadas dos peixes (.webp), escolhas.json e creditos.json
+app/iscas_fotos/      fotos recortadas das iscas (python3 tools/fotos_peixes.py --iscas tatui ...)
+app/parts/iscas.js    catálogo de iscas; extras.js: caixa de iscas, lembretes e widget; logo.svg: ícone e abertura
 app/vendor/           Leaflet 1.9.4 (embutido para funcionar sem internet)
 android/onCreate.java ponte Android: Bluetooth (GATT), Wi-Fi (UDP + TCP), fotos, arquivos, notificações
-android/java/         CfServico (serviço em primeiro plano)
+android/java/         CfServico (serviço em primeiro plano), CfAviso (lembretes agendados), CfWidget (widget)
+android/res/          layout e configuração do widget (vão para files/resource do projeto Sketchware)
 sketchware/           arquivos do projeto Sketchware (tela, permissões, ícone)
 tools/fotos_peixes.py baixa e padroniza as fotos dos peixes (python3 tools/fotos_peixes.py tainha robalo ...)
 tools/build.py        gera dist/ (HTML, código onCreate e o .swb criptografado)

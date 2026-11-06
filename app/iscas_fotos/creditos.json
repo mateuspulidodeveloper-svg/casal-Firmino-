@@ -1,0 +1,45 @@
+{
+ "camarao": {
+  "arquivo": "File:Litopenaeus schmitti.png",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Litopenaeus_schmitti.png/960px-Litopenaeus_schmitti.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Litopenaeus_schmitti.png",
+  "autor": "Clara Costa D'Elia",
+  "licenca": "CC BY 4.0"
+ },
+ "corrupto": {
+  "arquivo": "File:Corrupto.png",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/be/Corrupto.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Corrupto.png",
+  "autor": "Doulo4ever",
+  "licenca": "Public domain"
+ },
+ "tatui": {
+  "arquivo": "File:Emerita talpoida (YPM IZ 085053).jpeg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Emerita_talpoida_%28YPM_IZ_085053%29.jpeg/960px-Emerita_talpoida_%28YPM_IZ_085053%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Emerita_talpoida_(YPM_IZ_085053).jpeg",
+  "autor": "Eric A. Lazo-Wasem",
+  "licenca": "CC0",
+  "especie": "foto de Emerita talpoida, um tatuí muito parecido"
+ },
+ "minhoca": {
+  "arquivo": "File:Diopatra cuprea (YPM IZ 076988).jpeg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Diopatra_cuprea_%28YPM_IZ_076988%29.jpeg/960px-Diopatra_cuprea_%28YPM_IZ_076988%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Diopatra_cuprea_(YPM_IZ_076988).jpeg",
+  "autor": "Eric A. Lazo-Wasem",
+  "licenca": "CC0"
+ },
+ "artificial": {
+  "arquivo": "File:Ein Wobbler aus Gummi.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Ein_Wobbler_aus_Gummi.jpg/960px-Ein_Wobbler_aus_Gummi.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Ein_Wobbler_aus_Gummi.jpg",
+  "autor": "Danndorfer1914",
+  "licenca": "CC0"
+ },
+ "mexilhao": {
+  "arquivo": "File:Perna perna 002.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/f/f5/Perna_perna_002.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Perna_perna_002.jpg",
+  "autor": "Veronidae",
+  "licenca": "CC BY-SA 3.0"
+ }
+}

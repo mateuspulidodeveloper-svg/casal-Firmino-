@@ -23,10 +23,10 @@ def ler(*p):
         return f.read()
 
 
-def fotos_peixes():
-    """fotos padronizadas dos peixes (app/peixes_fotos/*.webp) e créditos, embutidas no app"""
+def fotos_peixes(pasta_nome="peixes_fotos", var="CFPeixes"):
+    """fotos padronizadas (app/peixes_fotos ou app/iscas_fotos, *.webp) e créditos, embutidas no app"""
     import base64, glob
-    pasta = os.path.join(APP, "peixes_fotos")
+    pasta = os.path.join(APP, pasta_nome)
     fotos = {}
     for f in sorted(glob.glob(os.path.join(pasta, "*.webp"))):
         fotos[os.path.basename(f)[:-5]] = "data:image/webp;base64," + base64.b64encode(open(f, "rb").read()).decode()
@@ -36,7 +36,7 @@ def fotos_peixes():
         for k, v in json.load(open(cp, encoding="utf-8")).items():
             if k in fotos:
                 cred[k] = {"autor": v.get("autor", "")[:80], "licenca": v.get("licenca", ""), "pagina": v.get("pagina", ""), "especie": v.get("especie", "")}
-    return "<script>window.CFPeixesFotos=" + json.dumps(fotos) + ";window.CFPeixesCreditos=" + json.dumps(cred, ensure_ascii=False) + ";</script>\n"
+    return "<script>window." + var + "Fotos=" + json.dumps(fotos) + ";window." + var + "Creditos=" + json.dumps(cred, ensure_ascii=False) + ";</script>\n"
 
 
 def montar_html():
@@ -48,7 +48,8 @@ def montar_html():
         "<!--CF_SCREENS-->": ler(APP, "parts", "screens.html"),
         "<!--CF_SHEETS-->": ler(APP, "parts", "sheets.html"),
         "/*CF_EXPOSE*/": ler(APP, "parts", "expose.js"),
-        "<!--CF_SCRIPT-->": fotos_peixes() + "<script>\n" + ler(APP, "parts", "peixes.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "personagens.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "cf.js") + "\n</script>",
+        "<!--CF_LOGO-->": ler(APP, "parts", "logo.svg"),
+        "<!--CF_SCRIPT-->": fotos_peixes() + fotos_peixes("iscas_fotos", "CFIscas") + "<script>\n" + ler(APP, "parts", "peixes.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "iscas.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "personagens.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "cf.js").replace("/*CF_EXTRAS*/", ler(APP, "parts", "extras.js")) + "\n</script>",
     }
     for k, v in trocas.items():
         assert html.count(k) == 1, k
@@ -122,6 +123,10 @@ def montar_swb(java):
         ("resources/sounds/.nomedia", b"", False),
         ("project", projeto.encode("utf-8"), True),
         ("data/files/java/CfServico.java", ler(RAIZ, "android", "java", "CfServico.java").encode(), False),
+        ("data/files/java/CfAviso.java", ler(RAIZ, "android", "java", "CfAviso.java").encode(), False),
+        ("data/files/java/CfWidget.java", ler(RAIZ, "android", "java", "CfWidget.java").encode(), False),
+        ("data/files/resource/xml/cf_widget_info.xml", ler(RAIZ, "android", "res", "xml", "cf_widget_info.xml").encode(), False),
+        ("data/files/resource/layout/cf_widget.xml", ler(RAIZ, "android", "res", "layout", "cf_widget.xml").encode(), False),
         ("data/Injection/androidmanifest/app_components.txt", ler(RAIZ, "android", "app_components.txt").encode(), False),
     ]
     buf = io.BytesIO()

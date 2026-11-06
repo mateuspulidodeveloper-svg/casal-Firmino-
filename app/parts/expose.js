@@ -45,5 +45,56 @@ window.CFPrev = {
     try{ return scoreSpecies(sp, hi); }catch(e){ return null; }
   },
   speciesHow: function(id){ var sp = SPECIES.filter(function(x){ return x.id === id; })[0]; return sp ? sp.how : null; },
-  refresh: function(){ return loadAll(false).then(function(){ renderAll(); }); }
+  refresh: function(){ return loadAll(false).then(function(){ renderAll(); }); },
+  render: function(){ renderAll(); },
+  /* isca de praia (tatuí, corrupto) agora e a próxima hora boa */
+  isca: function(){
+    var hi = findHourIndex(Date.now()), agora = null, prox = null;
+    try{ if(hi !== null) agora = computeBaitCondition(hi); }catch(e){}
+    try{ prox = findNextGoodBaitWindow(); }catch(e){}
+    return { agora: agora, prox: prox };
+  },
+  /* marés (altas e baixas) da previsão baixada, em ms */
+  mares: function(){
+    try{ return computeTideExtremes().map(function(e){ return { t: new Date(e.time).getTime(), tipo: e.type, nivel: e.level }; }); }catch(e){ return []; }
+  },
+  /* janelas boas nos próximos dias: pesca (nota >= 55) e isca de praia (condição boa, de dia) */
+  janelas: function(){
+    var out = [];
+    try{
+      if(!state.weather || !state.weather.hourly) return out;
+      var t = state.weather.hourly.time, agora = Date.now(), cur = { pesca: null, isca: null };
+      var fecha = function(k){ if(cur[k]){ out.push(cur[k]); cur[k] = null; } };
+      for(var i=0;i<t.length;i++){
+        var ms = new Date(t[i]).getTime(); if(ms < agora - 3600000) continue;
+        var f = null, b = null, h = new Date(ms).getHours();
+        try{ f = computeFishingScore(i); }catch(e){}
+        try{ b = computeBaitCondition(i); }catch(e){}
+        if(f && f.score >= 55){
+          if(!cur.pesca) cur.pesca = { tipo: "pesca", ini: ms, fim: ms + 3600000, nota: f.score, label: f.label, motivo: (f.reasons || []).slice(0, 2).join(", ") };
+          else { cur.pesca.fim = ms + 3600000; if(f.score > cur.pesca.nota){ cur.pesca.nota = f.score; cur.pesca.label = f.label; cur.pesca.motivo = (f.reasons || []).slice(0, 2).join(", "); } }
+        } else fecha("pesca");
+        if(b && b.level === "good" && h >= 6 && h <= 18){
+          if(!cur.isca) cur.isca = { tipo: "isca", ini: ms, fim: ms + 3600000, label: b.title, motivo: b.sub };
+          else cur.isca.fim = ms + 3600000;
+        } else fecha("isca");
+      }
+      fecha("pesca"); fecha("isca");
+    }catch(e){}
+    return out.sort(function(a, b){ return a.ini - b.ini; });
+  },
+  /* resumo do mar agora (widget da tela inicial) */
+  resumo: function(){
+    var ms = Date.now(), c = this.conditions(ms), m = this.mares(), prox = null;
+    for(var i=0;i<m.length;i++) if(m[i].t > ms){ prox = m[i]; break; }
+    var j = this.janelas().filter(function(x){ return x.tipo === "pesca"; })[0] || null;
+    var temDados = c.onda !== undefined || c.vento !== undefined;
+    return { local: PLACE_NAME, temDados: temDados, c: c, mare: prox, janela: j, mares: m.filter(function(x){ return x.t > ms - 6 * 3600000 && x.t < ms + 30 * 3600000; }), atualizado: (safeGet(KEY_WEATHER, null) || {}).ts || null };
+  }
 };
+
+/* avisa o módulo do casal sempre que a previsão é redesenhada (lembretes e widget) */
+(function(){
+  var _ra = renderAll;
+  renderAll = function(){ var r = _ra.apply(this, arguments); try{ if(window.CF && CF.aoPrev) setTimeout(CF.aoPrev, 50); }catch(e){} return r; };
+})();
