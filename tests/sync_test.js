@@ -54,6 +54,7 @@ function fakeBridge(meu) {
   await B.click("#welcomeOwner [data-own='Fernando']");
   check(!(await A.isVisible("#cfWelcome")), "boas-vindas some depois de escolher");
 
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR42mP8z8DwnwEJMDIwMDAwAAAeAgP/0Q3qkAAAAABJRU5ErkJggg==", "base64");
   // Stefani registra uma pescaria pelo formulário
   await A.click("#navAdd");
   await A.waitForTimeout(400);
@@ -65,12 +66,25 @@ function fakeBridge(meu) {
   await A.waitForTimeout(300);
   await A.selectOption("#cEsp", "Corvina");
   await A.fill("#cQtd", "3");
-  await A.fill("#cPeso", "2,4".replace(",", "."));
-  await A.selectOption("#cQuem", "Stefani");
+  await A.fill("#cPeso", "2.4");
+  await A.click("#cQuem [data-quem='Stefani']");
+  await A.fill("#cIsca", "Camarão");
+  await A.setInputFiles("#cFotoInput", { name: "peixe.png", mimeType: "image/png", buffer: png });
+  await A.waitForTimeout(800);
+  check((await A.$$("#cFotos [data-fid]")).length === 1, "foto adicionada ao peixe");
   await A.click("#cSave");
+  await A.waitForTimeout(200);
+  check((await A.$$("#fCapturas .catch")).length === 1, "peixe aparece na lista do registro");
+  await A.click("#fCapturas .catch");
+  await A.waitForTimeout(300);
+  check((await A.inputValue("#cQtd")) === "3" && (await A.$$("#cFotos [data-fid]")).length === 1, "editar peixe traz quantidade e foto");
+  await A.click("#cMais");
+  await A.click("#cSave");
+  await A.waitForTimeout(200);
+  await A.click("#fClima [data-cli='sol']");
+  await A.fill("#fHoraFim", "23:30");
+  await A.click("#fFav");
   await A.click("#fNota [data-nota='4']");
-  // foto
-  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR42mP8z8DwnwEJMDIwMDAwAAAeAgP/0Q3qkAAAAABJRU5ErkJggg==", "base64");
   await A.setInputFiles("#fFotoInput", { name: "f.png", mimeType: "image/png", buffer: png });
   await A.waitForTimeout(800);
   check((await A.$$("#fFotos [data-fid]")).length === 1, "foto adicionada ao registro");
@@ -88,8 +102,22 @@ function fakeBridge(meu) {
   await B.click("#cfConfirmYes");
   await B.click("#fSave");
   await B.waitForTimeout(500);
+  await B.evaluate(() => CF._debug.save({ id: "pteste", tipo: "ponto", titulo: "Pedra do robalo", spTipo: "costao", peixes: "robalo", obs: "Melhor na vazante", lat: -23.46, lon: -45.05, ts: Date.now() }));
+  await B.click("#navAdd"); await B.waitForTimeout(300);
+  await B.fill("#fTitulo", "Rascunho de teste");
+  await B.waitForTimeout(500);
+  await B.evaluate(() => window.__cfBack());
+  await B.click("#navAdd"); await B.waitForTimeout(300);
+  check(await B.isVisible("#cfConfirm.show"), "pergunta se quer continuar o rascunho");
+  await B.click("#cfConfirmYes"); await B.waitForTimeout(300);
+  check((await B.inputValue("#fTitulo")) === "Rascunho de teste", "rascunho recuperado");
+  await B.evaluate(() => window.__cfBack());
+  await B.click("#navAdd"); await B.waitForTimeout(300);
+  await B.click("#cfConfirmNo"); await B.waitForTimeout(300);
+  check((await B.inputValue("#fTitulo")) === "", "começar novo descarta o rascunho");
+  await B.evaluate(() => window.__cfBack());
 
-  const count = (p) => p.evaluate(() => Object.values(CF._debug.regs()).filter((r) => !r.apagado).length);
+  const count = (p) => p.evaluate(() => Object.values(CF._debug.regs()).filter((r) => !r.apagado && r.tipo !== "ponto").length);
   check((await count(A)) === 1 && (await count(B)) === 1, "cada celular tem só o seu registro antes de se encontrarem");
 
   // ---- "rádio": liga os dois celulares ----
@@ -129,8 +157,11 @@ function fakeBridge(meu) {
     if ((await count(A)) === 2 && (await count(B)) === 2 && Object.keys(links).length === 0) break;
   }
   check((await count(A)) === 2 && (await count(B)) === 2, "depois do encontro os dois têm os 2 registros");
-  const fotoB = await B.evaluate(async () => { const r = Object.values(CF._debug.regs()).find((x) => x.tipo === "pesca"); return r && r.fotos.length; });
-  check(fotoB === 1, "a foto da pescaria chegou no celular do Fernando");
+  const fotoB = await B.evaluate(async () => { const r = Object.values(CF._debug.regs()).find((x) => x.tipo === "pesca"); return r && r.fotos.length + "/" + r.capturas[0].fotos.length + "/" + r.capturas[0].qtd; });
+  check(fotoB === "1/1/4", "pescaria chegou no Fernando com foto do dia, foto do peixe e 4 corvinas");
+  const fotosB = await B.evaluate(() => new Promise((res) => { const q = indexedDB.open("casalfirmino"); q.onsuccess = () => { const r = q.result.transaction("fotos").objectStore("fotos").count(); r.onsuccess = () => res(r.result); }; }));
+  check(fotosB === 2, "as 2 fotos (dia + peixe) estão gravadas no Fernando");
+  check(await A.evaluate(() => !!CF._debug.regs()["pteste"]), "ponto salvo do Fernando chegou na Stefani");
   check(trafego > 0, "dados trafegaram pelo rádio (" + trafego + " caracteres)");
   check(Object.keys(links).length === 0, "conexão fechada ao terminar");
 
@@ -153,6 +184,9 @@ function fakeBridge(meu) {
   await A.click("#cfNav [data-go='diario']");
   await A.waitForTimeout(400);
   check((await A.$$("#diaryList .rec")).length === 1, "diário lista o registro");
+  await A.click("#diaryChips [data-df='fav']"); await A.waitForTimeout(200);
+  check((await A.$$("#diaryList .rec")).length === 1, "filtro de favoritos mostra a pescaria favorita");
+  await A.click("#diaryChips [data-df='todos']"); await A.waitForTimeout(200);
   if (SHOTS) await A.screenshot({ path: SHOTS + "/diario.png" });
   await A.click("#diaryList .rec");
   await A.waitForTimeout(700);
@@ -164,11 +198,25 @@ function fakeBridge(meu) {
   await A.click("#cfNav [data-go='nos']");
   await A.waitForTimeout(400);
   const nos = await A.textContent("#nosBody");
-  check(nos.includes("Placar") && nos.includes("2,4 kg"), "estatísticas mostram placar e recorde");
+  check(nos.includes("Placar") && nos.includes("2,4 kg") && nos.includes("Mural"), "estatísticas mostram placar, recorde e mural das capturas");
   if (SHOTS) await A.screenshot({ path: SHOTS + "/nos.png" });
   await A.click("#cfNav [data-go='mapa']");
   await A.waitForTimeout(1500);
-  check((await A.$$("#cfMap .mk")).length === 1, "mapa mostra o marcador da pescaria");
+  await A.evaluate(() => CF._debug.map.map.setView([-23.45, -45.06], 15));
+  await A.waitForTimeout(400);
+  check((await A.$$("#cfMap .mk")).length === 1 && (await A.$$("#cfMap .mk-spot")).length === 1, "mapa mostra a pescaria e o ponto salvo");
+  await A.evaluate(() => CF._debug.map.map.setView([-23.45, -45.06], 9));
+  await A.waitForTimeout(400);
+  check((await A.$$("#cfMap .mk-cl")).length === 1, "de longe os marcadores se juntam num grupo");
+  if (SHOTS) await A.screenshot({ path: SHOTS + "/mapa-grupo.png" });
+  await A.click("#mapCount"); await A.waitForTimeout(400);
+  check((await A.$$("#mapList .place")).length === 2, "lista de lugares mostra 2 lugares");
+  if (SHOTS) await A.screenshot({ path: SHOTS + "/lugares.png" });
+  await A.click("#mapList .place"); await A.waitForTimeout(500);
+  check(await A.isVisible("#sheetPlaceInfo.show"), "abre a ficha do lugar");
+  if (SHOTS) await A.screenshot({ path: SHOTS + "/lugar.png" });
+  await A.evaluate(() => window.__cfBack());
+  await A.evaluate(() => CF._debug.map.map.setView([-23.45, -45.06], 13));
   if (SHOTS) await A.screenshot({ path: SHOTS + "/mapa.png" });
   await A.click("#btnAjustes");
   await A.waitForTimeout(300);
@@ -182,6 +230,9 @@ function fakeBridge(meu) {
   await A.waitForTimeout(300);
   if (SHOTS) await A.screenshot({ path: SHOTS + "/home.png" });
 
+  const html = fs.readFileSync(path.join(__dirname, "..", "dist", "casal-firmino.html"), "utf8");
+  const emo = html.match(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]|&#(1[2-9]\d{3}|9[6-9]\d{2}|10\d{3});/gu) || [];
+  check(emo.length === 0, "nenhum emoji no app" + (emo.length ? ": " + emo.slice(0, 10).join(" ") : ""));
   check(errs.length === 0, "sem erros de JavaScript" + (errs.length ? ":\n  " + errs.join("\n  ") : ""));
   await browser.close(); srv.close();
   process.exit(ok ? 0 : 1);

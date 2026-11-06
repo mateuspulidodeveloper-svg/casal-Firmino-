@@ -1,89 +1,202 @@
 
-<!-- ================= CASAL FIRMINO: navegação, janelas e avisos ================= -->
+<!-- ================= CASAL FIRMINO: ícones, navegação, janelas e avisos ================= -->
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="i-fish" viewBox="0 0 24 24"><path d="M2.5 12c2.6-3.6 6.1-5.6 10.2-5.6 3.5 0 6.1 2 8.3 5.6-2.2 3.6-4.8 5.6-8.3 5.6-4.1 0-7.6-2-10.2-5.6z"/><path d="M2.5 12L1 8.6M2.5 12L1 15.4M9 9.5c.8 1.6.8 3.4 0 5"/><circle cx="16.6" cy="11" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-rod" viewBox="0 0 24 24"><path d="M4 21L18.5 3.5"/><path d="M18.5 3.5c1.8 3.4 2.3 7.6 1.1 11.6"/><path d="M19.6 15.1v2.6a1.6 1.6 0 01-3.2 0v-.8"/><circle cx="7.3" cy="16.9" r="2.1"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.3"/><path d="M2.8 20c0-3.6 2.8-6.2 6.2-6.2s6.2 2.6 6.2 6.2"/><circle cx="17.2" cy="9" r="2.6"/><path d="M16.3 14.1c3 .2 5 2.6 5 5.9"/></symbol>
+  <symbol id="i-mount" viewBox="0 0 24 24"><path d="M2.5 20l6.5-11 4.2 6.5 2.3-3.3 6 7.8z"/><circle cx="17" cy="5.8" r="2.2"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.3s-7.3-4.5-9.4-9A5 5 0 0112 6.4a5 5 0 019.4 4.9c-2.1 4.5-9.4 9-9.4 9z"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V3.8h12.5l-2.3 4.3 2.3 4.3H5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.2s-7-6.2-7-11.6A7 7 0 0119 9.6c0 5.4-7 11.6-7 11.6z"/><circle cx="12" cy="9.6" r="2.6"/></symbol>
+  <symbol id="i-gps" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><path d="M12 1.8v3.2M12 19v3.2M1.8 12h3.2M19 12h3.2"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 7.8h3l2-3h6l2 3h3a1 1 0 011 1V19a1 1 0 01-1 1H4a1 1 0 01-1-1V8.8a1 1 0 011-1z"/><circle cx="12" cy="13.5" r="3.6"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="9.8" r="2"/><path d="M21 16l-5-5-9.5 9"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></symbol>
+  <symbol id="i-nav" viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8-8-2z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4v10M12 18.5v.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.6-4.6"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0V4z"/><path d="M8 6H5v1a3 3 0 003 3M16 6h3v1a3 3 0 01-3 3M12 13v4M8 21h8M9 17h6"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M6 8.5h12l2 11.5H4z"/><circle cx="12" cy="5.2" r="2.2"/><path d="M10 14h4"/></symbol>
+  <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3 16L16 3l5 5L8 21z"/><path d="M7 12l2 2M10 9l1.5 1.5M13 6l2 2"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 10c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 16c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 7.2V18l-4 2v-7.8z"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5.5L8.5 12l6.5 6.5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></symbol>
+  <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 10-3-3M3 12h16a3 3 0 11-3 3M3 16h7"/></symbol>
+  <symbol id="i-thermo" viewBox="0 0 24 24"><path d="M10 14.2V5a2 2 0 014 0v9.2a4 4 0 11-4 0z"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.6 6 11.2a6 6 0 01-12 0C6 9.6 12 3 12 3z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5a5 5 0 01-.6-10A6 6 0 0118 9.5a4.5 4.5 0 01-.5 9z"/></symbol>
+  <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 14.5a4.5 4.5 0 01-.5-9A5.5 5.5 0 0117.5 6a4 4 0 01-.5 8.5z"/><path d="M8 17.5l-1 2.5M12 17.5l-1 2.5M16 17.5l-1 2.5"/></symbol>
+  <symbol id="i-worm" viewBox="0 0 24 24"><path d="M3 17c2.2-4.4 5.2 2.2 8.4-2.2S16.6 13 21 8.5"/><circle cx="20.3" cy="9.2" r=".6" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-boat" viewBox="0 0 24 24"><path d="M3 15h18l-3 5H6z"/><path d="M12 3v12M12 4l6 8h-6"/></symbol>
+  <symbol id="i-money" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/></symbol>
+  <symbol id="i-release" viewBox="0 0 24 24"><path d="M4.5 11a7.5 7.5 0 0113.3-4.2L20 9M20 4v5h-5M19.5 13a7.5 7.5 0 01-13.3 4.2L4 15M4 20v-5h5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4z"/><path d="M5 17a3 3 0 013-3h11"/></symbol>
+  <symbol id="i-bt" viewBox="0 0 24 24"><path d="M7 7.5l10 9-5 4.5V3l5 4.5-10 9"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0120 0M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M4.5 11a7.5 7.5 0 0113.3-4.2L20 9M20 4v5h-5M19.5 13a7.5 7.5 0 01-13.3 4.2L4 15M4 20v-5h5"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 17v3h16v-3"/></symbol>
+  <symbol id="i-anchor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><path d="M12 7.2V21M5 13a7 7 0 0014 0M8.5 10.5h7"/></symbol>
+</svg>
+
 <nav id="cfNav">
-  <button data-go="home" class="on"><svg viewBox="0 0 24 24"><path d="M2 12c3-4 7-6 11-6 3 0 6 2 9 6-3 4-6 6-9 6-4 0-8-2-11-6z"/><path d="M2 12l-1-3M2 12l-1 3"/><circle cx="16.5" cy="11" r="1"/></svg>Pesca</button>
-  <button data-go="mapa"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Mapa</button>
-  <button class="nav-add" id="navAdd" aria-label="Novo registro"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-  <button data-go="diario"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4z"/><path d="M5 17a3 3 0 013-3h11"/></svg>Diário<i class="nav-badge" id="navBadge"></i></button>
-  <button data-go="nos"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.3-9A5 5 0 0112 6a5 5 0 019.3 6C19 16.6 12 21 12 21z"/></svg>Nós</button>
+  <button data-go="home" class="on"><svg class="i"><use href="#i-fish"/></svg>Pesca</button>
+  <button data-go="mapa"><svg class="i"><use href="#i-map"/></svg>Mapa</button>
+  <button class="nav-add" id="navAdd" aria-label="Novo registro"><svg class="i"><use href="#i-plus"/></svg></button>
+  <button data-go="diario"><svg class="i"><use href="#i-book"/></svg>Diário<i class="nav-badge" id="navBadge"></i></button>
+  <button data-go="nos"><svg class="i"><use href="#i-heart"/></svg>Nós</button>
 </nav>
 
 <!-- novo / editar registro -->
 <div class="cfo" id="foForm"></div>
 <div class="cfs tall" id="sheetForm">
   <div class="sheet-handle"></div>
-  <div class="sheet-head"><div class="title" id="formTitle">Novo registro</div><button class="close" data-close>&times;</button></div>
+  <div class="sheet-head"><div class="title" id="formTitle">Novo registro</div><button class="close" data-close><svg class="i"><use href="#i-close"/></svg></button></div>
   <div class="sheet-body">
     <div class="seg" id="fTipo"></div>
     <div class="field"><label>Título</label><input type="text" id="fTitulo" maxlength="80" placeholder="Ex: Pescaria no costão da Vermelha"></div>
-    <div class="row2">
+    <div class="row3">
       <div class="field"><label>Data</label><input type="date" id="fData"></div>
-      <div class="field"><label>Hora</label><input type="time" id="fHora"></div>
+      <div class="field"><label>Início</label><input type="time" id="fHora"></div>
+      <div class="field"><label>Fim</label><input type="time" id="fHoraFim"></div>
     </div>
     <div class="field"><label>Onde</label>
-      <div class="locbox"><div style="font-size:22px;">&#128205;</div><div class="lt"><input type="text" id="fLocal" placeholder="Nome do lugar" style="background:none;border:none;padding:0;color:var(--text);font-size:14px;width:100%;"><small id="fCoords">Sem ponto no mapa</small></div></div>
-      <div class="locbtns"><button id="fLocGps">&#128225; ONDE ESTOU</button><button id="fLocMap">&#128506; NO MAPA</button><button id="fLocNone">SEM PONTO</button></div>
+      <div class="locbox"><span class="ibox"><svg class="i"><use href="#i-pin"/></svg></span><div class="lt"><input type="text" id="fLocal" placeholder="Nome do lugar" list="dlLocais"><small id="fCoords">Sem ponto no mapa</small></div></div>
+      <datalist id="dlLocais"></datalist>
+      <div class="locbtns"><button id="fLocGps"><svg class="i"><use href="#i-gps"/></svg>ONDE ESTOU</button><button id="fLocMap"><svg class="i"><use href="#i-map"/></svg>NO MAPA</button><button id="fLocSaved"><svg class="i"><use href="#i-flag"/></svg>SALVOS</button><button id="fLocNone"><svg class="i"><use href="#i-close"/></svg>NENHUM</button></div>
     </div>
     <div class="field"><label>Quem estava</label><div class="pchips" id="fPessoas"></div></div>
 
+    <div id="fCatBox" class="field"><label>Tipo de momento</label><div class="pchips" id="fCategoria"></div></div>
+
     <div id="fPescaBox">
-      <div class="sec-t">Pescaria</div>
+      <div class="sec-t"><svg class="i"><use href="#i-rod"/></svg>Pescaria</div>
       <div class="field"><label>Modalidade</label><div class="pchips" id="fModo"></div></div>
-      <div class="field"><label>Peixes</label><div id="fCapturas"></div><button class="btn-sm" id="fAddCatch">+ ADICIONAR PEIXE</button></div>
-      <div class="field"><label>Iscas usadas</label><input type="text" id="fIscas" placeholder="Ex: camarão, tatuí, sardinha"></div>
-      <div class="field"><label>Condições do mar</label><div id="fCond" class="cond"></div><div class="note" id="fCondNote" style="margin-top:6px;"></div></div>
+      <div class="field"><label>Peixes</label><div id="fCapturas"></div><button class="btn-sm" id="fAddCatch"><svg class="i"><use href="#i-plus"/></svg>ADICIONAR PEIXE</button></div>
+      <div class="field"><label>Iscas usadas</label><input type="text" id="fIscas" placeholder="Ex: camarão, tatuí, sardinha" list="dlIscas"><datalist id="dlIscas"></datalist></div>
+      <div class="field"><label>Equipamento</label><input type="text" id="fEquip" placeholder="Ex: vara 4,2 m, molinete 4000, linha 0,35" list="dlEquip"><datalist id="dlEquip"></datalist></div>
+      <div class="field"><label>Condições do mar (previsão)</label><div id="fCond" class="cond"></div><div class="note" id="fCondNote" style="margin-top:6px;"></div></div>
     </div>
 
+    <div class="field"><label>Como estava o tempo</label><div class="pchips" id="fClima"></div></div>
     <div class="field"><label>Como foi</label><div class="stars" id="fNota"></div></div>
-    <div class="field"><label>Fotos</label><div class="photos" id="fFotos"></div><input type="file" id="fFotoInput" accept="image/*" multiple style="display:none;"></div>
+    <div class="field"><label>Fotos do dia</label><div class="photos" id="fFotos"></div><input type="file" id="fFotoInput" accept="image/*" multiple style="display:none;"></div>
     <div class="field"><label>Anotações</label><textarea id="fObs" rows="4" placeholder="Como foi o dia, o que aprenderam, quem riu de quem..."></textarea></div>
+    <div class="row2">
+      <div class="field"><label>Gastos (R$)</label><input type="number" id="fGasto" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></div>
+      <div class="field"><label>Favorito</label><button class="favbtn" id="fFav"><svg class="i"><use href="#i-star"/></svg><span>Marcar</span></button></div>
+    </div>
   </div>
-  <div class="sheet-foot"><button class="btn" id="fSave">SALVAR</button></div>
+  <div class="sheet-foot"><button class="btn" id="fSave"><svg class="i"><use href="#i-check"/></svg>SALVAR</button></div>
 </div>
 
-<!-- adicionar peixe -->
+<!-- peixe pescado -->
 <div class="cfo z2" id="foCatch"></div>
-<div class="cfs z2" id="sheetCatch">
+<div class="cfs z2 tall" id="sheetCatch">
   <div class="sheet-handle"></div>
-  <div class="sheet-head"><div class="title">Peixe pescado</div><button class="close" data-close>&times;</button></div>
+  <div class="sheet-head"><div class="title" id="cTitle">Peixe pescado</div><button class="close" data-close><svg class="i"><use href="#i-close"/></svg></button></div>
   <div class="sheet-body">
+    <div class="field"><label>Fotos deste peixe</label><div class="photos" id="cFotos"></div><input type="file" id="cFotoInput" accept="image/*" multiple style="display:none;"></div>
     <div class="field"><label>Espécie</label><select id="cEsp"></select></div>
     <div class="field" id="cOutraBox" style="display:none;"><label>Qual?</label><input type="text" id="cOutra" placeholder="Nome do peixe"></div>
+    <div class="field"><label>Quantidade</label><div class="stepper"><button id="cMenos"><svg class="i"><use href="#i-minus"/></svg></button><input type="number" id="cQtd" min="1" value="1" inputmode="numeric"><button id="cMais"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
+    <div class="field"><label>Quem pegou</label><div class="pchips" id="cQuem"></div></div>
     <div class="row2">
-      <div class="field"><label>Quantidade</label><input type="number" id="cQtd" min="1" value="1" inputmode="numeric"></div>
-      <div class="field"><label>Quem pegou</label><select id="cQuem"></select></div>
+      <div class="field"><label>Peso (kg)</label><input type="number" id="cPeso" step="0.01" min="0" inputmode="decimal" placeholder="0,00"></div>
+      <div class="field"><label>Tamanho (cm)</label><input type="number" id="cTam" step="1" min="0" inputmode="decimal" placeholder="0"></div>
     </div>
     <div class="row2">
-      <div class="field"><label>Maior peso (kg)</label><input type="number" id="cPeso" step="0.01" min="0" inputmode="decimal" placeholder="0,00"></div>
-      <div class="field"><label>Maior tamanho (cm)</label><input type="number" id="cTam" step="1" min="0" inputmode="decimal" placeholder="0"></div>
+      <div class="field"><label>Isca</label><input type="text" id="cIsca" placeholder="Ex: camarão" list="dlIscas"></div>
+      <div class="field"><label>Hora</label><input type="time" id="cHora"></div>
     </div>
+    <div class="field"><label>Observação</label><input type="text" id="cObs" placeholder="Ex: pegou na vala perto da pedra"></div>
     <div class="set-row"><div>Devolvido ao mar<small>Pesque e solte</small></div><label class="switch"><input type="checkbox" id="cSolto"><i></i></label></div>
   </div>
-  <div class="sheet-foot"><button class="btn" id="cSave">ADICIONAR</button></div>
+  <div class="sheet-foot"><button class="btn btn-outline" id="cDel" style="display:none;flex:0 0 auto;width:auto;padding:14px 16px;"><svg class="i"><use href="#i-trash"/></svg></button><button class="btn" id="cSave">ADICIONAR</button></div>
 </div>
 
 <!-- ver registro -->
 <div class="cfo" id="foView"></div>
 <div class="cfs tall" id="sheetView">
-  <button class="v-close" data-close>&times;</button>
+  <button class="v-close" data-close><svg class="i"><use href="#i-close"/></svg></button>
   <div class="v-hero" id="vHero"><div class="vh-in"><div class="vt" id="vTitle"></div><div class="vm" id="vMeta"></div></div></div>
   <div class="sheet-body" id="vBody"></div>
 </div>
 
-<!-- local da previsão -->
-<div class="cfo" id="foPlace"></div>
-<div class="cfs" id="sheetPlace">
+<!-- lugar (agrupamento do mapa) -->
+<div class="cfo" id="foPlaceInfo"></div>
+<div class="cfs" id="sheetPlaceInfo">
   <div class="sheet-handle"></div>
-  <div class="sheet-head"><div class="title">Previsão para onde?</div><button class="close" data-close>&times;</button></div>
-  <div class="sheet-body" id="placeBody"></div>
+  <div class="sheet-head"><div class="title" id="piTitle">Lugar</div><button class="close" data-close><svg class="i"><use href="#i-close"/></svg></button></div>
+  <div class="sheet-body" id="piBody"></div>
 </div>
 
-<div id="cfPhotoView"><img id="cfPhotoImg" alt=""><button>&times;</button></div>
+<!-- ponto de pesca salvo -->
+<div class="cfo z2" id="foSpot"></div>
+<div class="cfs z2" id="sheetSpot">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><div class="title" id="spTitle">Ponto salvo</div><button class="close" data-close><svg class="i"><use href="#i-close"/></svg></button></div>
+  <div class="sheet-body">
+    <div class="field"><label>Nome do ponto</label><input type="text" id="spNome" maxlength="60" placeholder="Ex: Pedra do robalo"></div>
+    <div class="field"><label>Tipo</label><div class="pchips" id="spTipo"></div></div>
+    <div class="field"><label>Peixes que dão aqui</label><input type="text" id="spPeixes" placeholder="Ex: robalo, carapeba"></div>
+    <div class="field"><label>Dicas</label><textarea id="spObs" rows="3" placeholder="Melhor maré, por onde chegar, cuidados..."></textarea></div>
+    <div class="note" id="spCoords" style="margin:0;"></div>
+  </div>
+  <div class="sheet-foot"><button class="btn btn-outline" id="spDel" style="flex:0 0 auto;width:auto;padding:14px 16px;"><svg class="i"><use href="#i-trash"/></svg></button><button class="btn" id="spSave">SALVAR PONTO</button></div>
+</div>
+
+<!-- filtros do mapa -->
+<div class="cfo" id="foMapFilter"></div>
+<div class="cfs" id="sheetMapFilter">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><div class="title">Filtrar o mapa</div><button class="close" data-close><svg class="i"><use href="#i-close"/></svg></button></div>
+  <div class="sheet-body">
+    <div class="field"><label>Pessoa</label><select id="mfPessoa"></select></div>
+    <div class="field"><label>Ano</label><select id="mfAno"></select></div>
+    <div class="field"><label>Peixe</label><select id="mfEsp"></select></div>
+    <div class="set-row"><div>Só favoritos</div><label class="switch"><input type="checkbox" id="mfFav"><i></i></label></div>
+    <div class="set-row"><div>Mostrar pontos salvos</div><label class="switch"><input type="checkbox" id="mfSpots" checked><i></i></label></div>
+    <div class="set-row"><div>Agrupar marcadores próximos</div><label class="switch"><input type="checkbox" id="mfCluster" checked><i></i></label></div>
+  </div>
+  <div class="sheet-foot"><button class="btn btn-outline" id="mfClear">LIMPAR</button><button class="btn" id="mfApply">APLICAR</button></div>
+</div>
+
+<!-- escolher lugar salvo / local da previsão -->
+<div class="cfo z2" id="foPick"></div>
+<div class="cfs z2" id="sheetPick">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><div class="title" id="pkTitle">Lugares</div><button class="close" data-close><svg class="i"><use href="#i-close"/></svg></button></div>
+  <div class="sheet-body" id="pkBody"></div>
+</div>
+
+<div id="cfPhotoView"><img id="cfPhotoImg" alt=""><div class="pv-cap" id="cfPhotoCap"></div><button class="pv-x" id="pvClose"><svg class="i"><use href="#i-close"/></svg></button><button class="pv-nav pv-prev" id="pvPrev"><svg class="i"><use href="#i-left"/></svg></button><button class="pv-nav pv-next" id="pvNext"><svg class="i"><use href="#i-right"/></svg></button></div>
 <div id="cfToast"></div>
 <div id="cfConfirm"><div class="box"><p id="cfConfirmText"></p><input type="text" id="cfConfirmInput" style="display:none;"><div class="btn-row"><button class="btn btn-outline sm" id="cfConfirmNo">CANCELAR</button><button class="btn sm" id="cfConfirmYes">OK</button></div></div></div>
 
 <div class="welcome" id="cfWelcome">
-  <div style="font-size:46px;">&#127907;&#10084;&#65039;</div>
+  <div class="wlogo"><svg class="i"><use href="#i-rod"/></svg><svg class="i h"><use href="#i-heart"/></svg></div>
   <h2>Bem-vindos ao Casal Firmino</h2>
   <p>O diário de pescarias e momentos de vocês dois.<br>De quem é este celular?</p>
   <div class="owner" id="welcomeOwner"></div>
