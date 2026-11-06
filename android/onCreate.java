@@ -392,6 +392,27 @@ if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(it); else sta
 return "ok";
 } catch (Throwable e) { return "err:" + e.getMessage(); }
 }
+/* lembretes de maré/pesca: lista calculada pelo app, agendada no Android (CfAviso) */
+@android.webkit.JavascriptInterface
+public String agendarAvisos(String json) {
+try { return String.valueOf(cfChamar("CfAviso", "agendar", new Class<?>[]{android.content.Context.class, String.class}, new Object[]{getApplicationContext(), json})); } catch (Throwable e) { return "err:" + e.getMessage(); }
+}
+/* widget da tela inicial: recebe a imagem (PNG em base64) desenhada pelo app e atualiza o widget (CfWidget) */
+@android.webkit.JavascriptInterface
+public String widget(String base64) {
+try {
+byte[] png = android.util.Base64.decode(base64, android.util.Base64.DEFAULT);
+java.io.File tmp = new java.io.File(getFilesDir(), "cf_widget.tmp");
+java.io.FileOutputStream fo = new java.io.FileOutputStream(tmp);
+fo.write(png); fo.close();
+tmp.renameTo(new java.io.File(getFilesDir(), "cf_widget.png"));
+return String.valueOf(cfChamar("CfWidget", "atualizar", new Class<?>[]{android.content.Context.class}, new Object[]{getApplicationContext()}));
+} catch (Throwable e) { return "err:" + e.getMessage(); }
+}
+@android.webkit.JavascriptInterface
+public String widgetFixar() {
+try { return String.valueOf(cfChamar("CfWidget", "fixar", new Class<?>[]{android.content.Context.class}, new Object[]{getApplicationContext()})); } catch (Throwable e) { return "err:" + e.getMessage(); }
+}
 @android.webkit.JavascriptInterface
 public boolean bateriaLivre() {
 try { if (android.os.Build.VERSION.SDK_INT < 23) return true; android.os.PowerManager pm = (android.os.PowerManager) getSystemService(android.content.Context.POWER_SERVICE); return pm.isIgnoringBatteryOptimizations(getPackageName()); } catch (Throwable e) { return true; }

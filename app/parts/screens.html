@@ -47,15 +47,16 @@
 
   <!-- PEIXES: coleção para desbloquear e metas -->
   <div class="screen" id="screen-peixes">
-    <div class="cf-head"><div class="cf-h1">Peixes de Ubatuba</div><div class="cf-sub">Pesque para desbloquear cada espécie. Toque num peixe para conhecer.</div></div>
+    <div class="cf-head"><div class="cf-h1">Peixes de Ubatuba</div><div class="cf-sub">Pesque para desbloquear cada espécie, crie metas e cuide da caixa de iscas.</div></div>
     <div class="cf-card px-prog" id="pxProg"></div>
-    <div class="seg2 wide" id="pxTabs"><button data-pt="bib" class="on"><svg class="i"><use href="#i-grid"/></svg>Coleção</button><button data-pt="metas"><svg class="i"><use href="#i-target"/></svg>Metas</button></div>
+    <div class="seg2 wide" id="pxTabs"><button data-pt="bib" class="on"><svg class="i"><use href="#i-grid"/></svg>Coleção</button><button data-pt="metas"><svg class="i"><use href="#i-target"/></svg>Metas</button><button data-pt="iscas"><svg class="i"><use href="#i-worm"/></svg>Iscas</button></div>
     <div id="pxBib">
       <div class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="pxBusca" placeholder="Buscar peixe..."></div>
       <div class="chips" id="pxChips"></div>
       <div class="px-grid" id="pxGrid"></div>
       <div class="note" id="pxNota" style="text-align:center;margin:10px 16px;"></div>
     </div>
+    <div id="pxIscas" style="display:none"></div>
     <div id="pxMetas" style="display:none">
       <div id="metasList"></div>
       <div style="padding:0 16px;"><button class="btn" id="btnNovaMeta"><svg class="i"><use href="#i-plus"/></svg>NOVA META</button></div>
@@ -99,6 +100,19 @@
       <div class="set-row"><div>Diagnóstico<small>Bluetooth, Wi-Fi, permissões.</small></div><button class="btn btn-ghost sm" id="btnDiag" style="width:auto;padding:8px 12px;">VER</button></div>
       <div class="diag" id="diagBox"></div>
       <div class="sync-log" id="syncLog"></div>
+    </div>
+
+    <div class="cf-card">
+      <h3>Lembretes de maré</h3>
+      <div class="note" style="font-style:normal;margin:0 0 4px 0;font-size:11px;">O celular avisa antes da hora boa, mesmo com o app fechado.</div>
+      <div id="avisosBox"></div>
+    </div>
+
+    <div class="cf-card">
+      <h3>Widget na tela inicial</h3>
+      <div class="note" style="font-style:normal;margin:0 0 10px 0;font-size:11px;">Nota da pesca, maré, ondas, vento e lua direto na tela inicial do celular. Atualiza sempre que o app baixa a previsão.</div>
+      <div class="wg-prev" id="wgPrev"></div>
+      <div class="btn-row" style="margin-top:10px;"><button class="btn sm" id="wgAdd"><svg class="i"><use href="#i-widget"/></svg>COLOCAR NA TELA INICIAL</button></div>
     </div>
 
     <div class="cf-card">

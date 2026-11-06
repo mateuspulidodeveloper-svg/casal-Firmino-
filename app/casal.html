@@ -123,7 +123,30 @@ a,button{font-family:inherit;}
 html,body{background:transparent !important;}
 #app{background:transparent;z-index:1;}
 #header{background:linear-gradient(180deg,rgba(11,34,43,.82) 0%,rgba(11,34,43,.35) 70%,rgba(11,34,43,0) 100%);backdrop-filter:blur(1px);}
-#loading{background:radial-gradient(circle at 50% 38%,rgba(18,51,61,.96),rgba(7,20,27,.99));}
+#loading{z-index:10000;background:radial-gradient(120% 70% at 50% 30%,#12505f 0%,#0a2d39 45%,#06171e 100%);overflow:hidden;transition:opacity .45s ease,transform .45s ease;}
+#loading.out{opacity:0;transform:scale(1.04);pointer-events:none;}
+#loading .sp-logo{width:132px;height:132px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45));animation:spLogo .9s cubic-bezier(.2,.9,.3,1.15) both;}
+#loading .sp-logo svg{width:100%;height:100%;display:block;}
+#loading .lg-anzol{transform-box:view-box;transform-origin:256px 106px;animation:spAnzol 3.2s ease-in-out .5s infinite;}
+#loading .lg-peixe{animation:spPeixe 3.2s ease-in-out .3s infinite;}
+#loading .lg-linha{stroke-dasharray:90;stroke-dashoffset:90;animation:spLinha .7s ease-out .25s forwards;}
+#loading .brand{margin-top:26px;font-size:21px;font-weight:900;letter-spacing:5px;color:#f2faf8;animation:spTxt .8s ease .35s both;}
+#loading .sp-lema{font-size:12px;color:#9cc7c4;margin-top:6px;letter-spacing:.3px;animation:spTxt .8s ease .5s both;}
+#loading .sp-bar{width:128px;height:3px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:24px;overflow:hidden;animation:spTxt .6s ease .6s both;}
+#loading .sp-bar i{display:block;width:40%;height:100%;border-radius:3px;background:linear-gradient(90deg,transparent,#43C5B0,#e9c46a);animation:spBar 1.3s ease-in-out infinite;}
+#loading .msg{animation:spTxt .6s ease .7s both;}
+#loading .couple-names{position:absolute;bottom:92px;left:0;right:0;text-align:center;opacity:.85;animation:spTxt .8s ease .8s both;}
+#loading .sp-ondas{position:absolute;left:0;right:0;bottom:0;width:200%;height:90px;}
+#loading .sp-ondas .o1{fill:#1d8e9e;opacity:.35;animation:spOnda 7s linear infinite;}
+#loading .sp-ondas .o2{fill:#0d5566;opacity:.8;animation:spOnda 11s linear infinite reverse;}
+@keyframes spLogo{from{opacity:0;transform:translateY(14px) scale(.82);}to{opacity:1;transform:none;}}
+@keyframes spAnzol{0%,100%{transform:rotate(0deg);}50%{transform:rotate(-3.5deg);}}
+@keyframes spPeixe{0%,100%{transform:translate(338px,318px);}50%{transform:translate(326px,314px);}}
+@keyframes spLinha{to{stroke-dashoffset:0;}}
+@keyframes spTxt{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+@keyframes spBar{0%{transform:translateX(-110%);}100%{transform:translateX(280%);}}
+@keyframes spOnda{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+@media (prefers-reduced-motion:reduce){#loading *{animation-duration:.01s !important;animation-iteration-count:1 !important;}}
 
 @keyframes cfIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
 @keyframes cfPulse{0%{box-shadow:0 0 0 0 rgba(67,197,176,.5);}70%{box-shadow:0 0 0 7px rgba(67,197,176,0);}100%{box-shadow:0 0 0 0 rgba(67,197,176,0);}}
@@ -249,10 +272,13 @@ html,body{background:transparent !important;}
 <div id="app">
 
   <div id="loading">
-    <div class="spinner"></div>
+    <div class="sp-logo"><!--CF_LOGO--></div>
     <div class="brand">CASAL FIRMINO</div>
+    <div class="sp-lema">Ubatuba · maré, peixes e a nossa história</div>
+    <div class="sp-bar"><i></i></div>
     <div class="msg" id="loadingMsg">Consultando o mar...</div>
     <div class="couple-names">Stefani A. Firmino &amp; Fernando Firmino</div>
+    <svg class="sp-ondas" viewBox="0 0 1200 120" preserveAspectRatio="none"><path class="o1" d="M0 60 C150 30 300 30 450 60 S750 90 900 60 S1150 30 1200 50 V120 H0Z"/><path class="o2" d="M0 80 C200 55 350 55 550 80 S850 105 1050 80 S1180 60 1200 70 V120 H0Z"/></svg>
   </div>
 
   <div id="header">
@@ -521,12 +547,17 @@ function safeIdx(arr, idx){
   return v;
 }
 /* ---------- LOADING CONTROL ---------- */
-var loadingHidden = false;
+/* a abertura sai de dentro do #app para ficar por cima de tudo (inclusive das boas-vindas) */
+try{ (function(){ var l = document.getElementById("loading"); if(l && l.parentNode !== document.body) document.body.appendChild(l); })(); }catch(e){}
+var loadingHidden = false, loadingDesde = Date.now();
 function hideLoading(){
   if(loadingHidden) return;
   loadingHidden = true;
   var el = document.getElementById("loading");
-  if(el) el.style.display = "none";
+  if(!el) return;
+  /* a abertura fica pelo menos 1,2 s (para a animação) e some com um esmaecer */
+  var falta = Math.max(0, 1200 - (Date.now() - loadingDesde));
+  setTimeout(function(){ el.classList.add("out"); setTimeout(function(){ el.style.display = "none"; }, 480); }, falta);
 }
 function setLoadingMsg(t){
   var el = document.getElementById("loadingMsg");

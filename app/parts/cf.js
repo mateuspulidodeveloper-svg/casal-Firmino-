@@ -76,7 +76,7 @@ var CASAL = [
 function look(nome){ var r = regs["perfil-" + nome]; return r && !r.apagado && r.look ? r.look : null; }
 function avatar(nome, style){
   var c = CASAL.filter(function(x){ return x.nome === nome; })[0];
-  if(c && window.CFChar) return "<span class='av av-svg'" + (style ? " style='" + style + "'" : "") + ">" + CFChar.cabeca(nome, look(nome)) + "</span>";
+  if(c && window.CFChar) return "<span class='av av-svg'" + (style ? " style='" + style + "'" : "") + ">" + CFChar.cabeca(nome, look(nome), false) + "</span>";
   return "<span class='av " + (c ? c.cls : "") + "'" + (style ? " style='" + style + "'" : "") + ">" + esc((nome || "?").charAt(0).toUpperCase()) + "</span>";
 }
 function grupoHex(){ return hash8("casal-firmino:" + String(cfg.codigo || "").trim().toUpperCase()); }
@@ -126,7 +126,7 @@ function dbAllRegs(){
   return new Promise(function(res){ var r = DB.transaction("regs").objectStore("regs").getAll(); r.onsuccess = function(){ res(r.result || []); }; r.onerror = function(){ res([]); }; });
 }
 /* o app agora é só de pescarias: registros antigos de outros tipos viram pescaria */
-function normTipo(r){ if(r && r.tipo && r.tipo !== "pesca" && r.tipo !== "ponto" && r.tipo !== "perfil" && r.tipo !== "meta") r.tipo = "pesca"; return r; }
+function normTipo(r){ if(r && r.tipo && r.tipo !== "pesca" && r.tipo !== "ponto" && r.tipo !== "perfil" && r.tipo !== "meta" && r.tipo !== "isca") r.tipo = "pesca"; return r; }
 function dbPutRegs(list){
   list.forEach(function(r){ normTipo(r); regs[r.id] = r; });
   if(!DB){ try{ localStorage.setItem("cf_regs_bkp", JSON.stringify(Object.keys(regs).map(function(k){ return regs[k]; }))); }catch(e){} return Promise.resolve(); }
@@ -482,7 +482,14 @@ var MapC = {
     this.base = addBase(this.map, cfg.camada || "mapa");
     this.layer = L.layerGroup().addTo(this.map);
     var self = this;
-    this.map.on("click", function(e){ $("mapAddMenu").classList.remove("on"); $("mapLayMenu").classList.remove("on"); if(self.picking) self.setPick(e.latlng.lat, e.latlng.lng); });
+    this.map.on("click", function(e){
+      var menu = $("mapAddMenu").classList.contains("on") || $("mapLayMenu").classList.contains("on");
+      $("mapAddMenu").classList.remove("on"); $("mapLayMenu").classList.remove("on");
+      if(self.picking){ self.setPick(e.latlng.lat, e.latlng.lng); haptic(8); return; }
+      if(!menu) self.toque(e.latlng);
+    });
+    /* segurar o dedo no mapa: abre direto o cadastro do ponto ali */
+    this.map.on("contextmenu", function(e){ if(self.picking) return; haptic(25); self.fecharToque(); openSpot(null, { lat: e.latlng.lat, lon: e.latlng.lng, titulo: nearestPlace(e.latlng.lat, e.latlng.lng) || "" }); });
     this.map.on("zoomend", function(){ self.draw(); });
     return true;
   },
@@ -572,7 +579,30 @@ var MapC = {
     }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 20000 });
   },
   /* escolher um ponto no mapa (formulário, novo ponto) */
+  /* toque no mapa: alfinete com ações rápidas para aquele lugar */
+  toque: function(ll){
+    var self = this; this.fecharToque();
+    var perto = nearestPlace(ll.lat, ll.lng), coord = ll.lat.toFixed(5) + ", " + ll.lng.toFixed(5);
+    this.toqueMk = L.marker(ll, { icon: L.divIcon({ className: "", html: "<div class='mk-toque'><i></i></div>", iconSize: [30,30], iconAnchor: [15,28] }), zIndexOffset: 900 }).addTo(this.map);
+    var h = "<div class='qa'><div class='qa-t'>" + (perto ? esc(perto) : "Este lugar") + "</div><div class='qa-s'>" + coord + "</div>" +
+      "<button data-qa='spot'>" + I("flag") + "<span>Salvar ponto aqui<small>pesqueiro, lugar de isca...</small></span></button>" +
+      "<button data-qa='reg'>" + I("rod") + "<span>Registrar pescaria aqui</span></button>" +
+      "<button data-qa='prev'>" + I("wave") + "<span>Ver previsão daqui</span></button></div>";
+    this.toqueMk.bindPopup(h, { maxWidth: 240, minWidth: 210, offset: [0, -22], className: "qa-pop" }).openPopup();
+    haptic(8);
+    this.toqueMk.on("popupclose", function(){ setTimeout(function(){ self.fecharToque(); }, 0); });
+    var el = this.toqueMk.getPopup().getElement();
+    if(el) el.addEventListener("click", function(e){
+      var b = e.target.closest("[data-qa]"); if(!b) return;
+      var a = b.getAttribute("data-qa"); self.fecharToque();
+      if(a === "spot") openSpot(null, { lat: ll.lat, lon: ll.lng, titulo: perto || "" });
+      else if(a === "reg") openForm(null, { lat: ll.lat, lon: ll.lng, local: perto || "" });
+      else if(window.CFPrev){ CFPrev.setPlace(ll.lat, ll.lng, perto || "Ponto no mapa"); go("home"); toast("Previsão para " + (perto || "o ponto escolhido")); }
+    });
+  },
+  fecharToque: function(){ var m = this.toqueMk; this.toqueMk = null; if(m && this.map){ try{ m.off("popupclose"); this.map.removeLayer(m); }catch(e){} } },
   startPick: function(lat, lon, cb, txt){
+    this.fecharToque();
     this.pickCb = cb; this.picking = true;
     $("mapPickTxt").textContent = txt || "Toque no local ou arraste o marcador";
     go("mapa");
@@ -1054,7 +1084,9 @@ function wireForm(){
     (r.capturas || []).forEach(function(c){ var p = pidDe(c); if(p && !antes[p] && novosPx.indexOf(p) < 0) novosPx.push(p); });
     saveLocal(r).then(function(){
       closeSheet("sheetForm");
-      toast(novo ? "Registrado!" + (Sync.pertoNome() ? " Enviando para " + Sync.pertoNome() + "..." : "") : "Alterações salvas.");
+      var ib = novo ? iscaUsada(r) : null;
+      if(ib) toast("Registrado! Tirar 1 " + unSing(ib.e.un) + " de " + ib.x.nome.toLowerCase() + " da caixa de iscas?", "TIRAR", function(){ salvarEstoque(ib.x.id, { qtd: Math.max(0, ib.e.qtd - 1) }).then(function(){ toast("Caixa de iscas: " + fmtQtd(Math.max(0, ib.e.qtd - 1), ib.e.un) + " de " + ib.x.nome.toLowerCase() + "."); }); });
+      else toast(novo ? "Registrado!" + (Sync.pertoNome() ? " Enviando para " + Sync.pertoNome() + "..." : "") : "Alterações salvas.");
       haptic(30);
       if(sheetStack.indexOf("sheetView") >= 0) openView(r.id);
       if(novosPx.length) celebrar(r, novosPx); else if(novo && totalPeixes(r)) celebrar(r);
@@ -1483,6 +1515,8 @@ function renderAjustes(){
   try{ $("placeSub").textContent = "Agora: " + CFPrev.place().nome + ". Maré, vento e peixes calculados para este ponto."; }catch(e){}
   var n = listRegs().length, sp = listSpots().length;
   fotoIds().then(function(f){ $("storageInfo").textContent = n + " registros, " + sp + " pontos salvos e " + f.length + " fotos neste celular."; });
+  renderAvisos();
+  try{ var wp = $("wgPrev"); if(wp){ wp.innerHTML = ""; var wc = desenharWidget(); wc.style.width = "100%"; wp.appendChild(wc); } }catch(e){}
   Sync.uiAjustes();
   var el = $("syncLog"); if(el) el.innerHTML = Sync.log.map(esc).join("<br>");
 }
@@ -1818,7 +1852,9 @@ function renderPeixes(){
   var tb = $("pxTabs").querySelectorAll("[data-pt]"); for(var i=0;i<tb.length;i++) tb[i].classList.toggle("on", tb[i].getAttribute("data-pt") === pxTab);
   $("pxBib").style.display = pxTab === "bib" ? "block" : "none";
   $("pxMetas").style.display = pxTab === "metas" ? "block" : "none";
+  $("pxIscas").style.display = pxTab === "iscas" ? "block" : "none";
   if(pxTab === "metas"){ renderMetas(); return; }
+  if(pxTab === "iscas"){ renderIscas(); return; }
   var ch = function(v, t){ return "<button class='chip " + (pxFiltro === v ? "on" : "") + "' data-pf='" + v + "'>" + t + "</button>"; };
   $("pxChips").innerHTML = ch("todos", "Todos") + ch("tem", "Na coleção") + ch("falta", "Faltando") + ch("r3", "Raros") + Object.keys(CFPeixes.HAB).map(function(k){ return ch(k, CFPeixes.HAB[k]); }).join("");
   var q = norm(pxBusca);
@@ -1860,6 +1896,9 @@ function openPeixe(id){
   if(ag && isFinite(ag.score)) h += "<div class='px-agora'>" + I("target") + "<div style='flex:1'>Agora, pela maré e pelo mar de " + esc(CFPrev.place().nome) + "</div><b style='color:" + (ag.score >= 64 ? "#43C5B0" : ag.score >= 40 ? "#E0B85C" : "#E0645A") + "'>" + Math.round(ag.score) + "</b></div>";
   var lin = function(ic, t, v){ return v ? I(ic) + "<div><b>" + t + "</b>" + esc(v) + "</div>" : ""; };
   h += "<div class='sec-t'>" + I("info") + "Conhecer</div><div class='px-info'>" + lin("fish", "Sobre", p.sobre) + lin("pin", "Onde em Ubatuba", p.onde) + lin("calendar", "Época", p.epoca) + lin("worm", "Isca", p.isca) + lin("ruler", "Tamanho comum", p.tam) + lin("sparkle", "Dica", p.dica) + "</div>";
+  /* iscas do catálogo que pegam este peixe (com o que tem na caixa) */
+  var iscasP = CFIscas.lista.filter(function(x){ return (x.peixes || []).indexOf(p.id) >= 0; });
+  if(iscasP.length) h += "<div class='sec-t'>" + I("worm") + "Iscas para ele</div><div class='px-iscas'>" + iscasP.map(function(x){ var e = estoque(x.id); return "<button data-pxisca='" + x.id + "'>" + CFIscas.desenho(x.id) + "<b>" + esc(x.nome) + "</b><small class='" + (e.qtd > 0 ? "tem" : "") + "'>" + (e.qtd > 0 ? "na caixa: " + fmtQtd(e.qtd, e.un) : "não tem") + "</small></button>"; }).join("") + "</div>";
   var como = null; try{ if(p.prev) como = CFPrev.speciesHow(p.prev); }catch(e){}
   if(como) h += "<div class='sec-t'>" + I("rod") + "Como pescar</div><div class='px-info'>" + lin("rod", "Montagem", como.montagem) + lin("wave", "Técnica", como.tecnica) + lin("users", "A dois", como.casal) + "</div>";
   if(p.aviso) h += "<div class='px-aviso'>" + I("alert") + "<div>" + esc(p.aviso) + " As regras mudam: confira a regra atual antes de levar o peixe.</div></div>";
@@ -2100,6 +2139,14 @@ function renderHoje(){
     o += "<div class='hoje-row' data-hpx='" + x.p.id + "'><div class='hr-i'>" + CFPeixes.desenho(x.p.id) + "</div><div class='hr-t'><b>" + esc(x.p.nome) + "</b><span>Bom para pescar agora em " + esc(CFPrev.place().nome) + "</span></div><div class='hr-v'>" + Math.round(x.s) + "</div></div>";
   });
   metas.slice(0, 2).forEach(function(m){ var pr = metaProg(m); o += "<div class='hoje-row' data-hmeta='1'><div class='hr-i' style='width:30px;color:var(--accent)'>" + I("target") + "</div><div class='hr-t'><b>" + esc(metaTitulo(m)) + "</b><div class='bar' style='height:6px;border-radius:3px;background:rgba(255,255,255,.07);margin-top:5px;overflow:hidden;'><i style='display:block;height:100%;width:" + Math.round(pr.pct * 100) + "%;background:var(--accent)'></i></div></div><div class='hr-v' style='font-size:12px'>" + pr.txt + "</div></div>"; });
+  /* caixa de iscas e próximo lembrete */
+  try{
+    var temI = [], acabI = [];
+    CFIscas.lista.forEach(function(x){ var e = estoque(x.id); if(e.qtd > 0) temI.push(fmtQtd(e.qtd, e.un) + " de " + x.nome.toLowerCase()); if(e.min && e.qtd <= e.min) acabI.push(x.nome.toLowerCase()); });
+    if(temI.length || acabI.length) o += "<div class='hoje-row' data-hisca='1'><div class='hr-i' style='width:30px;color:var(--accent)'>" + I("box") + "</div><div class='hr-t'><b>Caixa de iscas</b><span>" + esc(acabI.length ? "Acabando: " + acabI.join(", ") : temI.slice(0, 2).join(" · ") + (temI.length > 2 ? " e mais " + (temI.length - 2) : "")) + "</span></div>" + I("right", "i-xs") + "</div>";
+    var av = montarAvisos()[0];
+    if(av) o += "<div class='hoje-row' data-hav='1'><div class='hr-i' style='width:30px;color:#ffd58a'>" + I("bell") + "</div><div class='hr-t'><b>" + esc(av.titulo) + "</b><span>Lembrete " + quandoTxt(av.t) + "</span></div>" + I("right", "i-xs") + "</div>";
+  }catch(e){}
   if(regsL[0]){ var u = regsL[0]; o += "<div class='hoje-row' data-hrec='" + u.id + "'><div class='hr-i' style='width:30px;color:var(--accent)'>" + I("book") + "</div><div class='hr-t'><b>" + esc(u.titulo || "Pescaria") + "</b><span>Última pescaria · " + brDate(u.data) + (totalPeixes(u) ? " · " + totalPeixes(u) + " peixes" : "") + "</span></div>" + I("right", "i-xs") + "</div>"; }
   o += "<button class='btn hoje-btn' id='hojeAdd'>" + I("plus") + "REGISTRAR PESCARIA</button></div>";
   card.innerHTML = o;
@@ -2108,6 +2155,8 @@ function renderHoje(){
     if(e.target.closest("#hojeAdd")){ openForm(null); return; }
     var a = e.target.closest("[data-hpx]"); if(a){ openPeixe(a.getAttribute("data-hpx")); return; }
     if(e.target.closest("[data-hmeta]")){ pxTab = "metas"; go("peixes"); return; }
+    if(e.target.closest("[data-hisca]")){ pxTab = "iscas"; go("peixes"); return; }
+    if(e.target.closest("[data-hav]")){ go("ajustes"); setTimeout(function(){ var el = $("avisosBox"); if(el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 250); return; }
     var r = e.target.closest("[data-hrec]"); if(r) openView(r.getAttribute("data-hrec"));
   };
 }
@@ -2156,6 +2205,18 @@ function wire(){
   document.addEventListener("click", function(e){
     var c = e.target.closest("[data-close]"); if(c){ var sh = c.closest(".cfs"); if(sh) closeSheet(sh.id); }
     if(e.target.classList && e.target.classList.contains("cfo")) closeSheet("sheet" + e.target.id.slice(2));
+  });
+  /* toque num personagem: pulinho e um coração subindo */
+  document.addEventListener("click", function(e){
+    var g = e.target.closest && e.target.closest(".cf-pessoa"); if(!g) return;
+    g.classList.remove("toque"); void g.getBoundingClientRect(); g.classList.add("toque");
+    setTimeout(function(){ g.classList.remove("toque"); }, 700);
+    haptic(10);
+    var b = g.getBoundingClientRect(), f = document.createElement("div");
+    f.className = "cf-flutua " + (g.getAttribute("data-quem") === "Stefani" ? "ste" : "fer");
+    f.innerHTML = Math.random() < 0.6 ? I("heart") : I("fish");
+    f.style.left = (b.left + b.width * (0.35 + Math.random() * 0.3)) + "px"; f.style.top = (b.top + b.height * 0.15) + "px";
+    document.body.appendChild(f); setTimeout(function(){ f.remove(); }, 1300);
   });
   $("cfPhotoView").addEventListener("click", function(e){
     if(e.target.closest("#pvShare")){ var it = PV.list[PV.i]; if(it) fotoGet(it.id).then(function(f){ if(f) enviarFotos([f.data], (it.cap || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() + "\n\nCasal Firmino", true); }); return; }
@@ -2223,7 +2284,7 @@ function wire(){
     closeSheet("sheetMapFilter"); MapC.render(); MapC.fit();
   });
   $("mfClear").addEventListener("click", function(){ MapC.f = { tipo: "todos", pessoa: "", ano: "", esp: "", fav: false, spots: true, cluster: true }; closeSheet("sheetMapFilter"); MapC.render(); MapC.fit(); });
-  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes();
+  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos();
   $("diaryView").addEventListener("click", function(e){ var b = e.target.closest("[data-dv]"); if(b){ diaryView = b.getAttribute("data-dv"); renderDiary(); } });
   $("diaryFish").addEventListener("click", function(e){ var b = e.target.closest("[data-fp]"); if(b){ diaryPeixe = b.getAttribute("data-fp"); renderDiary(); } });
   /* botão "abrir pescaria" na foto aberta */
@@ -2233,6 +2294,7 @@ function wire(){
   /* app em segundo plano: Bluetooth em modo econômico */
   document.addEventListener("visibilitychange", function(){ try{ if(APP && APP.syncFundo) APP.syncFundo(document.hidden); }catch(e){} if(!document.hidden) Sync.tick(); });
 }
+/*CF_EXTRAS*/
 function start(){
   try{ lastChange = +(localStorage.getItem("cf_lastChange") || 0); }catch(e){}
   wire();

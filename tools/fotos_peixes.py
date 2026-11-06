@@ -3,13 +3,17 @@ e salva em app/peixes_fotos/<id>.webp + creditos.json (autor, licença, endereç
 
 Uso:  python3 tools/fotos_peixes.py            (baixa o que falta)
       python3 tools/fotos_peixes.py robalo pampo (refaz só essas espécies)
+      python3 tools/fotos_peixes.py --iscas tatui corrupto  (fotos das iscas, em app/iscas_fotos)
 Precisa de: pip install rembg onnxruntime pillow  (e acesso a commons.wikimedia.org / upload.wikimedia.org)
 """
 import io, json, os, re, sys, time, urllib.parse, urllib.request
 from PIL import Image
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-SAIDA = os.path.join(RAIZ, "app", "peixes_fotos")
+ISCAS = "--iscas" in sys.argv
+if ISCAS:
+    sys.argv.remove("--iscas")
+SAIDA = os.path.join(RAIZ, "app", "iscas_fotos" if ISCAS else "peixes_fotos")
 UA = "CasalFirminoApp/2.4 (app pessoal de pesca; uso com credito do autor)"
 
 # arquivo escolhido à mão no Commons para cada espécie (foto do peixe inteiro, de lado)
@@ -126,7 +130,7 @@ def main():
     escolhas = json.load(open(ARQ_JSON)) if os.path.exists(ARQ_JSON) else {}
     cred_path = os.path.join(SAIDA, "creditos.json")
     creditos = json.load(open(cred_path)) if os.path.exists(cred_path) else {}
-    js = open(os.path.join(RAIZ, "app", "parts", "peixes.js"), encoding="utf-8").read()
+    js = open(os.path.join(RAIZ, "app", "parts", "iscas.js" if ISCAS else "peixes.js"), encoding="utf-8").read()
     especies = re.findall(r'\{ id: "([a-z]+)", nome: "([^"]+)", sci: "([^"]+)"', js)
     so = set(sys.argv[1:])
     for pid, nome, sci in especies:

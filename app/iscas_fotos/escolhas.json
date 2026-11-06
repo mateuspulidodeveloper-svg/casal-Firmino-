@@ -1,0 +1,23 @@
+{
+ "tatui": "File:Emerita talpoida (YPM IZ 085053).jpeg",
+ "corrupto": "File:Corrupto.png",
+ "corrupto:opcoes": {
+  "girar": -90
+ },
+ "camarao": "File:Litopenaeus schmitti.png",
+ "minhoca": "File:Diopatra cuprea (YPM IZ 076988).jpeg",
+ "minhoca:opcoes": {
+  "girar": 0
+ },
+ "mexilhao": "File:Perna perna 002.jpg",
+ "mexilhao:opcoes": {
+  "girar": 90
+ },
+ "artificial": "File:Ein Wobbler aus Gummi.jpg",
+ "artificial:opcoes": {
+  "virar": true
+ },
+ "tatui:opcoes": {
+  "especie": "foto de Emerita talpoida, um tatuí muito parecido"
+ }
+}

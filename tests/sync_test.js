@@ -323,6 +323,16 @@ function fakeBridge(meu) {
   }
   const cab = await B.evaluate(() => (CF._debug.regs()["perfil-Stefani"] || { look: {} }).look.cabelo);
   check(JSON.stringify(cab) === JSON.stringify(["#E8641C", "#FF5FA2", "#8E44DD"]), "cabelo com 3 cores chegou no celular do Fernando");
+  /* caixa de iscas: A guarda 2 dúzias de camarão, B recebe */
+  await A.click("#cfNav [data-go='peixes']"); await A.waitForTimeout(300);
+  await A.click("[data-pt=iscas]"); await A.waitForTimeout(300);
+  await A.click("[data-ip=camarao]"); await A.waitForTimeout(200); await A.click("[data-ip=camarao]"); await A.waitForTimeout(300);
+  for (let i = 0; i < 40; i++) {
+    await A.evaluate(() => CF.Sync.tick()); await B.evaluate(() => CF.Sync.tick());
+    await pump(); await A.waitForTimeout(100);
+    if (await B.evaluate(() => (CF._debug.regs()["isca-camarao"] || {}).qtd === 2)) break;
+  }
+  check(await B.evaluate(() => (CF._debug.regs()["isca-camarao"] || {}).qtd === 2), "caixa de iscas (2 dúzias de camarão) chegou no outro celular");
   check(errs.length === 0, "sem erros de JavaScript" + (errs.length ? ":\n  " + errs.join("\n  ") : ""));
   await browser.close(); srv.close();
   process.exit(ok ? 0 : 1);
