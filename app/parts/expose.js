@@ -1,5 +1,5 @@
 /* ---------- ponte para o módulo do casal (diário, mapa, sincronização) ---------- */
-try{ var _hp = document.getElementById("heroPlace"); if(_hp) _hp.innerHTML = escapeHtml(PLACE_NAME) + " &#9662;"; }catch(e){}
+try{ var _hp = document.getElementById("heroPlace"); if(_hp) _hp.innerHTML = escapeHtml(PLACE_NAME) + " <svg class='i i-xs'><use href='#i-down'/></svg>"; }catch(e){}
 function findHourIndex(ms){
   try{
     if(!state.weather || !state.weather.hourly) return null;
@@ -34,7 +34,7 @@ window.CFPrev = {
   setPlace: function(lat, lon, nome){
     LAT = +lat; LON = +lon; PLACE_NAME = nome || "Local escolhido";
     try{ localStorage.setItem("cf_place", JSON.stringify({ lat: LAT, lon: LON, nome: PLACE_NAME })); }catch(e){}
-    var hp = document.getElementById("heroPlace"); if(hp) hp.innerHTML = escapeHtml(PLACE_NAME) + " &#9662;";
+    var hp = document.getElementById("heroPlace"); if(hp) hp.innerHTML = escapeHtml(PLACE_NAME) + " <svg class='i i-xs'><use href='#i-down'/></svg>";
     setStatus(true, "Atualizando " + PLACE_NAME + "...");
     return loadAll(false).then(function(){ renderAll(); });
   },

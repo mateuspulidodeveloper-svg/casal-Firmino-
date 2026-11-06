@@ -11,6 +11,12 @@ App de pescaria e diário do casal **Stefani A. Firmino & Fernando Firmino** (Sk
 - **Diário** — linha do tempo por mês, busca, filtros e "Neste dia, em outros anos".
 - **Nós** — contador de dias juntos, placar do casal (quem pescou mais), recordes, peixes mais pescados, melhores pontos e a maré/lua que mais deu peixe para vocês.
 - **Sincronizar os dois celulares** — quando os celulares estão perto (**Bluetooth**) ou na mesma rede **Wi-Fi** (inclusive roteador de um dos celulares), os registros e fotos de um aparecem no outro sozinhos, sem internet. Basta um registrar. Edições e exclusões também viajam. Opção para continuar sincronizando com o app fechado.
+- **Novidades da versão 2.1**
+  - Fotos para **cada peixe** pescado (além das fotos do dia). Tocar no peixe edita; as fotos aparecem no detalhe, no "Mural das capturas" e viajam na sincronização.
+  - Peixe com quantidade (+/−), quem pegou, peso, tamanho, isca, hora, observação e "devolvido ao mar". As espécies mais pescadas por vocês aparecem primeiro.
+  - Registro com hora de início e fim (tempo pescando), clima, equipamento, gastos, favorito, tipo de momento (aniversário, viagem, trilha...), "lugares salvos" para escolher o local num toque, botão **Repetir** (mesmo lugar e turma) e rascunho automático (se fechar sem salvar, dá para continuar depois).
+  - Mapa organizado: marcadores próximos se juntam num grupo com a contagem; filtros por tipo, pessoa, ano, peixe e favoritos; lista de **lugares** com busca e ordenação (mais visitados, mais peixes, recentes); ficha de cada lugar; **pontos de pesca salvos** (sem precisar de registro), que também vão para o outro celular.
+  - Ícones desenhados (SVG estilizado por CSS) no lugar de todos os emojis.
 - **Cópia de segurança** — salva tudo (registros + fotos) num arquivo `.json` em Downloads, para enviar ao Drive/WhatsApp e restaurar depois.
 
 ## Como instalar no Sketchware Pro

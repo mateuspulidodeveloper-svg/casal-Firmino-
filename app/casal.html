@@ -268,7 +268,7 @@ html,body{background:transparent !important;}
       <div class="hero-top">
         <div>
           <div class="hero-temp" id="heroTemp">--°</div>
-          <div class="hero-loc hero-place" id="heroPlace">Ubatuba, SP &#9662;</div>
+          <div class="hero-loc hero-place" id="heroPlace">Ubatuba, SP <svg class="i i-xs"><use href="#i-down"/></svg></div>
           <div class="hero-desc" id="heroDesc">--</div>
         </div>
         <div style="text-align:right;">
@@ -333,7 +333,7 @@ html,body{background:transparent !important;}
         <div class="agenda-divider"></div>
 
         <div class="agenda-row">
-          <div class="agenda-icon">&#9200;</div>
+          <div class="agenda-icon"><svg class="i"><use href="#i-clock"/></svg></div>
           <div class="agenda-row-text">
             <div class="agenda-row-title">Próxima boa janela de pesca</div>
             <div class="agenda-row-when" id="agFishNextWhen">Calculando...</div>
@@ -341,7 +341,7 @@ html,body{background:transparent !important;}
           </div>
         </div>
         <div class="agenda-row">
-          <div class="agenda-icon">&#9200;</div>
+          <div class="agenda-icon"><svg class="i"><use href="#i-clock"/></svg></div>
           <div class="agenda-row-text">
             <div class="agenda-row-title">Próxima boa janela: tatuí &amp; corrupto</div>
             <div class="agenda-row-when" id="agBaitNextWhen">Calculando...</div>
@@ -1050,15 +1050,15 @@ function computeBaitCondition(hiParam){
   var chuvaForte = (rain !== null && rain >= 70);
 
   if(chuvaForte){
-    return { level:"bad", icon:"&#9888;", title:"Condição ruim para tatuí e corrupto", sub:"Chuva forte prevista - mar sujo e areia instável.", time: targetTime };
+    return { level:"bad", icon:"", title:"Condição ruim para tatuí e corrupto", sub:"Chuva forte prevista - mar sujo e areia instável.", time: targetTime };
   }
   if(wave <= 0.6){
-    return { level:"good", icon:"&#10003;", title: nearLowTide ? "Ótimo para tatuí e corrupto" : "Bom para tatuí e corrupto", sub: nearLowTide ? "Mar calmo e próximo da baixamar - areia bem exposta." : "Mar calmo - boa condição para cavar na arrebentação.", time: targetTime };
+    return { level:"good", icon:"", title: nearLowTide ? "Ótimo para tatuí e corrupto" : "Bom para tatuí e corrupto", sub: nearLowTide ? "Mar calmo e próximo da baixamar - areia bem exposta." : "Mar calmo - boa condição para cavar na arrebentação.", time: targetTime };
   }
   if(wave <= 1.0){
-    return { level: nearLowTide ? "good" : "mid", icon:"&#9679;", title:"Condição razoável para tatuí e corrupto", sub: nearLowTide ? "Mar moderado, mas maré baixa ajuda a expor a areia." : "Mar um pouco agitado, ainda dá para tentar.", time: targetTime };
+    return { level: nearLowTide ? "good" : "mid", icon:"", title:"Condição razoável para tatuí e corrupto", sub: nearLowTide ? "Mar moderado, mas maré baixa ajuda a expor a areia." : "Mar um pouco agitado, ainda dá para tentar.", time: targetTime };
   }
-  return { level:"bad", icon:"&#9888;", title:"Mar agitado - difícil achar tatuí e corrupto", sub:"Ondas altas dificultam localizar e cavar na arrebentação.", time: targetTime };
+  return { level:"bad", icon:"", title:"Mar agitado - difícil achar tatuí e corrupto", sub:"Ondas altas dificultam localizar e cavar na arrebentação.", time: targetTime };
 }
 
 function dotClassFromLabel(label){
@@ -1728,7 +1728,7 @@ function renderSpeciesDay(){
     var sp = item.sp, r = item.r, cls = badgeClass(r.score), open = (openSpeciesId === sp.id);
     var why = buildWhy(sp, r);
     var whyHtml = why.map(function(w){
-      return "<li class='" + (w.ok?"ok":"no") + "'><div class='mk'>" + (w.ok?"&#10003;":"&#33;") + "</div>" +
+      return "<li class='" + (w.ok?"ok":"no") + "'><div class='mk'>" + (w.ok?"<svg class='i i-xs'><use href='#i-check'/></svg>":"<svg class='i i-xs'><use href='#i-alert'/></svg>") + "</div>" +
         "<div><b>" + w.label + "</b><span>" + w.text + "</span></div></li>";
     }).join("");
     return (
