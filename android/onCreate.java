@@ -357,7 +357,17 @@ startActivity(it);
 }
 @android.webkit.JavascriptInterface
 public void vibrar(int ms) {
-try { android.os.Vibrator v = (android.os.Vibrator) getSystemService(android.content.Context.VIBRATOR_SERVICE); if (v != null) v.vibrate(Math.max(10, Math.min(ms, 800))); } catch (Throwable e) { }
+/* toques curtos usam os efeitos nativos do Android (tique, clique, clique forte), que são mais suaves e precisos */
+try {
+android.os.Vibrator v = (android.os.Vibrator) getSystemService(android.content.Context.VIBRATOR_SERVICE);
+if (v == null) return;
+if (android.os.Build.VERSION.SDK_INT >= 29) {
+int ef = ms <= 10 ? android.os.VibrationEffect.EFFECT_TICK : ms <= 25 ? android.os.VibrationEffect.EFFECT_CLICK : ms <= 45 ? android.os.VibrationEffect.EFFECT_HEAVY_CLICK : -1;
+if (ef >= 0) { v.vibrate(android.os.VibrationEffect.createPredefined(ef)); return; }
+}
+if (android.os.Build.VERSION.SDK_INT >= 26) v.vibrate(android.os.VibrationEffect.createOneShot(Math.max(10, Math.min(ms, 800)), android.os.VibrationEffect.DEFAULT_AMPLITUDE));
+else v.vibrate(Math.max(10, Math.min(ms, 800)));
+} catch (Throwable e) { }
 }
 /* notificação na barra do Android (ex.: "Fernando registrou uma pescaria") */
 @android.webkit.JavascriptInterface

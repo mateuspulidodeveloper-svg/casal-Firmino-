@@ -11,6 +11,13 @@ App de pescaria e diário do casal **Stefani A. Firmino & Fernando Firmino** (Sk
 - **Diário** — linha do tempo por mês, busca, filtros e "Neste dia, em outros anos".
 - **Nós** — contador de dias juntos, placar do casal (quem pescou mais), recordes, peixes mais pescados, melhores pontos e a maré/lua que mais deu peixe para vocês.
 - **Sincronizar os dois celulares** — quando os celulares estão perto (**Bluetooth**) ou na mesma rede **Wi-Fi** (inclusive roteador de um dos celulares), os registros e fotos de um aparecem no outro sozinhos, sem internet. Basta um registrar. Edições e exclusões também viajam. Opção para continuar sincronizando com o app fechado.
+- **Novidades da versão 2.7**
+  - Sem tela de abertura: o app abre direto, com um esmaecer rápido. Os painéis não usam mais desfoque, que pesava no celular.
+  - **Coleção**: a foto da espécie fica sempre em destaque (para reconhecer o peixe). As fotos de vocês ficam dentro da ficha ("Fotos de vocês"), e a grade mostra quantas fotos tem de cada peixe.
+  - **Tour de boas-vindas** ao escolher de quem é o celular (dá para ver de novo em Ajustes > Como usar).
+  - **Consultar o tempo**: escolher o dia e a hora com um toque, com barrinhas coloridas mostrando as melhores horas, nota da pesca, maré, ondas, vento, chuva, lua e isca. No celular do Fernando fica no topo da tela Hoje.
+  - **O dia e a paisagem**: fotos e vídeos do lugar, do céu e do mar, o tempo e uma frase sobre o momento. No celular da Stefani a seção vem em destaque logo depois dos peixes. Aparece na ficha da pescaria, no novo modo "Paisagens" do diário e como botão na pescaria ao vivo.
+  - **Efeitos**: vibração em todos os toques (efeitos nativos do Android), brilho no ponto do toque, transição entre telas, ícones da barra que "saltam".
 - **Novidades da versão 2.6**
   - **Vídeos** nas pescarias e em cada peixe (da galeria ou filmando na hora, até 2 minutos). Aparecem com o selo de "play" e tocam no visualizador. Passam para o outro celular pelo Wi-Fi (pelo Bluetooth vai só a capa; o vídeo segue quando estiverem no mesmo Wi-Fi).
   - **Pescaria em aberto (ao vivo)**: "COMEÇAR AGORA" na tela Hoje. Durante o dia, somem peixes, fotos, vídeos e anotações com hora, até tocar em "Finalizar". O botão + vira atalho para a pescaria em andamento; nas outras telas aparece um aviso de "pescaria em andamento". Se os dois celulares somarem coisas ao mesmo tempo, tudo se junta.
@@ -85,7 +92,7 @@ app/casal.html        app original (previsão) com os pontos de encaixe
 app/parts/            novas telas: cf.css, screens.html, sheets.html, cf.js (diário, mapa, sync), expose.js
 app/peixes_fotos/     fotos recortadas dos peixes (.webp), escolhas.json e creditos.json
 app/iscas_fotos/      fotos recortadas das iscas (python3 tools/fotos_peixes.py --iscas tatui ...)
-app/parts/iscas.js    catálogo de iscas; extras.js: caixa de iscas, lembretes e widget; extras2.js: pescaria ao vivo e pessoas; logo.svg: ícone
+app/parts/iscas.js    catálogo de iscas; extras.js: caixa de iscas, lembretes e widget; extras2.js: pescaria ao vivo e pessoas; extras3.js: previsão rápida, paisagem, tour e efeitos; logo.svg: ícone
 app/fonts/            fontes do título (Cinzel, Playfair Display — licença OFL)
 app/vendor/           Leaflet 1.9.4 (embutido para funcionar sem internet)
 android/onCreate.java ponte Android: Bluetooth (GATT), Wi-Fi (UDP + TCP), fotos, arquivos, notificações

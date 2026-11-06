@@ -94,7 +94,15 @@
     <button class="btn-sm big" id="fAddCatch"><svg class="i"><use href="#i-plus"/></svg>ADICIONAR PEIXE</button>
     <div class="note" style="font-style:normal;margin:4px 0 0 0;">Não pegaram nada? Pode salvar assim mesmo — faz parte!</div>
 
-    <div class="sec-t"><svg class="i"><use href="#i-camera"/></svg>Fotos e vídeos do dia</div>
+    <div class="pais-box" id="fPaisBox">
+      <div class="sec-t"><svg class="i"><use href="#i-mount"/></svg>O dia e a paisagem</div>
+      <div class="note" style="font-style:normal;margin:0 0 8px 0;font-size:11.5px;">Fotos e vídeos do lugar, do céu, do mar e do pôr do sol: como estava o dia.</div>
+      <div class="photos" id="fPaisagem"></div><input type="file" id="fPaisInput" accept="image/*,video/*" multiple style="display:none;">
+      <div class="field" style="margin-top:10px;"><label>Como estava o tempo</label><div class="pchips" id="fClima"></div></div>
+      <div class="field"><label>O momento</label><textarea id="fDia" rows="2" placeholder="Ex: céu limpo, mar espelhado, golfinhos na ponta da praia..."></textarea></div>
+    </div>
+
+    <div class="sec-t" id="fFotosTit"><svg class="i"><use href="#i-camera"/></svg>Fotos e vídeos do dia</div>
     <div class="photos" id="fFotos"></div><input type="file" id="fFotoInput" accept="image/*,video/*" multiple style="display:none;">
 
     <div class="sec-t"><svg class="i"><use href="#i-pin"/></svg>Onde e quando</div>
@@ -116,7 +124,6 @@
       <div class="field"><label>Modalidade</label><div class="pchips" id="fModo"></div></div>
       <div class="field"><label>Iscas usadas</label><input type="text" id="fIscas" placeholder="Ex: camarão, tatuí, sardinha" list="dlIscas"><datalist id="dlIscas"></datalist></div>
       <div class="field"><label>Equipamento</label><input type="text" id="fEquip" placeholder="Ex: vara 4,2 m, molinete 4000, linha 0,35" list="dlEquip"><datalist id="dlEquip"></datalist></div>
-      <div class="field"><label>Como estava o tempo</label><div class="pchips" id="fClima"></div></div>
       <div class="field"><label>Condições do mar (previsão)</label><div id="fCond" class="cond"></div><div class="note" id="fCondNote" style="margin-top:6px;"></div></div>
       <div class="field"><label>Anotações</label><textarea id="fObs" rows="4" placeholder="Como foi o dia, o que aprenderam, quem riu de quem..."></textarea></div>
       <div class="row2">

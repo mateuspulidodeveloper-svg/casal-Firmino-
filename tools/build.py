@@ -59,7 +59,7 @@ def montar_html():
         "<!--CF_SHEETS-->": ler(APP, "parts", "sheets.html"),
         "/*CF_EXPOSE*/": ler(APP, "parts", "expose.js"),
         "/*CF_FONTS*/": fontes(),
-        "<!--CF_SCRIPT-->": fotos_peixes() + fotos_peixes("iscas_fotos", "CFIscas") + "<script>\n" + ler(APP, "parts", "peixes.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "iscas.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "personagens.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "cf.js").replace("/*CF_EXTRAS*/", ler(APP, "parts", "extras.js") + "\n" + ler(APP, "parts", "extras2.js")) + "\n</script>",
+        "<!--CF_SCRIPT-->": fotos_peixes() + fotos_peixes("iscas_fotos", "CFIscas") + "<script>\n" + ler(APP, "parts", "peixes.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "iscas.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "personagens.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "cf.js").replace("/*CF_EXTRAS*/", ler(APP, "parts", "extras.js") + "\n" + ler(APP, "parts", "extras2.js") + "\n" + ler(APP, "parts", "extras3.js")) + "\n</script>",
     }
     for k, v in trocas.items():
         assert html.count(k) == 1, k

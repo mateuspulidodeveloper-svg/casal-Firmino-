@@ -68,6 +68,7 @@ function mesclarAberta(a, b){
   var base = (b.alterado || 0) >= (a.alterado || 0) ? copiaReg(b) : copiaReg(a);
   var uniq = function(arr){ var o = [], k = {}; arr.forEach(function(x){ if(!x) return; var key = typeof x === "string" ? x : (x.cid || x.t + "|" + (x.txt || "") + "|" + JSON.stringify(x)); if(!k[key]){ k[key] = 1; o.push(x); } }); return o; };
   base.fotos = uniq((a.fotos || []).concat(b.fotos || []));
+  base.paisagem = uniq((a.paisagem || []).concat(b.paisagem || []));
   base.capturas = uniq((a.capturas || []).concat(b.capturas || []));
   base.notas = uniq((a.notas || []).concat(b.notas || [])).sort(function(x, y){ return x.t - y.t; });
   if(a.aberta === false || b.aberta === false){ base.aberta = false; base.horaFim = base.horaFim || a.horaFim || b.horaFim || ""; }
@@ -85,8 +86,8 @@ function vivoCardHtml(r){
   h += "<div class='vv-num'><div><b>" + px + "</b><small>peixe" + (px === 1 ? "" : "s") + "</small></div><div><b>" + (fs.length - nv) + "</b><small>foto" + (fs.length - nv === 1 ? "" : "s") + "</small></div><div><b>" + nv + "</b><small>vídeo" + (nv === 1 ? "" : "s") + "</small></div><div><b>" + (r.notas || []).length + "</b><small>anotaç" + ((r.notas || []).length === 1 ? "ão" : "ões") + "</small></div></div>";
   if(fs.length) h += "<div class='vv-fotos'>" + fs.slice(-8).reverse().map(function(f){ return "<div data-vvf='" + f + "' data-fid='" + f + "'></div>"; }).join("") + "</div>";
   h += notasHtml(r, 3);
-  h += "<div class='vv-acoes'><button data-vivo='peixe'>" + I("fish") + "<span>Peixe</span></button><button data-vivo='midia'>" + I("camera") + "<span>Foto / vídeo</span></button><button data-vivo='nota'>" + I("edit") + "<span>Anotação</span></button><button data-vivo='ver'>" + I("book") + "<span>Ver tudo</span></button></div>";
-  h += "<button class='btn btn-outline vv-fim' data-vivo='fim'>" + I("check") + "FINALIZAR PESCARIA</button></div>";
+  h += "<div class='vv-acoes'><button data-vivo='peixe'>" + I("fish") + "<span>Peixe</span></button><button data-vivo='midia'>" + I("camera") + "<span>Momento</span></button><button data-vivo='pais'>" + I("mount") + "<span>Paisagem</span></button><button data-vivo='nota'>" + I("edit") + "<span>Anotação</span></button></div>";
+  h += "<div class='vv-fim-row'><button class='btn btn-ghost sm' data-vivo='ver'>" + I("book") + "VER TUDO</button><button class='btn btn-outline vv-fim' data-vivo='fim'>" + I("check") + "FINALIZAR</button></div></div>";
   return h;
 }
 function vivoAcao(a, el){
@@ -95,6 +96,7 @@ function vivoAcao(a, el){
   if(a === "comecar") comecarPescaria();
   else if(a === "peixe") vivoPeixe();
   else if(a === "midia") vivoMidia();
+  else if(a === "pais"){ var pi = $("vivoPaisInput"); if(pi) pi.click(); }
   else if(a === "nota") vivoNota();
   else if(a === "ver") openView(ab.id);
   else if(a === "fim") finalizarPescaria();
@@ -127,6 +129,19 @@ function wireVivo(){
       if(!novos.length) return;
       var r = copiaReg(regs[ab.id] || ab); r.fotos = (r.fotos || []).concat(novos);
       salvarVivo(r).then(function(){ toast(novos.length + (novos.length > 1 ? " itens adicionados" : " item adicionado") + " à pescaria."); });
+    });
+  });
+  /* fotos e vídeos da paisagem durante a pescaria */
+  var pin = document.createElement("input"); pin.type = "file"; pin.id = "vivoPaisInput"; pin.accept = "image/*,video/*"; pin.multiple = true; pin.style.display = "none";
+  document.body.appendChild(pin);
+  pin.addEventListener("change", function(){
+    var files = Array.prototype.slice.call(this.files || []); this.value = "";
+    var ab = pescaAberta(); if(!ab || !files.length) return;
+    var novos = [];
+    addPhotos(files, function(id){ novos.push(id); }).then(function(){
+      if(!novos.length) return;
+      var r = copiaReg(regs[ab.id] || ab); r.paisagem = (r.paisagem || []).concat(novos);
+      salvarVivo(r).then(function(){ toast("Paisagem guardada no dia de hoje."); });
     });
   });
   document.addEventListener("click", function(e){

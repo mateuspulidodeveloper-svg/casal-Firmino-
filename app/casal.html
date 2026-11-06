@@ -126,59 +126,21 @@ a,button{font-family:inherit;}
 #oceanBg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;display:block;pointer-events:none;background:#07141B;}
 html,body{background:transparent !important;}
 #app{background:transparent;z-index:1;}
-#header{background:linear-gradient(180deg,rgba(11,34,43,.82) 0%,rgba(11,34,43,.35) 70%,rgba(11,34,43,0) 100%);backdrop-filter:blur(1px);}
-#loading{z-index:10000;background:#06131b;overflow:hidden;transition:opacity .8s ease;}
-#loading.out{opacity:0;pointer-events:none;}
-#loading .sp-cena{position:absolute;inset:0;width:100%;height:100%;}
-#loading .sp-mundo{transform-box:view-box;transform-origin:200px 486px;animation:spKen 9s ease-out both;}
-#loading.out .sp-mundo{animation:spSai .8s ease-in forwards;}
-#loading .sp-sol{animation:spSobe 3.2s cubic-bezier(.2,.7,.3,1) both;}
-#loading .sp-estrelas{animation:spEstrelas 3s ease both;}
-#loading .sp-nuvem{animation:spNuvem 22s linear infinite alternate;}
-#loading .sp-nuvem.n2{animation-duration:30s;animation-direction:alternate-reverse;}
-#loading .sp-refl{animation:spRefl 2.6s ease-in-out infinite;}
-#loading .sp-brilho rect{animation:spBrilho 1.9s ease-in-out infinite;}
-#loading .sp-brilho rect:nth-child(2n){animation-delay:.5s;}#loading .sp-brilho rect:nth-child(3n){animation-delay:1.1s;}
-#loading .sp-canoa{transform-box:view-box;transform-origin:262px 566px;animation:spCanoa 4.2s ease-in-out infinite;}
-#loading .sp-linha{animation:spLinha2 4.2s ease-in-out infinite;}
-#loading .sp-aves .a1{animation:spAve 16s linear infinite;}
-#loading .sp-aves .a2{animation:spAve 19s linear 2s infinite;}
-#loading .sp-aves .a3{animation:spAve 23s linear 5s infinite;}
-#loading .sp-onda.o1{animation:spOnda2 9s linear infinite;}
-#loading .sp-onda.o2{animation:spOnda2 14s linear infinite reverse;}
-#loading .sp-titulo{position:absolute;left:0;right:0;top:15%;text-align:center;}
-#loading .sp-casal{font-family:"CF Cinzel",Georgia,serif;font-weight:600;font-size:15px;letter-spacing:11px;margin-left:11px;color:#bfe6df;text-transform:uppercase;animation:spTxt 1.2s ease .3s both;}
-#loading .sp-firmino{font-family:"CF Playfair",Georgia,serif;font-style:italic;font-weight:700;font-size:60px;line-height:1.05;margin-top:2px;background:linear-gradient(100deg,#f8e6b8 0%,#e9b949 32%,#fff4d2 50%,#d4943a 68%,#f4d58e 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(0,0,0,.45));animation:spTxt 1.3s ease .5s both,cfBrilho 6s ease-in-out 1.6s infinite;}
-#loading .sp-lema{font-size:12.5px;color:#d6e9e6;opacity:.8;margin-top:10px;letter-spacing:.4px;animation:spTxt 1.2s ease .9s both;}
-#loading.out .sp-titulo{transition:transform .8s ease,opacity .6s ease;transform:translateY(-24px);opacity:0;}
-#loading .sp-rodape{position:absolute;left:0;right:0;bottom:7%;text-align:center;animation:spTxt 1s ease 1.1s both;}
-#loading .sp-passo{font-size:12.5px;color:#f1e3c4;text-shadow:0 1px 6px rgba(0,0,0,.6);letter-spacing:.3px;min-height:16px;transition:opacity .35s ease;}
-#loading .sp-passo.troca{opacity:0;}
-#loading .sp-bar{width:150px;height:2px;border-radius:2px;background:rgba(255,255,255,.12);margin:10px auto 0;overflow:hidden;}
-#loading .sp-bar i{display:block;width:40%;height:100%;border-radius:2px;background:linear-gradient(90deg,transparent,#f4d58e,transparent);animation:spBar 1.6s ease-in-out infinite;}
-#loading .sp-nomes{margin-top:16px;font-size:10.5px;letter-spacing:1.2px;color:#9fc4c0;opacity:.75;}
-@keyframes spKen{from{transform:scale(1.12);}to{transform:scale(1);}}
-@keyframes spSai{to{transform:scale(1.06);opacity:.4;}}
-@keyframes spSobe{from{transform:translateY(46px);opacity:.6;}to{transform:none;opacity:1;}}
-@keyframes spEstrelas{from{opacity:.9;}to{opacity:.35;}}
-@keyframes spNuvem{from{transform:translateX(-14px);}to{transform:translateX(18px);}}
-@keyframes spRefl{0%,100%{opacity:.4;}50%{opacity:.7;}}
-@keyframes spBrilho{0%,100%{opacity:.15;transform:scaleX(.7);}50%{opacity:.9;transform:scaleX(1);}}
-@keyframes spCanoa{0%,100%{transform:translateY(0) rotate(-1.2deg);}50%{transform:translateY(3px) rotate(1.4deg);}}
-@keyframes spLinha2{0%,100%{opacity:.5;}50%{opacity:.9;}}
-@keyframes spAve{0%{transform:translate(-30px,250px) scale(1);}50%{transform:translate(210px,215px) scale(.9);}100%{transform:translate(440px,240px) scale(.8);}}
-@keyframes spOnda2{from{transform:translateX(0);}to{transform:translateX(300px);}}
-@keyframes spTxt{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
-@keyframes spBar{0%{transform:translateX(-110%);}100%{transform:translateX(280%);}}
+#header{background:linear-gradient(180deg,rgba(11,34,43,.86) 0%,rgba(11,34,43,.4) 70%,rgba(11,34,43,0) 100%);}
+/* entrada rápida e elegante (sem tela de abertura) */
+#app{animation:appIn .55s ease both;}
+#header .b-casal{animation:brandIn .7s ease .1s both;}
+#header .b-firmino{animation:brandIn .8s cubic-bezier(.2,.8,.2,1) .18s both,cfBrilho 8s ease-in-out 1.2s infinite;}
+@keyframes appIn{from{opacity:0;}to{opacity:1;}}
+@keyframes brandIn{from{opacity:0;letter-spacing:12px;}to{opacity:1;}}
 @keyframes cfBrilho{0%,100%{background-position:100% 0;}50%{background-position:0 0;}}
-@media (prefers-reduced-motion:reduce){#loading *{animation-duration:.01s !important;animation-iteration-count:1 !important;}}
 
 @keyframes cfIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
 @keyframes cfPulse{0%{box-shadow:0 0 0 0 rgba(67,197,176,.5);}70%{box-shadow:0 0 0 7px rgba(67,197,176,0);}100%{box-shadow:0 0 0 0 rgba(67,197,176,0);}}
 @keyframes cfSheen{0%{transform:translateX(-120%) skewX(-16deg);}55%,100%{transform:translateX(260%) skewX(-16deg);}}
 @keyframes cfBar{from{width:0;}}
 
-.panel-hero,.agenda-card,.panel{backdrop-filter:blur(3px);position:relative;overflow:hidden;}
+.panel-hero,.agenda-card,.panel{position:relative;overflow:hidden;}
 .panel-hero::after{content:"";position:absolute;top:0;left:0;width:38%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);animation:cfSheen 8s ease-in-out infinite;pointer-events:none;}
 .screen.active .panel-hero,.screen.active .agenda-card{animation:cfIn .4s ease both;}
 #header .dot{animation:cfPulse 2.2s infinite;}
@@ -240,7 +202,7 @@ html,body{background:transparent !important;}
 .time-slider-track.dragging .time-slider-thumb{box-shadow:0 0 0 8px rgba(67,197,176,.22),0 3px 10px rgba(0,0,0,.5);}
 .time-slider-ends{display:flex;justify-content:space-between;font-size:9.5px;color:var(--muted);margin-top:6px;padding:0 2px;}
 /* ---- Abas (Agenda / Peixes / Detalhes) ---- */
-.tabbar{display:flex;gap:6px;margin:2px 16px 12px 16px;background:rgba(7,20,27,.45);border:1px solid var(--bg4);border-radius:14px;padding:4px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
+.tabbar{display:flex;gap:6px;margin:2px 16px 12px 16px;background:rgba(7,20,27,.45);border:1px solid var(--bg4);border-radius:14px;padding:4px;}
 .tabbtn{flex:1;background:none;border:none;color:var(--muted);font-size:12px;font-weight:800;letter-spacing:.2px;padding:9px 4px;border-radius:11px;transition:background .2s,color .2s;}
 .tabbtn.active{background:linear-gradient(135deg,#4fe0c8,#27a190);color:#04211D;box-shadow:0 4px 14px rgba(39,161,144,.35);}
 .tab-panel{display:none;}
@@ -248,8 +210,8 @@ html,body{background:transparent !important;}
 @keyframes tabIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
 
 /* ---- Acabamento translúcido (deixa o fundo animado aparecer) ---- */
-.panel-hero,.agenda-card,.panel,.sp,.time-slider{backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);}
-.panel-hero{background:linear-gradient(135deg,rgba(18,51,61,.72),rgba(14,37,46,.68));border-color:rgba(29,57,67,.75);box-shadow:0 10px 30px rgba(0,0,0,.28);}
+.panel-hero,.agenda-card,.panel,.sp,.time-slider{}
+.panel-hero{background:linear-gradient(135deg,rgba(18,51,61,.86),rgba(14,37,46,.84));border-color:rgba(29,57,67,.75);box-shadow:0 10px 30px rgba(0,0,0,.28);}
 .agenda-card{background:linear-gradient(160deg,rgba(14,37,46,.72),rgba(11,34,43,.66));border-color:rgba(29,57,67,.75);box-shadow:0 8px 24px rgba(0,0,0,.24);}
 .panel{background:rgba(14,37,46,.62);border-color:rgba(29,57,67,.7);}
 .sp{background:rgba(6,26,34,.5);border-color:rgba(255,255,255,.07);}
@@ -295,62 +257,6 @@ html,body{background:transparent !important;}
 <body>
 <canvas id="oceanBg"></canvas>
 <div id="app">
-
-  <div id="loading">
-    <svg class="sp-cena" viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="spCeu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081a2c"/><stop offset=".3" stop-color="#1d2f55"/><stop offset=".46" stop-color="#6a4f78"/><stop offset=".53" stop-color="#e2865a"/><stop offset=".565" stop-color="#f7c37a"/></linearGradient>
-        <linearGradient id="spMar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4a6b"/><stop offset=".12" stop-color="#1f3a55"/><stop offset=".6" stop-color="#0b2433"/><stop offset="1" stop-color="#050f15"/></linearGradient>
-        <radialGradient id="spSolG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe2a6" stop-opacity=".9"/><stop offset=".35" stop-color="#ffb46b" stop-opacity=".35"/><stop offset="1" stop-color="#ff9a5a" stop-opacity="0"/></radialGradient>
-        <linearGradient id="spRefl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd18a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd18a" stop-opacity="0"/></linearGradient>
-        <radialGradient id="spVin" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".62"/></radialGradient>
-        <clipPath id="spAgua"><rect x="0" y="486" width="400" height="374"/></clipPath><filter id="spBlur" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur stdDeviation="7"/></filter>
-      </defs>
-      <g class="sp-mundo">
-        <rect width="400" height="860" fill="url(#spCeu)"/>
-        <g class="sp-estrelas" fill="#fff"><circle cx="40" cy="70" r="1"/><circle cx="96" cy="140" r=".8"/><circle cx="150" cy="52" r="1.1"/><circle cx="232" cy="96" r=".7"/><circle cx="300" cy="44" r="1"/><circle cx="356" cy="128" r=".9"/><circle cx="70" cy="230" r=".7"/><circle cx="330" cy="210" r=".8"/><circle cx="190" cy="180" r=".6"/></g>
-        <g class="sp-sol"><circle cx="200" cy="452" r="160" fill="url(#spSolG)"/><circle cx="200" cy="452" r="27" fill="#ffe9bd"/></g>
-        <path class="sp-nuvem" d="M-40 330 q60 -18 120 -4 q50 -14 110 2 q40 -8 70 4 L300 336 L-40 336Z" fill="#f2a079" opacity=".28"/>
-        <path class="sp-nuvem n2" d="M180 372 q50 -12 100 -2 q40 -10 90 2 q20 -4 60 4 L430 378 L180 378Z" fill="#ffc28a" opacity=".22"/>
-        <path d="M0 470 L30 452 L58 460 L92 430 L128 446 L160 420 L196 444 L226 428 L262 450 L300 432 L338 452 L372 440 L400 452 V490 H0Z" fill="#5b4968"/>
-        <path d="M-10 486 L20 470 L52 476 L84 458 L120 472 L150 462 L178 476 L214 466 L248 478 L286 462 L320 474 L352 466 L410 480 V490 H-10Z" fill="#2c2b47"/>
-        <path d="M44 487 q14 -16 30 -10 q10 -8 22 0 q8 4 14 10Z" fill="#232238"/>
-        <rect y="486" width="400" height="374" fill="url(#spMar)"/>
-        <g clip-path="url(#spAgua)">
-          <rect class="sp-refl" x="178" y="486" width="44" height="240" fill="url(#spRefl)" opacity=".55" filter="url(#spBlur)"/>
-          <g class="sp-brilho" fill="#ffd9a0">
-            <rect x="170" y="500" width="60" height="1.6" rx=".8"/><rect x="178" y="512" width="44" height="1.4" rx=".7"/><rect x="164" y="526" width="72" height="1.6" rx=".8"/><rect x="184" y="542" width="32" height="1.2" rx=".6"/><rect x="172" y="560" width="56" height="1.4" rx=".7"/><rect x="186" y="584" width="28" height="1.2" rx=".6"/><rect x="176" y="612" width="48" height="1.2" rx=".6"/>
-          </g>
-        </g>
-        <g class="sp-canoa">
-          <g transform="translate(262 566)">
-            <path d="M-46 0 Q0 12 46 0 L40 8 Q0 18 -40 8Z" fill="#120f1a"/>
-            <path d="M-20 -1 q-2 -16 3 -22 q5 -2 7 3 q2 8 -1 19Z" fill="#141220"/><circle cx="-14.5" cy="-27" r="5" fill="#141220"/><path d="M-21 -30 q6 -9 13 -2 q2 4 -3 5 q-5 -5 -10 -3Z" fill="#1b1626"/>
-            <path d="M12 -1 q-1 -17 4 -23 q6 -1 8 4 q1 9 -1 19Z" fill="#141220"/><circle cx="18" cy="-29" r="5" fill="#141220"/><path d="M12 -32 h12 l-1 -3 h-10Z" fill="#141220"/>
-            <path class="sp-vara" d="M22 -18 L70 -66" stroke="#141220" stroke-width="1.6" stroke-linecap="round"/>
-            <path class="sp-linha" d="M70 -66 Q80 -30 84 6" stroke="#ffd9a0" stroke-width=".6" fill="none" opacity=".75"/>
-          </g>
-        </g>
-        <g class="sp-aves" fill="none" stroke="#1b1a2c" stroke-width="1.6" stroke-linecap="round">
-          <path class="a1" d="M0 0 q5 -5 10 0 q5 -5 10 0"/><path class="a2" d="M0 0 q4 -4 8 0 q4 -4 8 0"/><path class="a3" d="M0 0 q3 -3 6 0 q3 -3 6 0"/>
-        </g>
-        <path class="sp-onda o1" d="M-400 700 C-300 684 -200 684 -100 700 S100 716 200 700 S400 684 500 700 S700 716 800 700 V860 H-400Z" fill="#0d2f40" opacity=".7"/>
-        <path class="sp-onda o2" d="M-400 760 C-280 742 -160 742 -40 760 S200 778 320 760 S560 742 680 760 S800 770 800 760 V860 H-400Z" fill="#081d28"/>
-      </g>
-      <rect width="400" height="860" fill="url(#spVin)"/>
-    </svg>
-    <div class="sp-titulo">
-      <div class="sp-casal">Casal</div>
-      <div class="sp-firmino">Firmino</div>
-      <div class="sp-lema">Ubatuba · maré, peixes e a nossa história</div>
-    </div>
-    <div class="sp-rodape">
-      <div class="sp-passo" id="spPasso">Lendo a maré...</div>
-      <div class="sp-bar"><i></i></div>
-      <div class="msg" id="loadingMsg" style="display:none">Consultando o mar...</div>
-      <div class="sp-nomes">Stefani A. Firmino &amp; Fernando Firmino</div>
-    </div>
-  </div>
 
   <div id="header">
     <div class="brand"><span class="b-casal">Casal</span><span class="b-firmino">Firmino</span></div>
@@ -618,27 +524,8 @@ function safeIdx(arr, idx){
   return v;
 }
 /* ---------- LOADING CONTROL ---------- */
-/* a abertura sai de dentro do #app para ficar por cima de tudo (inclusive das boas-vindas) */
-try{ (function(){ var l = document.getElementById("loading"); if(l && l.parentNode !== document.body) document.body.appendChild(l); })(); }catch(e){}
 var loadingHidden = false, loadingDesde = Date.now();
-/* frases da abertura enquanto o app carrega */
-var spPassosT = (function(){
-  var frases = ["Lendo a maré...", "Sentindo o vento...", "Abrindo o diário de vocês...", "Preparando o mar de hoje..."], i = 0;
-  return setInterval(function(){
-    var el = document.getElementById("spPasso"); if(!el) return;
-    el.classList.add("troca");
-    setTimeout(function(){ i = (i + 1) % frases.length; el.textContent = frases[i]; el.classList.remove("troca"); }, 350);
-  }, 1300);
-})();
-function hideLoading(){
-  if(loadingHidden) return;
-  loadingHidden = true;
-  var el = document.getElementById("loading");
-  if(!el) return;
-  /* a abertura fica pelo menos 1,2 s (para a animação) e some com um esmaecer */
-  var falta = Math.max(0, 2200 - (Date.now() - loadingDesde));
-  setTimeout(function(){ clearInterval(spPassosT); el.classList.add("out"); setTimeout(function(){ el.style.display = "none"; }, 850); }, falta);
-}
+function hideLoading(){ loadingHidden = true; }
 function setLoadingMsg(t){
   var el = document.getElementById("loadingMsg");
   if(el) el.textContent = t;
