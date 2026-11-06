@@ -11,9 +11,12 @@ App de pescaria e diário do casal **Stefani A. Firmino & Fernando Firmino** (Sk
 - **Diário** — linha do tempo por mês, busca, filtros e "Neste dia, em outros anos".
 - **Nós** — contador de dias juntos, placar do casal (quem pescou mais), recordes, peixes mais pescados, melhores pontos e a maré/lua que mais deu peixe para vocês.
 - **Sincronizar os dois celulares** — quando os celulares estão perto (**Bluetooth**) ou na mesma rede **Wi-Fi** (inclusive roteador de um dos celulares), os registros e fotos de um aparecem no outro sozinhos, sem internet. Basta um registrar. Edições e exclusões também viajam. Opção para continuar sincronizando com o app fechado.
+- **Novidades da versão 2.4**
+  - Fotos reais das 40 espécies, já dentro do app (funcionam sem internet): cada peixe recortado sem fundo, virado para a esquerda, endireitado e com a cor acertada, todos no mesmo tamanho de quadro. A ficha mostra autor e licença (Wikimedia Commons); quando não havia boa foto da espécie exata, usa uma muito parecida e avisa.
+  - Personagens em vector art feitos a partir das fotos do casal, com pequenos movimentos: piscam os olhos, respiram e o cabelo balança.
+  - Só o cabelo da Stefani é personalizável (uma ou várias cores, degradê ou mechas, corte). O resto dos dois personagens segue as fotos.
 - **Novidades da versão 2.3**
   - **Peixes de Ubatuba** (aba nova): coleção com 40 espécies para desbloquear. Cada uma tem desenho próprio, nome científico, onde aparece em Ubatuba, época, isca, tamanho comum, dica, cuidados (tamanho mínimo, defeso, espécies protegidas), "como pescar" e a nota de agora pela previsão do mar. Bloqueadas aparecem como silhueta; ao pescar, a foto de vocês vira a capa e a ficha mostra quantos pegaram, o maior, a primeira vez e as fotos.
-  - Foto real de cada espécie: com internet, o app busca na Wikipédia/Wikimedia Commons (com autor e licença) e guarda no celular.
   - **Metas** do casal ou de cada um (pescar uma espécie, total de peixes, espécies diferentes, peixe pesado/grande, ir pescar N vezes; sem prazo, no mês ou no ano), com barra de progresso, ideias prontas e comemoração ao cumprir. Vão para o outro celular.
   - Registrar ficou mais simples: a pescaria começa pelos peixes; o peixe é escolhido numa grade com desenhos e busca (ou nome escrito à mão); detalhes (título, modalidade, isca, equipamento, tempo, mar, anotações) ficam recolhidos em "Mais detalhes". Peixe novo na coleção ganha comemoração.
   - Diário com filtro por peixe e modo **Fotos** (galeria): ache rápido a foto ou a pescaria de um peixe. Na foto aberta há "Ver pescaria".
@@ -63,10 +66,12 @@ O "código do casal" (padrão `FIRMINO`) precisa ser o mesmo nos dois celulares.
 ```
 app/casal.html        app original (previsão) com os pontos de encaixe
 app/parts/            novas telas: cf.css, screens.html, sheets.html, cf.js (diário, mapa, sync), expose.js
+app/peixes_fotos/     fotos recortadas dos peixes (.webp), escolhas.json e creditos.json
 app/vendor/           Leaflet 1.9.4 (embutido para funcionar sem internet)
 android/onCreate.java ponte Android: Bluetooth (GATT), Wi-Fi (UDP + TCP), fotos, arquivos, notificações
 android/java/         CfServico (serviço em primeiro plano)
 sketchware/           arquivos do projeto Sketchware (tela, permissões, ícone)
+tools/fotos_peixes.py baixa e padroniza as fotos dos peixes (python3 tools/fotos_peixes.py tainha robalo ...)
 tools/build.py        gera dist/ (HTML, código onCreate e o .swb criptografado)
 tests/sync_test.js    teste com dois "celulares" sincronizando (Playwright)
 ```

@@ -1,0 +1,83 @@
+{
+ "robalo": "File:Centropomus undecimalis Mexico.jpg",
+ "betara": "File:Menticirrhus americanus (S0476) (12639311504).jpg",
+ "pampo": "File:Trachinotus carolinus (S0970) (12591792133).jpg",
+ "corvina": "File:Micropogonias furnieri.jpg",
+ "parati": "File:Mugil curema (S0941) (12658639605).jpg",
+ "caratinga": "File:Eugerres brasilianus.jpg",
+ "espada": "File:Trichiurus lepturus at Cox's Bazar beach.jpg",
+ "pescada": "File:Cynoscion arenarius.jpg",
+ "bagre": "File:Bagre (Genidens genidens).jpg",
+ "bagre:opcoes": {
+  "virar": true
+ },
+ "sargo": "File:Archosargus probatocephalus (FDA 063).jpg",
+ "marimba": "File:Diplodus argenteus 706278211.jpg",
+ "marimba:opcoes": {
+  "virar": true
+ },
+ "salema": "File:Anisotremus virginicus - 6192.jpg",
+ "cavala": "File:King mackerel ( Scomberomorus cavalla ).jpg",
+ "pescada:opcoes": {
+  "especie": "foto de Cynoscion arenarius"
+ },
+ "sororoca": "File:Serra Spanish mackerel.jpg",
+ "carapau": "File:Caranx crysos (S0909) (12599879365).jpg",
+ "lula": "File:Arrow squid.jpg",
+ "lula:opcoes": {
+  "girar": -90,
+  "especie": "foto de uma lula muito parecida"
+ },
+ "baiacu": "File:Sphoeroides dorsalis.jpg",
+ "garoupa": "File:Mero (Epinephelus marginatus), Cabo de Palos, España, 2022-07-16, DD 27.jpg",
+ "anchova": "File:Fish4397 - Flickr - NOAA Photo Library.jpg",
+ "badejo": "File:Myctoperca acutirostris Brazil, Santos, May 2011, by Carla Isobel Elliff.jpg",
+ "badejo:opcoes": {
+  "virar": true
+ },
+ "baiacu:opcoes": {
+  "especie": "foto de Sphoeroides dorsalis"
+ },
+ "cacao": "File:Rhizoprionodon lalandii SI.jpg",
+ "olhete": "File:Seriole (Seriola lalandi) (Ifremer 00762-87437).jpg",
+ "olhodeboi": "File:Seriola dumerili- Greater amberjack.png",
+ "olhodeboi:opcoes": {
+  "virar": true
+ },
+ "peixegalo": "File:Selene setapinnis (S0587) (12592113974).jpg",
+ "enxada": "File:Chaetodipterus faber 447416794.jpg",
+ "enxada:opcoes": {
+  "virar": true
+ },
+ "prejereba": "File:Croupia de roche (Lobotes surinamensis) (Ifremer 00761-87294).jpg",
+ "roncador": "File:Conodon nobilis Mexico.jpg",
+ "corcoroca": "File:Burro almejero (Haemulon sexfasciatum), Cabo San Lucas, Baja California, México, 2024-12-18, DD 50.jpg",
+ "bicuda": "File:Sphyraena guachancho (FDA 183).jpg",
+ "agulha": "File:Hyporhamphus unifasciatus 2.jpg",
+ "dourado": "File:Coryphène commune (Coryphaena hippurus) (Ifremer 00763-87546).jpg",
+ "bonito": "File:Euthynnus alletteratus (FDA 211).jpg",
+ "siri": "File:Blue crab (black background).jpg",
+ "tainha": "File:Mugil cephalus Minorca.jpg",
+ "tainha:opcoes": {
+  "virar": true
+ },
+ "carapeba": "File:Diapterus auratus.jpg",
+ "xerelete": "File:Caranx latus 166321922.jpg",
+ "linguado": "File:Paralichthys lethostigma.jpg",
+ "garoupa:opcoes": {
+  "agua": 0.5,
+  "sat": 0.6,
+  "niveis": false
+ },
+ "miraguaia": "File:Pogonias cromis - SERC.jpg",
+ "sardinha": "File:Alacha (Sardinella aurita).jpg",
+ "polvo": "File:Graneledone boreopacifica (white background).jpg",
+ "polvo:opcoes": {
+  "especie": "foto de um polvo muito parecido"
+ },
+ "xerelete:opcoes": {
+  "virar": true,
+  "sat": 0.55,
+  "niveis": false
+ }
+}

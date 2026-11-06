@@ -15,17 +15,24 @@ var SW = 2.2;       /* espessura do contorno */
 var seq = 0;
 
 var PADRAO = {
-  Stefani: { pele: "#EDBE98", cabelo: ["#E8641C"], estiloCor: "degrade", corte: "cacheado", olhos: "#6f7a52", oculos: "gatinho", armacao: "#3a2214",
-    jaqueta: "#B3242C", camiseta: "#1d1d1f", calca: "#1f1f22", tenis: "#1b1b1b", acessorio: "nenhum", acessorioCor: "#D69A2A", sardas: true, piercing: true, colar: true, barba: "sem" },
-  Fernando: { pele: "#D99A70", cabelo: ["#4a4038"], estiloCor: "degrade", corte: "careca", olhos: "#5b3a24", barba: "cheia", barbaCor: "#8f8a83", oculos: "redondo", armacao: "#1f2430",
-    jaqueta: "#A0632A", camiseta: "#BEBBB6", calca: "#7E5434", tenis: "#5E3B22", acessorio: "bone", acessorioCor: "#D69A2A", sardas: false, piercing: false, colar: false }
+  Stefani: { pele: "#ECB792", cabelo: ["#E8641C"], estiloCor: "degrade", corte: "cacheado", olhos: "#7d8a5c", oculos: "gatinho", armacao: "#1d2030",
+    jaqueta: "#A62F3C", camiseta: "#1d1d1f", calca: "#1f1f22", tenis: "#1b1b1b", acessorio: "nenhum", acessorioCor: "#D69A2A", sardas: true, piercing: true, colar: true, barba: "sem", sorriso: true },
+  Fernando: { pele: "#CF9468", cabelo: ["#4a4038"], estiloCor: "degrade", corte: "careca", olhos: "#4a2e1e", barba: "cheia", barbaCor: "#9c958c", oculos: "redondo", armacao: "#22252b",
+    jaqueta: "#B07A3F", camiseta: "#CFCECB", calca: "#5C5248", tenis: "#5E3B22", sorriso: true, acessorio: "bone", acessorioCor: "#D69A2A", sardas: false, piercing: false, colar: false }
 };
 var PALETA_CABELO = [["#E8641C","Laranja"],["#B5381E","Ruivo"],["#C81F2B","Vermelho"],["#FF5FA2","Rosa"],["#D9367E","Pink"],["#8E44DD","Roxo"],["#B794EB","Lilás"],["#2F6FDB","Azul"],["#4FB8F0","Azul claro"],["#25A866","Verde"],["#26BFB2","Verde-água"],["#E9BE58","Loiro"],["#F1DCA0","Platinado"],["#6B4226","Castanho"],["#3A2618","Castanho escuro"],["#1E1A18","Preto"],["#9A948C","Grisalho"],["#E6E4E0","Branco"]];
 var PELES = ["#F6D7C0","#EDBE98","#D99A70","#C2875C","#A06640","#7A4A2E","#55331F"];
 var OLHOS = [["#5b3a24","Castanho"],["#8a5a2b","Mel"],["#6f7a52","Verde"],["#4f7ea8","Azul"],["#1f1612","Preto"]];
 var ROUPAS = ["#B3242C","#A0632A","#1d1d1f","#2F4858","#2F6FDB","#25A866","#D69A2A","#7A3FB5","#D9367E","#BEBBB6","#F2F2F2","#6B4226","#3E5A3A","#1F3A5F"];
 
-function vis(nome, v){ var o = {}, p = PADRAO[nome] || PADRAO.Fernando, k; for(k in p) o[k] = p[k]; if(v) for(k in v) if(v[k] !== undefined && v[k] !== null) o[k] = v[k]; if(!o.cabelo || !o.cabelo.length) o.cabelo = p.cabelo; return o; }
+var MUDA = { cabelo: 1, estiloCor: 1, corte: 1 };
+function vis(nome, v){
+  var o = {}, p = PADRAO[nome] || PADRAO.Fernando, k;
+  for(k in p) o[k] = Array.isArray(p[k]) ? p[k].slice() : p[k];
+  if(v && nome === "Stefani") for(k in MUDA) if(v[k] !== undefined && v[k] !== null) o[k] = v[k];
+  if(!o.cabelo || !o.cabelo.length) o.cabelo = p.cabelo.slice();
+  return o;
+}
 function rgb(hex){ var n = parseInt(String(hex).slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
 function hex(c){ return "#" + c.map(function(v){ v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? "0" : "") + v.toString(16); }).join(""); }
 function escurece(h, f){ var c = rgb(h); f = f || 0.75; return hex([c[0]*f, c[1]*f, c[2]*f]); }
@@ -144,7 +151,8 @@ function rosto(ctx, v, boca){
   var o = "", pd = escurece(v.pele, 0.8), careca = v.corte === "careca" || v.corte === "raspado";
   if(v.corte !== "cacheado" && v.corte !== "liso") o += "<ellipse cx='56' cy='102' rx='8' ry='10' fill='" + v.pele + "' stroke='" + OL + "' stroke-width='" + SW + "'/><ellipse cx='144' cy='102' rx='8' ry='10' fill='" + v.pele + "' stroke='" + OL + "' stroke-width='" + SW + "'/><path d='M54 98 q3 4 0 8 M146 98 q-3 4 0 8' stroke='" + pd + "' stroke-width='1.6' fill='none'/>";
   /* rosto um pouco mais oval (adulto) */
-  o += "<path d='M56 92 Q56 50 100 50 Q144 50 144 92 Q144 128 120 140 Q100 148 80 140 Q56 128 56 92Z' fill='" + ctx.pele(v.pele) + "' stroke='" + OL + "' stroke-width='" + SW + "'/>";
+  /* Stefani: rosto redondo de bochechas cheias; Fernando: mais comprido */
+  o += (v.barba === "sem" ? "<path d='M53 94 Q53 50 100 50 Q147 50 147 94 Q147 134 123 144 Q100 152 77 144 Q53 134 53 94Z'" : "<path d='M56 92 Q56 50 100 50 Q144 50 144 92 Q144 128 120 140 Q100 148 80 140 Q56 128 56 92Z'") + " fill='" + ctx.pele(v.pele) + "' stroke='" + OL + "' stroke-width='" + SW + "'/>";
   if(careca && v.acessorio !== "bone" && v.acessorio !== "chapeu") o += "<ellipse cx='86' cy='64' rx='14' ry='6' fill='#fff' opacity='.28' transform='rotate(-18 86 64)'/>";
   if(careca && v.barba !== "sem") o += "<path d='M57 88 Q59 102 62 112 M143 88 Q141 102 138 112' stroke='" + (v.barbaCor || "#8f8a83") + "' stroke-width='5' fill='none' opacity='.45' stroke-linecap='round'/>";
   /* sombra do cabelo/boné na testa */
@@ -154,31 +162,48 @@ function rosto(ctx, v, boca){
   /* barba */
   if(v.barba === "cheia" || v.barba === "curta"){
     var bc = v.barbaCor || "#8f8a83", baixo = v.barba === "cheia" ? 150 : 140;
-    o += "<path d='M57 100 Q58 " + (baixo - 10) + " 100 " + baixo + " Q142 " + (baixo - 10) + " 143 100 Q138 118 126 122 Q112 126 100 126 Q88 126 74 122 Q62 118 57 100Z' fill='" + ctx.bola(bc) + "' stroke='" + OL + "' stroke-width='" + (SW - 0.2) + "'/>";
+    var gb = "cfbb" + (++seq);
+    ctx.defs.push("<linearGradient id='" + gb + "' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='" + escurece(bc, 0.55) + "'/><stop offset='.45' stop-color='" + escurece(bc, 0.8) + "'/><stop offset='1' stop-color='" + clareia(bc, 0.25) + "'/></linearGradient>");
+    o += "<path d='M57 100 Q58 " + (baixo - 10) + " 100 " + baixo + " Q142 " + (baixo - 10) + " 143 100 Q138 118 126 122 Q112 126 100 126 Q88 126 74 122 Q62 118 57 100Z' fill='url(#" + gb + ")' stroke='" + OL + "' stroke-width='" + (SW - 0.2) + "'/>";
     var t = ""; for(var i=0;i<14;i++){ var x = 66 + i * 5, y = 124 + Math.sin(i) * 3 + (i > 3 && i < 11 ? 8 : 0); t += "M" + x + " " + y + " l" + (i % 2 ? 1 : -1) + " 5 "; }
     o += "<path d='" + t + "' stroke='" + escurece(bc, 0.62) + "' stroke-width='1.2' stroke-linecap='round' opacity='.6'/>";
-    o += "<path d='M84 113 Q92 108 100 111 Q108 108 116 113 Q109 118 100 116 Q91 118 84 113Z' fill='" + bc + "' stroke='" + OL + "' stroke-width='1.6'/>";
+    o += "<path d='M82 115 Q91 108 100 111 Q109 108 118 115 Q109 117.6 100 116 Q91 117.6 82 115Z' fill='" + escurece(bc, 0.66) + "' stroke='" + OL + "' stroke-width='1.4'/><path d='M86 113.6 l2 2 M90 112 l1.6 2.6 M94 111.4 l1 2.8 M106 111.4 l-1 2.8 M110 112 l-1.6 2.6 M114 113.6 l-2 2' stroke='" + clareia(bc, 0.3) + "' stroke-width='1' opacity='.8'/>";
   }
-  /* olhos: branco, íris, pupila, brilho e pálpebra */
+  /* olhos: Stefani de olhos abertos (verdes); Fernando apertando os olhos no sorriso, como na foto */
+  var olhos = "";
   [83, 117].forEach(function(x, i){
-    o += "<ellipse cx='" + x + "' cy='98' rx='7.4' ry='5.4' fill='#fbf8f4'/>";
-    o += "<circle cx='" + (x + (i ? -0.6 : 0.6)) + "' cy='98.6' r='4.5' fill='" + (v.olhos || "#5b3a24") + "'/><circle cx='" + (x + (i ? -0.6 : 0.6)) + "' cy='98.6' r='2.2' fill='#140d09'/><circle cx='" + (x + 1.6) + "' cy='96.8' r='1.3' fill='#fff'/>";
-    o += "<path d='M" + (x - 8) + " 98 Q" + x + " " + 90.6 + " " + (x + 8) + " 97.6' fill='none' stroke='" + OL + "' stroke-width='2.4' stroke-linecap='round'/>";
-    o += "<path d='M" + (x - 6) + " 102 Q" + x + " 104.4 " + (x + 6) + " 102' fill='none' stroke='" + pd + "' stroke-width='1.1' opacity='.8'/>";
-    if(v.corte !== "careca" && v.barba === "sem") o += "<path d='M" + (i ? x + 8 : x - 8) + " " + (i ? 97.6 : 98) + " l" + (i ? 3.4 : -3.4) + " -2.6' stroke='" + OL + "' stroke-width='1.8' stroke-linecap='round'/>";
+    var dx = i ? -0.6 : 0.6;
+    if(v.barba !== "sem"){
+      olhos += "<ellipse cx='" + x + "' cy='99' rx='7' ry='3.8' fill='#fbf8f4'/><circle cx='" + (x + dx) + "' cy='99.4' r='3.6' fill='" + v.olhos + "'/><circle cx='" + (x + dx) + "' cy='99.4' r='1.8' fill='#140d09'/><circle cx='" + (x + 1.4) + "' cy='98.2' r='1' fill='#fff'/>";
+      olhos += "<path d='M" + (x - 8) + " 99 Q" + x + " 92.6 " + (x + 8) + " 98.4' fill='none' stroke='" + OL + "' stroke-width='2.8' stroke-linecap='round'/>";
+      olhos += "<path d='M" + (x - 7) + " 101.6 Q" + x + " 104.6 " + (x + 7) + " 101.4' fill='" + v.pele + "' stroke='" + pd + "' stroke-width='1.3'/>";
+    }else{
+      olhos += "<ellipse cx='" + x + "' cy='98' rx='7.4' ry='5.6' fill='#fbf8f4'/>";
+      olhos += "<circle cx='" + (x + dx) + "' cy='98.6' r='4.6' fill='" + v.olhos + "'/><circle cx='" + (x + dx) + "' cy='98.6' r='4.6' fill='none' stroke='" + escurece(v.olhos, 0.6) + "' stroke-width='.9'/><circle cx='" + (x + dx) + "' cy='98.6' r='2.1' fill='#140d09'/><circle cx='" + (x + 1.6) + "' cy='96.8' r='1.3' fill='#fff'/>";
+      olhos += "<path d='M" + (x - 8) + " 98 Q" + x + " 90.4 " + (x + 8) + " 97.6' fill='none' stroke='" + OL + "' stroke-width='2.5' stroke-linecap='round'/>";
+      olhos += "<path d='M" + (i ? x + 8 : x - 8) + " " + (i ? 97.6 : 98) + " l" + (i ? 3.6 : -3.6) + " -2.8' stroke='" + OL + "' stroke-width='1.9' stroke-linecap='round'/>";
+      olhos += "<path d='M" + (x - 6) + " 102.4 Q" + x + " 104.8 " + (x + 6) + " 102.4' fill='none' stroke='" + pd + "' stroke-width='1.1' opacity='.8'/>";
+    }
   });
+  o += piscar(olhos, v.barba !== "sem" ? 99 : 98, v.barba !== "sem" ? 5.6 : 4.4, v.barba !== "sem" ? 1.9 : 0, v);
   var sob = v.barba !== "sem" ? escurece(v.barbaCor || "#555", 0.6) : (v.corte === "cacheado" || v.cabelo.length ? escurece(v.cabelo[0], 0.55) : OL);
   o += "<path d='M74 87 Q83 83 91 86 M109 86 Q117 83 126 87' stroke='" + sob + "' stroke-width='3' fill='none' stroke-linecap='round'/>";
   /* nariz e piercing */
-  o += "<path d='M99 101 Q96 109 98.6 111.2 Q101 112.4 103.6 110.6' stroke='" + pd + "' stroke-width='1.7' fill='none' stroke-linecap='round'/>";
-  if(v.piercing) o += "<circle cx='96.8' cy='110.6' r='2' fill='none' stroke='#cfd3d8' stroke-width='1.2'/>";
+  o += "<path d='M98.4 100 Q97 106 95.6 109' stroke='" + pd + "' stroke-width='1.4' fill='none' stroke-linecap='round' opacity='.7'/><path d='M94.6 108.6 Q96 112.4 100 112.2 Q104 112.4 105.4 108.6' stroke='" + escurece(v.pele, 0.68) + "' stroke-width='1.8' fill='none' stroke-linecap='round'/><ellipse cx='100' cy='109' rx='3.6' ry='2.2' fill='#fff' opacity='.18'/>";
+  if(v.piercing) o += "<circle cx='95.4' cy='110.4' r='2.1' fill='none' stroke='#d7dbe0' stroke-width='1.2'/>";
   /* boca: sorriso calmo; aberta só nas poses de alegria */
-  if(boca === "aberta") o += "<path d='M88 119 Q100 132 112 119 Q100 122 88 119Z' fill='#6e2a20' stroke='" + OL + "' stroke-width='1.8' stroke-linejoin='round'/><path d='M89.6 119.6 Q100 122.4 110.4 119.6 L109.6 121.4 Q100 123.6 90.4 121.4Z' fill='#fff'/>";
+  if(v.sorriso || boca === "aberta") o += "<path d='M84 117.4 Q100 135 116 117.4 Q100 121.6 84 117.4Z' fill='#6e2a20' stroke='" + OL + "' stroke-width='1.8' stroke-linejoin='round'/>" +
+    "<path d='M86.2 118.4 Q100 122.6 113.8 118.4 L112.6 122.6 Q100 126.4 87.4 122.6Z' fill='#fbfaf6'/><path d='M93 119.6 v4.4 M100 120.4 v5 M107 119.6 v4.4' stroke='#e2ddd3' stroke-width='.8'/>" +
+    "<path d='M90 128 Q100 133.6 110 128' fill='none' stroke='" + (v.barba !== "sem" ? escurece(v.barbaCor, 0.7) : "#c96f6a") + "' stroke-width='1.6' opacity='.7'/>" +
+    (v.barba === "sem" ? "<path d='M80 114 q-2 4 0 8 M120 114 q2 4 0 8' stroke='" + pd + "' stroke-width='1.4' fill='none' opacity='.7'/>" : "");
+  else if(boca === "aberta") o += "<path d='M88 119 Q100 132 112 119 Q100 122 88 119Z' fill='#6e2a20' stroke='" + OL + "' stroke-width='1.8' stroke-linejoin='round'/><path d='M89.6 119.6 Q100 122.4 110.4 119.6 L109.6 121.4 Q100 123.6 90.4 121.4Z' fill='#fff'/>";
   else o += "<path d='M89 119.5 Q100 126.5 111 119.5' fill='none' stroke='#7a3326' stroke-width='2.2' stroke-linecap='round'/><path d='M95 124.6 Q100 126 105 124.6' fill='none' stroke='" + pd + "' stroke-width='1.2' opacity='.7'/>";
   /* óculos com brilho na lente */
   var a = v.armacao || "#2b1a10", lente = "<path d='M%X1 93 l6 -3' stroke='#fff' stroke-width='1.8' opacity='.55' stroke-linecap='round'/>";
-  if(v.oculos === "gatinho") o += "<path d='M65 90 Q81 86 95 90 Q96 101 90 106 Q78 109 69 104 Q63 97 65 90Z M135 90 Q119 86 105 90 Q104 101 110 106 Q122 109 131 104 Q137 97 135 90Z' fill='rgba(255,255,255,.1)' stroke='" + a + "' stroke-width='3.6' stroke-linejoin='round'/><path d='M95 93 Q100 90.5 105 93' stroke='" + a + "' stroke-width='3' fill='none'/><path d='M65 90 L58 86 M135 90 L142 86' stroke='" + a + "' stroke-width='3.4' stroke-linecap='round'/><circle cx='67' cy='91.5' r='1.2' fill='#D9AE45'/><circle cx='133' cy='91.5' r='1.2' fill='#D9AE45'/>" + lente.replace("%X1", 72) + lente.replace("%X1", 110);
-  else if(v.oculos === "redondo") o += "<circle cx='83' cy='98' r='12.5' fill='rgba(255,255,255,.1)' stroke='" + a + "' stroke-width='3.2'/><circle cx='117' cy='98' r='12.5' fill='rgba(255,255,255,.1)' stroke='" + a + "' stroke-width='3.2'/><path d='M95.5 96 Q100 93.5 104.5 96 M70.5 96 L57 92 M129.5 96 L143 92' stroke='" + a + "' stroke-width='2.8' fill='none' stroke-linecap='round'/>" + lente.replace("%X1", 75) + lente.replace("%X1", 109);
+  if(v.oculos === "gatinho") o += "<path d='M64 89 Q81 85 95 89.5 Q96.5 101 90 106.5 Q78 110 68.5 104.5 Q62 97 64 89Z M136 89 Q119 85 105 89.5 Q103.5 101 110 106.5 Q122 110 131.5 104.5 Q138 97 136 89Z' fill='rgba(255,255,255,.1)' stroke='#6b4426' stroke-width='3.4' stroke-linejoin='round'/>" +
+    "<path d='M70 104 l2 1 M77 107 l2 0 M85 106.5 l2 -1 M91 103 l1 -2 M130 104 l-2 1 M123 107 l-2 0 M115 106.5 l-2 -1 M109 103 l-1 -2' stroke='#2b1a10' stroke-width='1.6' stroke-linecap='round'/>" +
+    "<path d='M62.6 91 Q64 87 69 86.4 Q81 84.6 95.6 89.4 M137.4 91 Q136 87 131 86.4 Q119 84.6 104.4 89.4' fill='none' stroke='" + a + "' stroke-width='4.4' stroke-linecap='round'/><path d='M95 92 Q100 89.5 105 92' stroke='" + a + "' stroke-width='3' fill='none'/><path d='M63 89 L57 85 M137 89 L143 85' stroke='" + a + "' stroke-width='3.6' stroke-linecap='round'/><circle cx='67' cy='91.5' r='1.2' fill='#D9AE45'/><circle cx='133' cy='91.5' r='1.2' fill='#D9AE45'/>" + lente.replace("%X1", 72) + lente.replace("%X1", 110);
+  else if(v.oculos === "redondo") o += "<circle cx='83' cy='98' r='12.8' fill='rgba(255,255,255,.1)' stroke='" + a + "' stroke-width='3.8'/><circle cx='117' cy='98' r='12.8' fill='rgba(255,255,255,.1)' stroke='" + a + "' stroke-width='3.8'/><path d='M95.5 96 Q100 93.5 104.5 96 M70.5 96 L57 92 M129.5 96 L143 92' stroke='" + a + "' stroke-width='2.8' fill='none' stroke-linecap='round'/>" + lente.replace("%X1", 75) + lente.replace("%X1", 109);
   else if(v.oculos === "sol") o += "<path d='M65 90 L95 90 Q96 104 87 107 Q73 109 67 102Z M135 90 L105 90 Q104 104 113 107 Q127 109 133 102Z' fill='#1b1f24' stroke='" + OL + "' stroke-width='2'/><path d='M95 92 Q100 89.5 105 92' stroke='" + OL + "' stroke-width='2.6' fill='none'/>" + lente.replace("%X1", 71) + lente.replace("%X1", 111);
   return o;
 }
@@ -205,7 +230,7 @@ function corpo(ctx, v, mulher){
   }else{
     o += "<path d='M86 148 Q100 156 114 148' stroke='" + escurece(v.camiseta, 0.78) + "' stroke-width='1.6' fill='none'/>";
   }
-  if(v.colar) o += "<path d='M88 147 Q100 161 112 147' fill='none' stroke='#D9AE45' stroke-width='2' stroke-dasharray='2.6 1.6'/>";
+  if(v.colar) o += "<path d='M87 146 Q100 162 113 146' fill='none' stroke='#8a6a1e' stroke-width='3.4' stroke-dasharray='3.2 1.4'/><path d='M87 146 Q100 162 113 146' fill='none' stroke='#E8C35A' stroke-width='2' stroke-dasharray='3.2 1.4'/>";
   /* jaqueta aberta com lapelas */
   o += "<path d='M64 156 Q66 144 88 142 L92 168 L88 216 L62 214Z' fill='" + jp + "' stroke='" + OL + "' stroke-width='" + SW + "' stroke-linejoin='round'/>";
   o += "<path d='M136 156 Q134 144 112 142 L108 168 L112 216 L138 214Z' fill='" + jp + "' stroke='" + OL + "' stroke-width='" + SW + "' stroke-linejoin='round'/>";
@@ -276,25 +301,40 @@ var POSES = {
   sentado:  { e: [[82,190],[110,192]], d: [[138,182],[124,186]], sentado: true, extra: function(){ return vara(98, 214, 196, 30, [212, 280]) + molinete(116, 194); }, frente: true }
 };
 
+/* piscar: os olhos fecham rapidinho de tempos em tempos (cada um no seu ritmo) */
+var ANIMAR = true;
+function piscar(olhos, cy, dur, atraso){
+  if(!ANIMAR) return olhos;
+  return "<g transform='translate(0 " + cy + ")'><g><animateTransform attributeName='transform' type='scale' values='1 1;1 1;1 .08;1 1;1 1;1 .08;1 1' keyTimes='0;.8;.83;.86;.94;.96;1' dur='" + dur + "s' begin='" + atraso + "s' repeatCount='indefinite'/><g transform='translate(0 -" + cy + ")'>" + olhos + "</g></g></g>";
+}
+function respirar(g, dur){
+  if(!ANIMAR) return g;
+  return "<g>" + g + "<animateTransform attributeName='transform' type='translate' values='0 0;0 -1.1;0 0' dur='" + dur + "s' repeatCount='indefinite' calcMode='spline' keySplines='.45 0 .55 1;.45 0 .55 1'/></g>";
+}
 /* movimento leve do cabelo (só onde o desenho fica grande) */
 function balanco(g, amp, dur, cx, cy){
   return "<g>" + g + "<animateTransform attributeName='transform' type='rotate' values='" + (-amp) + " " + cx + " " + cy + ";" + amp + " " + cx + " " + cy + ";" + (-amp) + " " + cx + " " + cy + "' dur='" + dur + "s' repeatCount='indefinite' calcMode='spline' keySplines='.45 0 .55 1;.45 0 .55 1'/></g>";
 }
 function corpoSvg(nome, pose, v, anim){
   v = vis(nome, v);
+  if(anim === undefined) anim = true;
+  ANIMAR = !!anim;
   var ctx = new Ctx(), P = POSES[pose] || POSES.neutro, mulher = nome === "Stefani";
   var o = "<ellipse cx='100' cy='270' rx='" + (P.sentado ? 64 : 46) + "' ry='6' fill='rgba(0,0,0,.22)'/>";
-  var atras = cabeloAtras(ctx, v);
-  o += anim && atras ? balanco(atras, 1.6, 4.2, 100, 70) : atras;
+  var atras = cabeloAtras(ctx, v), cima = "";
+  cima += anim && atras ? balanco(atras, 1.4, 4.2, 100, 70) : atras;
   o += pernas(ctx, v, P.sentado);
-  if(!P.frente) o += braco(ctx, v, [OMBRO_E, P.e[0], P.e[1]], -1) + braco(ctx, v, [OMBRO_D, P.d[0], P.d[1]], 1);
-  o += corpo(ctx, v, mulher);
-  o += rosto(ctx, v, P.boca);
+  var bracos = braco(ctx, v, [OMBRO_E, P.e[0], P.e[1]], -1) + braco(ctx, v, [OMBRO_D, P.d[0], P.d[1]], 1);
+  if(!P.frente) cima += bracos;
+  cima += corpo(ctx, v, mulher);
+  cima += rosto(ctx, v, P.boca);
   var frente = cabeloFrente(ctx, v);
-  o += anim && frente ? balanco(frente, 0.9, 3.6, 100, 60) : frente;
-  o += acessorio(ctx, v);
-  if(P.frente) o += braco(ctx, v, [OMBRO_E, P.e[0], P.e[1]], -1) + braco(ctx, v, [OMBRO_D, P.d[0], P.d[1]], 1);
-  if(P.extra) o += P.extra(v);
+  cima += anim && frente ? balanco(frente, 0.8, 3.6, 100, 60) : frente;
+  cima += acessorio(ctx, v);
+  if(P.frente) cima += bracos;
+  if(P.extra) cima += P.extra(v);
+  o += respirar(cima, mulher ? 3.4 : 3.9);
+  ANIMAR = true;
   return { defs: ctx.defs.join(""), g: o };
 }
 function wrap(defs, body, vb, cls){
@@ -304,7 +344,7 @@ function wrap(defs, body, vb, cls){
 var CFChar = {
   PADRAO: PADRAO, PALETA_CABELO: PALETA_CABELO, PELES: PELES, OLHOS: OLHOS, ROUPAS: ROUPAS, vis: vis,
   um: function(nome, pose, v, cls, anim){ var c = corpoSvg(nome, pose, v, anim); return wrap(c.defs, c.g, "-6 14 226 266", cls); },
-  cabeca: function(nome, v){ var c = corpoSvg(nome, "neutro", v); return wrap(c.defs, c.g, "30 26 140 140"); },
+  cabeca: function(nome, v, anim){ var c = corpoSvg(nome, "neutro", v, anim); return wrap(c.defs, c.g, "30 26 140 140"); },
   peixe: peixe,
   /* cenas com os dois (Stefani à esquerda, Fernando à direita) */
   casal: function(cena, vs, vf, cls, anim){

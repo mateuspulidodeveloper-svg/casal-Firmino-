@@ -282,6 +282,12 @@ function achar(nome, pid){
 var cacheDes = {};
 window.CFPeixes = {
   lista: P, porId: porId, HAB: H, RAR: RAR, achar: achar,
-  desenho: function(id){ var p = porId[id]; return p ? desenho(p) : ""; }
+  /* foto padronizada do peixe (sem fundo, cabeça para a esquerda); se faltar, usa o desenho */
+  desenho: function(id){
+    var p = porId[id]; if(!p) return "";
+    var f = window.CFPeixesFotos && CFPeixesFotos[id];
+    return f ? "<img class='peixe-svg peixe-foto' src='" + f + "' alt='" + p.nome + "' draggable='false'>" : desenho(p);
+  },
+  credito: function(id){ var c = window.CFPeixesCreditos && CFPeixesCreditos[id]; return c || null; }
 };
 })();
