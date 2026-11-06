@@ -243,6 +243,24 @@
   <input type="file" id="psInput" accept="image/*" style="display:none;">
 </div>
 
+<!-- memória em PDF do dia -->
+<div class="cfo z2" id="foMemoria"></div>
+<div class="cfs z2 tall" id="sheetMemoria">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><div class="title">Memória do dia (PDF)</div><button class="close" data-close><svg class="i"><use href="#i-close"/></svg></button></div>
+  <div class="sheet-body"><div id="mmBody"></div><div class="mm-previa" id="mmPrevia"></div></div>
+  <div class="sheet-foot"><div class="mm-prog" id="mmProg"><span>...</span><b><i></i></b></div><div class="btn-row"><button class="btn" id="mmSalvar"><svg class="i"><use href="#i-download"/></svg>SALVAR PDF</button><button class="btn btn-whats" id="mmWhats"><svg class="i"><use href="#i-chat"/></svg>WHATSAPP</button></div></div>
+</div>
+
+<!-- livro do mês / ano -->
+<div class="cfo z2" id="foLivro"></div>
+<div class="cfs z2" id="sheetLivro">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><div class="title">Livro de pesca (PDF)</div><button class="close" data-close><svg class="i"><use href="#i-close"/></svg></button></div>
+  <div class="sheet-body" id="lvBody"></div>
+  <div class="sheet-foot"><div class="mm-prog" id="lvProg"><span>...</span><b><i></i></b></div><div class="btn-row"><button class="btn" id="lvSalvar"><svg class="i"><use href="#i-download"/></svg>SALVAR PDF</button><button class="btn btn-whats" id="lvWhats"><svg class="i"><use href="#i-chat"/></svg>WHATSAPP</button></div></div>
+</div>
+
 <!-- nova meta -->
 <div class="cfo z2" id="foMeta"></div>
 <div class="cfs z2 tall" id="sheetMeta">

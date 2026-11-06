@@ -1270,6 +1270,7 @@ function openView(id){
     "<button data-va='fav' class='fav " + (r.fav ? "on" : "") + "'>" + I("star") + (r.fav ? "Favorito" : "Favoritar") + "</button>" +
     "<button data-va='dup'>" + I("copy") + "Repetir</button>" +
     "<button data-va='share'>" + I("share") + "Enviar</button>" +
+    "<button data-va='pdf' class='pdf'>" + I("book") + "Memória PDF</button>" +
     "<button data-va='nav'" + (hasLL(r) ? "" : " disabled style='opacity:.4'") + ">" + I("nav") + "Ir até lá</button>" +
     "<button data-va='del' class='del'>" + I("trash") + "Apagar</button></div>";
   h += "<div class='v-by'>Registrado por " + esc(r.autor || r.porQuem || "—") + (r.porQuem && r.porQuem !== r.autor ? " · editado por " + esc(r.porQuem) : "") + "</div>";
@@ -1304,6 +1305,7 @@ function wireView(){
       toast("Mesmo lugar e turma. Agora é só contar como foi hoje.");
     }
     else if(a === "share") openShare(r);
+    else if(a === "pdf") openMemoria(r.id);
     else if(a === "nav"){ if(hasLL(r)) navTo(r.lat, r.lon, r.local || r.titulo); }
     else if(a === "del"){ ask("Apagar \"" + (r.titulo || "este registro") + "\"? Ele também some do celular do outro.", function(){ var copia = JSON.parse(JSON.stringify(r)); var tomb = { id: r.id, apagado: true, tipo: r.tipo, ts: r.ts, data: r.data }; saveLocal(tomb).then(function(){ closeSheet("sheetView"); toast("Pescaria apagada.", "DESFAZER", function(){ saveLocal(copia).then(function(){ toast("Pescaria de volta."); }); }); }); }, { yes: "APAGAR" }); }
   });
@@ -2442,7 +2444,7 @@ function wire(){
     closeSheet("sheetMapFilter"); MapC.render(); MapC.fit();
   });
   $("mfClear").addEventListener("click", function(){ MapC.f = { tipo: "todos", pessoa: "", ano: "", esp: "", fav: false, spots: true, cluster: true }; closeSheet("sheetMapFilter"); MapC.render(); MapC.fit(); });
-  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos();
+  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro();
   $("diaryView").addEventListener("click", function(e){ var b = e.target.closest("[data-dv]"); if(b){ diaryView = b.getAttribute("data-dv"); renderDiary(); } });
   $("diaryFish").addEventListener("click", function(e){ var b = e.target.closest("[data-fp]"); if(b){ diaryPeixe = b.getAttribute("data-fp"); renderDiary(); } });
   /* botão "abrir pescaria" na foto aberta */

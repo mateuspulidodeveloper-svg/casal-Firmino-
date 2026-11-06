@@ -11,6 +11,11 @@ App de pescaria e diário do casal **Stefani A. Firmino & Fernando Firmino** (Sk
 - **Diário** — linha do tempo por mês, busca, filtros e "Neste dia, em outros anos".
 - **Nós** — contador de dias juntos, placar do casal (quem pescou mais), recordes, peixes mais pescados, melhores pontos e a maré/lua que mais deu peixe para vocês.
 - **Sincronizar os dois celulares** — quando os celulares estão perto (**Bluetooth**) ou na mesma rede **Wi-Fi** (inclusive roteador de um dos celulares), os registros e fotos de um aparecem no outro sozinhos, sem internet. Basta um registrar. Edições e exclusões também viajam. Opção para continuar sincronizando com o app fechado.
+- **Novidades da versão 2.8**
+  - **Memória do dia em PDF** (botão "Memória PDF" na pescaria): capa com a foto escolhida, quem estava (com foto ou personagem), "o dia e o mar" (frase do momento, mosaico da paisagem, nota da pesca, maré, ondas, vento, água, lua, tempo e o mapa do lugar), peixes do dia (foto da espécie ao lado da foto de vocês, peso, tamanho, isca, quem pegou, selo de espécie nova), linha do tempo (início, peixes, anotações e fim, com os momentos; vídeos aparecem com a capa e o selo "vídeo") e a página de vocês (dias juntos, nº da pescaria, coleção e espécies novas).
+  - Antes de gerar: escolher as fotos que entram, a foto da capa e o formato (A4 para guardar e imprimir, ou tela cheia para o celular). Salva em Downloads ou vai direto para o WhatsApp.
+  - **Livro de pesca** (botão "Livro" no diário): este mês, mês passado, este ano, ano passado ou tudo, num PDF só, com capa, índice, cada pescaria e os números do período.
+  - O cartão "Consultar o tempo" da 2.7 saiu; a previsão voltou a ser como antes.
 - **Novidades da versão 2.7**
   - Sem tela de abertura: o app abre direto, com um esmaecer rápido. Os painéis não usam mais desfoque, que pesava no celular.
   - **Coleção**: a foto da espécie fica sempre em destaque (para reconhecer o peixe). As fotos de vocês ficam dentro da ficha ("Fotos de vocês"), e a grade mostra quantas fotos tem de cada peixe.
@@ -91,7 +96,7 @@ app/casal.html        app original (previsão) com os pontos de encaixe
 app/parts/            novas telas: cf.css, screens.html, sheets.html, cf.js (diário, mapa, sync), expose.js
 app/peixes_fotos/     fotos recortadas dos peixes (.webp), escolhas.json e creditos.json
 app/iscas_fotos/      fotos recortadas das iscas (python3 tools/fotos_peixes.py --iscas tatui ...)
-app/parts/iscas.js    catálogo de iscas; extras.js: caixa de iscas, lembretes e widget; extras2.js: pescaria ao vivo e pessoas; extras3.js: paisagem, tour e efeitos; logo.svg: ícone
+app/parts/iscas.js    catálogo de iscas; extras.js: caixa de iscas, lembretes e widget; extras2.js: pescaria ao vivo e pessoas; extras3.js: paisagem, tour e efeitos; memoria.js: memória e livro em PDF; logo.svg: ícone
 app/fonts/            fontes do título (Cinzel, Playfair Display — licença OFL)
 app/vendor/           Leaflet 1.9.4 (embutido para funcionar sem internet)
 android/onCreate.java ponte Android: Bluetooth (GATT), Wi-Fi (UDP + TCP), fotos, arquivos, notificações
