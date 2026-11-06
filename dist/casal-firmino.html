@@ -1627,37 +1627,6 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent) 
 .pxh-nossas .i{width:14px;height:14px}
 .px-nossas{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;overflow:visible}
 .px-nossas>div{flex:none;width:auto;height:auto;aspect-ratio:1/1;border-radius:12px}
-/* ---------- previsão rápida ---------- */
-.prq{position:relative}
-.prq.destaque{border:1px solid rgba(67,197,176,.45);box-shadow:0 14px 34px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.05);background:linear-gradient(165deg,rgba(18,70,80,.9),rgba(12,34,43,.92))}
-.prq-top{display:flex;gap:12px;align-items:center;margin-bottom:10px}
-.prq-top>.i{width:36px;height:36px;padding:8px;border-radius:12px;background:rgba(67,197,176,.15);color:var(--accent);flex:0 0 auto}
-.prq-top b{display:block;font-size:15.5px}
-.prq-top small{color:var(--muted);font-size:12px}
-.prq-dias{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:0 4px 2px}
-.prq-dias::-webkit-scrollbar,.prq-horas::-webkit-scrollbar{display:none}
-.prq-dias button{flex:0 0 auto;border:1.5px solid var(--bg4);background:var(--bg2);color:var(--text);border-radius:12px;padding:9px 13px;font-size:13px;font-weight:800}
-.prq-dias button.on{background:var(--accent);border-color:var(--accent);color:#04211D}
-.prq-horas{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:10px -4px 0;padding:0 4px 2px;scroll-behavior:smooth}
-.prq-horas button{flex:0 0 38px;height:64px;border:1px solid transparent;background:rgba(255,255,255,.03);border-radius:11px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;padding:6px 0 5px;color:var(--muted);font-size:11px;font-weight:800}
-.prq-horas button i{display:block;width:12px;border-radius:4px;min-height:4px;transition:height .3s ease}
-.prq-horas button.passou{opacity:.4}
-.prq-horas button.on{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.35);color:#fff}
-.prq-res{display:flex;gap:12px;align-items:center;margin-top:12px}
-.prq-nota{position:relative;width:86px;height:86px;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.prq-nota svg{position:absolute;inset:0;width:100%;height:100%}
-.prq-nota b{font-size:26px;font-weight:900;line-height:1}
-.prq-nota small{font-size:10px;font-weight:900;letter-spacing:.5px;margin-top:2px}
-.prq-grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.prq-t{background:rgba(255,255,255,.05);border-radius:12px;padding:7px 9px;position:relative}
-.prq-t .i{position:absolute;right:8px;top:8px;width:14px;height:14px;color:var(--accent);opacity:.8}
-.prq-t small{display:block;font-size:9.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:800}
-.prq-t b{display:block;font-size:14px;margin-top:1px}
-.prq-t em{display:block;font-style:normal;font-size:10.5px;color:var(--muted)}
-.prq-lin{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12.5px;color:#d6e9e6}
-.prq-lin .i{width:15px;height:15px;color:#f4d58e;flex:0 0 auto}
-.prq-ver{margin-top:10px}
-.prq.troca .prq-res{animation:cfIn .25s ease}
 /* ---------- o dia e a paisagem ---------- */
 .pais-box{border-radius:16px;margin:4px 0 2px}
 .pais-box.destaque{background:linear-gradient(160deg,rgba(233,185,73,.1),rgba(67,197,176,.06));border:1px solid rgba(233,185,73,.3);padding:2px 12px 10px;margin:14px 0 4px}
@@ -3459,40 +3428,6 @@ window.CFPrev = {
   speciesHow: function(id){ var sp = SPECIES.filter(function(x){ return x.id === id; })[0]; return sp ? sp.how : null; },
   refresh: function(){ return loadAll(false).then(function(){ renderAll(); }); },
   render: function(){ renderAll(); },
-  /* dias da previsão baixada: [{i, rotulo, ms}] */
-  dias: function(){
-    var out = [];
-    try{
-      var h = state.weather && state.weather.hourly ? state.weather.hourly.time : [];
-      if(!h.length) return out;
-      var d0 = new Date(h[0]); d0.setHours(0, 0, 0, 0);
-      var n = Math.min(7, Math.round((new Date(h[h.length - 1]).setHours(0, 0, 0, 0) - d0.getTime()) / 86400000) + 1);
-      var sem = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
-      for(var i=0;i<n;i++){ var d = new Date(d0.getTime() + i * 86400000); out.push({ i: i, ms: d.getTime(), rotulo: i === 0 ? "Hoje" : i === 1 ? "Amanhã" : sem[d.getDay()] + " " + pad2(d.getDate()) }); }
-    }catch(e){}
-    return out;
-  },
-  /* como vai estar num dia (índice) e hora: nota da pesca, mar, vento, chuva, maré e isca */
-  momento: function(dia, hora){
-    try{
-      var h = state.weather.hourly.time, d0 = new Date(h[0]); d0.setHours(0, 0, 0, 0);
-      var d = new Date(d0.getTime() + dia * 86400000); d.setHours(hora, 0, 0, 0);
-      var ms = d.getTime(), hi = findHourIndex(ms), c = this.conditions(ms);
-      if(hi !== null){ try{ c.isca = computeBaitCondition(hi); }catch(e){} }
-      c.ms = ms; c.ok = hi !== null;
-      return c;
-    }catch(e){ return { ok: false }; }
-  },
-  /* leva o painel grande da previsão para esse dia/hora */
-  selecionar: function(dia, hora){
-    try{
-      state.selectedDay = dia;
-      var idx = getHoursForDay(dia), alvo = 0;
-      for(var i=0;i<idx.length;i++) if(new Date(state.weather.hourly.time[idx[i]]).getHours() === hora){ alvo = i; break; }
-      state.selectedHour = alvo;
-      renderAll();
-    }catch(e){}
-  },
   /* isca de praia (tatuí, corrupto) agora e a próxima hora boa */
   isca: function(){
     var hi = findHourIndex(Date.now()), agora = null, prox = null;
@@ -6929,7 +6864,6 @@ function renderHoje(){
   o += "<div class='hoje-btns'><button class='btn hoje-btn' id='hojeAdd'>" + I("plus") + "REGISTRAR</button><button class='btn hoje-btn vivo-btn' id='hojeComecar' data-vivo='comecar'><i class='vv-dot'></i>COMEÇAR AGORA</button></div></div>";
   card.innerHTML = o;
   vivoUI();
-  try{ prevRapidaUI(); }catch(e){}
   card.onclick = function(e){
     if(e.target.closest("#dicaX")){ cfg.dicaVista = 1; saveCfg(); renderHoje(); return; }
     if(e.target.closest("#hojeAdd")){ openForm(null); return; }
@@ -7076,7 +7010,7 @@ function wire(){
     closeSheet("sheetMapFilter"); MapC.render(); MapC.fit();
   });
   $("mfClear").addEventListener("click", function(){ MapC.f = { tipo: "todos", pessoa: "", ano: "", esp: "", fav: false, spots: true, cluster: true }; closeSheet("sheetMapFilter"); MapC.render(); MapC.fit(); });
-  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePrevRapida(); wirePaisagem(); wireEfeitos();
+  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos();
   $("diaryView").addEventListener("click", function(e){ var b = e.target.closest("[data-dv]"); if(b){ diaryView = b.getAttribute("data-dv"); renderDiary(); } });
   $("diaryFish").addEventListener("click", function(e){ var b = e.target.closest("[data-fp]"); if(b){ diaryPeixe = b.getAttribute("data-fp"); renderDiary(); } });
   /* botão "abrir pescaria" na foto aberta */
@@ -7363,7 +7297,6 @@ CF.aoPrev = function(){
   try{ atualizarWidget(false); }catch(e){}
   if(screen === "peixes" && pxTab === "iscas") renderIscas();
   if(screen === "ajustes") renderAvisos();
-  if(screen === "home") try{ prevRapidaUI(); }catch(err){}
 };
 CF.widgetPreview = desenharWidget;
 CF.avisosPreview = montarAvisos;
@@ -7612,64 +7545,10 @@ function wirePessoas(){
 
 /* =====================================================================
    EXTRAS 3 (também entra dentro do cf.js):
-   - previsão rápida: escolher dia e hora com um toque (em destaque para o Fernando)
    - o dia e a paisagem: fotos/vídeos do lugar e do momento (pensado para a Stefani)
    - tour de boas-vindas
    - vibração, efeito de toque e transições entre telas
    ===================================================================== */
-
-/* ---------------- previsão rápida ---------------- */
-var PR = { d: 0, h: new Date().getHours() };
-function corNota(n){ return !isFinite(n) ? "#5c7a82" : n >= 75 ? "#43C5B0" : n >= 55 ? "#8fd16a" : n >= 35 ? "#E0B85C" : "#E0645A"; }
-function prevRapidaHtml(){
-  var dias = []; try{ dias = CFPrev.dias(); }catch(e){}
-  var destaque = cfg.dono === "Fernando";
-  var h = "<div class='cf-card prq" + (destaque ? " destaque" : "") + "' id='prevRapida'><div class='prq-top'>" + I("calendar") + "<div><b>Consultar o tempo</b><small>Escolha o dia e a hora da pescaria</small></div></div>";
-  if(!dias.length) return h + "<div class='note' style='font-style:normal'>A previsão aparece aqui quando o app abrir com internet.</div></div>";
-  if(PR.d >= dias.length) PR.d = 0;
-  h += "<div class='prq-dias'>" + dias.map(function(d){ return "<button data-prd='" + d.i + "' class='" + (d.i === PR.d ? "on" : "") + "'>" + d.rotulo + "</button>"; }).join("") + "</div>";
-  var horas = "", agoraH = new Date().getHours();
-  for(var x=0;x<24;x++){
-    var mm = CFPrev.momento(PR.d, x), n = mm && mm.ok ? mm.nota : NaN, alt = isFinite(n) ? Math.max(12, Math.round(n)) : 6;
-    horas += "<button data-prh='" + x + "' class='" + (x === PR.h ? "on" : "") + (PR.d === 0 && x < agoraH ? " passou" : "") + "'><i style='height:" + alt + "%;background:" + corNota(n) + "'></i><span>" + x + "h</span></button>";
-  }
-  h += "<div class='prq-horas' id='prqHoras'>" + horas + "</div>";
-  var m = CFPrev.momento(PR.d, PR.h);
-  if(!m || !m.ok){ return h + "<div class='note' style='font-style:normal'>Sem previsão para esse horário.</div></div>"; }
-  var cor = corNota(m.nota), c = 2 * Math.PI * 26, pct = isFinite(m.nota) ? m.nota / 100 : 0;
-  var tile = function(ic, t, v, s){ return "<div class='prq-t'>" + I(ic) + "<small>" + t + "</small><b>" + v + "</b>" + (s ? "<em>" + s + "</em>" : "") + "</div>"; };
-  h += "<div class='prq-res'><div class='prq-nota'><svg viewBox='0 0 64 64'><circle cx='32' cy='32' r='26' fill='none' stroke='rgba(255,255,255,.08)' stroke-width='7'/><circle cx='32' cy='32' r='26' fill='none' stroke='" + cor + "' stroke-width='7' stroke-linecap='round' stroke-dasharray='" + (c * pct).toFixed(1) + " " + c.toFixed(1) + "' transform='rotate(-90 32 32)'/></svg><b>" + (isFinite(m.nota) ? Math.round(m.nota) : "--") + "</b><small style='color:" + cor + "'>" + (m.notaTxt || "") + "</small></div>" +
-    "<div class='prq-grid'>" + tile("tide", "Maré", m.mare ? m.mare.charAt(0).toUpperCase() + m.mare.slice(1) : "--") + tile("wave", "Ondas", m.onda != null ? fmtNum(m.onda, 1) + " m" : "--", m.agua != null ? "água " + Math.round(m.agua) + "°" : "") +
-    tile("wind", "Vento", m.vento != null ? Math.round(m.vento) + " km/h" : "--", m.ventoDir || "") + tile("rain", "Chuva", m.chuva != null ? Math.round(m.chuva) + "%" : "--", m.temp != null ? Math.round(m.temp) + "°" : "") + "</div></div>";
-  h += "<div class='prq-lin'>" + I("moon") + "<span>" + esc(m.lua || "") + (m.luaIlum != null ? " · " + m.luaIlum + "% iluminada" : "") + "</span></div>";
-  if(m.isca && m.isca.title) h += "<div class='prq-lin'>" + I("worm") + "<span>" + esc(m.isca.title) + "</span></div>";
-  h += "<button class='btn btn-ghost sm prq-ver' data-prver='1'>" + I("expand") + "VER DETALHES DESSE HORÁRIO</button></div>";
-  return h;
-}
-function prevRapidaUI(){
-  var home = $("screen-home"); if(!home) return;
-  var el = $("prevRapidaBox");
-  if(!el){ el = document.createElement("div"); el.id = "prevRapidaBox"; }
-  /* Fernando usa mais: fica logo no topo. Stefani: depois do resumo do dia */
-  var hc = $("hojeCard"), vc = $("vivoCard");
-  if(cfg.dono === "Fernando"){ var ref = vc && vc.innerHTML ? vc.nextSibling : (vc || hc); home.insertBefore(el, ref || home.firstChild); }
-  else if(hc) home.insertBefore(el, hc.nextSibling);
-  var sx = 0, hs = $("prqHoras"); if(hs) sx = hs.scrollLeft;
-  el.innerHTML = prevRapidaHtml();
-  var nh = $("prqHoras");
-  if(nh){ if(sx) nh.scrollLeft = sx; else { var on = nh.querySelector(".on"); if(on) nh.scrollLeft = Math.max(0, on.offsetLeft - nh.clientWidth / 2 + 20); } }
-}
-function wirePrevRapida(){
-  document.addEventListener("click", function(e){
-    var b = e.target.closest && e.target.closest("#prevRapida [data-prd], #prevRapida [data-prh], #prevRapida [data-prver]"); if(!b) return;
-    if(b.hasAttribute("data-prd")){ PR.d = +b.getAttribute("data-prd"); if(PR.d > 0 && PR.h < 5) PR.h = 6; }
-    else if(b.hasAttribute("data-prh")) PR.h = +b.getAttribute("data-prh");
-    else { try{ CFPrev.selecionar(PR.d, PR.h); }catch(err){} var ph = document.querySelector("#screen-home .panel-hero"); if(ph) ph.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
-    haptic(6);
-    var box = $("prevRapida"); if(box) box.classList.add("troca");
-    prevRapidaUI();
-  });
-}
 
 /* ---------------- o dia e a paisagem ---------------- */
 /* Stefani gosta de registrar o ambiente: no celular dela a seção vem logo depois dos peixes */
@@ -7733,7 +7612,6 @@ function wirePaisagem(){
 var TOUR = [
   { t: "Bem-vindos ao Casal Firmino", x: "Um passeio rápido pelo app de vocês. Leva menos de um minuto." },
   { el: "#hojeComecar", t: "Começar agora", x: "Chegaram no ponto? Toque aqui e a pescaria fica aberta: vocês vão somando peixes, fotos, paisagens e anotações até finalizar." },
-  { el: ["#prqHoras", "#prevRapida"], t: "Consultar o tempo", x: "Escolha o dia e a hora: as barrinhas mostram de longe as melhores horas para pescar, com maré, ondas, vento e chuva." },
   { el: "#navAdd", t: "Registrar", x: "O + registra uma pescaria que já aconteceu. Com uma pescaria aberta, ele vira atalho para somar coisas nela." },
   { el: "#cfNav [data-go='diario']", t: "Diário", x: "Todas as pescarias, as fotos e as paisagens de cada dia." },
   { el: "#cfNav [data-go='peixes']", t: "Peixes", x: "A coleção de Ubatuba para desbloquear, as metas do casal e a caixa de iscas." },

@@ -2296,7 +2296,6 @@ function renderHoje(){
   o += "<div class='hoje-btns'><button class='btn hoje-btn' id='hojeAdd'>" + I("plus") + "REGISTRAR</button><button class='btn hoje-btn vivo-btn' id='hojeComecar' data-vivo='comecar'><i class='vv-dot'></i>COMEÇAR AGORA</button></div></div>";
   card.innerHTML = o;
   vivoUI();
-  try{ prevRapidaUI(); }catch(e){}
   card.onclick = function(e){
     if(e.target.closest("#dicaX")){ cfg.dicaVista = 1; saveCfg(); renderHoje(); return; }
     if(e.target.closest("#hojeAdd")){ openForm(null); return; }
@@ -2443,7 +2442,7 @@ function wire(){
     closeSheet("sheetMapFilter"); MapC.render(); MapC.fit();
   });
   $("mfClear").addEventListener("click", function(){ MapC.f = { tipo: "todos", pessoa: "", ano: "", esp: "", fav: false, spots: true, cluster: true }; closeSheet("sheetMapFilter"); MapC.render(); MapC.fit(); });
-  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePrevRapida(); wirePaisagem(); wireEfeitos();
+  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos();
   $("diaryView").addEventListener("click", function(e){ var b = e.target.closest("[data-dv]"); if(b){ diaryView = b.getAttribute("data-dv"); renderDiary(); } });
   $("diaryFish").addEventListener("click", function(e){ var b = e.target.closest("[data-fp]"); if(b){ diaryPeixe = b.getAttribute("data-fp"); renderDiary(); } });
   /* botão "abrir pescaria" na foto aberta */

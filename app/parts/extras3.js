@@ -1,63 +1,9 @@
 /* =====================================================================
    EXTRAS 3 (também entra dentro do cf.js):
-   - previsão rápida: escolher dia e hora com um toque (em destaque para o Fernando)
    - o dia e a paisagem: fotos/vídeos do lugar e do momento (pensado para a Stefani)
    - tour de boas-vindas
    - vibração, efeito de toque e transições entre telas
    ===================================================================== */
-
-/* ---------------- previsão rápida ---------------- */
-var PR = { d: 0, h: new Date().getHours() };
-function corNota(n){ return !isFinite(n) ? "#5c7a82" : n >= 75 ? "#43C5B0" : n >= 55 ? "#8fd16a" : n >= 35 ? "#E0B85C" : "#E0645A"; }
-function prevRapidaHtml(){
-  var dias = []; try{ dias = CFPrev.dias(); }catch(e){}
-  var destaque = cfg.dono === "Fernando";
-  var h = "<div class='cf-card prq" + (destaque ? " destaque" : "") + "' id='prevRapida'><div class='prq-top'>" + I("calendar") + "<div><b>Consultar o tempo</b><small>Escolha o dia e a hora da pescaria</small></div></div>";
-  if(!dias.length) return h + "<div class='note' style='font-style:normal'>A previsão aparece aqui quando o app abrir com internet.</div></div>";
-  if(PR.d >= dias.length) PR.d = 0;
-  h += "<div class='prq-dias'>" + dias.map(function(d){ return "<button data-prd='" + d.i + "' class='" + (d.i === PR.d ? "on" : "") + "'>" + d.rotulo + "</button>"; }).join("") + "</div>";
-  var horas = "", agoraH = new Date().getHours();
-  for(var x=0;x<24;x++){
-    var mm = CFPrev.momento(PR.d, x), n = mm && mm.ok ? mm.nota : NaN, alt = isFinite(n) ? Math.max(12, Math.round(n)) : 6;
-    horas += "<button data-prh='" + x + "' class='" + (x === PR.h ? "on" : "") + (PR.d === 0 && x < agoraH ? " passou" : "") + "'><i style='height:" + alt + "%;background:" + corNota(n) + "'></i><span>" + x + "h</span></button>";
-  }
-  h += "<div class='prq-horas' id='prqHoras'>" + horas + "</div>";
-  var m = CFPrev.momento(PR.d, PR.h);
-  if(!m || !m.ok){ return h + "<div class='note' style='font-style:normal'>Sem previsão para esse horário.</div></div>"; }
-  var cor = corNota(m.nota), c = 2 * Math.PI * 26, pct = isFinite(m.nota) ? m.nota / 100 : 0;
-  var tile = function(ic, t, v, s){ return "<div class='prq-t'>" + I(ic) + "<small>" + t + "</small><b>" + v + "</b>" + (s ? "<em>" + s + "</em>" : "") + "</div>"; };
-  h += "<div class='prq-res'><div class='prq-nota'><svg viewBox='0 0 64 64'><circle cx='32' cy='32' r='26' fill='none' stroke='rgba(255,255,255,.08)' stroke-width='7'/><circle cx='32' cy='32' r='26' fill='none' stroke='" + cor + "' stroke-width='7' stroke-linecap='round' stroke-dasharray='" + (c * pct).toFixed(1) + " " + c.toFixed(1) + "' transform='rotate(-90 32 32)'/></svg><b>" + (isFinite(m.nota) ? Math.round(m.nota) : "--") + "</b><small style='color:" + cor + "'>" + (m.notaTxt || "") + "</small></div>" +
-    "<div class='prq-grid'>" + tile("tide", "Maré", m.mare ? m.mare.charAt(0).toUpperCase() + m.mare.slice(1) : "--") + tile("wave", "Ondas", m.onda != null ? fmtNum(m.onda, 1) + " m" : "--", m.agua != null ? "água " + Math.round(m.agua) + "°" : "") +
-    tile("wind", "Vento", m.vento != null ? Math.round(m.vento) + " km/h" : "--", m.ventoDir || "") + tile("rain", "Chuva", m.chuva != null ? Math.round(m.chuva) + "%" : "--", m.temp != null ? Math.round(m.temp) + "°" : "") + "</div></div>";
-  h += "<div class='prq-lin'>" + I("moon") + "<span>" + esc(m.lua || "") + (m.luaIlum != null ? " · " + m.luaIlum + "% iluminada" : "") + "</span></div>";
-  if(m.isca && m.isca.title) h += "<div class='prq-lin'>" + I("worm") + "<span>" + esc(m.isca.title) + "</span></div>";
-  h += "<button class='btn btn-ghost sm prq-ver' data-prver='1'>" + I("expand") + "VER DETALHES DESSE HORÁRIO</button></div>";
-  return h;
-}
-function prevRapidaUI(){
-  var home = $("screen-home"); if(!home) return;
-  var el = $("prevRapidaBox");
-  if(!el){ el = document.createElement("div"); el.id = "prevRapidaBox"; }
-  /* Fernando usa mais: fica logo no topo. Stefani: depois do resumo do dia */
-  var hc = $("hojeCard"), vc = $("vivoCard");
-  if(cfg.dono === "Fernando"){ var ref = vc && vc.innerHTML ? vc.nextSibling : (vc || hc); home.insertBefore(el, ref || home.firstChild); }
-  else if(hc) home.insertBefore(el, hc.nextSibling);
-  var sx = 0, hs = $("prqHoras"); if(hs) sx = hs.scrollLeft;
-  el.innerHTML = prevRapidaHtml();
-  var nh = $("prqHoras");
-  if(nh){ if(sx) nh.scrollLeft = sx; else { var on = nh.querySelector(".on"); if(on) nh.scrollLeft = Math.max(0, on.offsetLeft - nh.clientWidth / 2 + 20); } }
-}
-function wirePrevRapida(){
-  document.addEventListener("click", function(e){
-    var b = e.target.closest && e.target.closest("#prevRapida [data-prd], #prevRapida [data-prh], #prevRapida [data-prver]"); if(!b) return;
-    if(b.hasAttribute("data-prd")){ PR.d = +b.getAttribute("data-prd"); if(PR.d > 0 && PR.h < 5) PR.h = 6; }
-    else if(b.hasAttribute("data-prh")) PR.h = +b.getAttribute("data-prh");
-    else { try{ CFPrev.selecionar(PR.d, PR.h); }catch(err){} var ph = document.querySelector("#screen-home .panel-hero"); if(ph) ph.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
-    haptic(6);
-    var box = $("prevRapida"); if(box) box.classList.add("troca");
-    prevRapidaUI();
-  });
-}
 
 /* ---------------- o dia e a paisagem ---------------- */
 /* Stefani gosta de registrar o ambiente: no celular dela a seção vem logo depois dos peixes */
@@ -121,7 +67,6 @@ function wirePaisagem(){
 var TOUR = [
   { t: "Bem-vindos ao Casal Firmino", x: "Um passeio rápido pelo app de vocês. Leva menos de um minuto." },
   { el: "#hojeComecar", t: "Começar agora", x: "Chegaram no ponto? Toque aqui e a pescaria fica aberta: vocês vão somando peixes, fotos, paisagens e anotações até finalizar." },
-  { el: ["#prqHoras", "#prevRapida"], t: "Consultar o tempo", x: "Escolha o dia e a hora: as barrinhas mostram de longe as melhores horas para pescar, com maré, ondas, vento e chuva." },
   { el: "#navAdd", t: "Registrar", x: "O + registra uma pescaria que já aconteceu. Com uma pescaria aberta, ele vira atalho para somar coisas nela." },
   { el: "#cfNav [data-go='diario']", t: "Diário", x: "Todas as pescarias, as fotos e as paisagens de cada dia." },
   { el: "#cfNav [data-go='peixes']", t: "Peixes", x: "A coleção de Ubatuba para desbloquear, as metas do casal e a caixa de iscas." },
