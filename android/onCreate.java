@@ -219,6 +219,42 @@ public String versao() { return "1"; }
 public String saveFile(String name, String mime, String base64) {
 try { return saveDl(name, mime, android.util.Base64.decode(base64, android.util.Base64.DEFAULT)); } catch (Exception e) { return "err:" + e.getMessage(); }
 }
+/* salva um arquivo (ex.: a memória em PDF) em Downloads e, se pedido, manda pelo WhatsApp ou abre */
+@android.webkit.JavascriptInterface
+public String compartilharArquivo(final String name, final String mime, String base64, final String modo) {
+try {
+final String r = saveDl(name, mime, android.util.Base64.decode(base64, android.util.Base64.DEFAULT));
+if (!r.startsWith("ok:") || "salvar".equals(modo)) return r;
+String t = r.indexOf('|') >= 0 ? r.substring(r.indexOf('|') + 1) : "";
+withUri(t, mime, new CfUriCb() {
+void got(android.net.Uri uri) {
+if (uri == null) return;
+try {
+if ("abrir".equals(modo)) {
+android.content.Intent v = new android.content.Intent(android.content.Intent.ACTION_VIEW);
+v.setDataAndType(uri, mimeOf(mime)); v.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+startActivity(v); return;
+}
+android.content.Intent it = new android.content.Intent(android.content.Intent.ACTION_SEND);
+it.setType(mimeOf(mime));
+it.putExtra(android.content.Intent.EXTRA_STREAM, uri);
+it.putExtra(android.content.Intent.EXTRA_SUBJECT, safeName(name));
+it.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+if ("whatsapp".equals(modo)) {
+for (String pk : new String[]{"com.whatsapp", "com.whatsapp.w4b"}) {
+try { it.setPackage(pk); startActivity(it); return; } catch (Exception e) { }
+}
+it.setPackage(null);
+}
+startActivity(android.content.Intent.createChooser(it, safeName(name)));
+} catch (Exception e) {
+js("window.CF&&CF.toast&&CF.toast('Nenhum aplicativo para abrir o arquivo.')");
+}
+}
+});
+return r;
+} catch (Exception e) { return "err:" + e.getMessage(); }
+}
 @android.webkit.JavascriptInterface
 public String share(String token, final String name, final String mime, String base64) {
 try {
