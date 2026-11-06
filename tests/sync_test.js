@@ -46,6 +46,7 @@ function fakeBridge(meu) {
     return p;
   }
   const A = await phone("Stefani"), B = await phone("Fernando");
+  const detalhes = async (X) => { if (!(await X.$eval("#fMais", (e) => e.open))) await X.click("#fMais summary"); };
   let ok = true;
   const check = (c, msg) => { console.log((c ? "OK   " : "FALHA") + " " + msg); if (!c) ok = false; };
 
@@ -59,14 +60,19 @@ function fakeBridge(meu) {
   // Stefani registra uma pescaria pelo formulário
   await A.click("#navAdd");
   await A.waitForTimeout(400);
+  check(await A.isVisible("#fAddCatch") && !(await A.isVisible("#fTitulo")), "formulário abre direto nos peixes (detalhes recolhidos)");
+  await detalhes(A);
   await A.fill("#fTitulo", "Pescaria na Praia Vermelha");
   await A.fill("#fLocal", "Praia Vermelha");
   await A.click("#fLocGps");
   await A.waitForTimeout(500);
   await A.click("#fAddCatch");
   await A.waitForTimeout(300);
-  await A.click("#cEspChips [data-esp='Corvina']");
-  check((await A.inputValue("#cEsp")) === "Corvina", "tocar no nome do peixe preenche o campo");
+  check((await A.$$("#cEspChips [data-pid]")).length >= 38, "seletor mostra os peixes da biblioteca com desenho");
+  await A.fill("#cEsp", "corv"); await A.waitForTimeout(100);
+  check((await A.$$("#cEspChips [data-pid]")).length === 1, "busca filtra os peixes (corv -> Corvina)");
+  await A.click("#cEspChips [data-pid='corvina']");
+  check(((await A.textContent("#cEspSel")) || "").includes("Corvina"), "tocar no peixe escolhe a espécie");
   await A.fill("#cQtd", "3");
   await A.fill("#cPeso", "2.4");
   await A.click("#cQuem [data-quem='Stefani']");
@@ -100,6 +106,7 @@ function fakeBridge(meu) {
   // Fernando registra um momento em família, com pessoa nova
   await B.click("#navAdd");
   await B.waitForTimeout(400);
+  await detalhes(B);
   await B.fill("#fTitulo", "Pescaria no píer do Itaguá");
   check(!(await B.$("#fTipo")), "não há mais opções de família/passeio: só pescaria");
   await B.click("#fAddCatch"); await B.waitForTimeout(300);
@@ -114,20 +121,21 @@ function fakeBridge(meu) {
   await B.waitForTimeout(500);
   await B.evaluate(() => CF._debug.save({ id: "pteste", tipo: "ponto", titulo: "Pedra do robalo", spTipo: "costao", peixes: "robalo", obs: "Melhor na vazante", lat: -23.46, lon: -45.05, ts: Date.now() }));
   await B.click("#navAdd"); await B.waitForTimeout(300);
+  await detalhes(B);
   await B.fill("#fTitulo", "Rascunho de teste");
   await B.waitForTimeout(500);
   await B.evaluate(() => window.__cfBack());
   await B.click("#navAdd"); await B.waitForTimeout(300);
   check(await B.isVisible("#cfConfirm.show"), "pergunta se quer continuar o rascunho");
-  await B.click("#cfConfirmYes"); await B.waitForTimeout(300);
+  await B.click("#cfConfirmYes"); await B.waitForTimeout(300); await detalhes(B);
   check((await B.inputValue("#fTitulo")) === "Rascunho de teste", "rascunho recuperado");
   await B.evaluate(() => window.__cfBack());
   await B.click("#navAdd"); await B.waitForTimeout(300);
-  await B.click("#cfConfirmNo"); await B.waitForTimeout(300);
+  await B.click("#cfConfirmNo"); await B.waitForTimeout(300); await detalhes(B);
   check((await B.inputValue("#fTitulo")) === "", "começar novo descarta o rascunho");
   await B.evaluate(() => window.__cfBack());
 
-  const count = (p) => p.evaluate(() => Object.values(CF._debug.regs()).filter((r) => !r.apagado && r.tipo !== "ponto").length);
+  const count = (p) => p.evaluate(() => Object.values(CF._debug.regs()).filter((r) => !r.apagado && r.tipo === "pesca").length);
   check((await count(A)) === 1 && (await count(B)) === 1, "cada celular tem só o seu registro antes de se encontrarem");
 
   // ---- "rádio": liga os dois celulares ----
@@ -210,7 +218,7 @@ function fakeBridge(meu) {
   const env = await A.evaluate(() => window.__fotos);
   check(env && env.whatsapp === true && env.fotos.length === 3 && env.texto.includes("Corvina"), "WhatsApp recebe texto + cartão + 2 fotos");
   await A.evaluate(() => window.__cfBack());
-  await A.click("#cfNav [data-go='nos']");
+  await A.click("#btnNos");
   await A.waitForTimeout(400);
   const nos = await A.textContent("#nosBody");
   check(nos.includes("Placar") && nos.includes("2,4 kg") && nos.includes("Mural"), "estatísticas mostram placar, recorde e mural das capturas");
@@ -256,6 +264,50 @@ function fakeBridge(meu) {
   const html = fs.readFileSync(path.join(__dirname, "..", "dist", "casal-firmino.html"), "utf8");
   const emo = html.match(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]|&#(1[2-9]\d{3}|9[6-9]\d{2}|10\d{3});/gu) || [];
   check(emo.length === 0, "nenhum emoji no app" + (emo.length ? ": " + emo.slice(0, 10).join(" ") : ""));
+  // ---- coleção de peixes ----
+  await A.evaluate(() => window.__cfBack && CF.go("home"));
+  await A.click("#cfNav [data-go='peixes']"); await A.waitForTimeout(400);
+  const col = await A.evaluate(() => ({ total: document.querySelectorAll("#pxGrid .pxc").length, abertos: document.querySelectorAll("#pxGrid .pxc:not(.lock)").length, corvina: !document.querySelector("#pxGrid [data-px='corvina']").classList.contains("lock") }));
+  check(col.total >= 38 && col.abertos === 1 && col.corvina, "coleção: " + col.total + " peixes, corvina desbloqueada, os outros bloqueados");
+  if (SHOTS) await A.screenshot({ path: SHOTS + "/colecao.png" });
+  await A.click("#pxGrid [data-px='corvina']"); await A.waitForTimeout(400);
+  const ficha = await A.textContent("#pxBody");
+  check(ficha.includes("Micropogonias furnieri") && ficha.includes("Na coleção") && ficha.includes("Pescados"), "ficha do peixe mostra nome científico, dicas e as estatísticas de vocês");
+  if (SHOTS) await A.screenshot({ path: SHOTS + "/ficha.png" });
+  await A.click("#pxBody [data-pa='diario']"); await A.waitForTimeout(400);
+  check((await A.$$("#diaryList .rec")).length === 1 && (await A.$$("#diaryFish button.on[data-fp='corvina']")).length === 1, "botão Pescarias abre o diário filtrado pela corvina");
+  await A.click("#diaryView [data-dv='fotos']"); await A.waitForTimeout(400);
+  const gal = await A.evaluate(() => [...document.querySelectorAll("#diaryList .gal-grid [data-gi] span")].map((x) => x.textContent));
+  check(gal.length === 2 && gal[0] === "Corvina", "galeria filtrada mostra primeiro a foto da corvina e depois a do dia (" + gal.join(", ") + ")");
+  if (SHOTS) await A.screenshot({ path: SHOTS + "/galeria.png" });
+  await A.click("#diaryView [data-dv='lista']"); await A.click("#diaryFish [data-fp='']");
+  // ---- metas ----
+  await A.click("#cfNav [data-go='peixes']"); await A.waitForTimeout(300);
+  await A.click("#pxTabs [data-pt='metas']"); await A.waitForTimeout(300);
+  await A.click("#btnNovaMeta"); await A.waitForTimeout(300);
+  await A.click("#mtBody [data-mf2='k'][data-v='total']"); await A.waitForTimeout(100);
+  await A.fill("#mtN", "4"); await A.dispatchEvent("#mtN", "change");
+  await A.click("#mtSave"); await A.waitForTimeout(3500);
+  const meta = await A.evaluate(() => { const m = Object.values(CF._debug.regs()).find((r) => r.tipo === "meta" && r.k === "total"); return m && { feita: !!m.feita, prog: CF._debug.meta().prog(m).txt }; });
+  check(meta && meta.feita && meta.prog === "4/4", "meta '4 peixes' cumprida com as 4 corvinas (" + (meta && meta.prog) + ")");
+  await A.click("#metasSug [data-sug]"); await A.waitForTimeout(300);
+  check((await A.$$("#metasList .meta")).length === 2, "sugestão de meta vira meta com um toque");
+  if (SHOTS) await A.screenshot({ path: SHOTS + "/metas.png" });
+  await A.click("#cfCelebra").catch(() => {});
+  // ---- Hoje ----
+  await A.click("#cfNav [data-go='home']"); await A.waitForTimeout(400);
+  const hoje = await A.textContent("#hojeCard");
+  check(hoje.includes("Stefani") && hoje.includes("na coleção") && hoje.includes("REGISTRAR PESCARIA"), "tela Hoje mostra resumo, metas e botão de registrar");
+  if (SHOTS) await A.screenshot({ path: SHOTS + "/hoje.png" });
+  // ---- desfazer ao apagar ----
+  await A.click("#cfNav [data-go='diario']"); await A.waitForTimeout(300);
+  await A.click("#diaryList .rec"); await A.waitForTimeout(500);
+  await A.click("#vBody [data-va='del']"); await A.click("#cfConfirmYes"); await A.waitForTimeout(400);
+  const dbg = await A.evaluate(() => ({ toast: document.getElementById("cfToast").innerHTML, aberta: [...document.querySelectorAll(".cfs.show")].map((x) => x.id), cel: document.getElementById("cfCelebra").className, conf: document.getElementById("cfConfirm").className, tela: document.querySelector(".screen.active").id }));
+  check((await count(A)) === 0 && await A.isVisible("#cfToast button"), "apagar mostra DESFAZER " + JSON.stringify(dbg));
+  await A.click("#cfToast button"); await A.waitForTimeout(400);
+  check((await count(A)) === 1, "desfazer traz a pescaria de volta");
+
   await A.click("#btnAjustes"); await A.waitForTimeout(300);
   await A.click("#pfCards [data-pf='Stefani']"); await A.waitForTimeout(300);
   await A.click("#pfBody [data-cor='#FF5FA2']"); await A.click("#pfBody [data-cor='#8E44DD']");
@@ -270,7 +322,7 @@ function fakeBridge(meu) {
     if (await B.evaluate(() => !!CF._debug.regs()["perfil-Stefani"])) break;
   }
   const cab = await B.evaluate(() => (CF._debug.regs()["perfil-Stefani"] || { look: {} }).look.cabelo);
-  check(JSON.stringify(cab) === JSON.stringify(["#F26B1D", "#FF5FA2", "#8E44DD"]), "cabelo com 3 cores chegou no celular do Fernando");
+  check(JSON.stringify(cab) === JSON.stringify(["#E8641C", "#FF5FA2", "#8E44DD"]), "cabelo com 3 cores chegou no celular do Fernando");
   check(errs.length === 0, "sem erros de JavaScript" + (errs.length ? ":\n  " + errs.join("\n  ") : ""));
   await browser.close(); srv.close();
   process.exit(ok ? 0 : 1);

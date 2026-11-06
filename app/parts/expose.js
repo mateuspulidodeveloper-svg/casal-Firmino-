@@ -38,5 +38,12 @@ window.CFPrev = {
     setStatus(true, "Atualizando " + PLACE_NAME + "...");
     return loadAll(false).then(function(){ renderAll(); });
   },
+  /* nota (0-100) de uma espécie agora, pela maré, mar, vento, luz e época */
+  speciesNow: function(id){
+    var hi = findHourIndex(Date.now()); if(hi === null) return null;
+    var sp = SPECIES.filter(function(x){ return x.id === id; })[0]; if(!sp) return null;
+    try{ return scoreSpecies(sp, hi); }catch(e){ return null; }
+  },
+  speciesHow: function(id){ var sp = SPECIES.filter(function(x){ return x.id === id; })[0]; return sp ? sp.how : null; },
   refresh: function(){ return loadAll(false).then(function(){ renderAll(); }); }
 };

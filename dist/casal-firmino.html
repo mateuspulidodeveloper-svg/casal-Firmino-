@@ -1304,6 +1304,131 @@ html,body{background:transparent !important;}
 .btn.wa{background:#25D366;color:#06301a;}
 #cfPhotoView .pv-sh{top:14px;right:66px;background:rgba(37,211,102,.85);color:#06301a;}
 
+/* ---------- v2.3: biblioteca de peixes, metas, Hoje, galeria ---------- */
+.seg2{display:flex;gap:4px;background:rgba(7,20,27,.5);border:1px solid var(--bg4);border-radius:13px;padding:3px;}
+.seg2 button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:none;border:none;color:var(--muted);font-size:12px;font-weight:800;padding:8px 10px;border-radius:10px;}
+.seg2 button.on{background:var(--accent);color:#04211D;}
+.seg2.wide{margin:0 16px 10px 16px;}
+.dv-bar{display:flex;justify-content:flex-end;padding:0 16px 8px 16px;}
+.fishchips{display:flex;gap:6px;overflow-x:auto;padding:0 16px 10px 16px;}
+.fishchips button{flex:0 0 auto;display:flex;align-items:center;gap:6px;background:var(--bg2);border:1px solid var(--bg4);color:var(--text);border-radius:12px;padding:3px 10px 3px 4px;font-size:11.5px;font-weight:800;}
+.fishchips button svg{width:40px;height:22px;}
+.fishchips button em{font-style:normal;color:var(--muted);font-weight:700;}
+.fishchips button.on{border-color:var(--accent);background:rgba(67,197,176,.16);}
+.gal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:0 12px;}
+.gal-grid div{position:relative;padding-top:100%;border-radius:10px;background:var(--bg2) center/cover no-repeat;cursor:pointer;overflow:hidden;}
+.gal-grid div span{position:absolute;left:0;right:0;bottom:0;padding:12px 6px 4px 6px;font-size:9.5px;font-weight:800;color:#fff;background:linear-gradient(0deg,rgba(0,0,0,.75),rgba(0,0,0,0));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.peixe-svg{display:block;width:100%;height:auto;}
+.px-prog{display:flex;align-items:center;gap:14px;}
+.px-ring{width:74px;height:74px;flex:0 0 auto;}
+.px-prog b{font-size:18px;font-weight:900;display:block;}
+.px-prog small{color:var(--muted);font-size:11.5px;line-height:1.4;display:block;}
+.px-prog .tiers{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;}
+.tier{font-size:10px;font-weight:800;padding:2px 7px;border-radius:7px;}
+.tier.t1{background:rgba(205,127,50,.18);color:#e0a46c;}
+.tier.t2{background:rgba(192,192,192,.16);color:#d6dde0;}
+.tier.t3{background:rgba(255,201,77,.16);color:#ffd46a;}
+.px-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px;}
+.pxc{position:relative;background:rgba(14,37,46,.72);border:1.5px solid var(--bg4);border-radius:15px;padding:8px 6px 7px 6px;color:var(--text);text-align:center;cursor:pointer;}
+.pxc .pxa{height:54px;display:flex;align-items:center;justify-content:center;border-radius:10px;background-size:cover;background-position:center;overflow:hidden;}
+.pxc .pxa svg{width:100%;height:100%;}
+.pxc b{display:block;font-size:11.5px;font-weight:800;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pxc small{display:block;font-size:9.5px;color:var(--muted);font-weight:700;}
+.pxc.lock .pxa svg{filter:brightness(0) opacity(.45);}
+.pxc.lock b{color:var(--muted);}
+.pxc .lk{position:absolute;top:6px;right:6px;color:var(--muted);}
+.pxc .lk .i{width:13px;height:13px;}
+.pxc .cnt{position:absolute;top:5px;right:5px;min-width:20px;height:18px;border-radius:9px;background:var(--accent);color:#04211D;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 5px;}
+.pxc.r2{border-color:rgba(214,221,224,.4);}
+.pxc.r3{border-color:rgba(255,201,77,.55);box-shadow:0 0 0 1px rgba(255,201,77,.15) inset;}
+.pxc.lock.r3,.pxc.lock.r2{border-color:var(--bg4);}
+.px-hero{position:relative;flex:0 0 auto;height:210px;border-radius:22px 22px 0 0;background:linear-gradient(160deg,#16485a,#0b222b);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.px-hero .pxh-img{position:absolute;inset:0;background:center/cover no-repeat;}
+.px-hero .pxh-svg{width:82%;}
+.px-hero .pxh-tabs{position:absolute;left:12px;bottom:10px;display:flex;gap:6px;}
+.px-hero .pxh-tabs button{background:rgba(7,20,27,.78);border:1px solid rgba(255,255,255,.18);color:#dfe;border-radius:10px;padding:5px 9px;font-size:10.5px;font-weight:800;}
+.px-hero .pxh-tabs button.on{background:var(--accent);color:#04211D;border-color:var(--accent);}
+.px-hero .pxh-cred{position:absolute;right:10px;bottom:12px;max-width:45%;font-size:8.5px;color:#cfe;background:rgba(7,20,27,.7);padding:3px 6px;border-radius:6px;text-align:right;}
+.px-title{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+.px-title h2{margin:0;font-size:21px;font-weight:900;}
+.px-title i{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;}
+.px-un{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:900;padding:4px 9px;border-radius:9px;background:rgba(67,197,176,.16);color:#8ff0df;white-space:nowrap;}
+.px-un.no{background:rgba(255,255,255,.06);color:var(--muted);}
+.px-info{display:grid;grid-template-columns:22px 1fr;gap:6px 8px;font-size:12.5px;line-height:1.45;margin-top:4px;}
+.px-info .i{width:16px;height:16px;color:var(--accent);margin-top:2px;}
+.px-info b{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+.px-aviso{margin-top:10px;background:rgba(224,100,90,.12);border:1px solid rgba(224,100,90,.35);border-radius:12px;padding:8px 10px;font-size:12px;color:#ffc9c3;display:flex;gap:8px;}
+.px-agora{margin-top:10px;border-radius:12px;padding:9px 11px;font-size:12px;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);border:1px solid var(--bg4);}
+.px-agora b{font-size:18px;}
+.px-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:12px;}
+.px-btns button{background:var(--bg2);border:1px solid var(--bg4);color:var(--text);border-radius:12px;padding:9px 2px;font-size:10.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.px-btns .i{width:19px;height:19px;color:var(--accent);}
+/* seletor visual do peixe */
+.esp-sel{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--bg4);border-radius:14px;padding:8px 10px;min-height:58px;}
+.esp-sel .es-svg{width:84px;flex:0 0 auto;}
+.esp-sel b{font-size:15px;display:block;}
+.esp-sel small{font-size:11px;color:var(--muted);}
+.esp-sel.vazio{color:var(--muted);font-size:12.5px;justify-content:center;}
+.esp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;max-height:236px;overflow-y:auto;padding-bottom:2px;}
+.esp-grid button{background:var(--bg2);border:1.5px solid var(--bg4);border-radius:12px;padding:4px 4px 6px 4px;color:var(--text);font-size:10.5px;font-weight:800;}
+.esp-grid button svg{height:34px;}
+.esp-grid button.on{border-color:var(--accent);background:rgba(67,197,176,.14);}
+.esp-grid button.fr{border-color:rgba(67,197,176,.45);}
+.esp-grid .sep{grid-column:1/-1;font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:800;margin-top:2px;}
+.esp-grid button.novo{grid-column:1/-1;border-style:dashed;padding:10px;color:var(--accent);}
+/* formulário */
+.sec-t.first{margin-top:2px;}
+.btn-sm.big{padding:13px;font-size:13px;margin-top:2px;}
+details.mais{margin-top:14px;border:1px solid var(--bg4);border-radius:14px;padding:0 12px;background:rgba(255,255,255,.02);}
+details.mais summary{list-style:none;cursor:pointer;padding:12px 0;font-weight:800;font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+details.mais summary::-webkit-details-marker{display:none;}
+details.mais summary small{width:100%;font-weight:600;color:var(--muted);font-size:10.5px;padding-left:26px;}
+details.mais[open] summary .i{transform:rotate(180deg);}
+details.mais[open]{padding-bottom:6px;}
+.catch .cth .peixe-svg{width:44px;}
+/* metas */
+.meta{margin:0 16px 8px 16px;background:rgba(14,37,46,.72);border:1px solid var(--bg4);border-radius:15px;padding:11px 12px;display:flex;gap:11px;align-items:center;}
+.meta .mi{width:46px;height:46px;flex:0 0 auto;border-radius:12px;background:rgba(67,197,176,.12);display:flex;align-items:center;justify-content:center;color:var(--accent);overflow:hidden;}
+.meta .mi svg.peixe-svg{width:46px;}
+.meta .mb{flex:1;min-width:0;}
+.meta .mt{font-size:13.5px;font-weight:800;}
+.meta .ms{font-size:10.5px;color:var(--muted);margin-top:2px;}
+.meta .bar{height:7px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:7px;}
+.meta .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#7bf0dc);border-radius:4px;}
+.meta.ok{border-color:rgba(255,201,77,.5);}
+.meta.ok .bar i{background:linear-gradient(90deg,#e6b84a,#ffd46a);}
+.meta .mx{background:none;border:none;color:var(--muted);padding:4px;}
+.meta .mv{font-size:13px;font-weight:900;color:var(--accent);text-align:right;}
+.meta.ok .mv{color:#ffd46a;}
+/* Hoje */
+.hoje{margin:2px 16px 10px 16px;}
+.hoje-top{display:flex;align-items:center;gap:12px;}
+.hoje-top .hav{width:58px;height:58px;flex:0 0 auto;border-radius:50%;overflow:hidden;background:#0e252e;border:2px solid rgba(67,197,176,.4);}
+.hoje-top .hav svg{width:100%;height:100%;}
+.hoje-top b{font-size:16px;font-weight:900;display:block;}
+.hoje-top small{color:var(--muted);font-size:11.5px;line-height:1.35;display:block;}
+.hoje-btn{margin-top:12px;}
+.hoje-row{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);cursor:pointer;}
+.hoje-row .hr-i{width:56px;flex:0 0 auto;}
+.hoje-row .hr-t{flex:1;min-width:0;font-size:12px;}
+.hoje-row .hr-t b{display:block;font-size:12.5px;}
+.hoje-row .hr-t span{color:var(--muted);font-size:11px;}
+.hoje-row .hr-v{font-weight:900;color:var(--accent);font-size:15px;}
+.dica{margin:0 16px 10px 16px;background:rgba(67,197,176,.1);border:1px solid rgba(67,197,176,.35);border-radius:14px;padding:10px 12px;font-size:12px;line-height:1.45;display:flex;gap:10px;align-items:flex-start;}
+.dica .i{color:var(--accent);margin-top:1px;}
+.dica button{margin-left:auto;background:none;border:none;color:var(--muted);padding:0 0 0 6px;}
+/* toast com ação */
+#cfToast{pointer-events:none;display:flex;align-items:center;gap:12px;}
+#cfToast.show{pointer-events:auto;}
+#cfToast button{background:none;border:none;color:var(--accent);font-weight:900;font-size:12.5px;padding:0;}
+#cfPhotoView .pv-open{top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:auto;border-radius:20px;padding:0 14px;gap:6px;font-weight:800;font-size:12.5px;background:rgba(67,197,176,.9);color:#04211D;display:none;}
+/* selo da sincronização compacto (só o indicador); o texto completo fica em Ajustes */
+.sync-pill{width:38px;height:38px;border-radius:50%;padding:0;justify-content:center;position:relative;}
+.sync-pill span{display:none;}
+.sync-pill .i{width:18px;height:18px;}
+.sync-pill i{position:absolute;top:3px;right:3px;width:9px;height:9px;border:2px solid #0b222b;}
+.hdr-actions{gap:6px;}
+
 </style>
 </head>
 <body>
@@ -1550,9 +1675,30 @@ html,body{background:transparent !important;}
   <div class="screen" id="screen-diario">
     <div class="cf-head"><div class="cf-h1">Diário de pesca</div><div class="cf-sub">Todas as pescarias do casal: peixes, fotos, lugares e como estava o mar.</div></div>
     <div class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="diarySearch" placeholder="Buscar por local, peixe, pessoa..."></div>
+    <div class="dv-bar"><div class="seg2" id="diaryView"><button data-dv="lista" class="on"><svg class="i"><use href="#i-list"/></svg>Lista</button><button data-dv="fotos"><svg class="i"><use href="#i-grid"/></svg>Fotos</button></div></div>
+    <div class="fishchips" id="diaryFish"></div>
     <div class="chips" id="diaryChips"></div>
     <div id="diaryMemory"></div>
     <div id="diaryList"></div>
+  </div>
+
+  <!-- PEIXES: coleção para desbloquear e metas -->
+  <div class="screen" id="screen-peixes">
+    <div class="cf-head"><div class="cf-h1">Peixes de Ubatuba</div><div class="cf-sub">Pesque para desbloquear cada espécie. Toque num peixe para conhecer.</div></div>
+    <div class="cf-card px-prog" id="pxProg"></div>
+    <div class="seg2 wide" id="pxTabs"><button data-pt="bib" class="on"><svg class="i"><use href="#i-grid"/></svg>Coleção</button><button data-pt="metas"><svg class="i"><use href="#i-target"/></svg>Metas</button></div>
+    <div id="pxBib">
+      <div class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="pxBusca" placeholder="Buscar peixe..."></div>
+      <div class="chips" id="pxChips"></div>
+      <div class="px-grid" id="pxGrid"></div>
+      <div class="note" id="pxNota" style="text-align:center;margin:10px 16px;"></div>
+    </div>
+    <div id="pxMetas" style="display:none">
+      <div id="metasList"></div>
+      <div style="padding:0 16px;"><button class="btn" id="btnNovaMeta"><svg class="i"><use href="#i-plus"/></svg>NOVA META</button></div>
+      <div class="cf-head" style="padding-top:14px;"><div class="sec-t" style="margin:0;">Ideias de metas</div></div>
+      <div class="pchips" id="metasSug" style="padding:0 16px;"></div>
+    </div>
   </div>
 
   <!-- NÓS (estatísticas) -->
@@ -3015,6 +3161,13 @@ window.CFPrev = {
     setStatus(true, "Atualizando " + PLACE_NAME + "...");
     return loadAll(false).then(function(){ renderAll(); });
   },
+  /* nota (0-100) de uma espécie agora, pela maré, mar, vento, luz e época */
+  speciesNow: function(id){
+    var hi = findHourIndex(Date.now()); if(hi === null) return null;
+    var sp = SPECIES.filter(function(x){ return x.id === id; })[0]; if(!sp) return null;
+    try{ return scoreSpecies(sp, hi); }catch(e){ return null; }
+  },
+  speciesHow: function(id){ var sp = SPECIES.filter(function(x){ return x.id === id; })[0]; return sp ? sp.how : null; },
   refresh: function(){ return loadAll(false).then(function(){ renderAll(); }); }
 };
 
@@ -3080,6 +3233,11 @@ window.CFPrev = {
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/></symbol>
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 17v3h16v-3"/></symbol>
   <symbol id="i-anchor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><path d="M12 7.2V21M5 13a7 7 0 0014 0M8.5 10.5h7"/></symbol>
+  <symbol id="i-trophy2" viewBox="0 0 24 24"><path d="M12 15a6 6 0 006-6V3H6v6a6 6 0 006 6zM9 21h6M12 15v6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
   <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
   <symbol id="i-sat" viewBox="0 0 24 24"><path d="M6.5 13.5l4 4M8 8l8 8M4.5 11l3.5-3.5 2 2L6.5 13z M13 16.5l3.5-3.5 2 2-3.5 3.5z"/><path d="M15 4a5 5 0 015 5M15 7a2 2 0 012 2"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/></symbol>
@@ -3089,49 +3247,54 @@ window.CFPrev = {
 </svg>
 
 <nav id="cfNav">
-  <button data-go="home" class="on"><svg class="i"><use href="#i-fish"/></svg>Pesca</button>
-  <button data-go="mapa"><svg class="i"><use href="#i-map"/></svg>Mapa</button>
-  <button class="nav-add" id="navAdd" aria-label="Novo registro"><svg class="i"><use href="#i-plus"/></svg></button>
+  <button data-go="home" class="on"><svg class="i"><use href="#i-sun"/></svg>Hoje</button>
   <button data-go="diario"><svg class="i"><use href="#i-book"/></svg>Diário<i class="nav-badge" id="navBadge"></i></button>
-  <button data-go="nos"><svg class="i"><use href="#i-heart"/></svg>Nós</button>
+  <button class="nav-add" id="navAdd" aria-label="Registrar pescaria"><svg class="i"><use href="#i-plus"/></svg></button>
+  <button data-go="peixes"><svg class="i"><use href="#i-fish"/></svg>Peixes</button>
+  <button data-go="mapa"><svg class="i"><use href="#i-map"/></svg>Mapa</button>
 </nav>
 
 <!-- novo / editar registro -->
 <div class="cfo" id="foForm"></div>
 <div class="cfs tall" id="sheetForm">
   <div class="sheet-handle"></div>
-  <div class="sheet-head"><div class="title" id="formTitle">Novo registro</div><button class="close" data-close><svg class="i"><use href="#i-close"/></svg></button></div>
+  <div class="sheet-head"><div class="title" id="formTitle">Nova pescaria</div><button class="close" data-close><svg class="i"><use href="#i-close"/></svg></button></div>
   <div class="sheet-body">
-    <div class="field"><label>Título</label><input type="text" id="fTitulo" maxlength="80" placeholder="Ex: Pescaria no costão da Vermelha"></div>
+    <div class="sec-t first"><svg class="i"><use href="#i-fish"/></svg>O que pescaram?</div>
+    <div id="fCapturas"></div>
+    <button class="btn-sm big" id="fAddCatch"><svg class="i"><use href="#i-plus"/></svg>ADICIONAR PEIXE</button>
+    <div class="note" style="font-style:normal;margin:4px 0 0 0;">Não pegaram nada? Pode salvar assim mesmo — faz parte!</div>
+
+    <div class="sec-t"><svg class="i"><use href="#i-camera"/></svg>Fotos do dia</div>
+    <div class="photos" id="fFotos"></div><input type="file" id="fFotoInput" accept="image/*" multiple style="display:none;">
+
+    <div class="sec-t"><svg class="i"><use href="#i-pin"/></svg>Onde e quando</div>
+    <div class="field">
+      <div class="locbox"><span class="ibox"><svg class="i"><use href="#i-pin"/></svg></span><div class="lt"><input type="text" id="fLocal" placeholder="Nome do lugar (ex: Praia Vermelha)" list="dlLocais"><small id="fCoords">Sem ponto no mapa</small></div></div>
+      <datalist id="dlLocais"></datalist>
+      <div class="locbtns"><button id="fLocGps"><svg class="i"><use href="#i-gps"/></svg>ONDE ESTOU</button><button id="fLocMap"><svg class="i"><use href="#i-map"/></svg>NO MAPA</button><button id="fLocSaved"><svg class="i"><use href="#i-flag"/></svg>SALVOS</button><button id="fLocNone"><svg class="i"><use href="#i-close"/></svg>NENHUM</button></div>
+    </div>
     <div class="row3">
       <div class="field"><label>Data</label><input type="date" id="fData"></div>
       <div class="field"><label>Início</label><input type="time" id="fHora"></div>
       <div class="field"><label>Fim</label><input type="time" id="fHoraFim"></div>
     </div>
-    <div class="field"><label>Onde</label>
-      <div class="locbox"><span class="ibox"><svg class="i"><use href="#i-pin"/></svg></span><div class="lt"><input type="text" id="fLocal" placeholder="Nome do lugar" list="dlLocais"><small id="fCoords">Sem ponto no mapa</small></div></div>
-      <datalist id="dlLocais"></datalist>
-      <div class="locbtns"><button id="fLocGps"><svg class="i"><use href="#i-gps"/></svg>ONDE ESTOU</button><button id="fLocMap"><svg class="i"><use href="#i-map"/></svg>NO MAPA</button><button id="fLocSaved"><svg class="i"><use href="#i-flag"/></svg>SALVOS</button><button id="fLocNone"><svg class="i"><use href="#i-close"/></svg>NENHUM</button></div>
-    </div>
     <div class="field"><label>Quem pescou</label><div class="pchips" id="fPessoas"></div></div>
+    <div class="field"><label>Como foi</label><div class="stars" id="fNota"></div></div>
 
-    <div id="fPescaBox">
-      <div class="sec-t"><svg class="i"><use href="#i-rod"/></svg>Pescaria</div>
+    <details class="mais" id="fMais"><summary><svg class="i"><use href="#i-down"/></svg>Mais detalhes <small>título, modalidade, isca, equipamento, tempo, mar, anotações</small></summary>
+      <div class="field"><label>Título</label><input type="text" id="fTitulo" maxlength="80" placeholder="Ex: Pescaria no costão da Vermelha"></div>
       <div class="field"><label>Modalidade</label><div class="pchips" id="fModo"></div></div>
-      <div class="field"><label>Peixes</label><div id="fCapturas"></div><button class="btn-sm" id="fAddCatch"><svg class="i"><use href="#i-plus"/></svg>ADICIONAR PEIXE</button></div>
       <div class="field"><label>Iscas usadas</label><input type="text" id="fIscas" placeholder="Ex: camarão, tatuí, sardinha" list="dlIscas"><datalist id="dlIscas"></datalist></div>
       <div class="field"><label>Equipamento</label><input type="text" id="fEquip" placeholder="Ex: vara 4,2 m, molinete 4000, linha 0,35" list="dlEquip"><datalist id="dlEquip"></datalist></div>
+      <div class="field"><label>Como estava o tempo</label><div class="pchips" id="fClima"></div></div>
       <div class="field"><label>Condições do mar (previsão)</label><div id="fCond" class="cond"></div><div class="note" id="fCondNote" style="margin-top:6px;"></div></div>
-    </div>
-
-    <div class="field"><label>Como estava o tempo</label><div class="pchips" id="fClima"></div></div>
-    <div class="field"><label>Como foi</label><div class="stars" id="fNota"></div></div>
-    <div class="field"><label>Fotos do dia</label><div class="photos" id="fFotos"></div><input type="file" id="fFotoInput" accept="image/*" multiple style="display:none;"></div>
-    <div class="field"><label>Anotações</label><textarea id="fObs" rows="4" placeholder="Como foi o dia, o que aprenderam, quem riu de quem..."></textarea></div>
-    <div class="row2">
-      <div class="field"><label>Gastos (R$)</label><input type="number" id="fGasto" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></div>
-      <div class="field"><label>Favorito</label><button class="favbtn" id="fFav"><svg class="i"><use href="#i-star"/></svg><span>Marcar</span></button></div>
-    </div>
+      <div class="field"><label>Anotações</label><textarea id="fObs" rows="4" placeholder="Como foi o dia, o que aprenderam, quem riu de quem..."></textarea></div>
+      <div class="row2">
+        <div class="field"><label>Gastos (R$)</label><input type="number" id="fGasto" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></div>
+        <div class="field"><label>Favorita</label><button class="favbtn" id="fFav"><svg class="i"><use href="#i-star"/></svg><span>Marcar</span></button></div>
+      </div>
+    </details>
   </div>
   <div class="sheet-foot"><button class="btn" id="fSave"><svg class="i"><use href="#i-check"/></svg>SALVAR</button></div>
 </div>
@@ -3143,8 +3306,10 @@ window.CFPrev = {
   <div class="sheet-head"><div class="title" id="cTitle">Peixe pescado</div><button class="close" data-close><svg class="i"><use href="#i-close"/></svg></button></div>
   <div class="sheet-body">
     <div class="field"><label>Fotos deste peixe</label><div class="photos" id="cFotos"></div><input type="file" id="cFotoInput" accept="image/*" multiple style="display:none;"></div>
-    <div class="field"><label>Peixe</label><input type="text" id="cEsp" maxlength="40" list="dlPeixes" placeholder="Toque num nome abaixo ou escreva o nome do peixe" autocomplete="off"><datalist id="dlPeixes"></datalist>
-      <div class="esp-chips" id="cEspChips"></div></div>
+    <div class="field"><label>Qual peixe?</label>
+      <div class="esp-sel" id="cEspSel"></div>
+      <div class="search" style="margin:8px 0 0 0;"><svg class="i"><use href="#i-search"/></svg><input type="search" id="cEsp" maxlength="40" placeholder="Buscar na biblioteca ou escrever o nome" autocomplete="off"></div>
+      <div class="esp-grid" id="cEspChips"></div></div>
     <div class="field"><label>Quantidade</label><div class="stepper"><button id="cMenos"><svg class="i"><use href="#i-minus"/></svg></button><input type="number" id="cQtd" min="1" value="1" inputmode="numeric"><button id="cMais"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
     <div class="field"><label>Quem pegou</label><div class="pchips" id="cQuem"></div></div>
     <div class="row2">
@@ -3216,6 +3381,23 @@ window.CFPrev = {
   <div class="sheet-body" id="pkBody"></div>
 </div>
 
+<!-- ficha do peixe (biblioteca) -->
+<div class="cfo" id="foPeixe"></div>
+<div class="cfs tall" id="sheetPeixe">
+  <button class="v-close" data-close><svg class="i"><use href="#i-close"/></svg></button>
+  <div class="px-hero" id="pxHero"></div>
+  <div class="sheet-body" id="pxBody"></div>
+</div>
+
+<!-- nova meta -->
+<div class="cfo z2" id="foMeta"></div>
+<div class="cfs z2 tall" id="sheetMeta">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><div class="title">Nova meta</div><button class="close" data-close><svg class="i"><use href="#i-close"/></svg></button></div>
+  <div class="sheet-body" id="mtBody"></div>
+  <div class="sheet-foot"><button class="btn" id="mtSave"><svg class="i"><use href="#i-target"/></svg>CRIAR META</button></div>
+</div>
+
 <!-- perfil (personagem) -->
 <div class="cfo" id="foPerfil"></div>
 <div class="cfs tall" id="sheetPerfil">
@@ -3259,224 +3441,613 @@ window.CFPrev = {
 
 <script>
 /* =====================================================================
+   BIBLIOTECA DE PEIXES DE UBATUBA
+   Cada espécie tem: nome, nome científico, raridade (1 comum, 2 menos comum, 3 raro),
+   onde aparece, época, isca, tamanho comum, uma dica e o desenho (formato e cores).
+   "prev" liga a espécie ao cálculo de "peixes do dia" da previsão.
+   "wiki" é o título usado para buscar a foto real na Wikipédia (com crédito do autor).
+   Informações gerais para conhecer o peixe; regras de tamanho mínimo e defeso mudam —
+   confira sempre a regra atual antes de levar o peixe.
+   ===================================================================== */
+(function(){
+"use strict";
+var H = { praia: "Praia", costao: "Costão", pier: "Píer", barco: "Barco", mangue: "Rio / mangue" };
+/* d: desenho -> f (formato), h (altura do corpo), c (costas), b (barriga), n (nadadeiras), m (marcas), r (rabo) */
+var P = [
+ { id: "robalo", nome: "Robalo", sci: "Centropomus undecimalis / C. parallelus", outros: "robalo-flecha, robalo-peva", r: 2, hab: ["mangue","costao","pier","praia"], prev: "robalo", wiki: "Centropomus undecimalis",
+   sobre: "O troféu do litoral norte. Tem uma linha preta bem marcada ao longo do corpo e boca grande.", onde: "Boca de rio, mangue, pedras e píer, principalmente na virada da maré e com água um pouco turva.", epoca: "O ano todo; melhor no calor. Tem defeso: confira o período.", isca: "Camarão vivo, manjuba, iscas artificiais (plug e soft).", tam: "40–80 cm (peva é menor)", dica: "Arremesse rente às estruturas e trabalhe a isca a favor da correnteza.", aviso: "Tem tamanho mínimo e defeso.",
+   d: { f: "fusi", h: .27, c: "#6c7c74", b: "#eef1ee", n: "#8f9a93", m: ["linha"], r: "garfo" } },
+ { id: "corvina", nome: "Corvina", sci: "Micropogonias furnieri", r: 1, hab: ["praia","barco","mangue"], prev: "corvina", wiki: "Micropogonias furnieri",
+   sobre: "Peixe de fundo que 'ronca' quando sai da água. Dourada nas costas, com riscas oblíquas finas.", onde: "Valas da praia, desembocaduras e fundo de areia/lama.", epoca: "Outono e inverno são os melhores.", isca: "Camarão, tatuí, lula e sardinha.", tam: "30–60 cm", dica: "Pesca de fundo parada, ao entardecer e à noite.",
+   d: { f: "fusi", h: .31, c: "#a88d5d", b: "#f2ead9", n: "#c8b07e", m: ["obliquas","barbilho"], r: "reto" } },
+ { id: "betara", nome: "Betara", sci: "Menticirrhus americanus / M. littoralis", outros: "papa-terra, embetara", r: 1, hab: ["praia"], prev: "betara", wiki: "Menticirrhus americanus",
+   sobre: "Clássica da pesca de praia. Corpo alongado, focinho arredondado e um barbilho no queixo.", onde: "Na espuma e nas valas, perto da arrebentação.", epoca: "O ano todo, melhor de março a outubro.", isca: "Tatuí (a melhor), corrupto e camarão.", tam: "25–45 cm", dica: "Belisca de leve: ferre no segundo toque.",
+   d: { f: "fusi", h: .25, c: "#868b83", b: "#f4f4f1", n: "#a2a69e", m: ["barras5","barbilho"], r: "reto" } },
+ { id: "pampo", nome: "Pampo", sci: "Trachinotus carolinus / T. goodei", outros: "pampo-verdadeiro, pampo-galhudo", r: 1, hab: ["praia","costao"], prev: "pampo", wiki: "Trachinotus carolinus",
+   sobre: "Prateado, alto e forte na briga. Barriga amarelada e nadadeiras amarelas.", onde: "Praias de água limpa, na espuma, em cardume.", epoca: "Primavera e verão.", isca: "Tatuí, corrupto e camarão.", tam: "25–45 cm", dica: "Pegou um? Fique no ponto, ele anda em grupo.",
+   d: { f: "alto", h: .48, c: "#8fa6ad", b: "#f1e3a8", n: "#e3bd45", m: [], r: "garfo" } },
+ { id: "tainha", nome: "Tainha", sci: "Mugil liza", r: 1, hab: ["mangue","praia","pier"], prev: "parati", wiki: "Mugil liza",
+   sobre: "Famosa pelas 'corridas' no inverno. Cinza-azulada com listras escuras ao longo do corpo.", onde: "Canais, foz de rio, prainhas calmas.", epoca: "Maio a julho (corrida da tainha).", isca: "Massa, pão, minhoca; pesca com ceva.", tam: "40–70 cm", dica: "Linha fina e anzol pequeno; ceva constante.",
+   d: { f: "fusi", h: .25, c: "#5b7184", b: "#e8edf0", n: "#8796a2", m: ["listrasH"], r: "garfo" } },
+ { id: "parati", nome: "Parati", sci: "Mugil curema", r: 1, hab: ["mangue","pier","praia"], prev: "parati", wiki: "Mugil curema",
+   sobre: "Parente menor da tainha, muito comum em canais e píeres.", onde: "Rios, mangue, píer e prainhas calmas.", epoca: "O ano todo.", isca: "Massa, pão, camarãozinho.", tam: "15–35 cm", dica: "Boinha pequena: ferre quando ela afundar de leve.",
+   d: { f: "fusi", h: .26, c: "#6c8496", b: "#eef2f4", n: "#9aa8b2", m: ["opercDourado"], r: "garfo" } },
+ { id: "carapeba", nome: "Carapeba", sci: "Diapterus rhombeus", r: 1, hab: ["mangue","praia","pier"], prev: "carapeba", wiki: "Diapterus rhombeus",
+   sobre: "Prateada, de corpo alto, com nadadeiras de baixo amareladas.", onde: "Mangue, canais e praias calmas.", epoca: "O ano todo.", isca: "Camarão, minhoca, corrupto.", tam: "15–30 cm", dica: "Anzol pequeno e isca bem presa.",
+   d: { f: "alto", h: .42, c: "#a3b0b6", b: "#f3f5f6", n: "#d9c56a", m: [], r: "garfo" } },
+ { id: "caratinga", nome: "Caratinga", sci: "Eugerres brasilianus", r: 1, hab: ["mangue","pier"], wiki: "Eugerres brasilianus",
+   sobre: "Parecida com a carapeba, mas com listras escuras ao longo do corpo.", onde: "Mangue, rios e píer.", epoca: "O ano todo.", isca: "Camarão e minhoca.", tam: "20–35 cm", dica: "Pesca leve de fundo ou de boia.",
+   d: { f: "alto", h: .4, c: "#97a4a9", b: "#f2f4f5", n: "#c9b871", m: ["listrasH"], r: "garfo" } },
+ { id: "xerelete", nome: "Xerelete", sci: "Caranx latus", outros: "xaréu-branco", r: 2, hab: ["costao","pier","barco"], prev: "xerelete", wiki: "Caranx latus",
+   sobre: "Caçador rápido, de corpo alto, rabo bifurcado amarelado e placas ósseas perto do rabo.", onde: "Pontas de costão, píer e boca de barra com correnteza.", epoca: "Primavera e verão.", isca: "Sardinha, camarão; jig e popper.", tam: "30–60 cm", dica: "Gaivota mergulhando é sinal de cardume: lance ali.",
+   d: { f: "alto", h: .42, c: "#4e6a7c", b: "#e9eef0", n: "#d8b84a", m: ["escamasRabo"], r: "garfo" } },
+ { id: "espada", nome: "Espada", sci: "Trichiurus lepturus", r: 1, hab: ["pier","barco","costao"], wiki: "Trichiurus lepturus",
+   sobre: "Longo como uma fita, prateado brilhante e com dentes afiados.", onde: "Píer à noite e baías, em cardume.", epoca: "Inverno e primavera.", isca: "Sardinha em tira, lula; iscas brilhantes.", tam: "50–120 cm", dica: "Use cabo de aço ou líder grosso: ele corta a linha.", aviso: "Cuidado com os dentes ao soltar o anzol.",
+   d: { f: "fita", h: .1, c: "#c4ced3", b: "#eef2f4", n: "#b5c0c6", m: [], r: "ponta" } },
+ { id: "pescada", nome: "Pescada", sci: "Cynoscion spp. / Macrodon atricauda", outros: "pescada-amarela, pescada-foguete", r: 1, hab: ["praia","barco","mangue"], prev: "pescada", wiki: "Cynoscion acoupa",
+   sobre: "Boca grande com dois dentes caninos, corpo alongado amarelado.", onde: "Fundo de lama e areia, baías e desembocaduras.", epoca: "O ano todo.", isca: "Camarão, manjuba, lula.", tam: "30–70 cm", dica: "Melhor à noite e com maré enchendo.",
+   d: { f: "fusi", h: .26, c: "#b3a072", b: "#f3eedd", n: "#cdb985", m: [], r: "ponta" } },
+ { id: "bagre", nome: "Bagre", sci: "Genidens spp. / Cathorops spixii", outros: "bagre-urutu, bagre-amarelo", r: 1, hab: ["mangue","praia","pier"], prev: "bagre", wiki: "Genidens genidens",
+   sobre: "Sem escamas, com barbilhos na boca e ferrões nas nadadeiras.", onde: "Fundo de lama, rios, mangue e praias.", epoca: "O ano todo, principalmente em água turva.", isca: "Camarão, sardinha, minhoca.", tam: "25–50 cm", dica: "Segure pela cabeça, por trás dos ferrões.", aviso: "Os ferrões machucam: use pano ou alicate.",
+   d: { f: "bagre", h: .26, c: "#6f6a5f", b: "#e2dfd8", n: "#7d786d", m: ["barbilhos"], r: "garfo" } },
+ { id: "sargo", nome: "Sargo", sci: "Archosargus probatocephalus", outros: "sargo-de-dente", r: 2, hab: ["costao","pier"], prev: "marimba", wiki: "Archosargus probatocephalus",
+   sobre: "Alto, prateado, com faixas pretas verticais e dentes que parecem de gente.", onde: "Pedras, cascos de barco e pilares de píer.", epoca: "O ano todo.", isca: "Mexilhão, caranguejo, camarão.", tam: "30–50 cm", dica: "Isca rente à pedra e ferrada rápida.",
+   d: { f: "alto", h: .46, c: "#9aa3a6", b: "#eceeee", n: "#5c6266", m: ["barrasV"], r: "garfo" } },
+ { id: "marimba", nome: "Marimbá", sci: "Diplodus argenteus", r: 1, hab: ["costao"], prev: "marimba", wiki: "Diplodus argenteus",
+   sobre: "Prateado, com uma mancha preta bem no começo do rabo.", onde: "Costão com espuma, entre as pedras.", epoca: "Outono e inverno.", isca: "Mexilhão (marisco), camarão pequeno.", tam: "20–35 cm", dica: "Ceva de marisco triturado chama o cardume.",
+   d: { f: "alto", h: .44, c: "#a2abb0", b: "#f1f3f4", n: "#8f979b", m: ["manchaRabo","barrasFracas"], r: "garfo" } },
+ { id: "salema", nome: "Salema", sci: "Anisotremus virginicus", outros: "frade", r: 2, hab: ["costao"], wiki: "Anisotremus virginicus",
+   sobre: "Peixe de recife colorido: amarelo com listras azuis e duas faixas pretas na cabeça.", onde: "Costões de água limpa e lajes.", epoca: "O ano todo, melhor no verão.", isca: "Camarão, mexilhão.", tam: "20–35 cm", dica: "Linha fina e paciência perto das pedras.",
+   d: { f: "alto", h: .45, c: "#e8b72c", b: "#f3d36a", n: "#e8b72c", m: ["salema"], r: "garfo" } },
+ { id: "cavala", nome: "Cavala", sci: "Scomberomorus cavalla", r: 2, hab: ["barco","costao"], wiki: "Scomberomorus cavalla",
+   sobre: "Rápida e de dentes afiados, corpo comprido azul-esverdeado e prata.", onde: "Mar aberto, ilhas e pontas de costão.", epoca: "Primavera e verão.", isca: "Sardinha viva, colher, corrico.", tam: "60–120 cm", dica: "Pesca de corrico em volta das ilhas.",
+   d: { f: "fusi", h: .2, c: "#4b6a86", b: "#e7edf1", n: "#5f7d97", m: [], r: "garfo" } },
+ { id: "sororoca", nome: "Sororoca", sci: "Scomberomorus brasiliensis", r: 2, hab: ["barco","costao","pier"], wiki: "Scomberomorus brasiliensis",
+   sobre: "Parente da cavala, com pintas douradas nas laterais.", onde: "Baías, ilhas e pontas de costão.", epoca: "Verão e outono.", isca: "Sardinha, manjuba, colher.", tam: "40–80 cm", dica: "Use líder de aço fino: os dentes cortam.",
+   d: { f: "fusi", h: .21, c: "#4f7392", b: "#eef2f5", n: "#6b8aa2", m: ["pintasDouradas"], r: "garfo" } },
+ { id: "carapau", nome: "Carapau", sci: "Caranx crysos", outros: "guaracimbora", r: 1, hab: ["pier","costao","barco"], wiki: "Caranx crysos",
+   sobre: "Primo do xerelete, verde-oliva nas costas com uma mancha preta na guelra.", onde: "Píer, costão e baías.", epoca: "Verão.", isca: "Sardinha, camarão, jig pequeno.", tam: "20–40 cm", dica: "Ótima isca viva para peixes maiores.",
+   d: { f: "alto", h: .36, c: "#6f8361", b: "#eef0e8", n: "#b3b67a", m: ["manchaOperculo","escamasRabo"], r: "garfo" } },
+ { id: "lula", nome: "Lula", sci: "Doryteuthis plei", outros: "lula-comum", r: 1, hab: ["pier","barco"], tipo: "outro", wiki: "Doryteuthis plei",
+   sobre: "Não é peixe, mas é paixão em Ubatuba: as noites de lula lotam os píeres no verão.", onde: "Píer e barco, à noite, com luz.", epoca: "Verão (dezembro a março).", isca: "Zangarilho (isca artificial de lula).", tam: "15–30 cm", dica: "Luz na água e zangarilho subindo e descendo devagar.",
+   d: { f: "lula", h: .3, c: "#e9b8b0", b: "#f6dcd6", n: "#d9978c", m: [], r: "" } },
+ { id: "baiacu", nome: "Baiacu", sci: "Sphoeroides spp. / Lagocephalus laevigatus", r: 1, hab: ["praia","pier","mangue"], wiki: "Sphoeroides testudineus",
+   sobre: "Infla quando ameaçado. Rouba isca como ninguém.", onde: "Em todo lugar: praia, píer e mangue.", epoca: "O ano todo.", isca: "Qualquer uma (infelizmente).", tam: "15–40 cm", dica: "Devolva com cuidado.", aviso: "É venenoso: não coma.",
+   d: { f: "baiacu", h: .55, c: "#8e8b5c", b: "#f3f2ea", n: "#a7a370", m: ["pintasEscuras"], r: "redondo" } },
+ { id: "linguado", nome: "Linguado", sci: "Paralichthys orbignyanus / P. patagonicus", r: 2, hab: ["praia","mangue","barco"], prev: "linguado", wiki: "Paralichthys orbignyanus",
+   sobre: "Achatado, vive deitado na areia com os dois olhos do mesmo lado.", onde: "Fundo de areia, perto de barras e desembocaduras.", epoca: "Outono e inverno.", isca: "Peixinho vivo, camarão, soft arrastado no fundo.", tam: "30–60 cm", dica: "Recolha devagar, raspando o fundo.",
+   d: { f: "chato", h: .5, c: "#8a7356", b: "#f1ede6", n: "#7d6950", m: ["ocelos"], r: "redondo" } },
+ { id: "garoupa", nome: "Garoupa", sci: "Epinephelus marginatus", r: 3, hab: ["costao","barco"], prev: "garoupa", wiki: "Epinephelus marginatus",
+   sobre: "Robusta, marrom com manchas claras, vive em tocas nas pedras.", onde: "Costões fundos, lajes e ilhas.", epoca: "O ano todo.", isca: "Peixe vivo, lula, sardinha.", tam: "40–100 cm", dica: "Quando ferrar, puxe firme para ela não entocar.", aviso: "Espécie ameaçada: tem regras de captura. Prefira soltar.",
+   d: { f: "garoupa", h: .38, c: "#7a5a43", b: "#c9b39a", n: "#6a4c38", m: ["manchasClaras"], r: "redondo" } },
+ { id: "anchova", nome: "Anchova", sci: "Pomatomus saltatrix", outros: "enchova", r: 2, hab: ["praia","costao","barco"], prev: "anchova", wiki: "Pomatomus saltatrix",
+   sobre: "Caçadora voraz, azul-esverdeada, com mancha escura na base da nadadeira peitoral.", onde: "Praias de tombo, costões e barras.", epoca: "Inverno (mais comum no sul, aparece em Ubatuba com água fria).", isca: "Sardinha, colher, plug de superfície.", tam: "30–70 cm", dica: "Use líder de aço: dentes afiados.",
+   d: { f: "fusi", h: .27, c: "#4b7579", b: "#edf1f1", n: "#6d8c8f", m: ["manchaPeitoral"], r: "garfo" } },
+ { id: "badejo", nome: "Badejo", sci: "Mycteroperca acutirostris / M. bonaci", r: 3, hab: ["costao","barco"], wiki: "Mycteroperca acutirostris",
+   sobre: "Primo da garoupa, mais alongado, cinza-oliva com manchas escuras.", onde: "Costões, ilhas e lajes.", epoca: "O ano todo.", isca: "Peixe vivo, lula.", tam: "40–90 cm", dica: "Isca viva perto do fundo e das pedras.", aviso: "Tem regras de captura: confira antes.",
+   d: { f: "garoupa", h: .33, c: "#6f705c", b: "#cfcab6", n: "#5d5e4c", m: ["manchasEscuras"], r: "reto" } },
+ { id: "cacao", nome: "Cação", sci: "Rhizoprionodon lalandii e outros", outros: "cação-frango", r: 2, hab: ["praia","barco"], prev: "cacao", wiki: "Rhizoprionodon lalandii",
+   sobre: "Pequenos tubarões costeiros que entram nas praias atrás de cardumes.", onde: "Praias e baías, à noite.", epoca: "Verão.", isca: "Sardinha, lula, peixe em posta.", tam: "40–90 cm", dica: "Líder de aço e ferrada firme.", aviso: "Vários tubarões são protegidos por lei: na dúvida, solte.",
+   d: { f: "cacao", h: .2, c: "#7d8a90", b: "#eef1f2", n: "#6f7b80", m: [], r: "tubarao" } },
+ { id: "olhete", nome: "Olhete", sci: "Seriola lalandi", r: 3, hab: ["barco","costao"], wiki: "Seriola lalandi",
+   sobre: "Forte e veloz, azul nas costas com uma faixa amarela ao longo do corpo e rabo amarelo.", onde: "Ilhas e parcéis, mar aberto.", epoca: "Inverno e primavera.", isca: "Peixe vivo, jig.", tam: "60–120 cm", dica: "Equipamento forte: briga muito.",
+   d: { f: "fusi", h: .27, c: "#3f6587", b: "#eef2f4", n: "#e2b93d", m: ["faixaAmarela"], r: "garfo" } },
+ { id: "olhodeboi", nome: "Olho-de-boi", sci: "Seriola dumerili", r: 3, hab: ["barco"], wiki: "Seriola dumerili",
+   sobre: "Grande e brigador, cor âmbar com uma faixa escura atravessando o olho.", onde: "Parcéis e ilhas, mar aberto.", epoca: "Verão.", isca: "Peixe vivo, jig.", tam: "70–150 cm", dica: "Jig vertical perto de estruturas no fundo.",
+   d: { f: "fusi", h: .3, c: "#8a7a4e", b: "#efe8d8", n: "#b49a5a", m: ["faixaOlho","faixaAmbar"], r: "garfo" } },
+ { id: "peixegalo", nome: "Peixe-galo", sci: "Selene setapinnis / S. vomer", r: 2, hab: ["pier","barco","praia"], wiki: "Selene vomer",
+   sobre: "Muito alto e fino, prateado como espelho, com perfil da cabeça reto.", onde: "Baías, píer e praias calmas.", epoca: "Verão.", isca: "Camarão, sardinha, jig pequeno.", tam: "20–40 cm", dica: "Anda em grupo perto de estruturas.",
+   d: { f: "galo", h: .75, c: "#b7c3c8", b: "#eef2f4", n: "#c7d0d4", m: [], r: "garfo" } },
+ { id: "enxada", nome: "Enxada", sci: "Chaetodipterus faber", outros: "paru-branco", r: 2, hab: ["pier","costao"], wiki: "Chaetodipterus faber",
+   sobre: "Corpo quase redondo, prateado, com faixas pretas verticais.", onde: "Pilares de píer e naufrágios.", epoca: "Verão.", isca: "Camarão, mexilhão, água-viva (sim!).", tam: "20–50 cm", dica: "Fica em volta das estruturas: isca bem perto delas.",
+   d: { f: "galo", h: .8, c: "#a7afb2", b: "#e9ecec", n: "#7c8488", m: ["barrasV"], r: "reto" } },
+ { id: "prejereba", nome: "Prejereba", sci: "Lobotes surinamensis", r: 3, hab: ["pier","barco","costao"], wiki: "Lobotes surinamensis",
+   sobre: "Marrom-escura e mosqueada, gosta de ficar 'boiando' perto de objetos.", onde: "Boias, píer, troncos e plataformas.", epoca: "Verão.", isca: "Camarão vivo, peixe vivo.", tam: "40–80 cm", dica: "Procure à sombra de qualquer coisa boiando.",
+   d: { f: "alto", h: .45, c: "#5b4b3a", b: "#8a7a62", n: "#4a3c2e", m: ["mosqueado"], r: "redondo" } },
+ { id: "roncador", nome: "Roncador", sci: "Conodon nobilis", r: 1, hab: ["praia","costao"], wiki: "Conodon nobilis",
+   sobre: "Amarelado com faixas escuras verticais; também 'ronca' fora d'água.", onde: "Praias com pedras e costões.", epoca: "Verão.", isca: "Camarão, tatuí.", tam: "15–30 cm", dica: "Fundo leve perto das pedras.",
+   d: { f: "alto", h: .36, c: "#b9a35e", b: "#f2ead0", n: "#c9b26a", m: ["barrasV"], r: "garfo" } },
+ { id: "corcoroca", nome: "Corcoroca", sci: "Orthopristis ruber / Haemulon spp.", r: 1, hab: ["costao","pier","barco"], wiki: "Orthopristis ruber",
+   sobre: "Prateada com reflexos dourados, comum em cardumes perto das pedras.", onde: "Costão, píer e lajes.", epoca: "O ano todo.", isca: "Camarão, lula.", tam: "15–30 cm", dica: "Anzol pequeno e isca no fundo.",
+   d: { f: "alto", h: .36, c: "#9a9c8f", b: "#efefe8", n: "#c6b77a", m: ["listrasDouradas"], r: "garfo" } },
+ { id: "miraguaia", nome: "Miraguaia", sci: "Pogonias courbina", r: 3, hab: ["praia","mangue","barco"], wiki: "Pogonias courbina",
+   sobre: "Parente gigante da corvina, escura, com muitos barbilhos no queixo.", onde: "Barras, baías e fundo de lama.", epoca: "Inverno.", isca: "Siri, caranguejo, camarão grande.", tam: "50–120 cm", dica: "Isca de crustáceo e paciência.", aviso: "Peixe grande e de crescimento lento: prefira soltar.",
+   d: { f: "fusi", h: .36, c: "#5d5a55", b: "#cfcac2", n: "#4e4b46", m: ["barbilhos","barras5"], r: "reto" } },
+ { id: "bicuda", nome: "Bicuda", sci: "Sphyraena guachancho / S. tome", r: 2, hab: ["costao","barco","pier"], wiki: "Sphyraena guachancho",
+   sobre: "Pequena barracuda: corpo comprido, boca com dentes e rabo bifurcado.", onde: "Costões, baías e píer.", epoca: "Verão.", isca: "Iscas artificiais rápidas, sardinha.", tam: "30–60 cm", dica: "Recolha rápido: ela persegue a isca.",
+   d: { f: "bicuda", h: .16, c: "#6f8592", b: "#eef2f4", n: "#d1c06a", m: ["barrasFracas"], r: "garfo" } },
+ { id: "agulha", nome: "Agulha", sci: "Hyporhamphus unifasciatus / Strongylura spp.", r: 1, hab: ["pier","praia","costao"], wiki: "Hyporhamphus unifasciatus",
+   sobre: "Fininha e comprida, com bico de agulha; nada na superfície.", onde: "Píer e beira de praia, na superfície.", epoca: "Verão.", isca: "Pedacinho de camarão ou peixe, boia bem rasa.", tam: "20–40 cm", dica: "Ótima isca viva para robalo e anchova.",
+   d: { f: "agulha", h: .1, c: "#5c8a7e", b: "#eef3f1", n: "#7ba597", m: ["linha"], r: "garfo" } },
+ { id: "dourado", nome: "Dourado", sci: "Coryphaena hippurus", r: 3, hab: ["barco"], wiki: "Coryphaena hippurus",
+   sobre: "Do mar aberto: verde-azulado e dourado, cabeça alta (no macho) e pintas azuis.", onde: "Alto-mar, perto de objetos boiando.", epoca: "Verão.", isca: "Corrico com iscas coloridas, sardinha.", tam: "60–130 cm", dica: "Achou um, tem mais: pare o barco e lance.",
+   d: { f: "dourado", h: .3, c: "#2f9c8a", b: "#f0d94e", n: "#3a7fbf", m: ["pintasAzuis"], r: "garfo" } },
+ { id: "bonito", nome: "Bonito", sci: "Euthynnus alletteratus / Katsuwonus pelamis", r: 2, hab: ["barco"], wiki: "Euthynnus alletteratus",
+   sobre: "Atum pequeno: costas azul-escuras com riscos ondulados e muita força.", onde: "Mar aberto e ilhas, em cardumes caçando na superfície.", epoca: "Verão.", isca: "Colher, jig, corrico.", tam: "40–80 cm", dica: "Procure 'fervura' na água e passarinhos.",
+   d: { f: "atum", h: .3, c: "#2d4f78", b: "#eef2f6", n: "#3b5e88", m: ["ondasDorso"], r: "garfo" } },
+ { id: "sardinha", nome: "Sardinha", sci: "Sardinella brasiliensis", outros: "sardinha-verdadeira", r: 1, hab: ["pier","barco"], wiki: "Sardinella brasiliensis",
+   sobre: "Pequena, em cardumes enormes; base da comida de quase todos os outros.", onde: "Baías e píer.", epoca: "O ano todo (tem defeso no inverno).", isca: "Sabiki (anzóis pequenos enfileirados).", tam: "15–25 cm", dica: "Ótima isca viva ou para ceva.",
+   d: { f: "fusi", h: .23, c: "#3f6f7d", b: "#eef3f4", n: "#8aa3ab", m: [], r: "garfo" } },
+ { id: "siri", nome: "Siri", sci: "Callinectes spp.", r: 1, hab: ["mangue","pier","praia"], tipo: "outro", wiki: "Callinectes sapidus",
+   sobre: "Caranguejo nadador de patas azuladas. Bom de pegar com puçá.", onde: "Mangue, píer e beira de rio.", epoca: "O ano todo, melhor no verão.", isca: "Puçá com cabeça de peixe ou frango.", tam: "10–15 cm (carapaça)", dica: "Pegue por trás para fugir das garras.", aviso: "Fêmeas com ovos: devolva.",
+   d: { f: "siri", h: .5, c: "#5c7d8f", b: "#d8dfe2", n: "#3f6fb0", m: [], r: "" } },
+ { id: "polvo", nome: "Polvo", sci: "Octopus vulgaris / O. insularis", r: 2, hab: ["costao"], tipo: "outro", wiki: "Octopus insularis",
+   sobre: "Esperto e camuflado, vive em tocas nas pedras.", onde: "Costões e lajes rasas.", epoca: "O ano todo.", isca: "Isca artificial de polvo, caranguejo.", tam: "30–80 cm", dica: "Tocas com conchas na porta costumam ter polvo.", aviso: "Tem tamanho mínimo e defeso.",
+   d: { f: "polvo", h: .6, c: "#a0574a", b: "#c98a7a", n: "#8a4638", m: [], r: "" } }
+];
+var RAR = { 1: "Comum", 2: "Menos comum", 3: "Raro" };
+
+/* ---------- ilustração de cada espécie (SVG 200 x 110) ---------- */
+var seq = 0, OL = "#22313a";
+function rgb(h){ var n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+function hx(c){ return "#" + c.map(function(v){ v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? "0" : "") + v.toString(16); }).join(""); }
+function esc(h, f){ var c = rgb(h); return hx([c[0]*f, c[1]*f, c[2]*f]); }
+function clr(h, f){ var c = rgb(h); return hx([c[0] + (255-c[0])*f, c[1] + (255-c[1])*f, c[2] + (255-c[2])*f]); }
+
+function desenho(p){
+  var d = p.d, id = "pf" + (++seq), defs = "", o = "";
+  var corpoG = "<linearGradient id='" + id + "c' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='" + esc(d.c, .82) + "'/><stop offset='.42' stop-color='" + d.c + "'/><stop offset='.62' stop-color='" + clr(d.b, .1) + "'/><stop offset='1' stop-color='" + d.b + "'/></linearGradient>";
+  defs += corpoG + "<clipPath id='" + id + "k'>%CORPO%</clipPath>";
+  var cy = 56, L = 150, x0 = 26, h = Math.max(10, d.h * L), corpo = "", rabo = "", nad = "", olho = [x0 + 16, cy - h * .12], extra = "", depoisCorpo = "";
+  var nc = d.n, F = "fill='" + nc + "' stroke='" + OL + "' stroke-width='1.6' stroke-linejoin='round'";
+  function raboDe(xr, yr, tam){
+    if(d.r === "garfo") return "<path d='M" + xr + " " + yr + " L" + (xr + tam) + " " + (yr - tam * .9) + " Q" + (xr + tam * .55) + " " + yr + " " + (xr + tam) + " " + (yr + tam * .9) + "Z' " + F + "/>";
+    if(d.r === "reto") return "<path d='M" + xr + " " + yr + " L" + (xr + tam * .9) + " " + (yr - tam * .7) + " L" + (xr + tam * .9) + " " + (yr + tam * .7) + "Z' " + F + "/>";
+    if(d.r === "redondo") return "<path d='M" + xr + " " + yr + " Q" + (xr + tam * 1.3) + " " + (yr - tam) + " " + (xr + tam * 1.1) + " " + yr + " Q" + (xr + tam * 1.3) + " " + (yr + tam) + " " + xr + " " + yr + "Z' " + F + "/>";
+    if(d.r === "ponta") return "<path d='M" + xr + " " + (yr - 3) + " L" + (xr + tam) + " " + yr + " L" + xr + " " + (yr + 3) + "Z' " + F + "/>";
+    return "";
+  }
+  if(d.f === "fusi" || d.f === "alto" || d.f === "atum" || d.f === "bicuda" || d.f === "dourado" || d.f === "garoupa" || d.f === "bagre" || d.f === "galo"){
+    var xe = x0 + L * .8, hb = h / 2;
+    if(d.f === "galo"){ hb = Math.min(h * .55, 44); corpo = "M" + x0 + " " + (cy - hb * .2) + " L" + (x0 + 30) + " " + (cy - hb) + " Q" + (x0 + 90) + " " + (cy - hb * .9) + " " + xe + " " + (cy - 4) + " L" + xe + " " + (cy + 4) + " Q" + (x0 + 80) + " " + (cy + hb) + " " + (x0 + 30) + " " + (cy + hb * .8) + " Q" + (x0 + 4) + " " + (cy + hb * .3) + " " + x0 + " " + (cy - hb * .2) + "Z"; olho = [x0 + 18, cy - hb * .3]; }
+    else if(d.f === "dourado"){ corpo = "M" + x0 + " " + (cy - hb * .4) + " Q" + (x0 + 4) + " " + (cy - hb * 1.3) + " " + (x0 + 30) + " " + (cy - hb) + " Q" + (x0 + 90) + " " + (cy - hb * .8) + " " + xe + " " + (cy - 4) + " L" + xe + " " + (cy + 4) + " Q" + (x0 + 70) + " " + (cy + hb) + " " + (x0 + 10) + " " + (cy + hb * .5) + " Q" + (x0 - 2) + " " + cy + " " + x0 + " " + (cy - hb * .4) + "Z"; olho = [x0 + 12, cy - 2];
+      nad = "<path d='M" + (x0 + 20) + " " + (cy - hb + 2) + " Q" + (x0 + 70) + " " + (cy - hb - 14) + " " + (xe - 6) + " " + (cy - 6) + " L" + (x0 + 30) + " " + (cy - hb + 6) + "Z' " + F + "/>"; }
+    else{
+      var bico = d.f === "bicuda" ? 10 : d.f === "garoupa" ? -2 : 0, boca = d.f === "garoupa" ? hb * .35 : hb * .15;
+      corpo = "M" + (x0 - bico) + " " + (cy + boca * .3) + " Q" + (x0 + L * .18) + " " + (cy - hb * 1.08) + " " + (x0 + L * .45) + " " + (cy - hb) + " Q" + (x0 + L * .7) + " " + (cy - hb * .8) + " " + xe + " " + (cy - hb * .22) + " L" + xe + " " + (cy + hb * .22) + " Q" + (x0 + L * .65) + " " + (cy + hb * .9) + " " + (x0 + L * .4) + " " + (cy + hb) + " Q" + (x0 + L * .12) + " " + (cy + hb) + " " + (x0 - bico) + " " + (cy + boca * .3) + "Z";
+      if(d.f === "garoupa") olho = [x0 + 18, cy - hb * .42];
+      if(d.f === "bagre") olho = [x0 + 14, cy - hb * .2];
+    }
+    if(d.f !== "dourado" && d.f !== "galo"){
+      var tall = d.f === "alto" || d.f === "garoupa";
+      nad = "<path d='M" + (x0 + L * .32) + " " + (cy - hb * .92) + " Q" + (x0 + L * .38) + " " + (cy - hb - (tall ? 16 : 12)) + " " + (x0 + L * .5) + " " + (cy - hb * .96) + "Z' " + F + "/>" +
+        "<path d='M" + (x0 + L * .52) + " " + (cy - hb * .92) + " Q" + (x0 + L * .58) + " " + (cy - hb - 10) + " " + (x0 + L * .7) + " " + (cy - hb * .65) + "Z' " + F + "/>" +
+        "<path d='M" + (x0 + L * .5) + " " + (cy + hb * .9) + " Q" + (x0 + L * .58) + " " + (cy + hb + 9) + " " + (x0 + L * .66) + " " + (cy + hb * .7) + "Z' " + F + "/>";
+    }else if(d.f === "galo"){ nad = "<path d='M" + (x0 + 40) + " " + (cy - hb * .95) + " Q" + (x0 + 60) + " " + (cy - hb - 18) + " " + (x0 + 70) + " " + (cy - hb * .85) + "Z' " + F + "/>"; }
+    rabo = raboDe(xe - 2, cy, d.f === "atum" ? 26 : 22);
+    if(d.f === "atum") nad += "<path d='M" + (xe - 30) + " " + (cy - 10) + " l4 -5 l4 4 l4 -5 l4 4 l4 -5' fill='none' stroke='" + d.n + "' stroke-width='2'/>";
+    /* nadadeira peitoral */
+    extra += "<path d='M" + (olho[0] + 14) + " " + (cy + 4) + " Q" + (olho[0] + 30) + " " + (cy + 2) + " " + (olho[0] + 26) + " " + (cy + 12) + "Z' fill='" + clr(nc, .2) + "' stroke='" + OL + "' stroke-width='1.2' opacity='.9'/>";
+    extra += "<path d='M" + (olho[0] + 10) + " " + (cy - hb * .6) + " Q" + (olho[0] + 16) + " " + cy + " " + (olho[0] + 10) + " " + (cy + hb * .6) + "' fill='none' stroke='" + esc(d.c, .6) + "' stroke-width='1.4' opacity='.7'/>";
+    if(d.m.indexOf("barbilho") >= 0) extra += "<path d='M" + (x0 + 4) + " " + (cy + 6) + " q-2 8 -6 10' stroke='" + OL + "' stroke-width='1.4' fill='none'/>";
+    if(d.m.indexOf("barbilhos") >= 0) extra += "<path d='M" + (x0 + 2) + " " + (cy + 4) + " q-10 6 -14 18 M" + (x0 + 4) + " " + (cy + 6) + " q-6 8 -6 20 M" + (x0 + 2) + " " + (cy - 2) + " q-12 -2 -18 6' stroke='" + OL + "' stroke-width='1.4' fill='none'/>";
+  }
+  else if(d.f === "fita" || d.f === "agulha"){
+    var hb2 = d.f === "fita" ? 8 : 6, xe2 = x0 + L * .95;
+    corpo = "M" + (x0 + (d.f === "agulha" ? 18 : 0)) + " " + cy + " Q" + (x0 + 30) + " " + (cy - hb2) + " " + (x0 + 70) + " " + (cy - hb2) + " L" + (xe2 - 10) + " " + (cy - 3) + " L" + xe2 + " " + cy + " L" + (xe2 - 10) + " " + (cy + 3) + " L" + (x0 + 70) + " " + (cy + hb2) + " Q" + (x0 + 30) + " " + (cy + hb2) + " " + (x0 + (d.f === "agulha" ? 18 : 0)) + " " + cy + "Z";
+    olho = [x0 + (d.f === "agulha" ? 26 : 10), cy - 1.5];
+    if(d.f === "agulha"){ depoisCorpo = "<path d='M" + (x0 + 19) + " " + (cy - 1) + " L" + (x0 - 10) + " " + cy + " L" + (x0 + 19) + " " + (cy + 2) + "Z' fill='" + d.c + "' stroke='" + OL + "' stroke-width='1.2'/>"; rabo = raboDe(xe2 - 4, cy, 12); }
+    else nad = "<path d='M" + (x0 + 14) + " " + (cy - hb2 + 1) + " Q" + (x0 + 90) + " " + (cy - hb2 - 6) + " " + (xe2 - 8) + " " + (cy - 3) + "' fill='none' stroke='" + d.n + "' stroke-width='3'/>";
+  }
+  else if(d.f === "chato"){
+    corpo = "M" + (x0 + 6) + " " + cy + " Q" + (x0 + 20) + " " + (cy - 30) + " " + (x0 + 70) + " " + (cy - 32) + " Q" + (x0 + 112) + " " + (cy - 26) + " " + (x0 + 124) + " " + cy + " Q" + (x0 + 112) + " " + (cy + 26) + " " + (x0 + 70) + " " + (cy + 32) + " Q" + (x0 + 20) + " " + (cy + 30) + " " + (x0 + 6) + " " + cy + "Z";
+    nad = "<path d='M" + (x0 + 14) + " " + (cy - 18) + " Q" + (x0 + 70) + " " + (cy - 50) + " " + (x0 + 120) + " " + (cy - 10) + " Q" + (x0 + 70) + " " + (cy - 36) + " " + (x0 + 14) + " " + (cy - 18) + "Z M" + (x0 + 18) + " " + (cy + 20) + " Q" + (x0 + 70) + " " + (cy + 50) + " " + (x0 + 120) + " " + (cy + 10) + " Q" + (x0 + 70) + " " + (cy + 36) + " " + (x0 + 18) + " " + (cy + 20) + "Z' " + F + "/>";
+    rabo = raboDe(x0 + 122, cy, 22); olho = [x0 + 22, cy - 10]; extra = "<circle cx='" + (x0 + 26) + "' cy='" + (cy - 2) + "' r='3.4' fill='#fff' stroke='" + OL + "' stroke-width='1'/><circle cx='" + (x0 + 26) + "' cy='" + (cy - 2) + "' r='1.6' fill='" + OL + "'/>";
+  }
+  else if(d.f === "baiacu"){
+    corpo = "M" + (x0 + 10) + " " + cy + " Q" + (x0 + 14) + " " + (cy - 36) + " " + (x0 + 60) + " " + (cy - 36) + " Q" + (x0 + 108) + " " + (cy - 30) + " " + (x0 + 112) + " " + cy + " Q" + (x0 + 108) + " " + (cy + 34) + " " + (x0 + 60) + " " + (cy + 38) + " Q" + (x0 + 14) + " " + (cy + 36) + " " + (x0 + 10) + " " + cy + "Z";
+    rabo = raboDe(x0 + 108, cy, 20); olho = [x0 + 34, cy - 14];
+    nad = "<path d='M" + (x0 + 84) + " " + (cy - 30) + " q8 -10 14 -2Z M" + (x0 + 84) + " " + (cy + 30) + " q8 10 14 2Z' " + F + "/>";
+  }
+  else if(d.f === "cacao"){
+    var xe3 = x0 + L * .78;
+    corpo = "M" + (x0 - 6) + " " + (cy + 2) + " Q" + (x0 + 10) + " " + (cy - 16) + " " + (x0 + 60) + " " + (cy - 15) + " Q" + (x0 + 100) + " " + (cy - 12) + " " + xe3 + " " + (cy - 4) + " L" + xe3 + " " + (cy + 4) + " Q" + (x0 + 90) + " " + (cy + 14) + " " + (x0 + 50) + " " + (cy + 14) + " Q" + (x0 + 10) + " " + (cy + 13) + " " + (x0 - 6) + " " + (cy + 2) + "Z";
+    nad = "<path d='M" + (x0 + 46) + " " + (cy - 14) + " L" + (x0 + 58) + " " + (cy - 38) + " L" + (x0 + 70) + " " + (cy - 14) + "Z M" + (x0 + 40) + " " + (cy + 12) + " L" + (x0 + 30) + " " + (cy + 30) + " L" + (x0 + 56) + " " + (cy + 13) + "Z' " + F + "/>";
+    rabo = "<path d='M" + (xe3 - 2) + " " + cy + " L" + (xe3 + 34) + " " + (cy - 30) + " Q" + (xe3 + 20) + " " + cy + " " + (xe3 + 24) + " " + (cy + 16) + "Z' " + F + "/>";
+    olho = [x0 + 10, cy - 4]; extra = "<path d='M" + (x0 + 22) + " " + (cy - 6) + " v10 M" + (x0 + 26) + " " + (cy - 6) + " v10 M" + (x0 + 30) + " " + (cy - 6) + " v10' stroke='" + OL + "' stroke-width='1' opacity='.5'/>";
+  }
+  else if(d.f === "lula"){
+    corpo = "M" + (x0 + 20) + " " + cy + " Q" + (x0 + 40) + " " + (cy - 16) + " " + (x0 + 110) + " " + (cy - 12) + " L" + (x0 + 140) + " " + cy + " L" + (x0 + 110) + " " + (cy + 12) + " Q" + (x0 + 40) + " " + (cy + 16) + " " + (x0 + 20) + " " + cy + "Z";
+    nad = "<path d='M" + (x0 + 112) + " " + (cy - 12) + " L" + (x0 + 146) + " " + (cy - 24) + " L" + (x0 + 140) + " " + cy + " L" + (x0 + 146) + " " + (cy + 24) + " L" + (x0 + 112) + " " + (cy + 12) + "Z' " + F + "/>";
+    var t = ""; for(var i=0;i<6;i++) t += "M" + (x0 + 22) + " " + (cy - 6 + i * 2.4) + " Q" + (x0 - 2) + " " + (cy - 14 + i * 6) + " " + (x0 - 18) + " " + (cy - 18 + i * 7.5) + " ";
+    depoisCorpo = "<path d='" + t + "' fill='none' stroke='" + esc(d.c, .8) + "' stroke-width='3' stroke-linecap='round'/>"; olho = [x0 + 30, cy - 4];
+    extra = ""; for(var j=0;j<14;j++) extra += "<circle cx='" + (x0 + 40 + (j * 37) % 90) + "' cy='" + (cy - 8 + (j * 13) % 16) + "' r='1.6' fill='" + esc(d.c, .7) + "' opacity='.7'/>";
+  }
+  else if(d.f === "polvo"){
+    corpo = "M" + (x0 + 70) + " " + (cy - 40) + " Q" + (x0 + 104) + " " + (cy - 40) + " " + (x0 + 104) + " " + (cy - 10) + " Q" + (x0 + 104) + " " + (cy + 6) + " " + (x0 + 70) + " " + (cy + 8) + " Q" + (x0 + 36) + " " + (cy + 6) + " " + (x0 + 36) + " " + (cy - 10) + " Q" + (x0 + 36) + " " + (cy - 40) + " " + (x0 + 70) + " " + (cy - 40) + "Z";
+    var b = ""; for(var k=0;k<6;k++){ var xs = x0 + 44 + k * 10; b += "M" + xs + " " + (cy + 4) + " Q" + (xs - 20 + k * 8) + " " + (cy + 30) + " " + (xs - 30 + k * 12) + " " + (cy + 44) + " "; }
+    depoisCorpo = "<path d='" + b + "' fill='none' stroke='" + OL + "' stroke-width='9' stroke-linecap='round'/><path d='" + b + "' fill='none' stroke='" + d.c + "' stroke-width='6.4' stroke-linecap='round'/>";
+    olho = [x0 + 58, cy - 8]; extra = "<circle cx='" + (x0 + 82) + "' cy='" + (cy - 8) + "' r='3' fill='#fff' stroke='" + OL + "' stroke-width='1'/><circle cx='" + (x0 + 82) + "' cy='" + (cy - 8) + "' r='1.5' fill='" + OL + "'/>";
+  }
+  else if(d.f === "siri"){
+    corpo = "M" + (x0 + 30) + " " + cy + " L" + (x0 + 74) + " " + (cy - 18) + " L" + (x0 + 118) + " " + cy + " Q" + (x0 + 110) + " " + (cy + 22) + " " + (x0 + 74) + " " + (cy + 22) + " Q" + (x0 + 38) + " " + (cy + 22) + " " + (x0 + 30) + " " + cy + "Z";
+    var pt = "";
+    [[-1,0],[1,0]].forEach(function(s){ for(var q=0;q<3;q++){ var xa = x0 + 74 + s[0] * (20 + q * 12); pt += "M" + xa + " " + (cy + 14) + " l" + (s[0] * 14) + " 16 "; } });
+    depoisCorpo = "<path d='" + pt + "' stroke='" + OL + "' stroke-width='5' stroke-linecap='round'/><path d='" + pt + "' stroke='" + d.n + "' stroke-width='3' stroke-linecap='round'/>" +
+      "<path d='M" + (x0 + 40) + " " + (cy - 2) + " Q" + (x0 + 18) + " " + (cy - 14) + " " + (x0 + 14) + " " + (cy - 30) + " M" + (x0 + 108) + " " + (cy - 2) + " Q" + (x0 + 130) + " " + (cy - 14) + " " + (x0 + 134) + " " + (cy - 30) + "' stroke='" + OL + "' stroke-width='6' fill='none' stroke-linecap='round'/><path d='M" + (x0 + 40) + " " + (cy - 2) + " Q" + (x0 + 18) + " " + (cy - 14) + " " + (x0 + 14) + " " + (cy - 30) + " M" + (x0 + 108) + " " + (cy - 2) + " Q" + (x0 + 130) + " " + (cy - 14) + " " + (x0 + 134) + " " + (cy - 30) + "' stroke='" + d.n + "' stroke-width='3.6' fill='none' stroke-linecap='round'/>" +
+      "<path d='M" + (x0 + 8) + " " + (cy - 38) + " l8 10 l6 -12Z M" + (x0 + 140) + " " + (cy - 38) + " l-8 10 l-6 -12Z' fill='" + d.n + "' stroke='" + OL + "' stroke-width='1.4'/>";
+    olho = [x0 + 66, cy - 12]; extra = "<circle cx='" + (x0 + 82) + "' cy='" + (cy - 12) + "' r='2.2' fill='" + OL + "'/>";
+  }
+  /* marcas do corpo (dentro do corpo, cortadas pelo contorno) */
+  var mk = "", cc = esc(d.c, .55);
+  d.m.forEach(function(m){
+    if(m === "linha") mk += "<path d='M" + (x0 + 14) + " " + (cy - 2) + " Q" + (x0 + 70) + " " + (cy - 8) + " " + (x0 + 128) + " " + (cy - 1) + "' stroke='#1d2226' stroke-width='2.4' fill='none'/>";
+    if(m === "obliquas" || m === "barrasFracas") for(var i=0;i<9;i++) mk += "<path d='M" + (x0 + 30 + i * 11) + " " + (cy - 30) + " l-8 " + (m === "obliquas" ? 26 : 34) + "' stroke='" + cc + "' stroke-width='" + (m === "obliquas" ? 1.6 : 3) + "' opacity='.45'/>";
+    if(m === "barras5") for(var j=0;j<5;j++) mk += "<path d='M" + (x0 + 34 + j * 18) + " " + (cy - 30) + " l-6 28' stroke='" + cc + "' stroke-width='5' opacity='.55'/>";
+    if(m === "barrasV") for(var k=0;k<6;k++) mk += "<path d='M" + (x0 + 24 + k * 15) + " " + (cy - 60) + " v120' stroke='#2a2e30' stroke-width='5.4' opacity='.75'/>";
+    if(m === "listrasH") for(var l=0;l<4;l++) mk += "<path d='M" + (x0 + 10) + " " + (cy - 14 + l * 6) + " L" + (x0 + 130) + " " + (cy - 12 + l * 6) + "' stroke='" + cc + "' stroke-width='1.6' opacity='.5'/>";
+    if(m === "listrasDouradas") for(var l2=0;l2<5;l2++) mk += "<path d='M" + (x0 + 10) + " " + (cy - 16 + l2 * 7) + " L" + (x0 + 130) + " " + (cy - 12 + l2 * 7) + "' stroke='#d6b64e' stroke-width='1.6' opacity='.75'/>";
+    if(m === "manchaRabo") mk += "<ellipse cx='" + (x0 + 112) + "' cy='" + cy + "' rx='6' ry='9' fill='#141618'/>";
+    if(m === "manchaOperculo") mk += "<ellipse cx='" + (x0 + 30) + "' cy='" + (cy - 10) + "' rx='3.4' ry='4.4' fill='#141618'/>";
+    if(m === "opercDourado") mk += "<ellipse cx='" + (x0 + 28) + "' cy='" + (cy - 4) + "' rx='5' ry='6' fill='#e0b84a' opacity='.8'/>";
+    if(m === "manchaPeitoral") mk += "<ellipse cx='" + (x0 + 40) + "' cy='" + (cy + 4) + "' rx='3.4' ry='4.2' fill='#141618'/>";
+    if(m === "pintasDouradas") for(var s=0;s<14;s++) mk += "<ellipse cx='" + (x0 + 30 + (s * 29) % 95) + "' cy='" + (cy - 10 + (s * 11) % 18) + "' rx='3.6' ry='2.4' fill='#e4be4c'/>";
+    if(m === "pintasAzuis") for(var s2=0;s2<16;s2++) mk += "<circle cx='" + (x0 + 26 + (s2 * 31) % 100) + "' cy='" + (cy - 14 + (s2 * 13) % 24) + "' r='1.8' fill='#2b6fc0'/>";
+    if(m === "pintasEscuras") for(var s3=0;s3<16;s3++) mk += "<circle cx='" + (x0 + 24 + (s3 * 23) % 80) + "' cy='" + (cy - 26 + (s3 * 17) % 26) + "' r='3.2' fill='#3c3a28' opacity='.7'/>";
+    if(m === "ocelos") for(var s4=0;s4<5;s4++) mk += "<circle cx='" + (x0 + 46 + (s4 * 27) % 64) + "' cy='" + (cy - 14 + (s4 * 19) % 28) + "' r='4.4' fill='#3e3226' stroke='#d8c7a8' stroke-width='1.4'/>";
+    if(m === "manchasClaras") for(var s5=0;s5<14;s5++) mk += "<ellipse cx='" + (x0 + 24 + (s5 * 31) % 96) + "' cy='" + (cy - 20 + (s5 * 17) % 38) + "' rx='5' ry='3.6' fill='#d9c5a6' opacity='.7'/>";
+    if(m === "manchasEscuras" || m === "mosqueado") for(var s6=0;s6<14;s6++) mk += "<ellipse cx='" + (x0 + 24 + (s6 * 31) % 96) + "' cy='" + (cy - 18 + (s6 * 17) % 34) + "' rx='5.4' ry='4' fill='#2e2a20' opacity='.45'/>";
+    if(m === "faixaAmarela" || m === "faixaAmbar") mk += "<path d='M" + (x0 + 6) + " " + (cy - 3) + " Q" + (x0 + 70) + " " + (cy - 8) + " " + (x0 + 128) + " " + (cy - 1) + "' stroke='" + (m === "faixaAmarela" ? "#e8c23e" : "#c99a3d") + "' stroke-width='5' fill='none' opacity='.85'/>";
+    if(m === "faixaOlho") mk += "<path d='M" + (x0 + 30) + " " + (cy - 30) + " L" + (x0 + 6) + " " + (cy + 4) + "' stroke='#2b261c' stroke-width='5' opacity='.7'/>";
+    if(m === "ondasDorso") for(var w=0;w<6;w++) mk += "<path d='M" + (x0 + 50 + w * 10) + " " + (cy - 24) + " q4 6 0 12 q-4 6 0 12' stroke='#16263c' stroke-width='2' fill='none'/>";
+    if(m === "salema") mk += "<path d='M" + x0 + " " + (cy - 16) + " L" + (x0 + 130) + " " + (cy - 12) + " M" + x0 + " " + (cy - 6) + " L" + (x0 + 130) + " " + (cy - 4) + " M" + x0 + " " + (cy + 4) + " L" + (x0 + 130) + " " + (cy + 4) + " M" + x0 + " " + (cy + 14) + " L" + (x0 + 130) + " " + (cy + 12) + "' stroke='#3a6fb0' stroke-width='2.4'/><path d='M" + (x0 + 12) + " " + (cy - 40) + " v80 M" + (x0 + 30) + " " + (cy - 40) + " v80' stroke='#141618' stroke-width='5'/>";
+    if(m === "escamasRabo") mk += "<path d='M" + (x0 + 96) + " " + (cy - 1) + " L" + (x0 + 122) + " " + (cy - 1) + "' stroke='" + esc(d.c, .6) + "' stroke-width='3' stroke-dasharray='3 2'/>";
+  });
+  defs = defs.replace("%CORPO%", "<path d='" + corpo + "'/>");
+  o += nad + rabo + depoisCorpo;
+  o += "<path d='" + corpo + "' fill='url(#" + id + "c)' stroke='" + OL + "' stroke-width='1.9' stroke-linejoin='round'/>";
+  o += "<g clip-path='url(#" + id + "k)'>" + mk + "<path d='M" + (x0) + " " + (cy - 40) + " Q" + (x0 + 80) + " " + (cy - 46) + " " + (x0 + 150) + " " + (cy - 24) + "' stroke='#fff' stroke-width='3' fill='none' opacity='.18'/></g>";
+  o += extra;
+  if(d.f !== "siri" && d.f !== "polvo" && d.f !== "chato") o += "<circle cx='" + olho[0] + "' cy='" + olho[1] + "' r='4.4' fill='#fff' stroke='" + OL + "' stroke-width='1.2'/><circle cx='" + (olho[0] - .6) + "' cy='" + olho[1] + "' r='2.3' fill='" + OL + "'/><circle cx='" + (olho[0] + .6) + "' cy='" + (olho[1] - 1.2) + "' r='.9' fill='#fff'/>";
+  return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='-6 0 206 112' class='peixe-svg'><defs>" + defs + "</defs><g transform='translate(" + (d.f === "polvo" || d.f === "siri" ? 0 : 6) + " 0)'>" + o + "</g></svg>";
+}
+
+var porId = {};
+P.forEach(function(p){ porId[p.id] = p; });
+function nrm(s){ return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\(.*?\)/g, "").trim(); }
+var porNome = {};
+P.forEach(function(p){
+  porNome[nrm(p.nome)] = p;
+  (p.outros || "").split(",").forEach(function(o){ if(o.trim()) porNome[nrm(o)] = p; });
+});
+/* aceita nomes antigos/variantes ("Betara (papa-terra)", "Xerelete / Xaréu", "Marimbá / Sargo", "Enchova") */
+var EXTRA = { "betara / papa-terra": "betara", "papa-terra": "betara", "xerelete / xareu": "xerelete", "xareu": "xerelete", "marimba / sargo": "marimba", "parati / tainha": "tainha", "enchova": "anchova", "olho de boi": "olhodeboi", "peixe galo": "peixegalo", "robalo-flecha": "robalo", "robalo-peva": "robalo" };
+function achar(nome, pid){
+  if(pid && porId[pid]) return porId[pid];
+  var n = nrm(nome);
+  if(porNome[n]) return porNome[n];
+  if(EXTRA[n]) return porId[EXTRA[n]];
+  var cru = String(nome || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+  if(EXTRA[cru]) return porId[EXTRA[cru]];
+  return null;
+}
+var cacheDes = {};
+window.CFPeixes = {
+  lista: P, porId: porId, HAB: H, RAR: RAR, achar: achar,
+  desenho: function(id){ var p = porId[id]; return p ? desenho(p) : ""; }
+};
+})();
+
+</script>
+<script>
+/* =====================================================================
    PERSONAGENS DO CASAL (Stefani e Fernando) — desenhados em SVG, em
-   várias poses de pesca. A aparência vem do "visual" de cada um (perfil),
-   que pode ser mudado no app: cor do cabelo (uma ou várias cores juntas),
-   corte, óculos, roupa, boné...
-   Uso: CFChar.um(nome, pose, visual)  /  CFChar.casal(cena, visualSte, visualFer)
+   várias poses de pesca. A aparência vem do "visual" de cada um (perfil):
+   cor do cabelo (uma ou várias cores juntas), corte, olhos, óculos, roupa...
+   Estilo: traço fino, sombreado suave e rosto adulto (mais sério).
+   Cabelo cacheado: cada cacho tem volume (luz e sombra) e cor própria,
+   então degradê e mechas seguem os fios em vez de "pintar por cima".
+   Uso: CFChar.um(nome, pose, visual, cls, anim)  /  CFChar.casal(cena, vs, vf, cls, anim)
         CFChar.cabeca(nome, visual)  (avatar redondo)
    ===================================================================== */
 (function(){
 "use strict";
-var OL = "#3b2416"; /* contorno */
+var OL = "#2a1a12"; /* contorno */
+var SW = 2.2;       /* espessura do contorno */
 var seq = 0;
 
 var PADRAO = {
-  Stefani: { pele: "#F1C29B", cabelo: ["#F26B1D"], estiloCor: "degrade", corte: "cacheado", oculos: "gatinho", armacao: "#3a2214",
-    jaqueta: "#C8262E", camiseta: "#1d1d1f", calca: "#1f1f22", tenis: "#1b1b1b", acessorio: "nenhum", acessorioCor: "#E0A030", sardas: true, piercing: true, colar: true },
-  Fernando: { pele: "#E3A57C", cabelo: ["#4a4038"], estiloCor: "degrade", corte: "careca", barba: "cheia", barbaCor: "#9a948c", oculos: "redondo", armacao: "#1f2430",
-    jaqueta: "#A8682C", camiseta: "#C9C6C2", calca: "#8A5A34", tenis: "#6B4226", acessorio: "bone", acessorioCor: "#E0A030", sardas: false, piercing: false, colar: false }
+  Stefani: { pele: "#EDBE98", cabelo: ["#E8641C"], estiloCor: "degrade", corte: "cacheado", olhos: "#6f7a52", oculos: "gatinho", armacao: "#3a2214",
+    jaqueta: "#B3242C", camiseta: "#1d1d1f", calca: "#1f1f22", tenis: "#1b1b1b", acessorio: "nenhum", acessorioCor: "#D69A2A", sardas: true, piercing: true, colar: true, barba: "sem" },
+  Fernando: { pele: "#D99A70", cabelo: ["#4a4038"], estiloCor: "degrade", corte: "careca", olhos: "#5b3a24", barba: "cheia", barbaCor: "#8f8a83", oculos: "redondo", armacao: "#1f2430",
+    jaqueta: "#A0632A", camiseta: "#BEBBB6", calca: "#7E5434", tenis: "#5E3B22", acessorio: "bone", acessorioCor: "#D69A2A", sardas: false, piercing: false, colar: false }
 };
-var PALETA_CABELO = [["#F26B1D","Laranja"],["#B5381E","Ruivo"],["#D2232A","Vermelho"],["#FF5FA2","Rosa"],["#E83E8C","Pink"],["#8E44DD","Roxo"],["#C59CF2","Lilás"],["#2F7BEB","Azul"],["#57C7FF","Azul claro"],["#2FBF71","Verde"],["#33D1C4","Verde-água"],["#F2C661","Loiro"],["#F7E3A1","Platinado"],["#6B4226","Castanho"],["#1E1A18","Preto"],["#9A948C","Grisalho"],["#EDEDED","Branco"]];
-var PELES = ["#F8D9C2","#F1C29B","#E3A57C","#C98A5E","#A86A43","#7A4A2E","#55331F"];
-var ROUPAS = ["#C8262E","#A8682C","#1d1d1f","#2F4858","#2F7BEB","#2FBF71","#E0A030","#8E44DD","#FF5FA2","#C9C6C2","#F2F2F2","#6B4226"];
+var PALETA_CABELO = [["#E8641C","Laranja"],["#B5381E","Ruivo"],["#C81F2B","Vermelho"],["#FF5FA2","Rosa"],["#D9367E","Pink"],["#8E44DD","Roxo"],["#B794EB","Lilás"],["#2F6FDB","Azul"],["#4FB8F0","Azul claro"],["#25A866","Verde"],["#26BFB2","Verde-água"],["#E9BE58","Loiro"],["#F1DCA0","Platinado"],["#6B4226","Castanho"],["#3A2618","Castanho escuro"],["#1E1A18","Preto"],["#9A948C","Grisalho"],["#E6E4E0","Branco"]];
+var PELES = ["#F6D7C0","#EDBE98","#D99A70","#C2875C","#A06640","#7A4A2E","#55331F"];
+var OLHOS = [["#5b3a24","Castanho"],["#8a5a2b","Mel"],["#6f7a52","Verde"],["#4f7ea8","Azul"],["#1f1612","Preto"]];
+var ROUPAS = ["#B3242C","#A0632A","#1d1d1f","#2F4858","#2F6FDB","#25A866","#D69A2A","#7A3FB5","#D9367E","#BEBBB6","#F2F2F2","#6B4226","#3E5A3A","#1F3A5F"];
 
 function vis(nome, v){ var o = {}, p = PADRAO[nome] || PADRAO.Fernando, k; for(k in p) o[k] = p[k]; if(v) for(k in v) if(v[k] !== undefined && v[k] !== null) o[k] = v[k]; if(!o.cabelo || !o.cabelo.length) o.cabelo = p.cabelo; return o; }
-function escurece(hex, f){ var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; f = f || 0.75; return "rgb(" + Math.round(r*f) + "," + Math.round(g*f) + "," + Math.round(b*f) + ")"; }
+function rgb(hex){ var n = parseInt(String(hex).slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+function hex(c){ return "#" + c.map(function(v){ v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? "0" : "") + v.toString(16); }).join(""); }
+function escurece(h, f){ var c = rgb(h); f = f || 0.75; return hex([c[0]*f, c[1]*f, c[2]*f]); }
+function clareia(h, f){ var c = rgb(h); f = f || 0.3; return hex([c[0] + (255-c[0])*f, c[1] + (255-c[1])*f, c[2] + (255-c[2])*f]); }
+function mistura(a, b, t){ var x = rgb(a), y = rgb(b); return hex([x[0] + (y[0]-x[0])*t, x[1] + (y[1]-x[1])*t, x[2] + (y[2]-x[2])*t]); }
 
-/* ---------- cabelo: uma cor, degradê ou mechas ---------- */
-function hairPaint(v, defs){
-  var c = v.cabelo;
-  if(c.length === 1) return c[0];
-  var id = "cfh" + (++seq);
+/* ---------- gradientes (volume) ---------- */
+function Ctx(){ this.defs = []; this.cache = {}; }
+Ctx.prototype.bola = function(cor){ /* luz em cima à esquerda, sombra embaixo: usado nos cachos */
+  var k = "b" + cor; if(this.cache[k]) return this.cache[k];
+  var id = "cfb" + (++seq);
+  this.defs.push("<radialGradient id='" + id + "' cx='.36' cy='.3' r='.78'><stop offset='0' stop-color='" + clareia(cor, 0.32) + "'/><stop offset='.5' stop-color='" + cor + "'/><stop offset='1' stop-color='" + escurece(cor, 0.68) + "'/></radialGradient>");
+  return (this.cache[k] = "url(#" + id + ")");
+};
+Ctx.prototype.pano = function(cor){ /* roupa: laterais mais escuras */
+  var k = "p" + cor; if(this.cache[k]) return this.cache[k];
+  var id = "cfp" + (++seq);
+  this.defs.push("<linearGradient id='" + id + "' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='" + escurece(cor, 0.78) + "'/><stop offset='.3' stop-color='" + cor + "'/><stop offset='.7' stop-color='" + clareia(cor, 0.06) + "'/><stop offset='1' stop-color='" + escurece(cor, 0.8) + "'/></linearGradient>");
+  return (this.cache[k] = "url(#" + id + ")");
+};
+Ctx.prototype.pele = function(cor){
+  var k = "s" + cor; if(this.cache[k]) return this.cache[k];
+  var id = "cfs" + (++seq);
+  this.defs.push("<radialGradient id='" + id + "' cx='.42' cy='.38' r='.7'><stop offset='0' stop-color='" + clareia(cor, 0.12) + "'/><stop offset='.75' stop-color='" + cor + "'/><stop offset='1' stop-color='" + escurece(cor, 0.88) + "'/></radialGradient>");
+  return (this.cache[k] = "url(#" + id + ")");
+};
+/* cabelo liso/rabo: degradê de cima para baixo ou mechas em fios verticais */
+Ctx.prototype.cabeloPlano = function(v){
+  var c = v.cabelo; if(c.length === 1) return c[0];
+  var id = "cfh" + (++seq), st = "";
   if(v.estiloCor === "mechas"){
-    var st = "", n = c.length, w = 100 / n;
-    c.forEach(function(col, i){ st += "<stop offset='" + (i*w) + "%' stop-color='" + col + "'/><stop offset='" + ((i+1)*w) + "%' stop-color='" + col + "'/>"; });
-    defs.push("<linearGradient id='" + id + "' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='" + (14*n) + "' y2='" + (10*n) + "' spreadMethod='repeat'>" + st + "</linearGradient>");
+    var n = c.length, w = 100 / n;
+    c.forEach(function(col, i){ st += "<stop offset='" + (i*w) + "%' stop-color='" + col + "'/><stop offset='" + ((i+1)*w - 1) + "%' stop-color='" + col + "'/>"; });
+    this.defs.push("<linearGradient id='" + id + "' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='" + (11*n) + "' y2='3' spreadMethod='repeat'>" + st + "</linearGradient>");
   }else{
-    var s2 = c.map(function(col, i){ return "<stop offset='" + Math.round(i / (c.length-1) * 100) + "%' stop-color='" + col + "'/>"; }).join("");
-    defs.push("<linearGradient id='" + id + "' gradientUnits='userSpaceOnUse' x1='100' y1='30' x2='100' y2='190'>" + s2 + "</linearGradient>");
+    st = c.map(function(col, i){ return "<stop offset='" + Math.round(i / (c.length-1) * 100) + "%' stop-color='" + col + "'/>"; }).join("");
+    this.defs.push("<linearGradient id='" + id + "' gradientUnits='userSpaceOnUse' x1='100' y1='40' x2='100' y2='186'>" + st + "</linearGradient>");
   }
   return "url(#" + id + ")";
-}
+};
 
-/* cachos: muitas bolinhas formam a nuvem de cabelo */
-function cachos(cx, cy, rx, ry, a0, a1, n, r, fill){
-  var o = "";
-  for(var i=0;i<n;i++){
-    var a = (a0 + (a1 - a0) * i / (n - 1)) * Math.PI / 180;
-    var x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry, rr = r * (0.82 + 0.3 * ((i * 37) % 10) / 10);
-    o += "<circle cx='" + x.toFixed(1) + "' cy='" + y.toFixed(1) + "' r='" + rr.toFixed(1) + "' fill='" + fill + "' stroke='" + OL + "' stroke-width='2.6'/>";
+/* cor de um cacho: degradê pela altura; mechas por "fios" (setores ao redor da cabeça) */
+function corCacho(v, x, y){
+  var c = v.cabelo, n = c.length;
+  if(n === 1) return c[0];
+  if(v.estiloCor === "mechas"){
+    var a = Math.atan2(y - 96, x - 100) * 180 / Math.PI + 180, setor = Math.floor(a / (360 / (n * 3)));
+    return c[setor % n];
   }
+  var t = Math.max(0, Math.min(1, (y - 40) / 140)) * (n - 1), i = Math.min(n - 2, Math.floor(t));
+  return mistura(c[i], c[i + 1], t - i);
+}
+/* um cacho = massa de cabelo; o contorno é desenhado por baixo de todos, então só aparece na borda de fora */
+function contorno(L){ return L.map(function(p){ return "<circle cx='" + p[0].toFixed(1) + "' cy='" + p[1].toFixed(1) + "' r='" + (p[2] + 2.2).toFixed(1) + "' fill='" + OL + "'/>"; }).join(""); }
+function massa(v, L){ return L.map(function(p){ return "<circle cx='" + p[0].toFixed(1) + "' cy='" + p[1].toFixed(1) + "' r='" + p[2].toFixed(1) + "' fill='" + corCacho(v, p[0], p[1]) + "'/>"; }).join(""); }
+/* fios cacheados por cima: um "S" escuro (sombra) e um claro (brilho) na cor daquele fio */
+function fios(v, L, fino){
+  var o = "";
+  L.forEach(function(p, i){
+    var x = p[0], y = p[1], r = p[2] * 0.62, cor = corCacho(v, x, y), s = i % 2 ? 1 : -1;
+    var d = "M" + (x - r).toFixed(1) + " " + (y - r * 0.3).toFixed(1) + " q" + (r * 0.5).toFixed(1) + " " + (-r * 0.9 * s).toFixed(1) + " " + r.toFixed(1) + " " + (-r * 0.1).toFixed(1) + " t" + r.toFixed(1) + " " + (r * 0.3).toFixed(1);
+    var d2 = "M" + (x - r * 0.8).toFixed(1) + " " + (y + r * 0.5).toFixed(1) + " q" + (r * 0.6).toFixed(1) + " " + (r * 0.7 * s).toFixed(1) + " " + (r * 1.2).toFixed(1) + " " + (r * 0.1).toFixed(1) + " t" + (r * 0.6).toFixed(1) + " " + (-r * 0.4).toFixed(1);
+    o += "<path d='" + d + "' fill='none' stroke='" + escurece(cor, 0.62) + "' stroke-width='" + (fino ? 1.5 : 1.9) + "' stroke-linecap='round'/>";
+    o += "<path d='" + d2 + "' fill='none' stroke='" + clareia(cor, 0.35) + "' stroke-width='" + (fino ? 1.2 : 1.5) + "' stroke-linecap='round' opacity='.85'/>";
+  });
   return o;
 }
-function espirais(pts){
-  return pts.map(function(p){ return "<path d='M" + p[0] + " " + p[1] + " q4 -5 8 0 q-2 6 -7 3' fill='none' stroke='rgba(0,0,0,.22)' stroke-width='2' stroke-linecap='round'/>"; }).join("");
+function sombraCabelo(ctx, cx, cy, rx, ry){
+  var id = "cfsh" + (++seq);
+  ctx.defs.push("<radialGradient id='" + id + "' cx='.45' cy='.32' r='.68'><stop offset='0' stop-color='#fff' stop-opacity='.16'/><stop offset='.55' stop-color='#000' stop-opacity='0'/><stop offset='1' stop-color='#000' stop-opacity='.32'/></radialGradient>");
+  return "<ellipse cx='" + cx + "' cy='" + cy + "' rx='" + rx + "' ry='" + ry + "' fill='url(#" + id + ")'/>";
 }
-
-function hairBack(v, hp){
-  if(v.corte === "cacheado") return cachos(100, 104, 64, 66, 140, 400, 17, 21, hp) + "<ellipse cx='100' cy='100' rx='60' ry='62' fill='" + hp + "'/>" +
-    cachos(100, 150, 54, 26, 10, 170, 7, 17, hp) + "<ellipse cx='100' cy='122' rx='54' ry='40' fill='" + hp + "'/>";
-  if(v.corte === "rabo") return "<path d='M140 70 Q186 80 176 150 Q170 176 150 186 Q160 150 146 110Z' fill='" + hp + "' stroke='" + OL + "' stroke-width='3'/>" + cachos(166, 150, 12, 26, 60, 300, 6, 11, hp);
-  if(v.corte === "liso") return "<path d='M52 96 Q48 40 100 40 Q152 40 148 96 L154 176 Q128 186 100 184 Q72 186 46 176Z' fill='" + hp + "' stroke='" + OL + "' stroke-width='3'/>";
-  if(v.corte === "curto") return "<path d='M52 96 Q48 40 100 40 Q152 40 148 96 L150 132 Q100 140 50 132Z' fill='" + hp + "' stroke='" + OL + "' stroke-width='3'/>";
-  return "";
+function anel(lista, cx, cy, rx, ry, a0, a1, n, r){
+  for(var i=0;i<n;i++){
+    var a = (a0 + (a1 - a0) * i / Math.max(1, n - 1)) * Math.PI / 180;
+    lista.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, r * (0.86 + 0.24 * (((i * 7) % 5) / 4))]);
+  }
 }
-function hairFront(v, hp){
-  if(v.corte === "cacheado") return cachos(100, 76, 44, 30, 195, 345, 8, 13, hp) + espirais([[70,66],[92,58],[112,60],[130,68],[56,104],[140,110],[60,140],[136,146]]);
-  if(v.corte === "rabo") return "<path d='M56 92 Q58 50 100 48 Q142 50 144 92 Q132 70 112 66 Q96 74 78 68 Q64 74 56 92Z' fill='" + hp + "' stroke='" + OL + "' stroke-width='3'/>" + espirais([[84,62],[110,60]]);
-  if(v.corte === "liso") return "<path d='M54 94 Q56 48 100 46 Q144 48 146 94 Q130 66 108 62 Q98 76 78 70 Q62 76 54 94Z' fill='" + hp + "' stroke='" + OL + "' stroke-width='3'/>";
-  if(v.corte === "curto") return "<path d='M54 94 Q56 48 100 46 Q144 48 146 94 Q124 64 100 64 Q76 64 54 94Z' fill='" + hp + "' stroke='" + OL + "' stroke-width='3'/>";
-  if(v.corte === "raspado") return "<path d='M56 90 Q58 50 100 48 Q142 50 144 90 Q100 70 56 90Z' fill='" + hp + "' opacity='.55'/>";
-  if(v.corte === "topete") return "<path d='M56 90 Q54 46 96 38 Q120 30 140 48 Q150 64 144 90 Q126 62 100 60 Q76 62 56 90Z' fill='" + hp + "' stroke='" + OL + "' stroke-width='3'/>";
-  return "";
-}
-
-/* ---------- rosto ---------- */
-function rosto(v, boca){
+function cabeloAtras(ctx, v){
   var o = "";
-  /* orelhas (só aparecem sem cabelo volumoso) */
-  if(v.corte !== "cacheado" && v.corte !== "liso") o += "<circle cx='55' cy='100' r='9' fill='" + v.pele + "' stroke='" + OL + "' stroke-width='3'/><circle cx='145' cy='100' r='9' fill='" + v.pele + "' stroke='" + OL + "' stroke-width='3'/>";
-  o += "<circle cx='100' cy='96' r='45' fill='" + v.pele + "' stroke='" + OL + "' stroke-width='3'/>";
-  if(v.corte === "careca" && v.acessorio !== "bone" && v.acessorio !== "chapeu") o += "<ellipse cx='88' cy='66' rx='14' ry='7' fill='#fff' opacity='.35' transform='rotate(-20 88 66)'/>";
-  if(v.corte === "careca") o += "<path d='M57 90 Q60 104 62 112' stroke='" + (v.barbaCor || "#9a948c") + "' stroke-width='5' fill='none' opacity='.55' stroke-linecap='round'/><path d='M143 90 Q140 104 138 112' stroke='" + (v.barbaCor || "#9a948c") + "' stroke-width='5' fill='none' opacity='.55' stroke-linecap='round'/>";
-  /* bochechas, sardas */
-  o += "<ellipse cx='74' cy='114' rx='8' ry='4.5' fill='#ff8a7a' opacity='.4'/><ellipse cx='126' cy='114' rx='8' ry='4.5' fill='#ff8a7a' opacity='.4'/>";
-  if(v.sardas) [[70,108],[75,111],[79,107],[121,107],[125,111],[130,108]].forEach(function(p){ o += "<circle cx='" + p[0] + "' cy='" + p[1] + "' r='1.3' fill='#b0613d' opacity='.7'/>"; });
+  if(v.corte === "cacheado"){
+    var L = [];
+    anel(L, 100, 108, 64, 64, 155, 385, 22, 20);       /* volta grande */
+    anel(L, 100, 152, 54, 22, 15, 165, 8, 17);          /* volume nos ombros */
+    anel(L, 100, 100, 44, 44, 180, 360, 9, 22);         /* miolo */
+    L.push([100, 112, 40], [76, 130, 26], [124, 130, 26]);
+    o += contorno(L) + massa(v, L) + sombraCabelo(ctx, 100, 112, 70, 72);
+    o += fios(v, L.filter(function(p){ return p[2] < 30; }), false);
+    return o;
+  }
+  var hp = ctx.cabeloPlano(v);
+  if(v.corte === "rabo") return "<path d='M138 66 Q184 78 176 150 Q170 178 150 190 Q160 150 146 110Z' fill='" + hp + "' stroke='" + OL + "' stroke-width='" + SW + "'/><path d='M150 90 Q166 120 160 170 M158 84 Q174 116 170 160' stroke='rgba(0,0,0,.2)' stroke-width='1.6' fill='none'/>";
+  if(v.corte === "liso") return "<path d='M52 96 Q48 40 100 40 Q152 40 148 96 L154 178 Q128 188 100 186 Q72 188 46 178Z' fill='" + hp + "' stroke='" + OL + "' stroke-width='" + SW + "'/><path d='M58 120 L56 176 M66 116 L66 180 M142 120 L144 176 M134 116 L134 180' stroke='rgba(0,0,0,.18)' stroke-width='1.6'/>";
+  if(v.corte === "curto") return "<path d='M52 96 Q48 40 100 40 Q152 40 148 96 L150 134 Q100 142 50 134Z' fill='" + hp + "' stroke='" + OL + "' stroke-width='" + SW + "'/>";
+  return "";
+}
+function cabeloFrente(ctx, v){
+  if(v.corte === "cacheado"){
+    var L = [];
+    anel(L, 100, 80, 44, 27, 196, 344, 10, 12.5);       /* franja de cachos */
+    var lados = [[57, 116, 12.5], [143, 116, 12.5], [53, 134, 11.5], [147, 134, 11.5]]; /* caindo ao lado do rosto */
+    return contorno(L) + massa(v, L) + fios(v, L, true) + contorno(lados) + massa(v, lados) + fios(v, lados, true);
+  }
+  var hp = ctx.cabeloPlano(v);
+  if(v.corte === "rabo") return "<path d='M56 92 Q58 50 100 48 Q142 50 144 92 Q132 70 112 66 Q96 74 78 68 Q64 74 56 92Z' fill='" + hp + "' stroke='" + OL + "' stroke-width='" + SW + "'/><path d='M80 56 Q96 50 120 58' stroke='rgba(255,255,255,.3)' stroke-width='2' fill='none'/>";
+  if(v.corte === "liso") return "<path d='M54 94 Q56 48 100 46 Q144 48 146 94 Q130 66 108 62 Q98 76 78 70 Q62 76 54 94Z' fill='" + hp + "' stroke='" + OL + "' stroke-width='" + SW + "'/><path d='M76 54 Q98 46 124 56' stroke='rgba(255,255,255,.3)' stroke-width='2' fill='none'/>";
+  if(v.corte === "curto") return "<path d='M54 94 Q56 48 100 46 Q144 48 146 94 Q124 64 100 64 Q76 64 54 94Z' fill='" + hp + "' stroke='" + OL + "' stroke-width='" + SW + "'/>";
+  var c1 = v.cabelo[0];
+  if(v.corte === "raspado") return "<path d='M56 90 Q58 50 100 48 Q142 50 144 90 Q100 72 56 90Z' fill='" + c1 + "' opacity='.5'/>";
+  if(v.corte === "topete") return "<path d='M56 90 Q54 46 96 38 Q120 30 140 48 Q150 64 144 90 Q126 62 100 60 Q76 62 56 90Z' fill='" + ctx.bola(c1) + "' stroke='" + OL + "' stroke-width='" + SW + "'/>";
+  return "";
+}
+
+/* ---------- rosto (traço adulto, olhos com íris) ---------- */
+function rosto(ctx, v, boca){
+  var o = "", pd = escurece(v.pele, 0.8), careca = v.corte === "careca" || v.corte === "raspado";
+  if(v.corte !== "cacheado" && v.corte !== "liso") o += "<ellipse cx='56' cy='102' rx='8' ry='10' fill='" + v.pele + "' stroke='" + OL + "' stroke-width='" + SW + "'/><ellipse cx='144' cy='102' rx='8' ry='10' fill='" + v.pele + "' stroke='" + OL + "' stroke-width='" + SW + "'/><path d='M54 98 q3 4 0 8 M146 98 q-3 4 0 8' stroke='" + pd + "' stroke-width='1.6' fill='none'/>";
+  /* rosto um pouco mais oval (adulto) */
+  o += "<path d='M56 92 Q56 50 100 50 Q144 50 144 92 Q144 128 120 140 Q100 148 80 140 Q56 128 56 92Z' fill='" + ctx.pele(v.pele) + "' stroke='" + OL + "' stroke-width='" + SW + "'/>";
+  if(careca && v.acessorio !== "bone" && v.acessorio !== "chapeu") o += "<ellipse cx='86' cy='64' rx='14' ry='6' fill='#fff' opacity='.28' transform='rotate(-18 86 64)'/>";
+  if(careca && v.barba !== "sem") o += "<path d='M57 88 Q59 102 62 112 M143 88 Q141 102 138 112' stroke='" + (v.barbaCor || "#8f8a83") + "' stroke-width='5' fill='none' opacity='.45' stroke-linecap='round'/>";
+  /* sombra do cabelo/boné na testa */
+  if(v.corte === "cacheado" || v.acessorio === "bone" || v.acessorio === "chapeu") o += "<path d='M60 84 Q100 70 140 84 Q100 78 60 90Z' fill='" + pd + "' opacity='.25'/>";
+  o += "<ellipse cx='75' cy='116' rx='7' ry='3.6' fill='#e98d7e' opacity='.18'/><ellipse cx='125' cy='116' rx='7' ry='3.6' fill='#e98d7e' opacity='.18'/>";
+  if(v.sardas) [[71,110],[76,113],[80,109],[120,109],[124,113],[129,110],[97,108],[103,108]].forEach(function(p){ o += "<circle cx='" + p[0] + "' cy='" + p[1] + "' r='1.05' fill='#a95a36' opacity='.55'/>"; });
   /* barba */
   if(v.barba === "cheia" || v.barba === "curta"){
-    var bc = v.barbaCor || "#9a948c", baixo = v.barba === "cheia" ? 150 : 138;
-    o += "<path d='M56 98 Q56 " + (baixo - 8) + " 100 " + baixo + " Q144 " + (baixo - 8) + " 144 98 Q140 118 128 120 Q100 128 72 120 Q60 118 56 98Z' fill='" + bc + "' stroke='" + OL + "' stroke-width='2.6'/>";
-    o += "<path d='M80 130 l3 6 M94 136 l1 6 M108 136 l-1 6 M120 130 l-3 6 M70 120 l2 5 M130 120 l-2 5' stroke='" + escurece(bc, 0.7) + "' stroke-width='1.6' stroke-linecap='round'/>";
-    o += "<path d='M84 112 Q100 104 116 112 Q108 117 100 114 Q92 117 84 112Z' fill='" + bc + "' stroke='" + OL + "' stroke-width='2'/>";
+    var bc = v.barbaCor || "#8f8a83", baixo = v.barba === "cheia" ? 150 : 140;
+    o += "<path d='M57 100 Q58 " + (baixo - 10) + " 100 " + baixo + " Q142 " + (baixo - 10) + " 143 100 Q138 118 126 122 Q112 126 100 126 Q88 126 74 122 Q62 118 57 100Z' fill='" + ctx.bola(bc) + "' stroke='" + OL + "' stroke-width='" + (SW - 0.2) + "'/>";
+    var t = ""; for(var i=0;i<14;i++){ var x = 66 + i * 5, y = 124 + Math.sin(i) * 3 + (i > 3 && i < 11 ? 8 : 0); t += "M" + x + " " + y + " l" + (i % 2 ? 1 : -1) + " 5 "; }
+    o += "<path d='" + t + "' stroke='" + escurece(bc, 0.62) + "' stroke-width='1.2' stroke-linecap='round' opacity='.6'/>";
+    o += "<path d='M84 113 Q92 108 100 111 Q108 108 116 113 Q109 118 100 116 Q91 118 84 113Z' fill='" + bc + "' stroke='" + OL + "' stroke-width='1.6'/>";
   }
-  /* olhos */
-  [82, 118].forEach(function(x, i){
-    o += "<ellipse cx='" + x + "' cy='96' rx='7' ry='8.5' fill='#4a2c1a'/><circle cx='" + (x - 2.4) + "' cy='92.5' r='2.6' fill='#fff'/><circle cx='" + (x + 2.6) + "' cy='99' r='1.2' fill='#fff' opacity='.8'/>";
-    if(v.corte !== "careca" && v.barba !== "cheia") o += "<path d='M" + (i ? x + 6 : x - 6) + " 90 l" + (i ? 5 : -5) + " -4' stroke='" + OL + "' stroke-width='2.4' stroke-linecap='round'/>";
+  /* olhos: branco, íris, pupila, brilho e pálpebra */
+  [83, 117].forEach(function(x, i){
+    o += "<ellipse cx='" + x + "' cy='98' rx='7.4' ry='5.4' fill='#fbf8f4'/>";
+    o += "<circle cx='" + (x + (i ? -0.6 : 0.6)) + "' cy='98.6' r='4.5' fill='" + (v.olhos || "#5b3a24") + "'/><circle cx='" + (x + (i ? -0.6 : 0.6)) + "' cy='98.6' r='2.2' fill='#140d09'/><circle cx='" + (x + 1.6) + "' cy='96.8' r='1.3' fill='#fff'/>";
+    o += "<path d='M" + (x - 8) + " 98 Q" + x + " " + 90.6 + " " + (x + 8) + " 97.6' fill='none' stroke='" + OL + "' stroke-width='2.4' stroke-linecap='round'/>";
+    o += "<path d='M" + (x - 6) + " 102 Q" + x + " 104.4 " + (x + 6) + " 102' fill='none' stroke='" + pd + "' stroke-width='1.1' opacity='.8'/>";
+    if(v.corte !== "careca" && v.barba === "sem") o += "<path d='M" + (i ? x + 8 : x - 8) + " " + (i ? 97.6 : 98) + " l" + (i ? 3.4 : -3.4) + " -2.6' stroke='" + OL + "' stroke-width='1.8' stroke-linecap='round'/>";
   });
-  o += "<path d='M74 82 Q82 78 90 81 M110 81 Q118 78 126 82' stroke='" + OL + "' stroke-width='2.6' fill='none' stroke-linecap='round'/>";
+  var sob = v.barba !== "sem" ? escurece(v.barbaCor || "#555", 0.6) : (v.corte === "cacheado" || v.cabelo.length ? escurece(v.cabelo[0], 0.55) : OL);
+  o += "<path d='M74 87 Q83 83 91 86 M109 86 Q117 83 126 87' stroke='" + sob + "' stroke-width='3' fill='none' stroke-linecap='round'/>";
   /* nariz e piercing */
-  o += "<path d='M97 106 Q100 109 103 106' stroke='#b06a4a' stroke-width='2.2' fill='none' stroke-linecap='round'/>";
-  if(v.piercing) o += "<circle cx='95.5' cy='107' r='2.3' fill='none' stroke='#c9ccd2' stroke-width='1.3'/>";
-  /* boca */
-  if(boca === "aberta") o += "<path d='M86 116 Q100 134 114 116 Z' fill='#7a2e22' stroke='" + OL + "' stroke-width='2.4' stroke-linejoin='round'/><path d='M88 117 Q100 121 112 117 L111 120 Q100 123 89 120Z' fill='#fff'/><ellipse cx='100' cy='126' rx='6' ry='3' fill='#e0796b'/>";
-  else o += "<path d='M83 114 Q100 134 117 114 Q100 120 83 114Z' fill='#fff' stroke='" + OL + "' stroke-width='2.6' stroke-linejoin='round'/><path d='M88 122 Q100 128 112 122' stroke='#e8b4a8' stroke-width='1.6' fill='none'/>";
-  /* óculos */
-  var a = v.armacao || "#2b1a10";
-  if(v.oculos === "gatinho") o += "<path d='M64 88 Q80 84 94 88 Q96 100 90 106 Q78 110 68 104 Q62 96 64 88Z M136 88 Q120 84 106 88 Q104 100 110 106 Q122 110 132 104 Q138 96 136 88Z' fill='rgba(255,255,255,.14)' stroke='" + a + "' stroke-width='4.4' stroke-linejoin='round'/><path d='M94 92 Q100 89 106 92' stroke='" + a + "' stroke-width='3.4' fill='none'/><path d='M64 88 L58 84 M136 88 L142 84' stroke='" + a + "' stroke-width='4' stroke-linecap='round'/><circle cx='66' cy='90' r='1.4' fill='#E2B33C'/><circle cx='134' cy='90' r='1.4' fill='#E2B33C'/>";
-  else if(v.oculos === "redondo") o += "<circle cx='82' cy='97' r='13' fill='rgba(255,255,255,.12)' stroke='" + a + "' stroke-width='3.6'/><circle cx='118' cy='97' r='13' fill='rgba(255,255,255,.12)' stroke='" + a + "' stroke-width='3.6'/><path d='M95 95 Q100 92 105 95 M69 95 L56 92 M131 95 L144 92' stroke='" + a + "' stroke-width='3' fill='none' stroke-linecap='round'/>";
-  else if(v.oculos === "sol") o += "<path d='M64 88 L94 88 Q95 104 86 107 Q72 109 66 102Z M136 88 L106 88 Q105 104 114 107 Q128 109 134 102Z' fill='#1b1f24' stroke='" + OL + "' stroke-width='2.6'/><path d='M94 91 Q100 88 106 91' stroke='" + OL + "' stroke-width='3' fill='none'/><path d='M70 92 l8 0' stroke='#fff' opacity='.5' stroke-width='2'/>";
+  o += "<path d='M99 101 Q96 109 98.6 111.2 Q101 112.4 103.6 110.6' stroke='" + pd + "' stroke-width='1.7' fill='none' stroke-linecap='round'/>";
+  if(v.piercing) o += "<circle cx='96.8' cy='110.6' r='2' fill='none' stroke='#cfd3d8' stroke-width='1.2'/>";
+  /* boca: sorriso calmo; aberta só nas poses de alegria */
+  if(boca === "aberta") o += "<path d='M88 119 Q100 132 112 119 Q100 122 88 119Z' fill='#6e2a20' stroke='" + OL + "' stroke-width='1.8' stroke-linejoin='round'/><path d='M89.6 119.6 Q100 122.4 110.4 119.6 L109.6 121.4 Q100 123.6 90.4 121.4Z' fill='#fff'/>";
+  else o += "<path d='M89 119.5 Q100 126.5 111 119.5' fill='none' stroke='#7a3326' stroke-width='2.2' stroke-linecap='round'/><path d='M95 124.6 Q100 126 105 124.6' fill='none' stroke='" + pd + "' stroke-width='1.2' opacity='.7'/>";
+  /* óculos com brilho na lente */
+  var a = v.armacao || "#2b1a10", lente = "<path d='M%X1 93 l6 -3' stroke='#fff' stroke-width='1.8' opacity='.55' stroke-linecap='round'/>";
+  if(v.oculos === "gatinho") o += "<path d='M65 90 Q81 86 95 90 Q96 101 90 106 Q78 109 69 104 Q63 97 65 90Z M135 90 Q119 86 105 90 Q104 101 110 106 Q122 109 131 104 Q137 97 135 90Z' fill='rgba(255,255,255,.1)' stroke='" + a + "' stroke-width='3.6' stroke-linejoin='round'/><path d='M95 93 Q100 90.5 105 93' stroke='" + a + "' stroke-width='3' fill='none'/><path d='M65 90 L58 86 M135 90 L142 86' stroke='" + a + "' stroke-width='3.4' stroke-linecap='round'/><circle cx='67' cy='91.5' r='1.2' fill='#D9AE45'/><circle cx='133' cy='91.5' r='1.2' fill='#D9AE45'/>" + lente.replace("%X1", 72) + lente.replace("%X1", 110);
+  else if(v.oculos === "redondo") o += "<circle cx='83' cy='98' r='12.5' fill='rgba(255,255,255,.1)' stroke='" + a + "' stroke-width='3.2'/><circle cx='117' cy='98' r='12.5' fill='rgba(255,255,255,.1)' stroke='" + a + "' stroke-width='3.2'/><path d='M95.5 96 Q100 93.5 104.5 96 M70.5 96 L57 92 M129.5 96 L143 92' stroke='" + a + "' stroke-width='2.8' fill='none' stroke-linecap='round'/>" + lente.replace("%X1", 75) + lente.replace("%X1", 109);
+  else if(v.oculos === "sol") o += "<path d='M65 90 L95 90 Q96 104 87 107 Q73 109 67 102Z M135 90 L105 90 Q104 104 113 107 Q127 109 133 102Z' fill='#1b1f24' stroke='" + OL + "' stroke-width='2'/><path d='M95 92 Q100 89.5 105 92' stroke='" + OL + "' stroke-width='2.6' fill='none'/>" + lente.replace("%X1", 71) + lente.replace("%X1", 111);
   return o;
 }
 
 /* ---------- boné, chapéu, viseira ---------- */
-function acessorio(v){
-  var c = v.acessorioCor || "#E0A030";
-  if(v.acessorio === "bone") return "<g transform='translate(0 -10)'><path d='M54 92 Q50 44 100 40 Q150 44 146 92 Q100 82 54 92Z' fill='" + c + "' stroke='" + OL + "' stroke-width='3'/><path d='M100 41 L100 84 M76 48 Q72 66 72 86 M124 48 Q128 66 128 86' stroke='" + escurece(c, 0.78) + "' stroke-width='1.8' fill='none'/><circle cx='100' cy='40' r='5' fill='" + c + "' stroke='" + OL + "' stroke-width='2.4'/>" +
-    "<path d='M48 94 Q100 74 152 94 Q158 104 148 106 Q100 88 52 106 Q42 104 48 94Z' fill='" + escurece(c, 0.88) + "' stroke='" + OL + "' stroke-width='3'/>" +
-    "<g transform='translate(100 64)'><path d='M-13 0 Q-4 -8 7 0 Q-4 8 -13 0Z M7 0 L14 -6 L14 6Z' fill='#1f2a44'/><circle cx='-7' cy='-1' r='1.3' fill='" + c + "'/></g></g>";
-  if(v.acessorio === "chapeu") return "<g transform='translate(0 -6)'><path d='M60 80 Q62 40 100 40 Q138 40 140 80Z' fill='" + c + "' stroke='" + OL + "' stroke-width='3'/><path d='M60 74 L140 74' stroke='" + escurece(c, 0.7) + "' stroke-width='5'/><ellipse cx='100' cy='82' rx='60' ry='11' fill='" + escurece(c, 0.9) + "' stroke='" + OL + "' stroke-width='3'/></g>";
-  if(v.acessorio === "viseira") return "<path d='M56 76 Q100 62 144 76 L144 84 Q100 70 56 84Z' fill='" + c + "' stroke='" + OL + "' stroke-width='2.6'/><path d='M60 82 Q100 66 140 82 Q150 92 140 94 Q100 80 60 94 Q50 92 60 82Z' fill='" + escurece(c, 0.85) + "' stroke='" + OL + "' stroke-width='2.6'/>";
+function acessorio(ctx, v){
+  var c = v.acessorioCor || "#D69A2A", cd = escurece(c, 0.8);
+  if(v.acessorio === "bone") return "<g transform='translate(0 -10)'><path d='M54 92 Q50 44 100 40 Q150 44 146 92 Q100 82 54 92Z' fill='" + ctx.bola(c) + "' stroke='" + OL + "' stroke-width='" + SW + "'/><path d='M100 41 L100 84 M77 48 Q73 66 73 86 M123 48 Q127 66 127 86' stroke='" + cd + "' stroke-width='1.4' fill='none'/><circle cx='100' cy='40.5' r='4.6' fill='" + c + "' stroke='" + OL + "' stroke-width='1.8'/>" +
+    "<path d='M48 94 Q100 74 152 94 Q158 104 148 106 Q100 88 52 106 Q42 104 48 94Z' fill='" + cd + "' stroke='" + OL + "' stroke-width='" + SW + "'/><path d='M56 100 Q100 84 144 100' stroke='" + escurece(c, 0.65) + "' stroke-width='1.2' fill='none' stroke-dasharray='2 3'/>" +
+    "<g transform='translate(100 64)'><path d='M-12 0 Q-4 -7 6 0 Q-4 7 -12 0Z M6 0 L12 -5 L12 5Z' fill='#1f2a44'/><circle cx='-6.5' cy='-.8' r='1.1' fill='" + c + "'/></g></g>";
+  if(v.acessorio === "chapeu") return "<g transform='translate(0 -6)'><path d='M60 80 Q62 40 100 40 Q138 40 140 80Z' fill='" + ctx.bola(c) + "' stroke='" + OL + "' stroke-width='" + SW + "'/><path d='M60 74 L140 74' stroke='" + escurece(c, 0.65) + "' stroke-width='5'/><ellipse cx='100' cy='82' rx='60' ry='11' fill='" + cd + "' stroke='" + OL + "' stroke-width='" + SW + "'/></g>";
+  if(v.acessorio === "viseira") return "<path d='M56 76 Q100 62 144 76 L144 84 Q100 70 56 84Z' fill='" + c + "' stroke='" + OL + "' stroke-width='2'/><path d='M60 82 Q100 66 140 82 Q150 92 140 94 Q100 80 60 94 Q50 92 60 82Z' fill='" + cd + "' stroke='" + OL + "' stroke-width='2'/>";
   return "";
 }
 
 /* ---------- corpo, braços, pernas ---------- */
-function corpo(v, mulher){
-  var o = "", j = v.jaqueta, jd = escurece(j, 0.8);
-  o += "<rect x='91' y='136' width='18' height='12' fill='" + v.pele + "' stroke='" + OL + "' stroke-width='2.6'/>";
-  o += "<path d='M68 156 Q68 144 100 144 Q132 144 132 156 L134 214 L66 214Z' fill='" + v.camiseta + "' stroke='" + OL + "' stroke-width='3'/>";
+function corpo(ctx, v, mulher){
+  var o = "", j = v.jaqueta, jd = escurece(j, 0.78), jp = ctx.pano(j);
+  o += "<path d='M90 134 L110 134 L111 150 L89 150Z' fill='" + escurece(v.pele, 0.86) + "' stroke='" + OL + "' stroke-width='" + SW + "'/>";
+  o += "<path d='M68 156 Q68 144 100 144 Q132 144 132 156 L134 214 L66 214Z' fill='" + ctx.pano(v.camiseta) + "' stroke='" + OL + "' stroke-width='" + SW + "'/>";
   if(mulher){
-    o += "<rect x='86' y='160' width='28' height='30' rx='5' fill='#8e8e8e' opacity='.7'/><circle cx='100' cy='172' r='7' fill='#d6d6d6' opacity='.7'/>";
+    /* estampa da camiseta (retrato em cinza, como na camiseta dela) */
+    o += "<rect x='86' y='158' width='28' height='32' rx='3' fill='#7d7d7d' opacity='.55'/><ellipse cx='100' cy='170' rx='6' ry='7.4' fill='#cfcfcf' opacity='.75'/><path d='M91 188 Q100 176 109 188Z' fill='#cfcfcf' opacity='.6'/>";
+  }else{
+    o += "<path d='M86 148 Q100 156 114 148' stroke='" + escurece(v.camiseta, 0.78) + "' stroke-width='1.6' fill='none'/>";
   }
-  if(v.colar) o += "<path d='M88 146 Q100 160 112 146' fill='none' stroke='#E2B33C' stroke-width='2.4' stroke-dasharray='3 2'/>";
-  o += "<path d='M64 156 Q66 144 88 142 L92 166 L88 216 L62 214Z' fill='" + j + "' stroke='" + OL + "' stroke-width='3' stroke-linejoin='round'/>";
-  o += "<path d='M136 156 Q134 144 112 142 L108 166 L112 216 L138 214Z' fill='" + j + "' stroke='" + OL + "' stroke-width='3' stroke-linejoin='round'/>";
-  o += "<path d='M88 142 L80 160 L92 166Z M112 142 L120 160 L108 166Z' fill='" + jd + "' stroke='" + OL + "' stroke-width='2.4' stroke-linejoin='round'/>";
-  if(!mulher) o += "<rect x='68' y='170' width='15' height='12' rx='2' fill='" + jd + "' stroke='" + OL + "' stroke-width='2'/><rect x='117' y='170' width='15' height='12' rx='2' fill='" + jd + "' stroke='" + OL + "' stroke-width='2'/>";
-  else o += "<rect x='67' y='192' width='16' height='10' rx='2' fill='" + jd + "' stroke='" + OL + "' stroke-width='2'/><rect x='117' y='192' width='16' height='10' rx='2' fill='" + jd + "' stroke='" + OL + "' stroke-width='2'/>";
-  o += "<circle cx='90' cy='184' r='2' fill='" + OL + "'/><circle cx='90' cy='200' r='2' fill='" + OL + "'/>";
+  if(v.colar) o += "<path d='M88 147 Q100 161 112 147' fill='none' stroke='#D9AE45' stroke-width='2' stroke-dasharray='2.6 1.6'/>";
+  /* jaqueta aberta com lapelas */
+  o += "<path d='M64 156 Q66 144 88 142 L92 168 L88 216 L62 214Z' fill='" + jp + "' stroke='" + OL + "' stroke-width='" + SW + "' stroke-linejoin='round'/>";
+  o += "<path d='M136 156 Q134 144 112 142 L108 168 L112 216 L138 214Z' fill='" + jp + "' stroke='" + OL + "' stroke-width='" + SW + "' stroke-linejoin='round'/>";
+  o += "<path d='M88 142 L79 160 L92 168Z M112 142 L121 160 L108 168Z' fill='" + jd + "' stroke='" + OL + "' stroke-width='1.8' stroke-linejoin='round'/>";
+  if(mulher){ /* veludo cotelê: riscas finas */
+    var r = ""; for(var x = 68; x < 88; x += 4) r += "M" + x + " 170 L" + (x - 1) + " 210 "; for(var x2 = 116; x2 < 136; x2 += 4) r += "M" + x2 + " 170 L" + (x2 + 1) + " 210 ";
+    o += "<path d='" + r + "' stroke='" + jd + "' stroke-width='1' opacity='.6'/>";
+    o += "<rect x='67' y='194' width='15' height='9' rx='2' fill='" + jd + "' stroke='" + OL + "' stroke-width='1.4'/><rect x='118' y='194' width='15' height='9' rx='2' fill='" + jd + "' stroke='" + OL + "' stroke-width='1.4'/>";
+  }else{
+    o += "<path d='M68 170 h15 v12 h-15Z M117 170 h15 v12 h-15Z' fill='" + jd + "' stroke='" + OL + "' stroke-width='1.4'/><path d='M68 170 h15 l-2 4 h-11Z M117 170 h15 l-2 4 h-11Z' fill='" + escurece(j, 0.66) + "'/>";
+    o += "<path d='M73 196 L79 206 M127 196 L121 206' stroke='" + jd + "' stroke-width='1.6'/>";
+  }
+  o += "<circle cx='90' cy='184' r='1.7' fill='" + escurece(j, 0.5) + "'/><circle cx='90' cy='200' r='1.7' fill='" + escurece(j, 0.5) + "'/><path d='M64 210 L88 212 M112 212 L136 210' stroke='" + jd + "' stroke-width='1.4'/>";
   return o;
 }
-function pernas(v, sentado){
-  var p = v.calca, t = v.tenis;
+function pernas(ctx, v, sentado){
+  var p = v.calca, t = v.tenis, pp = ctx.pano(p), sola = mistura(t, "#ffffff", 0.85);
   if(sentado){
-    return "<rect x='54' y='214' width='92' height='48' rx='8' fill='#2F7BEB' stroke='" + OL + "' stroke-width='3'/><rect x='54' y='214' width='92' height='14' rx='6' fill='#f2f2f2' stroke='" + OL + "' stroke-width='3'/><rect x='88' y='238' width='24' height='6' rx='3' fill='#f2f2f2'/>" +
-      "<path d='M70 206 L136 206 L140 226 L70 226Z' fill='" + p + "' stroke='" + OL + "' stroke-width='3' stroke-linejoin='round'/><path d='M124 222 L146 222 L148 256 L128 256Z M104 222 L126 222 L126 256 L106 256Z' fill='" + p + "' stroke='" + OL + "' stroke-width='3' stroke-linejoin='round'/>" +
-      "<path d='M102 254 Q102 266 116 266 L132 266 Q134 256 126 254Z M126 254 Q126 266 140 266 L156 266 Q158 256 148 254Z' fill='" + t + "' stroke='" + OL + "' stroke-width='3'/>";
+    return "<rect x='54' y='214' width='92' height='48' rx='7' fill='" + ctx.pano("#2F6FDB") + "' stroke='" + OL + "' stroke-width='" + SW + "'/><rect x='54' y='214' width='92' height='13' rx='6' fill='#eef2f4' stroke='" + OL + "' stroke-width='" + SW + "'/><rect x='88' y='238' width='24' height='5' rx='2.5' fill='#eef2f4'/>" +
+      "<path d='M70 206 L136 206 L140 226 L70 226Z' fill='" + pp + "' stroke='" + OL + "' stroke-width='" + SW + "' stroke-linejoin='round'/><path d='M124 222 L146 222 L148 256 L128 256Z M104 222 L126 222 L126 256 L106 256Z' fill='" + pp + "' stroke='" + OL + "' stroke-width='" + SW + "' stroke-linejoin='round'/>" +
+      "<path d='M102 254 Q102 266 116 266 L132 266 Q134 256 126 254Z M126 254 Q126 266 140 266 L156 266 Q158 256 148 254Z' fill='" + t + "' stroke='" + OL + "' stroke-width='" + SW + "'/><path d='M104 263 L131 263 M128 263 L155 263' stroke='" + sola + "' stroke-width='2.2'/>";
   }
-  return "<path d='M70 212 L99 212 L98 254 L74 254Z' fill='" + p + "' stroke='" + OL + "' stroke-width='3' stroke-linejoin='round'/><path d='M101 212 L130 212 L126 254 L102 254Z' fill='" + p + "' stroke='" + OL + "' stroke-width='3' stroke-linejoin='round'/>" +
-    "<path d='M74 248 L98 248 M102 248 L126 248' stroke='" + escurece(p, 0.7) + "' stroke-width='2'/>" +
-    "<path d='M70 254 Q68 268 86 268 L100 268 Q101 256 96 254Z M130 254 Q132 268 114 268 L100 268 Q99 256 104 254Z' fill='" + t + "' stroke='" + OL + "' stroke-width='3' stroke-linejoin='round'/>" +
-    "<path d='M72 264 L98 264 M102 264 L128 264' stroke='#f2f2f2' stroke-width='2.4'/>";
+  return "<path d='M70 212 L99 212 L98 254 L74 254Z' fill='" + pp + "' stroke='" + OL + "' stroke-width='" + SW + "' stroke-linejoin='round'/><path d='M101 212 L130 212 L126 254 L102 254Z' fill='" + pp + "' stroke='" + OL + "' stroke-width='" + SW + "' stroke-linejoin='round'/>" +
+    "<path d='M86 214 L86 236 M114 214 L114 236 M74 248 L98 248 M102 248 L126 248' stroke='" + escurece(p, 0.68) + "' stroke-width='1.2'/>" +
+    "<path d='M70 254 Q68 268 86 268 L100 268 Q101 256 96 254Z M130 254 Q132 268 114 268 L100 268 Q99 256 104 254Z' fill='" + t + "' stroke='" + OL + "' stroke-width='" + SW + "' stroke-linejoin='round'/>" +
+    "<path d='M72 264.5 L98 264.5 M102 264.5 L128 264.5' stroke='" + sola + "' stroke-width='2.4'/><path d='M80 258 l6 0 M114 258 l6 0' stroke='" + sola + "' stroke-width='1.2' opacity='.8'/>";
 }
-function braco(v, pts){
+function braco(ctx, v, pts, lado){
   var d = "M" + pts[0][0] + " " + pts[0][1] + " Q" + pts[1][0] + " " + pts[1][1] + " " + pts[2][0] + " " + pts[2][1];
-  return "<path d='" + d + "' fill='none' stroke='" + OL + "' stroke-width='21' stroke-linecap='round'/><path d='" + d + "' fill='none' stroke='" + v.jaqueta + "' stroke-width='15' stroke-linecap='round'/>" +
-    "<circle cx='" + pts[2][0] + "' cy='" + pts[2][1] + "' r='9.5' fill='" + v.pele + "' stroke='" + OL + "' stroke-width='2.8'/>";
+  var h = pts[2], pol = lado < 0 ? -1 : 1;
+  return "<path d='" + d + "' fill='none' stroke='" + OL + "' stroke-width='19' stroke-linecap='round'/><path d='" + d + "' fill='none' stroke='" + v.jaqueta + "' stroke-width='14.6' stroke-linecap='round'/>" +
+    "<path d='" + d + "' fill='none' stroke='" + escurece(v.jaqueta, 0.82) + "' stroke-width='4' stroke-linecap='round' transform='translate(" + (2 * pol) + " 2)' opacity='.5'/>" +
+    "<circle cx='" + h[0] + "' cy='" + h[1] + "' r='8.6' fill='" + v.pele + "' stroke='" + OL + "' stroke-width='" + SW + "'/><ellipse cx='" + (h[0] - 6 * pol) + "' cy='" + (h[1] - 3) + "' rx='3.4' ry='4.2' fill='" + v.pele + "' stroke='" + OL + "' stroke-width='1.6'/>";
 }
 function peixe(x, y, len, ang, cor){
-  cor = cor || "#9fc7d6";
-  return "<g transform='translate(" + x + " " + y + ") rotate(" + ang + ")'>" +
-    "<path d='M" + (len*0.38) + " 0 L" + (len*0.62) + " -" + (len*0.2) + " L" + (len*0.62) + " " + (len*0.2) + "Z' fill='" + escurece(cor, 0.85) + "' stroke='" + OL + "' stroke-width='2.4' stroke-linejoin='round'/>" +
-    "<ellipse cx='0' cy='0' rx='" + (len*0.42) + "' ry='" + (len*0.19) + "' fill='" + cor + "' stroke='" + OL + "' stroke-width='2.6'/>" +
-    "<path d='M-" + (len*0.05) + " -" + (len*0.17) + " Q" + (len*0.08) + " -" + (len*0.32) + " " + (len*0.2) + " -" + (len*0.14) + "' fill='" + escurece(cor, 0.85) + "' stroke='" + OL + "' stroke-width='2'/>" +
-    "<path d='M-" + (len*0.3) + " " + (len*0.04) + " Q-" + (len*0.18) + " " + (len*0.1) + " -" + (len*0.08) + " " + (len*0.03) + "' stroke='" + OL + "' stroke-width='1.6' fill='none'/>" +
-    "<circle cx='-" + (len*0.27) + "' cy='-" + (len*0.04) + "' r='" + (len*0.04) + "' fill='" + OL + "'/>" +
-    "<path d='M-" + (len*0.1) + " " + (len*0.02) + " L" + (len*0.3) + " " + (len*0.02) + "' stroke='#fff' opacity='.5' stroke-width='2'/></g>";
+  cor = cor || "#9fbfcc";
+  var id = "cff" + (++seq);
+  return "<defs><linearGradient id='" + id + "' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='" + escurece(cor, 0.7) + "'/><stop offset='.45' stop-color='" + cor + "'/><stop offset='1' stop-color='#f4f7f7'/></linearGradient></defs>" +
+    "<g transform='translate(" + x + " " + y + ") rotate(" + ang + ")'>" +
+    "<path d='M" + (len*0.36) + " 0 L" + (len*0.6) + " -" + (len*0.2) + " Q" + (len*0.54) + " 0 " + (len*0.6) + " " + (len*0.2) + "Z' fill='" + escurece(cor, 0.8) + "' stroke='" + OL + "' stroke-width='1.8' stroke-linejoin='round'/>" +
+    "<path d='M-" + (len*0.42) + " 0 Q-" + (len*0.2) + " -" + (len*0.24) + " " + (len*0.14) + " -" + (len*0.17) + " Q" + (len*0.36) + " -" + (len*0.08) + " " + (len*0.4) + " 0 Q" + (len*0.36) + " " + (len*0.08) + " " + (len*0.14) + " " + (len*0.15) + " Q-" + (len*0.2) + " " + (len*0.22) + " -" + (len*0.42) + " 0Z' fill='url(#" + id + ")' stroke='" + OL + "' stroke-width='1.9'/>" +
+    "<path d='M-" + (len*0.04) + " -" + (len*0.17) + " Q" + (len*0.1) + " -" + (len*0.3) + " " + (len*0.22) + " -" + (len*0.12) + "' fill='" + escurece(cor, 0.8) + "' stroke='" + OL + "' stroke-width='1.5'/>" +
+    "<path d='M-" + (len*0.26) + " -" + (len*0.01) + " L" + (len*0.36) + " " + (len*0.01) + "' stroke='" + escurece(cor, 0.55) + "' stroke-width='1.1' opacity='.7'/>" +
+    "<path d='M-" + (len*0.27) + " -" + (len*0.1) + " Q-" + (len*0.2) + " 0 -" + (len*0.27) + " " + (len*0.1) + "' stroke='" + OL + "' stroke-width='1.2' fill='none' opacity='.6'/>" +
+    "<circle cx='-" + (len*0.33) + "' cy='-" + (len*0.035) + "' r='" + (len*0.035) + "' fill='#fff' stroke='" + OL + "' stroke-width='1'/><circle cx='-" + (len*0.33) + "' cy='-" + (len*0.035) + "' r='" + (len*0.017) + "' fill='" + OL + "'/></g>";
 }
-function coracao(x, y, s, cor){ return "<path transform='translate(" + x + " " + y + ") scale(" + s + ")' d='M0 6 C-14 -4 -10 -16 0 -9 C10 -16 14 -4 0 6Z' fill='" + (cor || "#F0567A") + "' stroke='" + OL + "' stroke-width='" + (2.4 / s) + "'/>"; }
+function coracao(x, y, s, cor){ return "<path transform='translate(" + x + " " + y + ") scale(" + s + ")' d='M0 6 C-14 -4 -10 -16 0 -9 C10 -16 14 -4 0 6Z' fill='" + (cor || "#E44B6E") + "' stroke='" + OL + "' stroke-width='" + (1.8 / s) + "'/>"; }
 function vara(x1, y1, x2, y2, linhaAte){
-  var o = "<path d='M" + x1 + " " + y1 + " L" + x2 + " " + y2 + "' stroke='" + OL + "' stroke-width='6' stroke-linecap='round'/><path d='M" + x1 + " " + y1 + " L" + x2 + " " + y2 + "' stroke='#c7a26a' stroke-width='3' stroke-linecap='round'/>";
-  if(linhaAte) o += "<path d='M" + x2 + " " + y2 + " Q" + (linhaAte[0] + 6) + " " + ((y2 + linhaAte[1]) / 2) + " " + linhaAte[0] + " " + linhaAte[1] + "' stroke='#e8f3f3' stroke-width='1.4' fill='none' opacity='.9'/>";
+  var o = "<path d='M" + x1 + " " + y1 + " L" + x2 + " " + y2 + "' stroke='" + OL + "' stroke-width='5' stroke-linecap='round'/><path d='M" + x1 + " " + y1 + " L" + x2 + " " + y2 + "' stroke='#3c4650' stroke-width='2.6' stroke-linecap='round'/>";
+  /* cabo de cortiça e passadores da linha */
+  var dx = (x2 - x1), dy = (y2 - y1);
+  o += "<path d='M" + x1 + " " + y1 + " L" + (x1 + dx * 0.12) + " " + (y1 + dy * 0.12) + "' stroke='#b9874e' stroke-width='5.4' stroke-linecap='round'/>";
+  [0.4, 0.62, 0.82].forEach(function(t){ o += "<circle cx='" + (x1 + dx * t) + "' cy='" + (y1 + dy * t) + "' r='1.8' fill='none' stroke='#c9ccd0' stroke-width='1.1'/>"; });
+  if(linhaAte) o += "<path d='M" + x2 + " " + y2 + " Q" + (linhaAte[0] + 6) + " " + ((y2 + linhaAte[1]) / 2) + " " + linhaAte[0] + " " + linhaAte[1] + "' stroke='#e8f3f3' stroke-width='1.1' fill='none' opacity='.85'/>";
   return o;
 }
+function molinete(x, y){ return "<circle cx='" + x + "' cy='" + y + "' r='6.4' fill='#8d949b' stroke='" + OL + "' stroke-width='1.8'/><circle cx='" + x + "' cy='" + y + "' r='2.4' fill='#5c636a'/><path d='M" + x + " " + y + " l7 4' stroke='" + OL + "' stroke-width='1.8' stroke-linecap='round'/>"; }
 
-/* poses: posição de ombro, cotovelo e mão; extras desenhados por cima */
+/* poses: ombro, cotovelo e mão; extras desenhados por cima */
 var OMBRO_E = [68, 156], OMBRO_D = [132, 156];
 var POSES = {
   neutro:   { e: [[60,186],[62,210]], d: [[140,186],[138,210]] },
   tchau:    { e: [[60,186],[62,210]], d: [[158,140],[166,106]], boca: "aberta" },
-  pesca:    { e: [[82,192],[110,196]], d: [[138,184],[124,190]], extra: function(){ return vara(96, 222, 196, 36, [214, 280]) + "<circle cx='116' cy='196' r='6' fill='#888' stroke='" + OL + "' stroke-width='2.4'/>"; }, frente: true },
-  peixe:    { e: [[54,184],[72,198]], d: [[162,144],[164,112]], boca: "aberta", extra: function(v){ return "<path d='M164 112 L166 124' stroke='" + OL + "' stroke-width='2'/>" + peixe(168, 160, 72, 90, v.peixeCor); } },
+  pesca:    { e: [[82,192],[110,196]], d: [[138,184],[124,190]], extra: function(){ return vara(96, 222, 196, 36, [214, 280]) + molinete(116, 198); }, frente: true },
+  peixe:    { e: [[54,184],[72,198]], d: [[162,144],[164,112]], boca: "aberta", extra: function(v){ return "<path d='M164 112 L166 124' stroke='" + OL + "' stroke-width='1.6'/>" + peixe(168, 162, 74, 90, v.peixeCor); } },
   comemora: { e: [[46,132],[42,100]], d: [[154,132],[158,100]], boca: "aberta" },
-  coracao:  { e: [[78,196],[94,200]], d: [[122,196],[106,200]], boca: "aberta", extra: function(){ return coracao(100, 196, 1.3); }, frente: true },
-  sentado:  { e: [[82,190],[110,192]], d: [[138,182],[124,186]], sentado: true, extra: function(){ return vara(98, 214, 196, 30, [212, 280]) + "<circle cx='116' cy='192' r='6' fill='#888' stroke='" + OL + "' stroke-width='2.4'/>"; }, frente: true }
+  coracao:  { e: [[78,196],[94,200]], d: [[122,196],[106,200]], extra: function(){ return coracao(100, 196, 1.2); }, frente: true },
+  sentado:  { e: [[82,190],[110,192]], d: [[138,182],[124,186]], sentado: true, extra: function(){ return vara(98, 214, 196, 30, [212, 280]) + molinete(116, 194); }, frente: true }
 };
 
-function corpoSvg(nome, pose, v){
+/* movimento leve do cabelo (só onde o desenho fica grande) */
+function balanco(g, amp, dur, cx, cy){
+  return "<g>" + g + "<animateTransform attributeName='transform' type='rotate' values='" + (-amp) + " " + cx + " " + cy + ";" + amp + " " + cx + " " + cy + ";" + (-amp) + " " + cx + " " + cy + "' dur='" + dur + "s' repeatCount='indefinite' calcMode='spline' keySplines='.45 0 .55 1;.45 0 .55 1'/></g>";
+}
+function corpoSvg(nome, pose, v, anim){
   v = vis(nome, v);
-  var P = POSES[pose] || POSES.neutro, defs = [], hp = hairPaint(v, defs), mulher = nome === "Stefani";
-  var o = "<ellipse cx='100' cy='270' rx='" + (P.sentado ? 66 : 48) + "' ry='7' fill='rgba(0,0,0,.25)'/>";
-  o += hairBack(v, hp);
-  o += pernas(v, P.sentado);
-  if(!P.frente) o += braco(v, [OMBRO_E, P.e[0], P.e[1]]) + braco(v, [OMBRO_D, P.d[0], P.d[1]]);
-  o += corpo(v, mulher);
-  o += rosto(v, P.boca);
-  o += hairFront(v, hp);
-  o += acessorio(v);
-  if(P.frente) o += braco(v, [OMBRO_E, P.e[0], P.e[1]]) + braco(v, [OMBRO_D, P.d[0], P.d[1]]);
+  var ctx = new Ctx(), P = POSES[pose] || POSES.neutro, mulher = nome === "Stefani";
+  var o = "<ellipse cx='100' cy='270' rx='" + (P.sentado ? 64 : 46) + "' ry='6' fill='rgba(0,0,0,.22)'/>";
+  var atras = cabeloAtras(ctx, v);
+  o += anim && atras ? balanco(atras, 1.6, 4.2, 100, 70) : atras;
+  o += pernas(ctx, v, P.sentado);
+  if(!P.frente) o += braco(ctx, v, [OMBRO_E, P.e[0], P.e[1]], -1) + braco(ctx, v, [OMBRO_D, P.d[0], P.d[1]], 1);
+  o += corpo(ctx, v, mulher);
+  o += rosto(ctx, v, P.boca);
+  var frente = cabeloFrente(ctx, v);
+  o += anim && frente ? balanco(frente, 0.9, 3.6, 100, 60) : frente;
+  o += acessorio(ctx, v);
+  if(P.frente) o += braco(ctx, v, [OMBRO_E, P.e[0], P.e[1]], -1) + braco(ctx, v, [OMBRO_D, P.d[0], P.d[1]], 1);
   if(P.extra) o += P.extra(v);
-  return { defs: defs.join(""), g: o };
+  return { defs: ctx.defs.join(""), g: o };
 }
 function wrap(defs, body, vb, cls){
   return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='" + vb + "'" + (cls ? " class='" + cls + "'" : "") + " stroke-linecap='round'>" + (defs ? "<defs>" + defs + "</defs>" : "") + body + "</svg>";
 }
 
 var CFChar = {
-  PADRAO: PADRAO, PALETA_CABELO: PALETA_CABELO, PELES: PELES, ROUPAS: ROUPAS, vis: vis,
-  um: function(nome, pose, v, cls){ var c = corpoSvg(nome, pose, v); return wrap(c.defs, c.g, "-6 14 226 266", cls); },
-  cabeca: function(nome, v){ var c = corpoSvg(nome, "neutro", v); return wrap(c.defs, c.g, "28 22 144 144"); },
+  PADRAO: PADRAO, PALETA_CABELO: PALETA_CABELO, PELES: PELES, OLHOS: OLHOS, ROUPAS: ROUPAS, vis: vis,
+  um: function(nome, pose, v, cls, anim){ var c = corpoSvg(nome, pose, v, anim); return wrap(c.defs, c.g, "-6 14 226 266", cls); },
+  cabeca: function(nome, v){ var c = corpoSvg(nome, "neutro", v); return wrap(c.defs, c.g, "30 26 140 140"); },
+  peixe: peixe,
   /* cenas com os dois (Stefani à esquerda, Fernando à direita) */
-  casal: function(cena, vs, vf, cls){
+  casal: function(cena, vs, vf, cls, anim){
     var mapa = { juntos: ["coracao","coracao"], pescando: ["pesca","pesca"], comemorando: ["comemora","peixe"], esperando: ["sentado","sentado"], tchau: ["tchau","tchau"], peixes: ["peixe","peixe"] };
     var p = mapa[cena] || mapa.juntos;
-    var a = corpoSvg("Stefani", p[0], vs), b = corpoSvg("Fernando", p[1], vf);
+    var a = corpoSvg("Stefani", p[0], vs, anim), b = corpoSvg("Fernando", p[1], vf, anim);
     var espelhaF = cena === "tchau" || cena === "comemorando" || cena === "peixes" || cena === "juntos";
     var body = "<g transform='translate(14 0)'>" + a.g + "</g>" +
       "<g transform='" + (espelhaF ? "translate(400 0) scale(-1 1)" : "translate(196 0)") + "'>" + b.g + "</g>";
-    if(cena === "juntos") body += coracao(200, 40, 2.2) + coracao(170, 24, 0.9, "#ff8fab") + coracao(232, 20, 0.7, "#ff8fab");
-    if(cena === "comemorando") body += "<path d='M30 40 l6 -10 M48 30 l0 -12 M370 40 l-6 -10 M352 30 l0 -12' stroke='#ffc94d' stroke-width='4' stroke-linecap='round'/>";
+    if(cena === "juntos") body += coracao(200, 40, 2) + coracao(172, 24, 0.8, "#f08aa4") + coracao(230, 22, 0.65, "#f08aa4");
+    if(cena === "comemorando") body += "<path d='M30 40 l6 -10 M48 30 l0 -12 M370 40 l-6 -10 M352 30 l0 -12' stroke='#e6b84a' stroke-width='3.4' stroke-linecap='round'/>";
     return wrap(a.defs + b.defs, body, "0 10 410 270", cls);
   }
 };
@@ -3518,10 +4089,12 @@ function fmtDur(m){ if(!m) return ""; var h = Math.floor(m/60), r = m % 60; retu
 function hasLL(r){ return r && r.lat !== null && r.lat !== undefined && isFinite(r.lat); }
 
 var toastT = null;
-function toast(msg){
+function toast(msg, acao, fn){
   var t = $("cfToast"); if(!t) return;
-  t.textContent = msg; t.classList.add("show");
-  clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+  t.textContent = msg;
+  if(acao){ var b = document.createElement("button"); b.textContent = acao; b.onclick = function(){ t.classList.remove("show"); fn(); }; t.appendChild(b); }
+  t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove("show"); }, acao ? 5000 : 2600);
 }
 CF.toast = toast;
 var confirmCb = null;
@@ -3572,7 +4145,7 @@ var CLIMA = [["sol","Sol","sun"],["nublado","Nublado","cloud"],["chuva","Chuva",
 var SPOT_TIPOS = [["praia","Praia"],["costao","Costão"],["pier","Píer"],["barco","Pesqueiro de barco"],["rio","Rio / canal"],["isca","Lugar de isca"]];
 /* peixes comuns em Ubatuba (litoral norte de SP): praia, costão, píer, barco e rio / mangue.
    Os primeiros são os mais pescados por lá. Sem peixes de água doce de outras regiões. */
-var PEIXES_UBA = ["Robalo","Corvina","Betara (papa-terra)","Pampo","Tainha","Parati","Carapeba","Xerelete","Espada","Pescada","Bagre","Sargo","Marimbá","Salema","Caratinga","Cavala","Sororoca","Carapau","Lula","Baiacu","Linguado","Garoupa","Anchova","Badejo","Cação","Olhete","Olho-de-boi","Peixe-galo","Paru","Prejereba","Roncador","Corcoroca","Miraguaia","Bicuda","Agulha","Dourado","Bonito","Enchova","Sardinha","Polvo","Siri"];
+var PEIXES_UBA = CFPeixes.lista.map(function(p){ return p.nome; });
 var PEIXES_COMUNS = 16;
 
 /* ---------------- banco de dados (IndexedDB) ---------------- */
@@ -3582,12 +4155,13 @@ var mem = { fotos: {} };
 function dbOpen(){
   return new Promise(function(res){
     try{
-      var rq = indexedDB.open("casalfirmino", 1);
+      var rq = indexedDB.open("casalfirmino", 2);
       rq.onupgradeneeded = function(){
         var d = rq.result;
         if(!d.objectStoreNames.contains("regs")) d.createObjectStore("regs", { keyPath: "id" });
         if(!d.objectStoreNames.contains("fotos")) d.createObjectStore("fotos", { keyPath: "id" });
         if(!d.objectStoreNames.contains("tiles")) d.createObjectStore("tiles");
+        if(!d.objectStoreNames.contains("wiki")) d.createObjectStore("wiki", { keyPath: "pid" });
       };
       rq.onsuccess = function(){ DB = rq.result; res(true); };
       rq.onerror = function(){ res(false); };
@@ -3610,7 +4184,7 @@ function dbAllRegs(){
   return new Promise(function(res){ var r = DB.transaction("regs").objectStore("regs").getAll(); r.onsuccess = function(){ res(r.result || []); }; r.onerror = function(){ res([]); }; });
 }
 /* o app agora é só de pescarias: registros antigos de outros tipos viram pescaria */
-function normTipo(r){ if(r && r.tipo && r.tipo !== "pesca" && r.tipo !== "ponto" && r.tipo !== "perfil") r.tipo = "pesca"; return r; }
+function normTipo(r){ if(r && r.tipo && r.tipo !== "pesca" && r.tipo !== "ponto" && r.tipo !== "perfil" && r.tipo !== "meta") r.tipo = "pesca"; return r; }
 function dbPutRegs(list){
   list.forEach(function(r){ normTipo(r); regs[r.id] = r; });
   if(!DB){ try{ localStorage.setItem("cf_regs_bkp", JSON.stringify(Object.keys(regs).map(function(k){ return regs[k]; }))); }catch(e){} return Promise.resolve(); }
@@ -3642,7 +4216,7 @@ function regFotos(r){
 }
 function capaFoto(r){ var f = regFotos(r); return f.length ? f[0] : null; }
 function listRegs(){
-  return Object.keys(regs).map(function(k){ return regs[k]; }).filter(function(r){ return !r.apagado && r.tipo !== "ponto" && r.tipo !== "perfil"; })
+  return Object.keys(regs).map(function(k){ return regs[k]; }).filter(function(r){ return !r.apagado && (r.tipo === "pesca" || !r.tipo); })
     .sort(function(a,b){ return (b.ts || 0) - (a.ts || 0); });
 }
 function listSpots(){ return Object.keys(regs).map(function(k){ return regs[k]; }).filter(function(r){ return !r.apagado && r.tipo === "ponto"; }); }
@@ -3709,6 +4283,7 @@ function showPhotos(list, i){
 }
 function pvShow(){
   var it = PV.list[PV.i]; if(!it) return;
+  if($("pvOpen")) $("pvOpen").style.display = it.rid && sheetStack.indexOf("sheetView") < 0 ? "flex" : "none";
   $("pvPrev").style.display = PV.list.length > 1 ? "flex" : "none";
   $("pvNext").style.display = PV.list.length > 1 ? "flex" : "none";
   $("cfPhotoCap").innerHTML = it.cap || "";
@@ -3730,6 +4305,8 @@ function go(name){
   if(name === "mapa") MapC.show();
   if(name === "diario"){ renderDiary(); unseen = 0; updateBadge(); }
   if(name === "nos") renderNos();
+  if(name === "peixes") renderPeixes();
+  if(name === "home") renderHoje();
   if(name === "ajustes") renderAjustes();
 }
 CF.go = go;
@@ -3982,7 +4559,7 @@ var MapC = {
     if(f.tipo === "fav" && !r.fav) return false;
     if(f.pessoa && (r.pessoas || []).indexOf(f.pessoa) < 0 && !(r.capturas || []).some(function(c){ return c.quem === f.pessoa; })) return false;
     if(f.ano && (r.data || "").slice(0, 4) !== f.ano) return false;
-    if(f.esp && !(r.capturas || []).some(function(c){ return c.esp === f.esp; })) return false;
+    if(f.esp && !(r.capturas || []).some(function(c){ return c.esp === f.esp || nomePeixe(c) === f.esp; })) return false;
     if(f.fav && !r.fav) return false;
     return true;
   },
@@ -4187,7 +4764,7 @@ var ViewMap = {
 /* =====================================================================
    DIÁRIO
    ===================================================================== */
-var diaryFiltro = "todos", diaryBusca = "";
+var diaryFiltro = "todos", diaryBusca = "", diaryPeixe = "", diaryView = "lista";
 function totalPeixes(r){ var n = 0; (r.capturas || []).forEach(function(c){ n += (+c.qtd || 0); }); return n; }
 function chipsHtml(sel, attr, comPontos){
   var ch = function(v, txt, ic){ return "<button class='chip " + (sel === v ? "on" : "") + "' " + attr + "='" + v + "'>" + (ic ? I(ic) : "") + txt + "</button>"; };
@@ -4198,16 +4775,32 @@ function chipsHtml(sel, attr, comPontos){
   MODOS.forEach(function(m){ if(usados[m[0]]) out += ch(m[0], m[1]); });
   return out;
 }
+/* qual peixe da biblioteca é esta captura (pelo id escolhido ou pelo nome) */
+function pidDe(c){ if(!c) return null; if(c.pid && CFPeixes.porId[c.pid]) return c.pid; var p = CFPeixes.achar(c.esp); return p ? p.id : null; }
+function chavePeixe(c){ var p = pidDe(c); return p || "n:" + norm(c.esp); }
+function nomePeixe(c){ var p = pidDe(c); return p ? CFPeixes.porId[p].nome : c.esp; }
+function renderGaleria(list){
+  var fotos = [];
+  list.forEach(function(r){
+    (r.capturas || []).forEach(function(c){ if(diaryPeixe && chavePeixe(c) !== diaryPeixe) return; (c.fotos || []).forEach(function(f){ fotos.push({ id: f, rid: r.id, rot: nomePeixe(c), cap: "<b>" + c.qtd + "× " + esc(nomePeixe(c)) + "</b>" + [c.peso ? fmtNum(c.peso, 2) + " kg" : "", c.quem ? "pego por " + esc(c.quem) : "", brDate(r.data), esc(r.local || "")].filter(Boolean).join(" · ") }); }); });
+  });
+  list.forEach(function(r){ (r.fotos || []).forEach(function(f){ fotos.push({ id: f, rid: r.id, rot: brDate(r.data), cap: "<b>" + esc(r.titulo || "Pescaria") + "</b>" + longDate(r.data) }); }); });
+  if(!fotos.length){ $("diaryList").innerHTML = "<div class='empty-big'><div class='e1'>" + I("camera") + "</div><b>Nenhuma foto aqui</b>Adicione fotos do dia e de cada peixe ao registrar.</div>"; return; }
+  $("diaryList").innerHTML = "<div class='gal-grid'>" + fotos.map(function(f, i){ return "<div data-gi='" + i + "' data-gfid='" + f.id + "'><span>" + esc(f.rot) + "</span></div>"; }).join("") + "</div>";
+  bgFill($("diaryList"), "data-gfid");
+  $("diaryList").onclick = function(e){ var g = e.target.closest("[data-gi]"); if(g) showPhotos(fotos, +g.getAttribute("data-gi")); };
+}
 function searchText(r){
   var s = [r.titulo, r.local, r.obs, r.iscas, r.equip, r.categoria, (r.pessoas || []).join(" "), TIPOS[r.tipo] ? TIPOS[r.tipo].nome : ""];
   (r.capturas || []).forEach(function(c){ s.push(c.esp, c.quem, c.isca, c.obs); });
   return norm(s.join(" "));
 }
 function recCard(r){
-  var t = TIPOS[r.tipo] || TIPOS.pesca, peixes = totalPeixes(r), tags = "";
+  var t = TIPOS[r.tipo] || TIPOS.pesca, peixes = totalPeixes(r), tags = "", p1 = (r.capturas || []).map(pidDe).filter(Boolean)[0];
   if(r.fav) tags += "<span class='tag fav'>" + I("star", "fill") + "</span>";
   if(peixes){
     var esp = {}; (r.capturas || []).forEach(function(c){ esp[c.esp] = (esp[c.esp] || 0) + (+c.qtd || 0); });
+    esp = {}; (r.capturas || []).forEach(function(c){ var n = nomePeixe(c); esp[n] = (esp[n] || 0) + (+c.qtd || 0); });
     Object.keys(esp).slice(0, 3).forEach(function(k){ tags += "<span class='tag c'>" + I("fish") + esp[k] + " " + esc(k) + "</span>"; });
   }
   if(r.categoria) tags += "<span class='tag'>" + I("tag") + esc(r.categoria) + "</span>";
@@ -4217,7 +4810,7 @@ function recCard(r){
   var who = (r.pessoas || []).filter(function(p){ return p === "Stefani" || p === "Fernando"; }).map(function(p){ return avatar(p); }).join("");
   var dur = fmtDur(minutos(r.hora, r.horaFim));
   return "<div class='rec' style='--c:" + t.hex + "' data-rec='" + r.id + "'>" +
-    "<div class='thumb' data-th='" + (capaFoto(r) || "") + "'>" + I(t.ic) + "</div>" +
+    "<div class='thumb' data-th='" + (capaFoto(r) || "") + "'>" + (p1 && !capaFoto(r) ? CFPeixes.desenho(p1) : I(t.ic)) + "</div>" +
     "<div class='rb'><div class='rt' style='padding-right:" + (who ? 46 : 0) + "px'>" + esc(r.titulo || t.nome) + "</div>" +
     "<div class='rm'>" + t.nome + " · " + brDate(r.data) + (r.hora ? " " + r.hora : "") + (dur ? " (" + dur + ")" : "") + (r.local ? " · " + esc(r.local) : "") + "</div>" +
     (tags ? "<div class='rc'>" + tags + "</div>" : "") + "</div>" +
@@ -4230,13 +4823,20 @@ function fillThumbs(root){
 }
 function renderDiary(){
   $("diaryChips").innerHTML = chipsHtml(diaryFiltro, "data-df");
+  /* peixes pescados (para filtrar) */
+  var cont = {};
+  listRegs().forEach(function(r){ (r.capturas || []).forEach(function(c){ var k = chavePeixe(c); if(!cont[k]) cont[k] = { n: 0, nome: nomePeixe(c), pid: pidDe(c) }; cont[k].n += (+c.qtd || 1); }); });
+  var ks = Object.keys(cont).sort(function(a, b){ return cont[b].n - cont[a].n; });
+  $("diaryFish").innerHTML = ks.length ? "<button class='" + (diaryPeixe ? "" : "on") + "' data-fp=''>" + I("fish") + "Todos</button>" + ks.map(function(k){ var x = cont[k]; return "<button class='" + (diaryPeixe === k ? "on" : "") + "' data-fp='" + esc(k) + "'>" + (x.pid ? CFPeixes.desenho(x.pid) : I("fish")) + esc(x.nome) + " <em>" + x.n + "</em></button>"; }).join("") : "";
+  var bs = $("diaryView").querySelectorAll("[data-dv]"); for(var i=0;i<bs.length;i++) bs[i].classList.toggle("on", bs[i].getAttribute("data-dv") === diaryView);
   var q = norm(diaryBusca);
-  var list = listRegs().filter(function(r){ return (diaryFiltro === "todos" || (diaryFiltro === "fav" && r.fav) || (diaryFiltro === "fotos" && regFotos(r).length) || r.modo === diaryFiltro) && (!q || searchText(r).indexOf(q) >= 0); });
+  var list = listRegs().filter(function(r){ return (diaryFiltro === "todos" || (diaryFiltro === "fav" && r.fav) || (diaryFiltro === "fotos" && regFotos(r).length) || r.modo === diaryFiltro) && (!q || searchText(r).indexOf(q) >= 0) && (!diaryPeixe || (r.capturas || []).some(function(c){ return chavePeixe(c) === diaryPeixe; })); });
+  if(diaryView === "fotos"){ $("diaryMemory").innerHTML = ""; renderGaleria(list); return; }
   var hoje = new Date(), md = "-" + p2(hoje.getMonth()+1) + "-" + p2(hoje.getDate());
   var mems = listRegs().filter(function(r){ return r.data && r.data.slice(4) === md && r.data.slice(0,4) !== String(hoje.getFullYear()); });
-  $("diaryMemory").innerHTML = (!q && diaryFiltro === "todos" && mems.length) ? "<div class='tl-month'>" + I("sparkle", "i-xs") + " Neste dia, em outros anos</div>" + mems.map(function(r){ return recCard(r).replace("class='rec'", "class='rec memory'"); }).join("") : "";
+  $("diaryMemory").innerHTML = (!q && !diaryPeixe && diaryFiltro === "todos" && mems.length) ? "<div class='tl-month'>" + I("sparkle", "i-xs") + " Neste dia, em outros anos</div>" + mems.map(function(r){ return recCard(r).replace("class='rec'", "class='rec memory'"); }).join("") : "";
   if(!list.length){
-    $("diaryList").innerHTML = "<div class='empty-big'>" + (q || diaryFiltro !== "todos" ? "<div class='e1'>" + I(q ? "search" : "book") + "</div>" : "<div class='scene'>" + CFChar.casal("esperando", look("Stefani"), look("Fernando")) + "</div>") + "<b>" + (q ? "Nada encontrado" : diaryFiltro !== "todos" ? "Nada aqui ainda" : "O diário está vazio") + "</b>" + (q ? "Tente outra palavra." : "Toque no + lá embaixo para registrar a primeira pescaria de vocês.") + "</div>";
+    $("diaryList").innerHTML = "<div class='empty-big'>" + (q || diaryFiltro !== "todos" || diaryPeixe ? "<div class='e1'>" + I(q ? "search" : "book") + "</div>" : "<div class='scene'>" + CFChar.casal("esperando", look("Stefani"), look("Fernando")) + "</div>") + "<b>" + (q ? "Nada encontrado" : diaryFiltro !== "todos" || diaryPeixe ? "Nada aqui ainda" : "O diário está vazio") + "</b>" + (q ? "Tente outra palavra." : "Toque no + lá embaixo para registrar a primeira pescaria de vocês.") + "</div>";
   }else{
     var html = "", mes = "";
     list.forEach(function(r){
@@ -4307,7 +4907,7 @@ function novoReg(preset){
 function fillForm(r, gps){
   F = r;
   F.capturas = F.capturas || []; F.clima = F.clima || []; F.fotos = F.fotos || []; F.pessoas = F.pessoas || [];
-  $("formTitle").textContent = F._novo ? "Novo registro" : "Editar registro";
+  $("formTitle").textContent = F._novo ? "Nova pescaria" : "Editar pescaria";
   $("fTitulo").value = F.titulo || ""; $("fData").value = F.data || ""; $("fHora").value = F.hora || ""; $("fHoraFim").value = F.horaFim || "";
   $("fLocal").value = F.local || ""; $("fIscas").value = F.iscas || ""; $("fEquip").value = F.equip || "";
   $("fObs").value = F.obs || ""; $("fGasto").value = F.gasto === null || F.gasto === undefined ? "" : F.gasto;
@@ -4351,8 +4951,9 @@ function catchRow(c, i, editavel){
   if(c.hora) det.push("<span>" + I("clock") + c.hora + "</span>");
   if(c.solto) det.push("<span>" + I("release") + "devolvido</span>");
   var nf = (c.fotos || []).length;
-  return "<div class='catch' data-ci='" + i + "'><div class='cth' data-cth='" + (nf ? c.fotos[0] : "") + "'>" + I("fish") + (nf > 1 ? "<em>" + nf + "</em>" : "") + "</div>" +
-    "<div class='ci'><b>" + c.qtd + "× " + esc(c.esp) + "</b><div class='cic'>" + det.join("") + "</div>" + (c.obs ? "<small>" + esc(c.obs) + "</small>" : "") + "</div>" +
+  var pid = pidDe(c);
+  return "<div class='catch' data-ci='" + i + "'><div class='cth' data-cth='" + (nf ? c.fotos[0] : "") + "'>" + (pid && !nf ? CFPeixes.desenho(pid) : I("fish")) + (nf > 1 ? "<em>" + nf + "</em>" : "") + "</div>" +
+    "<div class='ci'><b>" + c.qtd + "× " + esc(pid ? CFPeixes.porId[pid].nome : c.esp) + "</b><div class='cic'>" + det.join("") + "</div>" + (c.obs ? "<small>" + esc(c.obs) + "</small>" : "") + "</div>" +
     (editavel ? "<span class='cgo'>" + I("edit", "i-xs") + "</span>" : (nf ? "<span class='cgo'>" + I("camera", "i-xs") + "</span>" : "")) + "</div>";
 }
 function renderCond(){
@@ -4381,8 +4982,8 @@ function openCatch(i){
   Cidx = i;
   C = i >= 0 ? JSON.parse(JSON.stringify(F.capturas[i])) : { esp: "", qtd: 1, peso: null, tam: null, quem: cfg.dono && F.pessoas.indexOf(cfg.dono) >= 0 ? cfg.dono : "", isca: "", hora: hm(new Date()), obs: "", solto: false, fotos: [] };
   C.fotos = C.fotos || [];
-  $("cEsp").value = C.esp || "";
-  $("dlPeixes").innerHTML = speciesNames().map(function(n){ return "<option value='" + esc(n) + "'>"; }).join("");
+  C.pid = pidDe(C);
+  $("cEsp").value = "";
   renderEspChips();
   $("cQtd").value = C.qtd || 1; $("cPeso").value = C.peso || ""; $("cTam").value = C.tam || ""; $("cIsca").value = C.isca || "";
   $("cHora").value = C.hora || ""; $("cObs").value = C.obs || ""; $("cSolto").checked = !!C.solto;
@@ -4394,14 +4995,22 @@ function openCatch(i){
   $("sheetCatch").querySelector(".sheet-body").scrollTop = 0;
 }
 function renderEspChips(){
-  var atual = norm($("cEsp").value), freq = especiesFrequentes(), q = atual;
-  var comuns = PEIXES_UBA.filter(function(n){ return freq.indexOf(n) < 0; });
-  var filtro = function(n){ return !q || norm(n).indexOf(q) >= 0; };
-  var b = function(n, cls){ return "<button class='" + (norm(n) === atual ? "on " : "") + (cls || "") + "' data-esp='" + esc(n) + "'>" + esc(n) + "</button>"; };
-  var h = "", f1 = freq.filter(filtro), f2 = comuns.filter(filtro);
-  if(f1.length) h += "<div class='sep'>Mais pescados por vocês</div>" + f1.map(function(n){ return b(n, "fr"); }).join("");
-  if(f2.length) h += "<div class='sep'>Peixes de Ubatuba</div>" + f2.map(function(n){ return b(n); }).join("");
-  if(q && !f1.concat(f2).some(function(n){ return norm(n) === q; })) h += "<div class='sep'>Nome escrito por vocês</div><button class='on'>" + esc($("cEsp").value.trim()) + "</button>";
+  /* peixe escolhido em destaque */
+  var p = C && C.pid ? CFPeixes.porId[C.pid] : null;
+  $("cEspSel").className = "esp-sel" + (C && (C.pid || C.esp) ? "" : " vazio");
+  $("cEspSel").innerHTML = p ? "<div class='es-svg'>" + CFPeixes.desenho(p.id) + "</div><div><b>" + esc(p.nome) + "</b><small>" + esc(p.sci) + "</small></div>" :
+    (C && C.esp ? "<div class='es-svg'>" + I("fish") + "</div><div><b>" + esc(C.esp) + "</b><small>Nome escrito por vocês</small></div>" : "Escolha o peixe abaixo ou escreva o nome");
+  var q = norm($("cEsp").value);
+  var cont = {}; listRegs().forEach(function(r){ (r.capturas || []).forEach(function(c){ var k = pidDe(c); if(k) cont[k] = (cont[k] || 0) + (+c.qtd || 1); }); });
+  var freq = Object.keys(cont).sort(function(a, b){ return cont[b] - cont[a]; }).slice(0, 6);
+  var todos = CFPeixes.lista.filter(function(x){ return freq.indexOf(x.id) < 0; });
+  var ok = function(x){ return !q || norm(x.nome).indexOf(q) >= 0 || norm(x.outros || "").indexOf(q) >= 0; };
+  var card = function(x, cls){ return "<button class='" + (C && C.pid === x.id ? "on " : "") + (cls || "") + "' data-pid='" + x.id + "'>" + CFPeixes.desenho(x.id) + esc(x.nome) + "</button>"; };
+  var h = "", f1 = freq.map(function(id){ return CFPeixes.porId[id]; }).filter(ok), f2 = todos.filter(ok);
+  if(f1.length) h += "<div class='sep'>Mais pescados por vocês</div>" + f1.map(function(x){ return card(x, "fr"); }).join("");
+  if(f2.length) h += "<div class='sep'>" + (q ? "Na biblioteca" : "Peixes de Ubatuba") + "</div>" + f2.map(function(x){ return card(x); }).join("");
+  var digitado = $("cEsp").value.trim();
+  if(digitado && !f1.concat(f2).some(function(x){ return norm(x.nome) === q; })) h += "<button class='novo' data-novo='1'>" + I("plus") + " Usar o nome \"" + esc(digitado) + "\"</button>";
   $("cEspChips").innerHTML = h;
 }
 function renderCatchSheet(){
@@ -4468,12 +5077,18 @@ function wireForm(){
     addPhotos(files, function(id){ if(C){ C.fotos.push(id); renderCatchSheet(); } });
   });
   $("cEsp").addEventListener("input", renderEspChips);
-  $("cEspChips").addEventListener("click", function(e){ var b = e.target.closest("[data-esp]"); if(!b) return; $("cEsp").value = b.getAttribute("data-esp"); renderEspChips(); haptic(); });
+  $("cEspChips").addEventListener("click", function(e){
+    var b = e.target.closest("[data-pid], [data-novo]"); if(!b || !C) return;
+    if(b.hasAttribute("data-pid")){ C.pid = b.getAttribute("data-pid"); C.esp = CFPeixes.porId[C.pid].nome; }
+    else{ var n = $("cEsp").value.trim().replace(/\s+/g, " "); C.esp = n.charAt(0).toUpperCase() + n.slice(1); var a = CFPeixes.achar(C.esp); C.pid = a ? a.id : null; }
+    $("cEsp").value = ""; renderEspChips(); haptic();
+    $("sheetCatch").querySelector(".sheet-body").scrollTop = 0;
+  });
   $("cSave").addEventListener("click", function(){
-    var esp = $("cEsp").value.trim().replace(/\s+/g, " ");
-    if(!esp){ toast("Escreva ou escolha o nome do peixe."); $("cEsp").focus(); return; }
-    esp = esp.charAt(0).toUpperCase() + esp.slice(1);
-    C.esp = esp; C.qtd = Math.max(1, Math.round(num($("cQtd").value) || 1)); C.peso = num($("cPeso").value); C.tam = num($("cTam").value);
+    var dig = $("cEsp").value.trim().replace(/\s+/g, " ");
+    if(!C.esp && dig){ C.esp = dig.charAt(0).toUpperCase() + dig.slice(1); var ac = CFPeixes.achar(C.esp); C.pid = ac ? ac.id : null; }
+    if(!C.esp){ toast("Escolha o peixe ou escreva o nome."); $("cEsp").focus(); return; }
+    if(C.pid) C.esp = CFPeixes.porId[C.pid].nome; C.qtd = Math.max(1, Math.round(num($("cQtd").value) || 1)); C.peso = num($("cPeso").value); C.tam = num($("cTam").value);
     C.isca = $("cIsca").value.trim(); C.hora = $("cHora").value; C.obs = $("cObs").value.trim(); C.solto = $("cSolto").checked;
     if(Cidx >= 0) F.capturas[Cidx] = C; else F.capturas.push(C);
     C = null; closeSheet("sheetCatch"); renderForm(); saveDraft(); haptic(20);
@@ -4493,12 +5108,15 @@ function wireForm(){
     F.tipo = "pesca";
     var novo = F._novo; delete F._novo;
     var r = F; F = null; clearDraft();
+    var antes = colecaoPids(r.id), novosPx = [];
+    (r.capturas || []).forEach(function(c){ var p = pidDe(c); if(p && !antes[p] && novosPx.indexOf(p) < 0) novosPx.push(p); });
     saveLocal(r).then(function(){
       closeSheet("sheetForm");
       toast(novo ? "Registrado!" + (Sync.pertoNome() ? " Enviando para " + Sync.pertoNome() + "..." : "") : "Alterações salvas.");
       haptic(30);
       if(sheetStack.indexOf("sheetView") >= 0) openView(r.id);
-      if(novo && totalPeixes(r)) celebrar(r);
+      if(novosPx.length) celebrar(r, novosPx); else if(novo && totalPeixes(r)) celebrar(r);
+      setTimeout(checkMetas, novosPx.length || (novo && totalPeixes(r)) ? 2800 : 300);
     });
   });
   /* ponto salvo */
@@ -4621,7 +5239,7 @@ function wireView(){
     }
     else if(a === "share") openShare(r);
     else if(a === "nav"){ if(hasLL(r)) navTo(r.lat, r.lon, r.local || r.titulo); }
-    else if(a === "del"){ ask("Apagar \"" + (r.titulo || "este registro") + "\"? Ele também some do celular do outro.", function(){ var tomb = { id: r.id, apagado: true, tipo: r.tipo, ts: r.ts, data: r.data }; saveLocal(tomb).then(function(){ closeSheet("sheetView"); toast("Registro apagado."); }); }, { yes: "APAGAR" }); }
+    else if(a === "del"){ ask("Apagar \"" + (r.titulo || "este registro") + "\"? Ele também some do celular do outro.", function(){ var copia = JSON.parse(JSON.stringify(r)); var tomb = { id: r.id, apagado: true, tipo: r.tipo, ts: r.ts, data: r.data }; saveLocal(tomb).then(function(){ closeSheet("sheetView"); toast("Pescaria apagada.", "DESFAZER", function(){ saveLocal(copia).then(function(){ toast("Pescaria de volta."); }); }); }); }, { yes: "APAGAR" }); }
   });
   $("vHero").addEventListener("click", function(){ var r = regs[viewId]; if(r && capaFoto(r)) showPhotos(fotoCaps(r), 0); });
 }
@@ -4646,7 +5264,7 @@ function renderNos(){
     (r.capturas || []).forEach(function(c){
       var q = +c.qtd || 0; totalPx += q;
       if(porPessoa[c.quem] !== undefined) porPessoa[c.quem] += q;
-      esp[c.esp] = (esp[c.esp] || 0) + q;
+      esp[nomePeixe(c)] = (esp[nomePeixe(c)] || 0) + q;
       if(c.solto) soltos += q;
       if(c.peso && (!maiorPeso || c.peso > maiorPeso.c.peso)) maiorPeso = { c: c, r: r };
       if(c.tam && (!maiorTam || c.tam > maiorTam.c.tam)) maiorTam = { c: c, r: r };
@@ -5102,8 +5720,17 @@ function wirePerfil(){
 /* =====================================================================
    COMEMORAÇÃO (ao salvar uma pescaria com peixe)
    ===================================================================== */
-function celebrar(r){
+function celebrar(r, novosPx){
   var n = totalPeixes(r), c = {};
+  if(novosPx && novosPx.length){
+    var p = CFPeixes.porId[novosPx[0]];
+    $("ceArte").innerHTML = "<div style='max-width:300px;margin:0 auto;'>" + CFPeixes.desenho(p.id) + "</div>" + CFChar.casal("comemorando", look("Stefani"), look("Fernando"));
+    $("ceTxt").textContent = novosPx.length > 1 ? novosPx.length + " peixes novos na coleção!" : "Peixe novo na coleção: " + p.nome + "!";
+    $("ceSub").textContent = "Veja a ficha dele na aba Peixes.";
+    $("cfCelebra").classList.add("show"); haptic(80);
+    clearTimeout(celebrar.t); celebrar.t = setTimeout(function(){ $("cfCelebra").classList.remove("show"); }, 3000);
+    return;
+  }
   (r.capturas || []).forEach(function(x){ if(x.quem) c[x.quem] = (c[x.quem] || 0) + (+x.qtd || 0); });
   var quem = Object.keys(c).sort(function(a, b){ return c[b] - c[a]; })[0];
   $("ceArte").innerHTML = CFChar.casal("comemorando", look("Stefani"), look("Fernando"));
@@ -5223,6 +5850,341 @@ function wireShare(){
   $("cfCelebra").addEventListener("click", function(){ this.classList.remove("show"); });
 }
 
+
+/* =====================================================================
+   BIBLIOTECA DE PEIXES (coleção para desbloquear)
+   ===================================================================== */
+/* o que vocês já pescaram de cada espécie (ignorando um registro, se quiser) */
+function colecaoPids(semId){
+  var out = {};
+  listRegs().forEach(function(r){ if(r.id === semId) return; (r.capturas || []).forEach(function(c){ var p = pidDe(c); if(p) out[p] = true; }); });
+  return out;
+}
+function statsPeixe(pid){
+  var st = { n: 0, vezes: 0, maiorPeso: null, maiorTam: null, primeira: null, fotos: [], quem: {}, regs: [] };
+  listRegs().forEach(function(r){
+    var achou = false;
+    (r.capturas || []).forEach(function(c){
+      if(pidDe(c) !== pid) return;
+      achou = true; st.n += (+c.qtd || 1);
+      if(c.quem) st.quem[c.quem] = (st.quem[c.quem] || 0) + (+c.qtd || 1);
+      if(c.peso && (!st.maiorPeso || c.peso > st.maiorPeso.c.peso)) st.maiorPeso = { c: c, r: r };
+      if(c.tam && (!st.maiorTam || c.tam > st.maiorTam.c.tam)) st.maiorTam = { c: c, r: r };
+      (c.fotos || []).forEach(function(f){ st.fotos.push({ id: f, rid: r.id, cap: "<b>" + c.qtd + "× " + esc(nomePeixe(c)) + "</b>" + [c.peso ? fmtNum(c.peso, 2) + " kg" : "", c.quem ? "pego por " + esc(c.quem) : "", brDate(r.data)].filter(Boolean).join(" · ") }); });
+    });
+    if(achou){ st.vezes++; st.regs.push(r); if(!st.primeira || (r.ts || 0) < (st.primeira.ts || 0)) st.primeira = r; }
+  });
+  return st;
+}
+var pxTab = "bib", pxFiltro = "todos", pxBusca = "";
+function anelProgresso(v, t){
+  var p = t ? v / t : 0, c = 2 * Math.PI * 30;
+  return "<svg class='px-ring' viewBox='0 0 74 74'><circle cx='37' cy='37' r='30' fill='none' stroke='rgba(255,255,255,.08)' stroke-width='8'/><circle cx='37' cy='37' r='30' fill='none' stroke='#43C5B0' stroke-width='8' stroke-linecap='round' stroke-dasharray='" + (c * p).toFixed(1) + " " + c.toFixed(1) + "' transform='rotate(-90 37 37)'/><text x='37' y='42' text-anchor='middle' fill='#F5F7F7' font-size='16' font-weight='900' font-family='sans-serif'>" + Math.round(p * 100) + "%</text></svg>";
+}
+function renderPeixes(){
+  var col = colecaoPids(), L = CFPeixes.lista, tem = L.filter(function(p){ return col[p.id]; });
+  var porR = { 1: [0, 0], 2: [0, 0], 3: [0, 0] };
+  L.forEach(function(p){ porR[p.r][1]++; if(col[p.id]) porR[p.r][0]++; });
+  $("pxProg").innerHTML = anelProgresso(tem.length, L.length) + "<div><b>" + tem.length + " de " + L.length + " na coleção</b><small>" + (tem.length ? "Cada espécie nova pescada entra aqui." : "Registre a primeira pescaria para começar a coleção.") + "</small><div class='tiers'><span class='tier t1'>Comuns " + porR[1][0] + "/" + porR[1][1] + "</span><span class='tier t2'>Menos comuns " + porR[2][0] + "/" + porR[2][1] + "</span><span class='tier t3'>Raros " + porR[3][0] + "/" + porR[3][1] + "</span></div></div>";
+  var tb = $("pxTabs").querySelectorAll("[data-pt]"); for(var i=0;i<tb.length;i++) tb[i].classList.toggle("on", tb[i].getAttribute("data-pt") === pxTab);
+  $("pxBib").style.display = pxTab === "bib" ? "block" : "none";
+  $("pxMetas").style.display = pxTab === "metas" ? "block" : "none";
+  if(pxTab === "metas"){ renderMetas(); return; }
+  var ch = function(v, t){ return "<button class='chip " + (pxFiltro === v ? "on" : "") + "' data-pf='" + v + "'>" + t + "</button>"; };
+  $("pxChips").innerHTML = ch("todos", "Todos") + ch("tem", "Na coleção") + ch("falta", "Faltando") + ch("r3", "Raros") + Object.keys(CFPeixes.HAB).map(function(k){ return ch(k, CFPeixes.HAB[k]); }).join("");
+  var q = norm(pxBusca);
+  var lista = L.filter(function(p){
+    if(q && norm(p.nome + " " + (p.outros || "") + " " + p.sci).indexOf(q) < 0) return false;
+    if(pxFiltro === "tem") return !!col[p.id];
+    if(pxFiltro === "falta") return !col[p.id];
+    if(pxFiltro === "r3") return p.r === 3;
+    if(CFPeixes.HAB[pxFiltro]) return p.hab.indexOf(pxFiltro) >= 0;
+    return true;
+  });
+  /* os já pescados primeiro, depois por raridade */
+  lista.sort(function(a, b){ return (col[b.id] ? 1 : 0) - (col[a.id] ? 1 : 0) || a.r - b.r; });
+  var cont = {}; listRegs().forEach(function(r){ (r.capturas || []).forEach(function(c){ var p = pidDe(c); if(p) cont[p] = (cont[p] || 0) + (+c.qtd || 1); }); });
+  var capas = {};
+  listRegs().forEach(function(r){ (r.capturas || []).forEach(function(c){ var p = pidDe(c); if(p && !capas[p] && (c.fotos || []).length) capas[p] = c.fotos[0]; }); });
+  $("pxGrid").innerHTML = lista.length ? lista.map(function(p){
+    var ok = !!col[p.id];
+    return "<div class='pxc r" + p.r + (ok ? "" : " lock") + "' data-px='" + p.id + "'><div class='pxa' " + (ok && capas[p.id] ? "data-pxf='" + capas[p.id] + "'" : "") + ">" + CFPeixes.desenho(p.id) + "</div>" +
+      (ok ? "<span class='cnt'>" + cont[p.id] + "</span>" : "<span class='lk'>" + I("lock") + "</span>") +
+      "<b>" + esc(p.nome) + "</b><small>" + CFPeixes.RAR[p.r] + "</small></div>";
+  }).join("") : "<div class='empty-big' style='grid-column:1/-1'><b>Nenhum peixe</b>Tente outro filtro.</div>";
+  var fs = $("pxGrid").querySelectorAll("[data-pxf]");
+  for(var k=0;k<fs.length;k++) (function(el){ fotoMini(el.getAttribute("data-pxf")).then(function(src){ if(src){ el.style.backgroundImage = "url(" + src + ")"; el.innerHTML = ""; } }); })(fs[k]);
+  $("pxNota").textContent = "Desenhos feitos para o app. As fotos reais vêm da Wikipédia/Wikimedia Commons (com o nome do autor) e ficam guardadas no celular depois de baixadas.";
+  if(navigator.onLine) Wiki.baixarTodas();
+}
+var pxAtual = null, pxModo = "";
+function openPeixe(id){
+  var p = CFPeixes.porId[id]; if(!p) return;
+  pxAtual = id;
+  var st = statsPeixe(id), ok = st.n > 0;
+  pxModo = ok && st.fotos.length ? "nossa" : "desenho";
+  renderPxHero(p, st);
+  var h = "<div class='px-title'><div><h2>" + esc(p.nome) + "</h2><i>" + esc(p.sci) + (p.outros ? " · " + esc(p.outros) : "") + "</i></div>" +
+    "<span class='px-un " + (ok ? "" : "no") + "'>" + I(ok ? "check" : "lock") + (ok ? "Na coleção" : "Bloqueado") + "</span></div>";
+  h += "<div class='chipline' style='margin-top:8px;'><span class='tier t" + p.r + "'>" + CFPeixes.RAR[p.r] + "</span>" + p.hab.map(function(k){ return "<span class='tag'>" + CFPeixes.HAB[k] + "</span>"; }).join("") + "</div>";
+  /* está bom para ele agora? (pela previsão do mar) */
+  var ag = null; try{ if(p.prev) ag = CFPrev.speciesNow(p.prev); }catch(e){}
+  if(ag && isFinite(ag.score)) h += "<div class='px-agora'>" + I("target") + "<div style='flex:1'>Agora, pela maré e pelo mar de " + esc(CFPrev.place().nome) + "</div><b style='color:" + (ag.score >= 64 ? "#43C5B0" : ag.score >= 40 ? "#E0B85C" : "#E0645A") + "'>" + Math.round(ag.score) + "</b></div>";
+  var lin = function(ic, t, v){ return v ? I(ic) + "<div><b>" + t + "</b>" + esc(v) + "</div>" : ""; };
+  h += "<div class='sec-t'>" + I("info") + "Conhecer</div><div class='px-info'>" + lin("fish", "Sobre", p.sobre) + lin("pin", "Onde em Ubatuba", p.onde) + lin("calendar", "Época", p.epoca) + lin("worm", "Isca", p.isca) + lin("ruler", "Tamanho comum", p.tam) + lin("sparkle", "Dica", p.dica) + "</div>";
+  var como = null; try{ if(p.prev) como = CFPrev.speciesHow(p.prev); }catch(e){}
+  if(como) h += "<div class='sec-t'>" + I("rod") + "Como pescar</div><div class='px-info'>" + lin("rod", "Montagem", como.montagem) + lin("wave", "Técnica", como.tecnica) + lin("users", "A dois", como.casal) + "</div>";
+  if(p.aviso) h += "<div class='px-aviso'>" + I("alert") + "<div>" + esc(p.aviso) + " As regras mudam: confira a regra atual antes de levar o peixe.</div></div>";
+  h += "<div class='sec-t'>" + I("heart") + "Vocês e este peixe</div>";
+  if(ok){
+    var qk = Object.keys(st.quem).sort(function(a, b){ return st.quem[b] - st.quem[a]; });
+    h += "<div class='kpis'><div class='kpi'><b>" + st.n + "</b><small>Pescados</small></div><div class='kpi'><b>" + st.vezes + "</b><small>Pescarias</small></div><div class='kpi'><b>" + (st.maiorPeso ? fmtNum(st.maiorPeso.c.peso, 2) : "--") + "</b><small>Maior (kg)</small></div></div>";
+    h += "<div class='note' style='font-style:normal;font-size:12px;'>Primeira vez: " + brDate(st.primeira.data) + (st.primeira.local ? " em " + esc(st.primeira.local) : "") + (st.maiorTam ? " · maior: " + fmtNum(st.maiorTam.c.tam) + " cm" : "") + (qk.length ? " · quem mais pegou: " + esc(qk[0]) : "") + "</div>";
+    if(st.fotos.length) h += "<div class='gal' style='margin-top:10px;'>" + st.fotos.map(function(f, i){ return "<div data-pxg='" + i + "' data-pxgf='" + f.id + "'></div>"; }).join("") + "</div>";
+  }else h += "<div class='note' style='font-style:normal;font-size:12px;'>Ainda não pescaram. Quando registrarem um " + esc(p.nome.toLowerCase()) + ", ele entra na coleção com a foto de vocês.</div>";
+  h += "<div class='px-btns'><button data-pa='diario'" + (ok ? "" : " disabled style='opacity:.4'") + ">" + I("book") + "Pescarias</button><button data-pa='mapa'" + (ok ? "" : " disabled style='opacity:.4'") + ">" + I("map") + "No mapa</button><button data-pa='meta'>" + I("target") + "Criar meta</button></div>";
+  $("pxBody").innerHTML = h;
+  bgFill($("pxBody"), "data-pxgf");
+  $("pxBody").scrollTop = 0;
+  $("pxBody").onclick = function(e){
+    var g = e.target.closest("[data-pxg]"); if(g){ showPhotos(st.fotos, +g.getAttribute("data-pxg")); return; }
+    var b = e.target.closest("[data-pa]"); if(!b) return;
+    var a = b.getAttribute("data-pa");
+    if(a === "diario"){ closeSheet("sheetPeixe"); diaryPeixe = id; diaryFiltro = "todos"; go("diario"); renderDiary(); }
+    else if(a === "mapa"){ closeSheet("sheetPeixe"); MapC.f.esp = p.nome; go("mapa"); setTimeout(function(){ MapC.render(); MapC.fit(); }, 400); toast("Mapa mostrando onde pegaram " + p.nome + "."); }
+    else if(a === "meta") openMeta({ k: "especie", pid: id, n: 1, periodo: "sempre" });
+  };
+  openSheet("sheetPeixe");
+}
+function renderPxHero(p, st){
+  var tabs = [];
+  if(st.fotos.length) tabs.push(["nossa", "Nossa foto"]);
+  tabs.push(["real", "Foto real"], ["desenho", "Desenho"]);
+  var h = "", cred = "";
+  if(pxModo === "nossa" && st.fotos.length) h = "<div class='pxh-img' data-pxhf='" + st.fotos[0].id + "'></div>";
+  else if(pxModo === "real") h = "<div class='pxh-img' id='pxReal'></div><div class='note' id='pxRealMsg' style='position:relative;color:#dfe;'>Carregando foto...</div>";
+  else h = "<div class='pxh-svg'>" + CFPeixes.desenho(p.id) + "</div>";
+  $("pxHero").innerHTML = h + "<div class='pxh-tabs'>" + tabs.map(function(t){ return "<button class='" + (pxModo === t[0] ? "on" : "") + "' data-pxm='" + t[0] + "'>" + t[1] + "</button>"; }).join("") + "</div><div class='pxh-cred' id='pxCred' style='display:none'></div>";
+  bgFill($("pxHero"), "data-pxhf");
+  if(pxModo === "real") Wiki.mostrar(p, $("pxReal"), $("pxRealMsg"), $("pxCred"));
+  $("pxHero").onclick = function(e){ var b = e.target.closest("[data-pxm]"); if(b){ pxModo = b.getAttribute("data-pxm"); renderPxHero(p, st); } };
+}
+
+/* ---------- fotos reais (Wikipédia / Wikimedia Commons), baixadas no celular ---------- */
+var Wiki = {
+  urls: {}, baixando: false,
+  get: function(pid){
+    if(!DB) return Promise.resolve(null);
+    return new Promise(function(res){ try{ var r = DB.transaction("wiki").objectStore("wiki").get(pid); r.onsuccess = function(){ res(r.result || null); }; r.onerror = function(){ res(null); }; }catch(e){ res(null); } });
+  },
+  put: function(o){ if(!DB) return; try{ DB.transaction("wiki", "readwrite").objectStore("wiki").put(o); }catch(e){} },
+  url: function(pid){
+    var self = this;
+    if(this.urls[pid]) return Promise.resolve(this.urls[pid]);
+    return this.get(pid).then(function(o){ if(o && o.b){ self.urls[pid] = { src: URL.createObjectURL(o.b), cred: o.cred, lic: o.lic, pag: o.pag }; return self.urls[pid]; } return null; });
+  },
+  json: function(u){ return fetch(u).then(function(r){ if(!r.ok) throw new Error("http"); return r.json(); }); },
+  baixar: function(p){
+    var self = this, titulo = encodeURIComponent(p.wiki.replace(/ /g, "_")), img = null, pag = "";
+    var resumo = function(lang){ return self.json("https://" + lang + ".wikipedia.org/api/rest_v1/page/summary/" + titulo).then(function(j){ img = (j.thumbnail || j.originalimage || {}).source || null; pag = j.content_urls && j.content_urls.mobile ? j.content_urls.mobile.page : ""; if(!img) throw new Error("sem"); }); };
+    return resumo("pt").catch(function(){ return resumo("en"); }).then(function(){
+      var arq = decodeURIComponent((img.split("/thumb/")[1] || img.split("/commons/")[1] || "").split("/").slice(2, 3)[0] || "");
+      var grande = img.replace(/\/\d+px-/, "/640px-");
+      var cred = Promise.resolve({ cred: "Wikimedia Commons", lic: "" });
+      if(arq) cred = self.json("https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=extmetadata&titles=File:" + encodeURIComponent(arq)).then(function(j){
+        var pg = j.query && j.query.pages ? j.query.pages[Object.keys(j.query.pages)[0]] : null, m = pg && pg.imageinfo ? pg.imageinfo[0].extmetadata : {};
+        var txt = function(k){ return m[k] ? String(m[k].value).replace(/<[^>]+>/g, "").trim() : ""; };
+        return { cred: txt("Artist") || "Wikimedia Commons", lic: txt("LicenseShortName") };
+      }).catch(function(){ return { cred: "Wikimedia Commons", lic: "" }; });
+      return Promise.all([fetch(grande).then(function(r){ if(!r.ok) return fetch(img); return r; }).then(function(r){ return r.blob(); }), cred]);
+    }).then(function(x){ self.put({ pid: p.id, b: x[0], cred: x[1].cred, lic: x[1].lic, pag: pag, t: Date.now() }); return true; });
+  },
+  baixarTodas: function(){
+    if(this.baixando || !navigator.onLine || !DB) return;
+    var self = this, lista = CFPeixes.lista.slice(), i = 0;
+    this.baixando = true;
+    (function prox(){
+      if(i >= lista.length){ self.baixando = false; return; }
+      var p = lista[i++];
+      self.get(p.id).then(function(o){ if(o) return; return self.baixar(p).catch(function(){}); }).then(function(){ setTimeout(prox, 250); });
+    })();
+  },
+  mostrar: function(p, el, msg, credEl){
+    var self = this;
+    this.url(p.id).then(function(u){
+      if(u) return u;
+      if(!navigator.onLine) throw new Error("off");
+      return self.baixar(p).then(function(){ return self.url(p.id); });
+    }).then(function(u){
+      if(!u) throw new Error("sem");
+      el.style.backgroundImage = "url(" + u.src + ")"; if(msg) msg.style.display = "none";
+      if(credEl){ credEl.textContent = "Foto: " + u.cred + (u.lic ? " · " + u.lic : "") + " · Wikimedia Commons"; credEl.style.display = "block"; }
+    }).catch(function(e){ if(msg) msg.textContent = e && e.message === "off" ? "Sem internet: a foto real aparece depois que for baixada uma vez." : "Não encontrei foto deste peixe agora."; });
+  }
+};
+
+/* =====================================================================
+   METAS DE PESCA (vão para o celular do outro também)
+   ===================================================================== */
+var METAS_K = [["especie","Pescar um peixe"],["total","Total de peixes"],["especies","Espécies diferentes"],["peso","Peixe pesado"],["tamanho","Peixe grande"],["pescarias","Ir pescar"]];
+var PERIODOS = [["sempre","Sem prazo"],["ano","Este ano"],["mes","Este mês"]];
+var SUGESTOES = [
+  { k: "especie", pid: "robalo", n: 1, periodo: "sempre" }, { k: "total", n: 10, periodo: "mes" }, { k: "especies", n: 5, periodo: "ano" },
+  { k: "peso", peso: 3, periodo: "sempre" }, { k: "especies", n: 10, periodo: "sempre" }, { k: "pescarias", n: 4, periodo: "mes" },
+  { k: "especie", pid: "garoupa", n: 1, periodo: "sempre" }, { k: "tamanho", tam: 60, periodo: "sempre" }, { k: "especie", pid: "lula", n: 20, periodo: "ano" }
+];
+function listMetas(){ return Object.keys(regs).map(function(k){ return regs[k]; }).filter(function(r){ return !r.apagado && r.tipo === "meta"; }).sort(function(a, b){ return (a.feita ? 1 : 0) - (b.feita ? 1 : 0) || (b.ts || 0) - (a.ts || 0); }); }
+function metaTitulo(m){
+  var nome = m.pid && CFPeixes.porId[m.pid] ? CFPeixes.porId[m.pid].nome : "peixe";
+  var per = m.periodo === "mes" ? " este mês" : m.periodo === "ano" ? " este ano" : "";
+  var quem = m.quem && m.quem !== "casal" ? " (" + m.quem + ")" : "";
+  if(m.k === "especie") return (m.n > 1 ? "Pescar " + m.n + " " + nome.toLowerCase() + (/[aeiou]$/i.test(nome) ? "s" : "") : "Pescar um" + (/a$/i.test(nome) ? "a " : " ") + nome.toLowerCase()) + per + quem;
+  if(m.k === "total") return "Pescar " + m.n + " peixes" + per + quem;
+  if(m.k === "especies") return m.n + " espécies diferentes" + (m.periodo === "sempre" ? " na coleção" : per) + quem;
+  if(m.k === "peso") return "Um " + (m.pid ? nome.toLowerCase() : "peixe") + " com mais de " + fmtNum(m.peso, 1) + " kg" + per + quem;
+  if(m.k === "tamanho") return "Um " + (m.pid ? nome.toLowerCase() : "peixe") + " com mais de " + fmtNum(m.tam) + " cm" + per + quem;
+  if(m.k === "pescarias") return "Ir pescar " + m.n + " vezes" + per + quem;
+  return "Meta";
+}
+function metaProg(m){
+  var now = new Date(), ini = 0;
+  if(m.periodo === "mes") ini = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  if(m.periodo === "ano") ini = new Date(now.getFullYear(), 0, 1).getTime();
+  var rs = listRegs().filter(function(r){ return (r.ts || 0) >= ini; }), v = 0, alvo = m.n || 1, ks = {};
+  var vale = function(c){ return !m.quem || m.quem === "casal" || c.quem === m.quem; };
+  rs.forEach(function(r){
+    (r.capturas || []).forEach(function(c){
+      if(!vale(c)) return;
+      var p = pidDe(c), q = +c.qtd || 1;
+      if(m.k === "especie" && p === m.pid) v += q;
+      if(m.k === "total") v += q;
+      if(m.k === "especies") ks[chavePeixe(c)] = 1;
+      if(m.k === "peso" && c.peso && (!m.pid || p === m.pid)) v = Math.max(v, c.peso);
+      if(m.k === "tamanho" && c.tam && (!m.pid || p === m.pid)) v = Math.max(v, c.tam);
+    });
+    if(m.k === "pescarias" && (!m.quem || m.quem === "casal" || (r.pessoas || []).indexOf(m.quem) >= 0)) v++;
+  });
+  if(m.k === "especies") v = Object.keys(ks).length;
+  if(m.k === "peso") alvo = m.peso || 1;
+  if(m.k === "tamanho") alvo = m.tam || 1;
+  return { v: v, alvo: alvo, pct: Math.min(1, v / alvo), feito: v >= alvo,
+    txt: m.k === "peso" ? (v ? fmtNum(v, 2) : "0") + "/" + fmtNum(alvo, 1) + " kg" : m.k === "tamanho" ? fmtNum(v) + "/" + fmtNum(alvo) + " cm" : Math.min(v, alvo) + "/" + alvo };
+}
+function metaCard(m, compacto){
+  var pr = metaProg(m), ic = m.pid && CFPeixes.porId[m.pid] ? CFPeixes.desenho(m.pid) : I(m.k === "pescarias" ? "calendar" : m.k === "peso" ? "scale" : m.k === "tamanho" ? "ruler" : m.k === "especies" ? "grid" : "target");
+  return "<div class='meta" + (pr.feito ? " ok" : "") + "' data-meta='" + m.id + "'><div class='mi'>" + (pr.feito ? I("trophy2") : ic) + "</div><div class='mb'><div class='mt'>" + esc(metaTitulo(m)) + "</div>" +
+    "<div class='ms'>" + (pr.feito ? "Cumprida" + (m.feita ? " em " + brDate(isoDate(new Date(m.feita))) : "") + "!" : PERIODOS.filter(function(x){ return x[0] === (m.periodo || "sempre"); })[0][1] + (m.autor ? " · criada por " + esc(m.autor) : "")) + "</div>" +
+    "<div class='bar'><i style='width:" + Math.round(pr.pct * 100) + "%'></i></div></div><div class='mv'>" + pr.txt + "</div>" + (compacto ? "" : "<button class='mx' data-mdel='" + m.id + "'>" + I("trash", "i-xs") + "</button>") + "</div>";
+}
+function renderMetas(){
+  var ms = listMetas();
+  $("metasList").innerHTML = ms.length ? ms.map(function(m){ return metaCard(m); }).join("") : "<div class='empty-big'><div class='e1'>" + I("target") + "</div><b>Nenhuma meta ainda</b>Crie metas para o casal: pescar um robalo, 10 peixes no mês, completar a coleção...</div>";
+  var usadas = ms.map(function(m){ return metaTitulo(m); });
+  $("metasSug").innerHTML = SUGESTOES.filter(function(sg){ return usadas.indexOf(metaTitulo(sg)) < 0; }).slice(0, 6).map(function(sg, i){ return "<button class='pchip' data-sug='" + SUGESTOES.indexOf(sg) + "'>" + I("plus") + esc(metaTitulo(sg)) + "</button>"; }).join("");
+}
+var MT = null;
+function openMeta(preset){
+  MT = { k: "especie", pid: "robalo", n: 1, peso: 2, tam: 50, periodo: "sempre", quem: "casal" };
+  if(preset) for(var k in preset) MT[k] = preset[k];
+  renderMetaForm();
+  openSheet("sheetMeta");
+}
+function renderMetaForm(){
+  var m = MT, chs = function(campo, lista){ return "<div class='pchips'>" + lista.map(function(o){ return "<button class='pchip " + (m[campo] === o[0] ? "on" : "") + "' data-mf2='" + campo + "' data-v='" + o[0] + "'>" + o[1] + "</button>"; }).join("") + "</div>"; };
+  var h = "<div class='field'><label>Tipo de meta</label>" + chs("k", METAS_K) + "</div>";
+  if(m.k === "especie" || m.k === "peso" || m.k === "tamanho") h += "<div class='field'><label>Peixe</label><select id='mtPeixe'>" + (m.k !== "especie" ? "<option value=''>Qualquer peixe</option>" : "") + CFPeixes.lista.map(function(p){ return "<option value='" + p.id + "'" + (m.pid === p.id ? " selected" : "") + ">" + esc(p.nome) + "</option>"; }).join("") + "</select></div>";
+  if(m.k === "peso") h += "<div class='field'><label>Mais de quantos kg?</label><input type='number' id='mtPeso' step='0.1' min='0.1' value='" + m.peso + "' inputmode='decimal'></div>";
+  else if(m.k === "tamanho") h += "<div class='field'><label>Mais de quantos cm?</label><input type='number' id='mtTam' step='1' min='1' value='" + m.tam + "' inputmode='numeric'></div>";
+  else h += "<div class='field'><label>Quantos?</label><div class='stepper'><button data-mtn='-1'>" + I("minus") + "</button><input type='number' id='mtN' min='1' value='" + m.n + "' inputmode='numeric'><button data-mtn='1'>" + I("plus") + "</button></div></div>";
+  h += "<div class='field'><label>Prazo</label>" + chs("periodo", PERIODOS) + "</div>";
+  h += "<div class='field'><label>De quem</label>" + chs("quem", [["casal","Do casal"],["Stefani","Stefani"],["Fernando","Fernando"]]) + "</div>";
+  h += "<div class='meta' style='margin:6px 0 0 0;'><div class='mi'>" + I("target") + "</div><div class='mb'><div class='mt'>" + esc(metaTitulo(lerMetaForm())) + "</div><div class='ms'>Prévia da meta</div></div></div>";
+  $("mtBody").innerHTML = h;
+}
+function lerMetaForm(){
+  var m = MT;
+  if($("mtPeixe")) m.pid = $("mtPeixe").value || null;
+  if($("mtN")) m.n = Math.max(1, Math.round(num($("mtN").value) || 1));
+  if($("mtPeso")) m.peso = Math.max(0.1, num($("mtPeso").value) || 1);
+  if($("mtTam")) m.tam = Math.max(1, num($("mtTam").value) || 1);
+  if(m.k === "especie" && !m.pid) m.pid = "robalo";
+  return m;
+}
+/* metas cumpridas agora: marca e comemora */
+function checkMetas(){
+  listMetas().forEach(function(m){
+    if(m.feita) return;
+    if(metaProg(m).feito){
+      var c = JSON.parse(JSON.stringify(m)); c.feita = Date.now();
+      saveLocal(c);
+      $("ceArte").innerHTML = CFChar.casal("comemorando", look("Stefani"), look("Fernando"));
+      $("ceTxt").textContent = "Meta cumprida!"; $("ceSub").textContent = metaTitulo(m);
+      $("cfCelebra").classList.add("show"); haptic(80);
+      clearTimeout(celebrar.t); celebrar.t = setTimeout(function(){ $("cfCelebra").classList.remove("show"); }, 3000);
+    }
+  });
+}
+function wirePeixes(){
+  $("pxTabs").addEventListener("click", function(e){ var b = e.target.closest("[data-pt]"); if(b){ pxTab = b.getAttribute("data-pt"); renderPeixes(); } });
+  $("pxChips").addEventListener("click", function(e){ var b = e.target.closest("[data-pf]"); if(b){ pxFiltro = b.getAttribute("data-pf"); renderPeixes(); } });
+  $("pxBusca").addEventListener("input", function(){ pxBusca = this.value; renderPeixes(); });
+  $("pxGrid").addEventListener("click", function(e){ var c = e.target.closest("[data-px]"); if(c) openPeixe(c.getAttribute("data-px")); });
+  $("btnNovaMeta").addEventListener("click", function(){ openMeta(); });
+  $("metasSug").addEventListener("click", function(e){ var b = e.target.closest("[data-sug]"); if(!b) return; var sg = JSON.parse(JSON.stringify(SUGESTOES[+b.getAttribute("data-sug")])); sg.id = newId("m"); sg.tipo = "meta"; sg.quem = "casal"; sg.ts = Date.now(); sg.autor = cfg.dono || ""; saveLocal(sg).then(function(){ toast("Meta criada: " + metaTitulo(sg)); checkMetas(); }); });
+  $("metasList").addEventListener("click", function(e){
+    var d = e.target.closest("[data-mdel]");
+    if(d){ var m = regs[d.getAttribute("data-mdel")]; if(!m) return; var copia = JSON.parse(JSON.stringify(m)); saveLocal({ id: m.id, tipo: "meta", apagado: true }).then(function(){ toast("Meta apagada.", "DESFAZER", function(){ saveLocal(copia); }); }); return; }
+    var c = e.target.closest("[data-meta]"); if(c){ var mm = regs[c.getAttribute("data-meta")]; if(mm && mm.pid) openPeixe(mm.pid); }
+  });
+  $("mtBody").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b || !MT) return;
+    lerMetaForm();
+    if(b.hasAttribute("data-mf2")){ MT[b.getAttribute("data-mf2")] = b.getAttribute("data-v"); if(MT.k === "especie" && !MT.pid) MT.pid = "robalo"; }
+    else if(b.hasAttribute("data-mtn")) MT.n = Math.max(1, (MT.n || 1) + (+b.getAttribute("data-mtn")));
+    else return;
+    renderMetaForm();
+  });
+  $("mtBody").addEventListener("change", function(){ if(MT){ lerMetaForm(); renderMetaForm(); } });
+  $("mtSave").addEventListener("click", function(){
+    var m = lerMetaForm(), r = { id: newId("m"), tipo: "meta", k: m.k, pid: m.k === "especies" || m.k === "total" || m.k === "pescarias" ? null : m.pid, n: m.n, peso: m.peso, tam: m.tam, periodo: m.periodo, quem: m.quem, ts: Date.now(), autor: cfg.dono || "" };
+    MT = null;
+    saveLocal(r).then(function(){ closeSheet("sheetMeta"); pxTab = "metas"; if(screen === "peixes") renderPeixes(); toast("Meta criada."); checkMetas(); });
+  });
+}
+
+/* =====================================================================
+   HOJE: resumo no topo da tela de previsão
+   ===================================================================== */
+function renderHoje(){
+  var home = $("screen-home"); if(!home) return;
+  var card = $("hojeCard");
+  if(!card){ card = document.createElement("div"); card.id = "hojeCard"; var hero = home.querySelector(".panel-hero"); home.insertBefore(card, hero); }
+  var h = new Date().getHours(), oi = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+  var regsL = listRegs(), col = colecaoPids(), nCol = Object.keys(col).length, metas = listMetas().filter(function(m){ return !m.feita; });
+  var o = "";
+  if(!cfg.dicaVista) o += "<div class='dica'>" + I("info") + "<div>Toque no <b>+</b> para registrar uma pescaria: escolha os peixes, tire fotos e pronto. Cada peixe novo entra na coleção da aba <b>Peixes</b>.</div><button id='dicaX'>" + I("close", "i-xs") + "</button></div>";
+  o += "<div class='cf-card hoje'><div class='hoje-top'><div class='hav'>" + (cfg.dono ? CFChar.cabeca(cfg.dono, look(cfg.dono)) : I("user")) + "</div><div><b>" + oi + (cfg.dono ? ", " + esc(cfg.dono) : "") + "!</b><small>" + regsL.length + " pescaria" + (regsL.length === 1 ? "" : "s") + " registrada" + (regsL.length === 1 ? "" : "s") + " · " + nCol + " de " + CFPeixes.lista.length + " peixes na coleção</small></div></div>";
+  /* peixes que estão bons agora, pela previsão */
+  var bons = [];
+  try{ CFPeixes.lista.forEach(function(p){ if(!p.prev) return; var s = CFPrev.speciesNow(p.prev); if(s && isFinite(s.score)) bons.push({ p: p, s: s.score }); }); }catch(e){}
+  bons.sort(function(a, b){ return b.s - a.s; });
+  var vistos = {};
+  bons.filter(function(x){ if(vistos[x.p.prev]) return false; vistos[x.p.prev] = 1; return true; }).slice(0, 2).forEach(function(x){
+    o += "<div class='hoje-row' data-hpx='" + x.p.id + "'><div class='hr-i'>" + CFPeixes.desenho(x.p.id) + "</div><div class='hr-t'><b>" + esc(x.p.nome) + "</b><span>Bom para pescar agora em " + esc(CFPrev.place().nome) + "</span></div><div class='hr-v'>" + Math.round(x.s) + "</div></div>";
+  });
+  metas.slice(0, 2).forEach(function(m){ var pr = metaProg(m); o += "<div class='hoje-row' data-hmeta='1'><div class='hr-i' style='width:30px;color:var(--accent)'>" + I("target") + "</div><div class='hr-t'><b>" + esc(metaTitulo(m)) + "</b><div class='bar' style='height:6px;border-radius:3px;background:rgba(255,255,255,.07);margin-top:5px;overflow:hidden;'><i style='display:block;height:100%;width:" + Math.round(pr.pct * 100) + "%;background:var(--accent)'></i></div></div><div class='hr-v' style='font-size:12px'>" + pr.txt + "</div></div>"; });
+  if(regsL[0]){ var u = regsL[0]; o += "<div class='hoje-row' data-hrec='" + u.id + "'><div class='hr-i' style='width:30px;color:var(--accent)'>" + I("book") + "</div><div class='hr-t'><b>" + esc(u.titulo || "Pescaria") + "</b><span>Última pescaria · " + brDate(u.data) + (totalPeixes(u) ? " · " + totalPeixes(u) + " peixes" : "") + "</span></div>" + I("right", "i-xs") + "</div>"; }
+  o += "<button class='btn hoje-btn' id='hojeAdd'>" + I("plus") + "REGISTRAR PESCARIA</button></div>";
+  card.innerHTML = o;
+  card.onclick = function(e){
+    if(e.target.closest("#dicaX")){ cfg.dicaVista = 1; saveCfg(); renderHoje(); return; }
+    if(e.target.closest("#hojeAdd")){ openForm(null); return; }
+    var a = e.target.closest("[data-hpx]"); if(a){ openPeixe(a.getAttribute("data-hpx")); return; }
+    if(e.target.closest("[data-hmeta]")){ pxTab = "metas"; go("peixes"); return; }
+    var r = e.target.closest("[data-hrec]"); if(r) openView(r.getAttribute("data-hrec"));
+  };
+}
+
 /* =====================================================================
    INÍCIO
    ===================================================================== */
@@ -5233,6 +6195,8 @@ function refreshAll(soft){
     if(screen === "diario") renderDiary();
     if(screen === "nos") renderNos();
     if(screen === "ajustes") renderAjustes();
+    if(screen === "peixes") renderPeixes();
+    if(screen === "home") renderHoje();
     if(MapC.map) MapC.render();
     if(!soft && viewId && regs[viewId] && !regs[viewId].apagado && sheetStack[sheetStack.length-1] === "sheetView") openView(viewId);
   }, 120);
@@ -5250,9 +6214,10 @@ function migrateOldPins(){
 function injectHeader(){
   var h = $("header"); if(!h) return;
   var d = document.createElement("div"); d.className = "hdr-actions";
-  d.innerHTML = "<div class='sync-pill' id='syncPill'><i></i><span>...</span></div><button class='hdr-btn' id='btnAjustes' aria-label='Ajustes'>" + I("gear") + "</button>";
+  d.innerHTML = "<div class='sync-pill' id='syncPill' title='Celular do outro'><i></i>" + I("users") + "<span>...</span></div><button class='hdr-btn' id='btnNos' aria-label='Nós dois'>" + I("heart") + "</button><button class='hdr-btn' id='btnAjustes' aria-label='Ajustes'>" + I("gear") + "</button>";
   h.appendChild(d);
   $("btnAjustes").addEventListener("click", function(){ go(screen === "ajustes" ? "home" : "ajustes"); });
+  $("btnNos").addEventListener("click", function(){ go(screen === "nos" ? "home" : "nos"); });
   $("syncPill").addEventListener("click", function(){ go("ajustes"); });
   var hp = $("heroPlace"); if(hp) hp.addEventListener("click", openPlace);
 }
@@ -5331,7 +6296,13 @@ function wire(){
     closeSheet("sheetMapFilter"); MapC.render(); MapC.fit();
   });
   $("mfClear").addEventListener("click", function(){ MapC.f = { tipo: "todos", pessoa: "", ano: "", esp: "", fav: false, spots: true, cluster: true }; closeSheet("sheetMapFilter"); MapC.render(); MapC.fit(); });
-  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare();
+  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes();
+  $("diaryView").addEventListener("click", function(e){ var b = e.target.closest("[data-dv]"); if(b){ diaryView = b.getAttribute("data-dv"); renderDiary(); } });
+  $("diaryFish").addEventListener("click", function(e){ var b = e.target.closest("[data-fp]"); if(b){ diaryPeixe = b.getAttribute("data-fp"); renderDiary(); } });
+  /* botão "abrir pescaria" na foto aberta */
+  var pvOpen = document.createElement("button"); pvOpen.className = "pv-open"; pvOpen.id = "pvOpen"; pvOpen.innerHTML = I("book") + "<span>Ver pescaria</span>";
+  $("cfPhotoView").appendChild(pvOpen);
+  pvOpen.addEventListener("click", function(e){ e.stopPropagation(); var it = PV.list[PV.i]; $("cfPhotoView").classList.remove("show"); if(it && it.rid) openView(it.rid); });
   /* app em segundo plano: Bluetooth em modo econômico */
   document.addEventListener("visibilitychange", function(){ try{ if(APP && APP.syncFundo) APP.syncFundo(document.hidden); }catch(e){} if(!document.hidden) Sync.tick(); });
 }
@@ -5347,12 +6318,14 @@ function start(){
     /* primeira vez com internet: guarda o mapa de Ubatuba para usar sem sinal */
     if(!cfg.offlineUba && navigator.onLine && (!cfg.offlineErro || Date.now() - cfg.offlineErro > 6*3600*1000)) setTimeout(function(){ Offline.ubatuba(false); }, 6000);
     Sync.start();
+    renderHoje(); setTimeout(renderHoje, 4000); setTimeout(renderHoje, 12000);
+    setTimeout(function(){ Wiki.baixarTodas(); }, 20000);
     if(cfg.fundo && APP && APP.servicoFundo) try{ APP.servicoFundo(true, ""); }catch(e){}
     Sync.ui();
   });
 }
 if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
-CF._debug = { regs: function(){ return regs; }, cfg: cfg, save: saveLocal, go: go, openForm: openForm, map: MapC, offline: Offline, card: makeCard, perfil: openPerfil };
+CF._debug = { wiki: function(){ return Wiki; }, meta: function(){ return { prog: metaProg, check: checkMetas }; }, regs: function(){ return regs; }, cfg: cfg, save: saveLocal, go: go, openForm: openForm, map: MapC, offline: Offline, card: makeCard, perfil: openPerfil };
 })();
 
 </script>
