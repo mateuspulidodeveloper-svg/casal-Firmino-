@@ -23,6 +23,22 @@ def ler(*p):
         return f.read()
 
 
+def fotos_peixes():
+    """fotos padronizadas dos peixes (app/peixes_fotos/*.webp) e créditos, embutidas no app"""
+    import base64, glob
+    pasta = os.path.join(APP, "peixes_fotos")
+    fotos = {}
+    for f in sorted(glob.glob(os.path.join(pasta, "*.webp"))):
+        fotos[os.path.basename(f)[:-5]] = "data:image/webp;base64," + base64.b64encode(open(f, "rb").read()).decode()
+    cred = {}
+    cp = os.path.join(pasta, "creditos.json")
+    if os.path.exists(cp):
+        for k, v in json.load(open(cp, encoding="utf-8")).items():
+            if k in fotos:
+                cred[k] = {"autor": v.get("autor", "")[:80], "licenca": v.get("licenca", ""), "pagina": v.get("pagina", ""), "especie": v.get("especie", "")}
+    return "<script>window.CFPeixesFotos=" + json.dumps(fotos) + ";window.CFPeixesCreditos=" + json.dumps(cred, ensure_ascii=False) + ";</script>\n"
+
+
 def montar_html():
     html = ler(APP, "casal.html")
     trocas = {
@@ -32,7 +48,7 @@ def montar_html():
         "<!--CF_SCREENS-->": ler(APP, "parts", "screens.html"),
         "<!--CF_SHEETS-->": ler(APP, "parts", "sheets.html"),
         "/*CF_EXPOSE*/": ler(APP, "parts", "expose.js"),
-        "<!--CF_SCRIPT-->": "<script>\n" + ler(APP, "parts", "peixes.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "personagens.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "cf.js") + "\n</script>",
+        "<!--CF_SCRIPT-->": fotos_peixes() + "<script>\n" + ler(APP, "parts", "peixes.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "personagens.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "cf.js") + "\n</script>",
     }
     for k, v in trocas.items():
         assert html.count(k) == 1, k

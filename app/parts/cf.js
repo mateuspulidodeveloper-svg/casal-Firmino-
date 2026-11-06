@@ -1475,7 +1475,7 @@ function setOwner(n){
 }
 function renderAjustes(){
   $("ownerPick").innerHTML = ownerHtml();
-  $("pfCards").innerHTML = CASAL.map(function(c){ return "<button class='pf-card' data-pf='" + c.nome + "'>" + CFChar.um(c.nome, "tchau", look(c.nome)) + c.nome + "<small>" + I("palette", "i-xs") + "mudar visual</small></button>"; }).join("");
+  $("pfCards").innerHTML = CASAL.map(function(c){ var ste = c.nome === "Stefani"; return "<button class='pf-card' " + (ste ? "data-pf='Stefani'" : "disabled") + ">" + CFChar.um(c.nome, "tchau", look(c.nome)) + c.nome + "<small>" + (ste ? I("palette", "i-xs") + "mudar o cabelo" : "visual da foto") + "</small></button>"; }).join("");
   Offline.ui();
   $("famList").innerHTML = (cfg.familia || []).map(function(p, i){ return "<span class='pchip on'>" + avatar(p) + esc(p) + " <b data-delfam='" + i + "' style='margin-left:4px;color:var(--danger);display:flex;'>" + I("close", "i-xs") + "</b></span>"; }).join("") + "<button class='pchip add' id='famAdd'>" + I("plus") + "adicionar</button>";
   $("juntosDesde").value = cfg.juntosDesde || "";
@@ -1595,7 +1595,7 @@ var CORES_BARBA = [["#9a948c","Grisalha"],["#d9d6d0","Branca"],["#1E1A18","Preta
 function openPerfil(nome){
   var l = CFChar.vis(nome, look(nome));
   PF = { nome: nome, look: JSON.parse(JSON.stringify(l)), pose: "tchau" };
-  $("pfTitle").textContent = "Visual de " + nome;
+  $("pfTitle").textContent = "Cabelo da " + nome;
   renderPerfil();
   openSheet("sheetPerfil");
 }
@@ -1615,20 +1615,7 @@ function renderPerfil(){
       (v.cabelo.length > 1 ? "<div style='margin-top:10px;'>" + op("estiloCor", [["degrade","Degradê"],["mechas","Mechas"]]) + "</div>" : "") +
       "<div class='hair-prev' style='background:" + (v.cabelo.length > 1 ? (v.estiloCor === "mechas" ? "repeating-linear-gradient(55deg," + v.cabelo.map(function(c, i){ return c + " " + (i*10) + "px " + ((i+1)*10) + "px"; }).join(",") + ")" : "linear-gradient(90deg," + v.cabelo.join(",") + ")") : v.cabelo[0]) + "'></div></div>";
     h += "<div class='field'><label>Cabelo</label>" + op("corte", [["cacheado","Cacheado volumoso"],["rabo","Rabo de cavalo"],["liso","Liso longo"],["curto","Curtinho"]]) + "</div>";
-  }else{
-    h += "<div class='field'><label>Cabelo</label>" + op("corte", [["careca","Careca"],["raspado","Raspado"],["curto","Curto"],["topete","Topete"]]) + "</div>";
-    if(v.corte !== "careca") h += "<div class='field'><label>Cor do cabelo</label>" + sw("cabelo1", CFChar.PALETA_CABELO.map(function(c){ return [c[0], c[1]]; })) + "</div>";
-    h += "<div class='field'><label>Barba</label>" + op("barba", [["cheia","Cheia"],["curta","Curta"],["sem","Sem barba"]]) + "</div>";
-    if(v.barba !== "sem") h += "<div class='field'><label>Cor da barba</label>" + sw("barbaCor", CORES_BARBA) + "</div>";
   }
-  h += "<div class='field'><label>Pele</label>" + sw("pele", CFChar.PELES) + "</div>";
-  h += "<div class='field'><label>Óculos</label>" + op("oculos", [["gatinho","Gatinho"],["redondo","Redondo"],["sol","De sol"],["sem","Sem óculos"]]) + "</div>";
-  h += "<div class='field'><label>Na cabeça</label>" + op("acessorio", [["nenhum","Nada"],["bone","Boné"],["chapeu","Chapéu de pesca"],["viseira","Viseira"]]) + "</div>";
-  if(v.acessorio !== "nenhum") h += "<div class='field'><label>Cor do " + (v.acessorio === "viseira" ? "viseira" : v.acessorio === "chapeu" ? "chapéu" : "boné") + "</label>" + sw("acessorioCor", CFChar.ROUPAS) + "</div>";
-  h += "<div class='field'><label>Jaqueta</label>" + sw("jaqueta", CFChar.ROUPAS) + "</div>";
-  h += "<div class='field'><label>Camiseta</label>" + sw("camiseta", CFChar.ROUPAS) + "</div>";
-  h += "<div class='field'><label>Calça</label>" + sw("calca", CFChar.ROUPAS) + "</div>";
-  h += "<div class='field'><label>Detalhes</label><div class='pchips'>" + tg("sardas", "Sardas") + tg("piercing", "Piercing no nariz") + tg("colar", "Colar") + "</div></div>";
   $("pfBody").innerHTML = h;
 }
 function wirePerfil(){
@@ -1856,8 +1843,7 @@ function renderPeixes(){
   }).join("") : "<div class='empty-big' style='grid-column:1/-1'><b>Nenhum peixe</b>Tente outro filtro.</div>";
   var fs = $("pxGrid").querySelectorAll("[data-pxf]");
   for(var k=0;k<fs.length;k++) (function(el){ fotoMini(el.getAttribute("data-pxf")).then(function(src){ if(src){ el.style.backgroundImage = "url(" + src + ")"; el.innerHTML = ""; } }); })(fs[k]);
-  $("pxNota").textContent = "Desenhos feitos para o app. As fotos reais vêm da Wikipédia/Wikimedia Commons (com o nome do autor) e ficam guardadas no celular depois de baixadas.";
-  if(navigator.onLine) Wiki.baixarTodas();
+  $("pxNota").textContent = "Fotos reais de cada espécie (Wikimedia Commons), recortadas e padronizadas para o app. Os autores aparecem na ficha de cada peixe.";
 }
 var pxAtual = null, pxModo = "";
 function openPeixe(id){
@@ -1899,16 +1885,15 @@ function openPeixe(id){
   openSheet("sheetPeixe");
 }
 function renderPxHero(p, st){
-  var tabs = [];
-  if(st.fotos.length) tabs.push(["nossa", "Nossa foto"]);
-  tabs.push(["real", "Foto real"], ["desenho", "Desenho"]);
-  var h = "", cred = "";
+  var tabs = [["foto", "Foto"]];
+  if(st.fotos.length) tabs.unshift(["nossa", "Nossa foto"]);
+  if(pxModo !== "nossa" || !st.fotos.length) pxModo = pxModo === "nossa" && st.fotos.length ? "nossa" : (pxModo === "nossa" ? "foto" : pxModo);
+  var h = "", cr = CFPeixes.credito(p.id);
   if(pxModo === "nossa" && st.fotos.length) h = "<div class='pxh-img' data-pxhf='" + st.fotos[0].id + "'></div>";
-  else if(pxModo === "real") h = "<div class='pxh-img' id='pxReal'></div><div class='note' id='pxRealMsg' style='position:relative;color:#dfe;'>Carregando foto...</div>";
   else h = "<div class='pxh-svg'>" + CFPeixes.desenho(p.id) + "</div>";
-  $("pxHero").innerHTML = h + "<div class='pxh-tabs'>" + tabs.map(function(t){ return "<button class='" + (pxModo === t[0] ? "on" : "") + "' data-pxm='" + t[0] + "'>" + t[1] + "</button>"; }).join("") + "</div><div class='pxh-cred' id='pxCred' style='display:none'></div>";
+  $("pxHero").innerHTML = h + "<div class='pxh-tabs'>" + (tabs.length > 1 ? tabs.map(function(t){ return "<button class='" + (pxModo === t[0] || (pxModo === "desenho" && t[0] === "foto") ? "on" : "") + "' data-pxm='" + t[0] + "'>" + t[1] + "</button>"; }).join("") : "") + "</div>" +
+    (cr && pxModo !== "nossa" ? "<div class='pxh-cred'>Foto: " + esc(cr.autor) + (cr.licenca ? " · " + esc(cr.licenca) : "") + " · Wikimedia Commons" + (cr.especie ? "<br>(" + esc(cr.especie) + ", espécie muito parecida)" : "") + "</div>" : "");
   bgFill($("pxHero"), "data-pxhf");
-  if(pxModo === "real") Wiki.mostrar(p, $("pxReal"), $("pxRealMsg"), $("pxCred"));
   $("pxHero").onclick = function(e){ var b = e.target.closest("[data-pxm]"); if(b){ pxModo = b.getAttribute("data-pxm"); renderPxHero(p, st); } };
 }
 
@@ -2261,7 +2246,6 @@ function start(){
     if(!cfg.offlineUba && navigator.onLine && (!cfg.offlineErro || Date.now() - cfg.offlineErro > 6*3600*1000)) setTimeout(function(){ Offline.ubatuba(false); }, 6000);
     Sync.start();
     renderHoje(); setTimeout(renderHoje, 4000); setTimeout(renderHoje, 12000);
-    setTimeout(function(){ Wiki.baixarTodas(); }, 20000);
     if(cfg.fundo && APP && APP.servicoFundo) try{ APP.servicoFundo(true, ""); }catch(e){}
     Sync.ui();
   });
