@@ -38,6 +38,7 @@ function fakeBridge(meu) {
   async function phone(nome) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: SHOTS ? 2 : 1, geolocation: { latitude: -23.45, longitude: -45.06 }, permissions: ["geolocation"] });
     await ctx.addInitScript(fakeBridge);
+    await ctx.addInitScript(() => { window.__semTour = true; });
     const p = await ctx.newPage();
     p.on("pageerror", (e) => errs.push(nome + ": " + e.message));
     p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|net::/.test(m.text())) errs.push(nome + " console: " + m.text()); });
@@ -319,10 +320,12 @@ function fakeBridge(meu) {
   await A.click("#cfCelebra").catch(() => {}); await A.waitForTimeout(300);
   const vivoTxt = await A.textContent("#vivoCard");
   check(vivoTxt.includes("Maré começou a encher") && /1\s*peixe/.test(vivoTxt), "peixe e anotação entram na hora na pescaria em aberto");
+  await A.setInputFiles("#vivoPaisInput", { name: "por-do-sol.png", mimeType: "image/png", buffer: png }); await A.waitForTimeout(900);
   const idVivo = await A.evaluate(() => Object.values(CF._debug.regs()).find((r) => r.aberta).id);
   await B.evaluate(([id]) => CF.Sync._visto(id, "wifi", "x"), [ids.A]); await A.evaluate(([id]) => CF.Sync._visto(id, "wifi", "x"), [ids.B]);
   for (let i = 0; i < 40; i++) { await A.evaluate(() => CF.Sync.tick()); await B.evaluate(() => CF.Sync.tick()); await pump(); await A.waitForTimeout(100); if (await B.evaluate(([id]) => !!CF._debug.regs()[id], [idVivo])) break; }
   check(await B.evaluate(([id]) => { const r = CF._debug.regs()[id]; return !!(r && r.aberta && r.notas.length === 1); }, [idVivo]), "pescaria em aberto chegou no outro celular");
+  check(await B.evaluate(([id]) => { const r = CF._debug.regs()[id]; return !!(r && (r.paisagem || []).length === 1); }, [idVivo]), "foto da paisagem do dia chegou no outro celular");
   /* os dois anotam ao mesmo tempo: as duas anotações ficam */
   await B.evaluate(async ([id]) => { const r = JSON.parse(JSON.stringify(CF._debug.regs()[id])); r.notas.push({ t: Date.now(), txt: "Fernando: muita sardinha", quem: "Fernando" }); await CF._debug.save(r); }, [idVivo]);
   await A.evaluate(async ([id]) => { const r = JSON.parse(JSON.stringify(CF._debug.regs()[id])); r.notas.push({ t: Date.now() + 1, txt: "Stefani: vento virou", quem: "Stefani" }); await CF._debug.save(r); }, [idVivo]);

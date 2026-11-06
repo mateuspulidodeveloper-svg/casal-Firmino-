@@ -38,7 +38,7 @@
   <div class="screen" id="screen-diario">
     <div class="cf-head"><div class="cf-h1">Diário de pesca</div><div class="cf-sub">Todas as pescarias do casal: peixes, fotos, lugares e como estava o mar.</div></div>
     <div class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="diarySearch" placeholder="Buscar por local, peixe, pessoa..."></div>
-    <div class="dv-bar"><div class="seg2" id="diaryView"><button data-dv="lista" class="on"><svg class="i"><use href="#i-list"/></svg>Lista</button><button data-dv="fotos"><svg class="i"><use href="#i-grid"/></svg>Fotos</button></div></div>
+    <div class="dv-bar"><div class="seg2" id="diaryView"><button data-dv="lista" class="on"><svg class="i"><use href="#i-list"/></svg>Lista</button><button data-dv="fotos"><svg class="i"><use href="#i-grid"/></svg>Fotos</button><button data-dv="dias"><svg class="i"><use href="#i-mount"/></svg>Paisagens</button></div></div>
     <div class="fishchips" id="diaryFish"></div>
     <div class="chips" id="diaryChips"></div>
     <div id="diaryMemory"></div>
@@ -142,6 +142,10 @@
       </div>
       <input type="file" id="restoreInput" accept=".json,application/json,text/plain,*/*" style="display:none;">
       <div class="note" id="storageInfo" style="font-style:normal;"></div>
+    </div>
+    <div class="cf-card">
+      <h3>Como usar</h3>
+      <div class="set-row"><div>Tour pelo app<small>Mostra de novo as partes principais.</small></div><button class="btn btn-ghost sm" id="btnTour" style="width:auto;padding:8px 12px;">VER</button></div>
     </div>
     <div class="note" style="text-align:center;margin:6px 0 20px 0;">Casal Firmino · Stefani &amp; Fernando · feito com carinho</div>
   </div>
