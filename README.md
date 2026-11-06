@@ -15,7 +15,6 @@ App de pescaria e diário do casal **Stefani A. Firmino & Fernando Firmino** (Sk
   - Sem tela de abertura: o app abre direto, com um esmaecer rápido. Os painéis não usam mais desfoque, que pesava no celular.
   - **Coleção**: a foto da espécie fica sempre em destaque (para reconhecer o peixe). As fotos de vocês ficam dentro da ficha ("Fotos de vocês"), e a grade mostra quantas fotos tem de cada peixe.
   - **Tour de boas-vindas** ao escolher de quem é o celular (dá para ver de novo em Ajustes > Como usar).
-  - **Consultar o tempo**: escolher o dia e a hora com um toque, com barrinhas coloridas mostrando as melhores horas, nota da pesca, maré, ondas, vento, chuva, lua e isca. No celular do Fernando fica no topo da tela Hoje.
   - **O dia e a paisagem**: fotos e vídeos do lugar, do céu e do mar, o tempo e uma frase sobre o momento. No celular da Stefani a seção vem em destaque logo depois dos peixes. Aparece na ficha da pescaria, no novo modo "Paisagens" do diário e como botão na pescaria ao vivo.
   - **Efeitos**: vibração em todos os toques (efeitos nativos do Android), brilho no ponto do toque, transição entre telas, ícones da barra que "saltam".
 - **Novidades da versão 2.6**
@@ -92,7 +91,7 @@ app/casal.html        app original (previsão) com os pontos de encaixe
 app/parts/            novas telas: cf.css, screens.html, sheets.html, cf.js (diário, mapa, sync), expose.js
 app/peixes_fotos/     fotos recortadas dos peixes (.webp), escolhas.json e creditos.json
 app/iscas_fotos/      fotos recortadas das iscas (python3 tools/fotos_peixes.py --iscas tatui ...)
-app/parts/iscas.js    catálogo de iscas; extras.js: caixa de iscas, lembretes e widget; extras2.js: pescaria ao vivo e pessoas; extras3.js: previsão rápida, paisagem, tour e efeitos; logo.svg: ícone
+app/parts/iscas.js    catálogo de iscas; extras.js: caixa de iscas, lembretes e widget; extras2.js: pescaria ao vivo e pessoas; extras3.js: paisagem, tour e efeitos; logo.svg: ícone
 app/fonts/            fontes do título (Cinzel, Playfair Display — licença OFL)
 app/vendor/           Leaflet 1.9.4 (embutido para funcionar sem internet)
 android/onCreate.java ponte Android: Bluetooth (GATT), Wi-Fi (UDP + TCP), fotos, arquivos, notificações

@@ -706,37 +706,6 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent) 
 .pxh-nossas .i{width:14px;height:14px}
 .px-nossas{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;overflow:visible}
 .px-nossas>div{flex:none;width:auto;height:auto;aspect-ratio:1/1;border-radius:12px}
-/* ---------- previsão rápida ---------- */
-.prq{position:relative}
-.prq.destaque{border:1px solid rgba(67,197,176,.45);box-shadow:0 14px 34px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.05);background:linear-gradient(165deg,rgba(18,70,80,.9),rgba(12,34,43,.92))}
-.prq-top{display:flex;gap:12px;align-items:center;margin-bottom:10px}
-.prq-top>.i{width:36px;height:36px;padding:8px;border-radius:12px;background:rgba(67,197,176,.15);color:var(--accent);flex:0 0 auto}
-.prq-top b{display:block;font-size:15.5px}
-.prq-top small{color:var(--muted);font-size:12px}
-.prq-dias{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:0 4px 2px}
-.prq-dias::-webkit-scrollbar,.prq-horas::-webkit-scrollbar{display:none}
-.prq-dias button{flex:0 0 auto;border:1.5px solid var(--bg4);background:var(--bg2);color:var(--text);border-radius:12px;padding:9px 13px;font-size:13px;font-weight:800}
-.prq-dias button.on{background:var(--accent);border-color:var(--accent);color:#04211D}
-.prq-horas{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:10px -4px 0;padding:0 4px 2px;scroll-behavior:smooth}
-.prq-horas button{flex:0 0 38px;height:64px;border:1px solid transparent;background:rgba(255,255,255,.03);border-radius:11px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;padding:6px 0 5px;color:var(--muted);font-size:11px;font-weight:800}
-.prq-horas button i{display:block;width:12px;border-radius:4px;min-height:4px;transition:height .3s ease}
-.prq-horas button.passou{opacity:.4}
-.prq-horas button.on{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.35);color:#fff}
-.prq-res{display:flex;gap:12px;align-items:center;margin-top:12px}
-.prq-nota{position:relative;width:86px;height:86px;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.prq-nota svg{position:absolute;inset:0;width:100%;height:100%}
-.prq-nota b{font-size:26px;font-weight:900;line-height:1}
-.prq-nota small{font-size:10px;font-weight:900;letter-spacing:.5px;margin-top:2px}
-.prq-grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.prq-t{background:rgba(255,255,255,.05);border-radius:12px;padding:7px 9px;position:relative}
-.prq-t .i{position:absolute;right:8px;top:8px;width:14px;height:14px;color:var(--accent);opacity:.8}
-.prq-t small{display:block;font-size:9.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:800}
-.prq-t b{display:block;font-size:14px;margin-top:1px}
-.prq-t em{display:block;font-style:normal;font-size:10.5px;color:var(--muted)}
-.prq-lin{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12.5px;color:#d6e9e6}
-.prq-lin .i{width:15px;height:15px;color:#f4d58e;flex:0 0 auto}
-.prq-ver{margin-top:10px}
-.prq.troca .prq-res{animation:cfIn .25s ease}
 /* ---------- o dia e a paisagem ---------- */
 .pais-box{border-radius:16px;margin:4px 0 2px}
 .pais-box.destaque{background:linear-gradient(160deg,rgba(233,185,73,.1),rgba(67,197,176,.06));border:1px solid rgba(233,185,73,.3);padding:2px 12px 10px;margin:14px 0 4px}

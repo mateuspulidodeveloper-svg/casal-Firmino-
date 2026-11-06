@@ -47,40 +47,6 @@ window.CFPrev = {
   speciesHow: function(id){ var sp = SPECIES.filter(function(x){ return x.id === id; })[0]; return sp ? sp.how : null; },
   refresh: function(){ return loadAll(false).then(function(){ renderAll(); }); },
   render: function(){ renderAll(); },
-  /* dias da previsão baixada: [{i, rotulo, ms}] */
-  dias: function(){
-    var out = [];
-    try{
-      var h = state.weather && state.weather.hourly ? state.weather.hourly.time : [];
-      if(!h.length) return out;
-      var d0 = new Date(h[0]); d0.setHours(0, 0, 0, 0);
-      var n = Math.min(7, Math.round((new Date(h[h.length - 1]).setHours(0, 0, 0, 0) - d0.getTime()) / 86400000) + 1);
-      var sem = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
-      for(var i=0;i<n;i++){ var d = new Date(d0.getTime() + i * 86400000); out.push({ i: i, ms: d.getTime(), rotulo: i === 0 ? "Hoje" : i === 1 ? "Amanhã" : sem[d.getDay()] + " " + pad2(d.getDate()) }); }
-    }catch(e){}
-    return out;
-  },
-  /* como vai estar num dia (índice) e hora: nota da pesca, mar, vento, chuva, maré e isca */
-  momento: function(dia, hora){
-    try{
-      var h = state.weather.hourly.time, d0 = new Date(h[0]); d0.setHours(0, 0, 0, 0);
-      var d = new Date(d0.getTime() + dia * 86400000); d.setHours(hora, 0, 0, 0);
-      var ms = d.getTime(), hi = findHourIndex(ms), c = this.conditions(ms);
-      if(hi !== null){ try{ c.isca = computeBaitCondition(hi); }catch(e){} }
-      c.ms = ms; c.ok = hi !== null;
-      return c;
-    }catch(e){ return { ok: false }; }
-  },
-  /* leva o painel grande da previsão para esse dia/hora */
-  selecionar: function(dia, hora){
-    try{
-      state.selectedDay = dia;
-      var idx = getHoursForDay(dia), alvo = 0;
-      for(var i=0;i<idx.length;i++) if(new Date(state.weather.hourly.time[idx[i]]).getHours() === hora){ alvo = i; break; }
-      state.selectedHour = alvo;
-      renderAll();
-    }catch(e){}
-  },
   /* isca de praia (tatuí, corrupto) agora e a próxima hora boa */
   isca: function(){
     var hi = findHourIndex(Date.now()), agora = null, prox = null;

@@ -275,7 +275,6 @@ CF.aoPrev = function(){
   try{ atualizarWidget(false); }catch(e){}
   if(screen === "peixes" && pxTab === "iscas") renderIscas();
   if(screen === "ajustes") renderAvisos();
-  if(screen === "home") try{ prevRapidaUI(); }catch(err){}
 };
 CF.widgetPreview = desenharWidget;
 CF.avisosPreview = montarAvisos;
