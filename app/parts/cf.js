@@ -71,27 +71,22 @@ var CASAL = [
   { nome: "Stefani", completo: "Stefani A. Firmino", cls: "ste", ini: "S" },
   { nome: "Fernando", completo: "Fernando Firmino", cls: "fer", ini: "F" }
 ];
+function look(nome){ var r = regs["perfil-" + nome]; return r && !r.apagado && r.look ? r.look : null; }
 function avatar(nome, style){
   var c = CASAL.filter(function(x){ return x.nome === nome; })[0];
+  if(c && window.CFChar) return "<span class='av av-svg'" + (style ? " style='" + style + "'" : "") + ">" + CFChar.cabeca(nome, look(nome)) + "</span>";
   return "<span class='av " + (c ? c.cls : "") + "'" + (style ? " style='" + style + "'" : "") + ">" + esc((nome || "?").charAt(0).toUpperCase()) + "</span>";
 }
 function grupoHex(){ return hash8("casal-firmino:" + String(cfg.codigo || "").trim().toUpperCase()); }
 
-var TIPOS = {
-  pesca:   { nome: "Pescaria", ic: "rod",   hex: "#43C5B0" },
-  familia: { nome: "Família",  ic: "users", hex: "#F08DA8" },
-  passeio: { nome: "Passeio",  ic: "mount", hex: "#F2B84B" },
-  especial:{ nome: "Especial", ic: "heart", hex: "#A98BFF" }
-};
+var TIPOS = { pesca: { nome: "Pescaria", ic: "rod", hex: "#43C5B0" } };
 var MODOS = [["praia","Praia"],["costao","Costão"],["barco","Barco"],["pier","Píer"],["rio","Rio / canal"],["pesqueiro","Pesqueiro"],["caiaque","Caiaque"]];
-var CATEGORIAS = {
-  familia: ["Almoço / jantar", "Aniversário", "Visita", "Festa", "Churrasco", "Viagem", "Praia", "Dia em casa"],
-  passeio: ["Praia", "Trilha", "Cachoeira", "Passeio de barco", "Viagem", "Restaurante", "Cidade", "Camping"],
-  especial: ["Aniversário de namoro", "Casamento", "Conquista", "Primeira vez", "Surpresa", "Data comemorativa"]
-};
 var CLIMA = [["sol","Sol","sun"],["nublado","Nublado","cloud"],["chuva","Chuva","rain"],["vento","Vento forte","wind"],["calmo","Mar calmo","wave"],["agitado","Mar agitado","wave"],["limpa","Água limpa","drop"],["turva","Água turva","drop"],["frio","Frio","thermo"],["calor","Calor","thermo"]];
 var SPOT_TIPOS = [["praia","Praia"],["costao","Costão"],["pier","Píer"],["barco","Pesqueiro de barco"],["rio","Rio / canal"],["isca","Lugar de isca"]];
-var MAIS_PEIXES = ["Espada","Carapau","Peixe-galo","Badejo","Cavala","Sororoca","Olho-de-boi","Paru","Baiacu","Prejereba","Tilápia","Tambaqui","Pacu","Traíra","Tucunaré","Lula","Siri","Tatuí"];
+/* peixes comuns em Ubatuba (litoral norte de SP): praia, costão, píer, barco e rio / mangue.
+   Os primeiros são os mais pescados por lá. Sem peixes de água doce de outras regiões. */
+var PEIXES_UBA = ["Robalo","Corvina","Betara (papa-terra)","Pampo","Tainha","Parati","Carapeba","Xerelete","Espada","Pescada","Bagre","Sargo","Marimbá","Salema","Caratinga","Cavala","Sororoca","Carapau","Lula","Baiacu","Linguado","Garoupa","Anchova","Badejo","Cação","Olhete","Olho-de-boi","Peixe-galo","Paru","Prejereba","Roncador","Corcoroca","Miraguaia","Bicuda","Agulha","Dourado","Bonito","Enchova","Sardinha","Polvo","Siri"];
+var PEIXES_COMUNS = 16;
 
 /* ---------------- banco de dados (IndexedDB) ---------------- */
 var DB = null;
@@ -127,8 +122,10 @@ function dbAllRegs(){
   if(!DB){ try{ return Promise.resolve(JSON.parse(localStorage.getItem("cf_regs_bkp") || "[]")); }catch(e){ return Promise.resolve([]); } }
   return new Promise(function(res){ var r = DB.transaction("regs").objectStore("regs").getAll(); r.onsuccess = function(){ res(r.result || []); }; r.onerror = function(){ res([]); }; });
 }
+/* o app agora é só de pescarias: registros antigos de outros tipos viram pescaria */
+function normTipo(r){ if(r && r.tipo && r.tipo !== "pesca" && r.tipo !== "ponto" && r.tipo !== "perfil") r.tipo = "pesca"; return r; }
 function dbPutRegs(list){
-  list.forEach(function(r){ regs[r.id] = r; });
+  list.forEach(function(r){ normTipo(r); regs[r.id] = r; });
   if(!DB){ try{ localStorage.setItem("cf_regs_bkp", JSON.stringify(Object.keys(regs).map(function(k){ return regs[k]; }))); }catch(e){} return Promise.resolve(); }
   return tx("regs", "readwrite", function(s){ list.forEach(function(r){ s.put(r); }); });
 }
@@ -158,7 +155,7 @@ function regFotos(r){
 }
 function capaFoto(r){ var f = regFotos(r); return f.length ? f[0] : null; }
 function listRegs(){
-  return Object.keys(regs).map(function(k){ return regs[k]; }).filter(function(r){ return !r.apagado && r.tipo !== "ponto"; })
+  return Object.keys(regs).map(function(k){ return regs[k]; }).filter(function(r){ return !r.apagado && r.tipo !== "ponto" && r.tipo !== "perfil"; })
     .sort(function(a,b){ return (b.ts || 0) - (a.ts || 0); });
 }
 function listSpots(){ return Object.keys(regs).map(function(k){ return regs[k]; }).filter(function(r){ return !r.apagado && r.tipo === "ponto"; }); }
@@ -241,7 +238,8 @@ function go(name){
   var bs = document.querySelectorAll("#cfNav [data-go]");
   for(var j=0;j<bs.length;j++) bs[j].classList.toggle("on", bs[j].getAttribute("data-go") === name);
   var sc = $("screen-" + name); if(sc) sc.scrollTop = 0;
-  if(name !== "mapa"){ $("mapPanel").classList.remove("on"); $("mapAddMenu").classList.remove("on"); }
+  if(name !== "mapa"){ $("mapPanel").classList.remove("on"); $("mapAddMenu").classList.remove("on"); $("mapLayMenu").classList.remove("on"); }
+  Offline.ui();
   if(name === "mapa") MapC.show();
   if(name === "diario"){ renderDiary(); unseen = 0; updateBadge(); }
   if(name === "nos") renderNos();
@@ -340,12 +338,21 @@ function tilePrune(){
     c.onsuccess = function(){ var cur = c.result; if(cur && n < 1500){ cur.delete(); n++; cur.continue(); } };
   }catch(e){}
 }
-function makeCachedLayer(){
+/* camadas: mapa (OpenStreetMap), satélite (Esri World Imagery) e nomes por cima do satélite */
+var CAMADAS = {
+  osm: { url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", pre: "", attr: "&copy; OpenStreetMap", max: 19 },
+  sat: { url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", pre: "s/", attr: "Imagens &copy; Esri, Maxar, Earthstar Geographics", max: 18 },
+  lbl: { url: "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", pre: "l/", attr: "", max: 18 }
+};
+function tileUrl(kind, z, x, y){ return CAMADAS[kind].url.replace("{z}", z).replace("{x}", x).replace("{y}", y); }
+function makeCachedLayer(kind){
+  kind = kind || "osm";
+  var cam = CAMADAS[kind];
   var Layer = L.TileLayer.extend({
     createTile: function(coords, done){
       var img = document.createElement("img");
       img.alt = ""; img.setAttribute("role", "presentation");
-      var url = this.getTileUrl(coords), key = coords.z + "/" + coords.x + "/" + coords.y;
+      var url = this.getTileUrl(coords), key = cam.pre + coords.z + "/" + coords.x + "/" + coords.y;
       var finish = function(src){
         img.onload = function(){ if(src.indexOf("blob:") === 0) setTimeout(function(){ URL.revokeObjectURL(src); }, 1000); done(null, img); };
         img.onerror = function(){ done(new Error("tile"), img); };
@@ -360,8 +367,89 @@ function makeCachedLayer(){
       return img;
     }
   });
-  return new Layer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap" });
+  return new Layer(cam.url, { maxZoom: 19, maxNativeZoom: cam.max, attribution: cam.attr });
 }
+function addBase(map, modo){
+  var out = [];
+  if(modo === "sat" || modo === "hib"){ out.push(makeCachedLayer("sat").addTo(map)); if(modo === "hib") out.push(makeCachedLayer("lbl").addTo(map)); }
+  else out.push(makeCachedLayer("osm").addTo(map));
+  return out;
+}
+
+/* ---------- mapa sem internet ----------
+   Baixa os pedaços (tiles) do mapa para guardar no celular. Respeita a regra do OpenStreetMap
+   (no máximo 250 pedaços de zoom 13 ou mais por vez) e baixa devagar, de 2 em 2. */
+function lon2x(lon, z){ return Math.floor((lon + 180) / 360 * Math.pow(2, z)); }
+function lat2y(lat, z){ var r = lat * Math.PI / 180; return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * Math.pow(2, z)); }
+var Offline = {
+  rodando: false, feitos: 0, total: 0, erros: 0, nome: "",
+  plano: function(S, N, W, E, zmin, zmax, cLat, cLon){
+    var baixo = [], alto = [];
+    for(var z = zmin; z <= zmax; z++){
+      var x0 = lon2x(W, z), x1 = lon2x(E, z), y0 = lat2y(N, z), y1 = lat2y(S, z);
+      for(var x = x0; x <= x1; x++) for(var y = y0; y <= y1; y++){
+        var t = { z: z, x: x, y: y };
+        if(z >= 13){ var n = Math.pow(2, z), lo = (x + 0.5) / n * 360 - 180, la = Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + 0.5) / n))) * 180 / Math.PI; t.d = Math.pow(la - cLat, 2) + Math.pow((lo - cLon) * 0.92, 2); alto.push(t); }
+        else baixo.push(t);
+      }
+    }
+    alto.sort(function(a, b){ return a.z - b.z || a.d - b.d; });
+    return { lista: baixo.concat(alto.slice(0, 250)), cortado: alto.length > 250 };
+  },
+  baixar: function(lista, nome, fim){
+    if(this.rodando){ toast("Já estou baixando o mapa. Aguarde terminar."); return; }
+    var self = this, i = 0, ativos = 0;
+    this.rodando = true; this.feitos = 0; this.total = lista.length; this.erros = 0; this.nome = nome;
+    this.ui();
+    function prox(){
+      if(i >= lista.length){ if(ativos === 0){ self.rodando = false; self.ui(); if(fim) fim(self.erros, self.total); } return; }
+      var t = lista[i++], key = t.z + "/" + t.x + "/" + t.y;
+      ativos++;
+      tileGet(key).then(function(c){
+        if(c && c.b && Date.now() - c.t < 1000*60*60*24*30) return true;
+        return fetch(tileUrl("osm", t.z, t.x, t.y)).then(function(r){ if(!r.ok) throw new Error("http"); return r.blob(); }).then(function(b){ tilePut(key, b); });
+      }).catch(function(){ self.erros++; }).then(function(){
+        ativos--; self.feitos++;
+        if(self.feitos % 5 === 0 || self.feitos === self.total) self.ui();
+        setTimeout(prox, 40);
+      });
+    }
+    prox(); prox();
+  },
+  /* Ubatuba inteira: do Tabatinga até Picinguaba / Camburi */
+  ubatuba: function(manual){
+    var self = this;
+    if(!navigator.onLine){ if(manual) toast("Sem internet agora. O mapa baixa quando a internet voltar."); return; }
+    var c = window.CFPrev ? CFPrev.place() : { lat: -23.433, lon: -45.083 };
+    var p = this.plano(-23.62, -23.28, -45.24, -44.74, 9, 14, -23.44, -45.07);
+    if(manual) toast("Baixando o mapa de Ubatuba (" + p.lista.length + " partes)...");
+    this.baixar(p.lista, "Ubatuba", function(erros, total){
+      if(erros > total / 2){ cfg.offlineErro = Date.now(); saveCfg(); if(manual) toast("Não consegui baixar o mapa agora. Tente com uma internet melhor."); self.ui(); return; }
+      cfg.offlineUba = Date.now(); saveCfg(); self.ui();
+      toast("Mapa de Ubatuba guardado: funciona sem internet.");
+    });
+  },
+  area: function(){
+    var m = MapC.map; if(!m) return;
+    if(!navigator.onLine){ toast("Precisa de internet para baixar o mapa."); return; }
+    var b = m.getBounds(), z = m.getZoom(), c = m.getCenter();
+    var p = this.plano(b.getSouth(), b.getNorth(), b.getWest(), b.getEast(), Math.max(9, z - 3), Math.min(17, z + 2), c.lat, c.lng);
+    if(p.cortado) toast("Área grande: baixando o centro dela. Para mais detalhes, aproxime o mapa e baixe de novo.");
+    else toast("Baixando esta área (" + p.lista.length + " partes)...");
+    this.baixar(p.lista, "esta área", function(erros, total){ toast(erros > total / 2 ? "Não consegui baixar. Verifique a internet." : "Área guardada: funciona sem internet."); });
+  },
+  ui: function(){
+    var dl = $("mapDl");
+    if(dl){
+      dl.classList.toggle("on", this.rodando && screen === "mapa");
+      if(this.rodando) dl.innerHTML = "Baixando mapa de " + esc(this.nome) + " para usar sem internet... " + this.feitos + "/" + this.total + "<i style='width:" + Math.round(this.feitos / Math.max(1, this.total) * 100) + "%'></i>";
+    }
+    var sub = $("offSub");
+    if(sub) sub.textContent = this.rodando ? "Baixando... " + Math.round(this.feitos / Math.max(1, this.total) * 100) + "%" :
+      cfg.offlineUba ? "Guardado em " + brDate(isoDate(new Date(cfg.offlineUba))) + ". Funciona sem internet." : "Ainda não baixado (precisa de internet uma vez).";
+  }
+};
+
 function markerIcon(tipo, fav){
   var t = TIPOS[tipo] || TIPOS.pesca;
   return L.divIcon({ className: "", html: "<div class='mk" + (fav ? " fav" : "") + "' style='background:" + t.hex + "'>" + I(t.ic) + "</div>", iconSize: [34, 34], iconAnchor: [5, 34], popupAnchor: [12, -30] });
@@ -385,10 +473,10 @@ var MapC = {
     var el = $("cfMap"); if(!el || !el.offsetWidth) return false;
     var pl = window.CFPrev ? CFPrev.place() : { lat: -23.433, lon: -45.083 };
     this.map = L.map("cfMap", { zoomControl: false, attributionControl: true }).setView([pl.lat, pl.lon], 12);
-    makeCachedLayer().addTo(this.map);
+    this.base = addBase(this.map, cfg.camada || "mapa");
     this.layer = L.layerGroup().addTo(this.map);
     var self = this;
-    this.map.on("click", function(e){ $("mapAddMenu").classList.remove("on"); if(self.picking) self.setPick(e.latlng.lat, e.latlng.lng); });
+    this.map.on("click", function(e){ $("mapAddMenu").classList.remove("on"); $("mapLayMenu").classList.remove("on"); if(self.picking) self.setPick(e.latlng.lat, e.latlng.lng); });
     this.map.on("zoomend", function(){ self.draw(); });
     return true;
   },
@@ -403,7 +491,8 @@ var MapC = {
   passa: function(r){
     var f = this.f;
     if(r.tipo === "ponto") return f.spots && (f.tipo === "todos" || f.tipo === "ponto") && !f.pessoa && !f.ano && !f.fav && (!f.esp || norm(r.peixes).indexOf(norm(f.esp)) >= 0);
-    if(f.tipo !== "todos" && r.tipo !== f.tipo) return false;
+    if(f.tipo === "ponto") return false;
+    if(f.tipo === "fav" && !r.fav) return false;
     if(f.pessoa && (r.pessoas || []).indexOf(f.pessoa) < 0 && !(r.capturas || []).some(function(c){ return c.quem === f.pessoa; })) return false;
     if(f.ano && (r.data || "").slice(0, 4) !== f.ano) return false;
     if(f.esp && !(r.capturas || []).some(function(c){ return c.esp === f.esp; })) return false;
@@ -454,6 +543,12 @@ var MapC = {
     var l = this.items || [];
     if(l.length === 1) this.map.setView([l[0].lat, l[0].lon], 14);
     else if(l.length > 1) this.map.fitBounds(L.latLngBounds(l.map(function(r){ return [r.lat, r.lon]; })).pad(0.2), { maxZoom: 15 });
+  },
+  setLayer: function(modo){
+    cfg.camada = modo; saveCfg();
+    if(!this.map) return;
+    var m = this.map; (this.base || []).forEach(function(l){ m.removeLayer(l); });
+    this.base = addBase(m, modo);
   },
   flyTo: function(lat, lon, z){ if(this.map) this.map.setView([lat, lon], z || 16); },
   locate: function(center, cb){
@@ -594,7 +689,7 @@ var ViewMap = {
     if(typeof L === "undefined" || !hasLL(r)) return;
     try{
       this.m = L.map(el, { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false }).setView([r.lat, r.lon], 14);
-      makeCachedLayer().addTo(this.m);
+      addBase(this.m, cfg.camada || "mapa");
       L.marker([r.lat, r.lon], { icon: markerIcon(r.tipo, r.fav) }).addTo(this.m);
       var m = this.m; setTimeout(function(){ try{ m.invalidateSize(); }catch(e){} }, 300);
     }catch(e){}
@@ -608,10 +703,12 @@ var ViewMap = {
 var diaryFiltro = "todos", diaryBusca = "";
 function totalPeixes(r){ var n = 0; (r.capturas || []).forEach(function(c){ n += (+c.qtd || 0); }); return n; }
 function chipsHtml(sel, attr, comPontos){
-  var out = "<button class='chip " + (sel === "todos" ? "on" : "") + "' " + attr + "='todos'>Tudo</button>";
-  Object.keys(TIPOS).forEach(function(k){ out += "<button class='chip " + (sel === k ? "on" : "") + "' " + attr + "='" + k + "'><span class='dotc' style='background:" + TIPOS[k].hex + "'></span>" + TIPOS[k].nome + "</button>"; });
-  if(comPontos) out += "<button class='chip " + (sel === "ponto" ? "on" : "") + "' " + attr + "='ponto'>" + I("flag") + "Pontos</button>";
-  else out += "<button class='chip " + (sel === "fav" ? "on" : "") + "' " + attr + "='fav'>" + I("star") + "Favoritos</button>";
+  var ch = function(v, txt, ic){ return "<button class='chip " + (sel === v ? "on" : "") + "' " + attr + "='" + v + "'>" + (ic ? I(ic) : "") + txt + "</button>"; };
+  var out = ch("todos", "Tudo");
+  if(comPontos) return out + ch("pesca", "Pescarias", "rod") + ch("ponto", "Pontos salvos", "flag") + ch("fav", "Favoritas", "star");
+  out += ch("fav", "Favoritas", "star") + ch("fotos", "Com fotos", "camera");
+  var usados = {}; listRegs().forEach(function(r){ if(r.modo) usados[r.modo] = 1; });
+  MODOS.forEach(function(m){ if(usados[m[0]]) out += ch(m[0], m[1]); });
   return out;
 }
 function searchText(r){
@@ -647,12 +744,12 @@ function fillThumbs(root){
 function renderDiary(){
   $("diaryChips").innerHTML = chipsHtml(diaryFiltro, "data-df");
   var q = norm(diaryBusca);
-  var list = listRegs().filter(function(r){ return (diaryFiltro === "todos" || r.tipo === diaryFiltro || (diaryFiltro === "fav" && r.fav)) && (!q || searchText(r).indexOf(q) >= 0); });
+  var list = listRegs().filter(function(r){ return (diaryFiltro === "todos" || (diaryFiltro === "fav" && r.fav) || (diaryFiltro === "fotos" && regFotos(r).length) || r.modo === diaryFiltro) && (!q || searchText(r).indexOf(q) >= 0); });
   var hoje = new Date(), md = "-" + p2(hoje.getMonth()+1) + "-" + p2(hoje.getDate());
   var mems = listRegs().filter(function(r){ return r.data && r.data.slice(4) === md && r.data.slice(0,4) !== String(hoje.getFullYear()); });
   $("diaryMemory").innerHTML = (!q && diaryFiltro === "todos" && mems.length) ? "<div class='tl-month'>" + I("sparkle", "i-xs") + " Neste dia, em outros anos</div>" + mems.map(function(r){ return recCard(r).replace("class='rec'", "class='rec memory'"); }).join("") : "";
   if(!list.length){
-    $("diaryList").innerHTML = "<div class='empty-big'><div class='e1'>" + I(q ? "search" : "book") + "</div><b>" + (q ? "Nada encontrado" : diaryFiltro !== "todos" ? "Nada aqui ainda" : "O diário está vazio") + "</b>" + (q ? "Tente outra palavra." : "Toque no + lá embaixo para registrar a primeira pescaria ou um momento em família.") + "</div>";
+    $("diaryList").innerHTML = "<div class='empty-big'>" + (q || diaryFiltro !== "todos" ? "<div class='e1'>" + I(q ? "search" : "book") + "</div>" : "<div class='scene'>" + CFChar.casal("esperando", look("Stefani"), look("Fernando")) + "</div>") + "<b>" + (q ? "Nada encontrado" : diaryFiltro !== "todos" ? "Nada aqui ainda" : "O diário está vazio") + "</b>" + (q ? "Tente outra palavra." : "Toque no + lá embaixo para registrar a primeira pescaria de vocês.") + "</div>";
   }else{
     var html = "", mes = "";
     list.forEach(function(r){
@@ -677,9 +774,7 @@ function renderDiary(){
 var F = null; /* registro em edição */
 var DRAFT_KEY = "cf_rascunho";
 function speciesNames(){
-  var out = [];
-  try{ CFPrev.species().forEach(function(s){ out.push(s.nome); }); }catch(e){}
-  MAIS_PEIXES.forEach(function(n){ if(out.indexOf(n) < 0) out.push(n); });
+  var out = PEIXES_UBA.slice();
   listRegs().forEach(function(r){ (r.capturas || []).forEach(function(c){ if(c.esp && out.indexOf(c.esp) < 0) out.push(c.esp); }); });
   return out;
 }
@@ -750,14 +845,10 @@ function gpsToForm(quiet){
 }
 function renderLoc(){ $("fCoords").textContent = hasLL(F) ? "Ponto no mapa: " + F.lat.toFixed(5) + ", " + F.lon.toFixed(5) : "Sem ponto no mapa"; }
 function renderForm(){
-  $("fTipo").innerHTML = Object.keys(TIPOS).map(function(k){ var t = TIPOS[k]; return "<button style='--c:" + t.hex + "' class='" + (F.tipo === k ? "on" : "") + "' data-tipo='" + k + "'>" + I(t.ic) + t.nome + "</button>"; }).join("");
-  $("fTitulo").placeholder = F.tipo === "pesca" ? "Ex: Pescaria no costão da Vermelha" : F.tipo === "familia" ? "Ex: Almoço de domingo na casa da vó" : F.tipo === "passeio" ? "Ex: Trilha até a cachoeira" : "Ex: Nosso aniversário de casamento";
+  $("fTitulo").placeholder = "Ex: Pescaria no costão da Vermelha";
   $("fPessoas").innerHTML = pessoasTodas().map(function(p){ return "<button class='pchip " + (F.pessoas.indexOf(p) >= 0 ? "on" : "") + "' data-pes='" + esc(p) + "'>" + avatar(p) + esc(p) + "</button>"; }).join("") + "<button class='pchip add' id='fAddPes'>" + I("plus") + "pessoa</button>";
-  $("fPescaBox").style.display = F.tipo === "pesca" ? "block" : "none";
-  $("fCatBox").style.display = F.tipo === "pesca" ? "none" : "block";
-  $("fCategoria").innerHTML = (CATEGORIAS[F.tipo] || []).map(function(c){ return "<button class='pchip " + (F.categoria === c ? "on" : "") + "' data-cat='" + esc(c) + "'>" + esc(c) + "</button>"; }).join("");
   $("fModo").innerHTML = MODOS.map(function(m){ return "<button class='pchip " + (F.modo === m[0] ? "on" : "") + "' data-modo='" + m[0] + "'>" + m[1] + "</button>"; }).join("");
-  $("fClima").innerHTML = CLIMA.filter(function(c){ return F.tipo === "pesca" || ["calmo","agitado","limpa","turva"].indexOf(c[0]) < 0; }).map(function(c){ return "<button class='pchip " + (F.clima.indexOf(c[0]) >= 0 ? "on" : "") + "' data-cli='" + c[0] + "'>" + I(c[2]) + c[1] + "</button>"; }).join("");
+  $("fClima").innerHTML = CLIMA.map(function(c){ return "<button class='pchip " + (F.clima.indexOf(c[0]) >= 0 ? "on" : "") + "' data-cli='" + c[0] + "'>" + I(c[2]) + c[1] + "</button>"; }).join("");
   $("fCapturas").innerHTML = F.capturas.map(function(c, i){ return catchRow(c, i, true); }).join("");
   bgFill($("fCapturas"), "data-cth");
   $("fNota").innerHTML = [1,2,3,4,5].map(function(n){ return "<button data-nota='" + n + "' class='" + (F.nota >= n ? "on" : "") + "'>" + I("star") + "</button>"; }).join("");
@@ -803,14 +894,9 @@ function openCatch(i){
   Cidx = i;
   C = i >= 0 ? JSON.parse(JSON.stringify(F.capturas[i])) : { esp: "", qtd: 1, peso: null, tam: null, quem: cfg.dono && F.pessoas.indexOf(cfg.dono) >= 0 ? cfg.dono : "", isca: "", hora: hm(new Date()), obs: "", solto: false, fotos: [] };
   C.fotos = C.fotos || [];
-  var freq = especiesFrequentes(), todas = speciesNames();
-  var opt = function(n){ return "<option" + (C.esp === n ? " selected" : "") + ">" + esc(n) + "</option>"; };
-  var html = "<option value=''>Escolha o peixe...</option>";
-  if(freq.length) html += "<optgroup label='Mais pescados por vocês'>" + freq.map(opt).join("") + "</optgroup>";
-  html += "<optgroup label='Todos'>" + todas.filter(function(n){ return freq.indexOf(n) < 0; }).map(opt).join("") + "</optgroup><option value='__outra'>Outro peixe...</option>";
-  $("cEsp").innerHTML = html;
-  if(C.esp && todas.indexOf(C.esp) < 0){ $("cEsp").value = "__outra"; $("cOutra").value = C.esp; } else $("cOutra").value = "";
-  $("cOutraBox").style.display = $("cEsp").value === "__outra" ? "block" : "none";
+  $("cEsp").value = C.esp || "";
+  $("dlPeixes").innerHTML = speciesNames().map(function(n){ return "<option value='" + esc(n) + "'>"; }).join("");
+  renderEspChips();
   $("cQtd").value = C.qtd || 1; $("cPeso").value = C.peso || ""; $("cTam").value = C.tam || ""; $("cIsca").value = C.isca || "";
   $("cHora").value = C.hora || ""; $("cObs").value = C.obs || ""; $("cSolto").checked = !!C.solto;
   $("cTitle").textContent = i >= 0 ? "Editar peixe" : "Peixe pescado";
@@ -819,6 +905,17 @@ function openCatch(i){
   renderCatchSheet();
   openSheet("sheetCatch");
   $("sheetCatch").querySelector(".sheet-body").scrollTop = 0;
+}
+function renderEspChips(){
+  var atual = norm($("cEsp").value), freq = especiesFrequentes(), q = atual;
+  var comuns = PEIXES_UBA.filter(function(n){ return freq.indexOf(n) < 0; });
+  var filtro = function(n){ return !q || norm(n).indexOf(q) >= 0; };
+  var b = function(n, cls){ return "<button class='" + (norm(n) === atual ? "on " : "") + (cls || "") + "' data-esp='" + esc(n) + "'>" + esc(n) + "</button>"; };
+  var h = "", f1 = freq.filter(filtro), f2 = comuns.filter(filtro);
+  if(f1.length) h += "<div class='sep'>Mais pescados por vocês</div>" + f1.map(function(n){ return b(n, "fr"); }).join("");
+  if(f2.length) h += "<div class='sep'>Peixes de Ubatuba</div>" + f2.map(function(n){ return b(n); }).join("");
+  if(q && !f1.concat(f2).some(function(n){ return norm(n) === q; })) h += "<div class='sep'>Nome escrito por vocês</div><button class='on'>" + esc($("cEsp").value.trim()) + "</button>";
+  $("cEspChips").innerHTML = h;
 }
 function renderCatchSheet(){
   $("cQuem").innerHTML = ["", ].concat(F.pessoas).map(function(p){ return "<button class='pchip " + (C.quem === p ? "on" : "") + "' data-quem='" + esc(p) + "'>" + (p ? avatar(p) + esc(p) : "Não sei") + "</button>"; }).join("");
@@ -883,10 +980,12 @@ function wireForm(){
     var files = Array.prototype.slice.call(this.files || []); this.value = "";
     addPhotos(files, function(id){ if(C){ C.fotos.push(id); renderCatchSheet(); } });
   });
-  $("cEsp").addEventListener("change", function(){ $("cOutraBox").style.display = this.value === "__outra" ? "block" : "none"; if(this.value === "__outra") $("cOutra").focus(); });
+  $("cEsp").addEventListener("input", renderEspChips);
+  $("cEspChips").addEventListener("click", function(e){ var b = e.target.closest("[data-esp]"); if(!b) return; $("cEsp").value = b.getAttribute("data-esp"); renderEspChips(); haptic(); });
   $("cSave").addEventListener("click", function(){
-    var esp = $("cEsp").value === "__outra" ? $("cOutra").value.trim() : $("cEsp").value;
-    if(!esp){ toast("Escolha qual peixe."); return; }
+    var esp = $("cEsp").value.trim().replace(/\s+/g, " ");
+    if(!esp){ toast("Escreva ou escolha o nome do peixe."); $("cEsp").focus(); return; }
+    esp = esp.charAt(0).toUpperCase() + esp.slice(1);
     C.esp = esp; C.qtd = Math.max(1, Math.round(num($("cQtd").value) || 1)); C.peso = num($("cPeso").value); C.tam = num($("cTam").value);
     C.isca = $("cIsca").value.trim(); C.hora = $("cHora").value; C.obs = $("cObs").value.trim(); C.solto = $("cSolto").checked;
     if(Cidx >= 0) F.capturas[Cidx] = C; else F.capturas.push(C);
@@ -901,9 +1000,10 @@ function wireForm(){
     F.data = F.data || isoDate(new Date());
     if(!F.titulo){
       var t = TIPOS[F.tipo];
-      F.titulo = F.tipo === "pesca" ? "Pescaria" + (F.local ? " em " + F.local : "") : (F.categoria || t.nome) + (F.local ? " · " + F.local : "");
+      F.titulo = "Pescaria" + (F.local ? " em " + F.local : "");
     }
     F.ts = new Date(F.data + "T" + (F.hora || "12:00") + ":00").getTime();
+    F.tipo = "pesca";
     var novo = F._novo; delete F._novo;
     var r = F; F = null; clearDraft();
     saveLocal(r).then(function(){
@@ -911,6 +1011,7 @@ function wireForm(){
       toast(novo ? "Registrado!" + (Sync.pertoNome() ? " Enviando para " + Sync.pertoNome() + "..." : "") : "Alterações salvas.");
       haptic(30);
       if(sheetStack.indexOf("sheetView") >= 0) openView(r.id);
+      if(novo && totalPeixes(r)) celebrar(r);
     });
   });
   /* ponto salvo */
@@ -1013,7 +1114,7 @@ function shareText(r){
   if(r.pessoas && r.pessoas.length) s += "\nCom: " + r.pessoas.join(", ");
   if(r.obs) s += "\n\n" + r.obs;
   if(hasLL(r)) s += "\n\nhttps://www.openstreetmap.org/?mlat=" + r.lat.toFixed(5) + "&mlon=" + r.lon.toFixed(5) + "#map=16/" + r.lat.toFixed(5) + "/" + r.lon.toFixed(5);
-  return s + "\n\n— Casal Firmino";
+  return s + "\n\nCasal Firmino · Stefani & Fernando";
 }
 function wireView(){
   $("vBody").addEventListener("click", function(e){
@@ -1031,7 +1132,7 @@ function wireView(){
       openForm(null, { tipo: r.tipo, lat: r.lat, lon: r.lon, local: r.local, pessoas: (r.pessoas || []).slice(), modo: r.modo, iscas: r.iscas, equip: r.equip, categoria: r.categoria, titulo: r.titulo });
       toast("Mesmo lugar e turma. Agora é só contar como foi hoje.");
     }
-    else if(a === "share"){ var txt = shareText(r); if(APP && APP.shareText) APP.shareText(txt); else if(navigator.share) navigator.share({ text: txt }).catch(function(){}); else { try{ navigator.clipboard.writeText(txt); toast("Texto copiado."); }catch(err){} } }
+    else if(a === "share") openShare(r);
     else if(a === "nav"){ if(hasLL(r)) navTo(r.lat, r.lon, r.local || r.titulo); }
     else if(a === "del"){ ask("Apagar \"" + (r.titulo || "este registro") + "\"? Ele também some do celular do outro.", function(){ var tomb = { id: r.id, apagado: true, tipo: r.tipo, ts: r.ts, data: r.data }; saveLocal(tomb).then(function(){ closeSheet("sheetView"); toast("Registro apagado."); }); }, { yes: "APAGAR" }); }
   });
@@ -1047,9 +1148,9 @@ function renderNos(){
   if(cfg.juntosDesde){
     var d0 = new Date(cfg.juntosDesde + "T00:00:00"), dias = Math.floor((Date.now() - d0.getTime()) / 86400000);
     var anos = Math.floor(dias / 365.25);
-    h += "<div class='cf-card love'><div class='ln'>" + I("heart") + " Juntos há</div><div class='lc'>" + dias.toLocaleString("pt-BR") + " dias</div><div class='ls'>" + (anos ? anos + (anos > 1 ? " anos" : " ano") + " de história · " : "") + "desde " + brDate(cfg.juntosDesde) + "</div></div>";
+    h += "<div class='cf-card love'><div class='ln'>" + I("heart") + " Juntos há</div><div class='lc'>" + dias.toLocaleString("pt-BR") + " dias</div><div class='scene'>" + CFChar.casal("juntos", look("Stefani"), look("Fernando")) + "</div><div class='ls'>" + (anos ? anos + (anos > 1 ? " anos" : " ano") + " de história · " : "") + "desde " + brDate(cfg.juntosDesde) + "</div></div>";
   }else{
-    h += "<div class='cf-card love' id='nosSetDate' style='cursor:pointer;'><div class='ln'>" + I("heart") + " Contador do casal</div><div class='ls' style='margin-top:6px;'>Toque aqui para colocar a data em que vocês ficaram juntos.</div></div>";
+    h += "<div class='cf-card love' id='nosSetDate' style='cursor:pointer;'><div class='ln'>" + I("heart") + " Contador do casal</div><div class='scene'>" + CFChar.casal("juntos", look("Stefani"), look("Fernando")) + "</div><div class='ls' style='margin-top:6px;'>Toque aqui para colocar a data em que vocês ficaram juntos.</div></div>";
   }
   var totalPx = 0, porPessoa = { Stefani: 0, Fernando: 0 }, esp = {}, maiorPeso = null, maiorTam = null, soltos = 0, mins = 0, gasto = 0, mural = [];
   list.forEach(function(r){ if(r.gasto) gasto += r.gasto; });
@@ -1065,19 +1166,19 @@ function renderNos(){
       (c.fotos || []).forEach(function(f){ mural.push({ id: f, c: c, r: r }); });
     });
   });
-  var fam = list.filter(function(r){ return r.tipo !== "pesca"; }).length;
+  var nFotos = 0; list.forEach(function(r){ nFotos += regFotos(r).length; });
   var lugares = buildPlaces(list).length;
   h += "<div class='cf-card'><h3>Resumo</h3><div class='kpis'>" +
     "<div class='kpi'><b>" + pescas.length + "</b><small>Pescarias</small></div>" +
     "<div class='kpi'><b>" + totalPx + "</b><small>Peixes</small></div>" +
-    "<div class='kpi'><b>" + fam + "</b><small>Momentos</small></div>" +
+    "<div class='kpi'><b>" + nFotos + "</b><small>Fotos</small></div>" +
     "<div class='kpi'><b>" + lugares + "</b><small>Lugares</small></div>" +
     "<div class='kpi'><b>" + Object.keys(esp).length + "</b><small>Espécies</small></div>" +
     "<div class='kpi'><b>" + (mins ? Math.round(mins / 60) + "h" : soltos) + "</b><small>" + (mins ? "Pescando" : "Devolvidos") + "</small></div></div>" +
     (gasto ? "<div class='note' style='font-style:normal;text-align:center;'>Gastos anotados: " + money(gasto) + (totalPx ? " · " + money(gasto / totalPx) + " por peixe" : "") + "</div>" : "") + "</div>";
   var st = porPessoa.Stefani, fe = porPessoa.Fernando, tt = st + fe;
   var big = "width:34px;height:34px;font-size:15px;margin:0 auto 4px auto;";
-  h += "<div class='cf-card'><h3>Placar do casal</h3><div class='versus'><div class='vs-side'>" + avatar("Stefani", big) + "<b style='color:var(--ste)'>" + st + "</b><small>Stefani</small></div><div class='vs-mid'>VS</div><div class='vs-side'>" + avatar("Fernando", big) + "<b style='color:var(--fer)'>" + fe + "</b><small>Fernando</small></div></div>" +
+  h += "<div class='cf-card'><h3>Placar do casal</h3><div class='versus'><div class='vs-side'><div class='vs-char'>" + CFChar.um("Stefani", st >= fe && st ? "peixe" : "pesca", look("Stefani")) + "</div><b style='color:var(--ste)'>" + st + "</b><small>Stefani</small></div><div class='vs-mid'>VS</div><div class='vs-side'><div class='vs-char'>" + CFChar.um("Fernando", fe >= st && fe ? "peixe" : "pesca", look("Fernando")) + "</div><b style='color:var(--fer)'>" + fe + "</b><small>Fernando</small></div></div>" +
     "<div class='vs-bar'><i style='width:" + (tt ? st/tt*100 : 50) + "%;background:var(--ste)'></i><i style='width:" + (tt ? fe/tt*100 : 50) + "%;background:var(--fer)'></i></div>" +
     "<div class='note' style='text-align:center;font-style:normal;'>" + (tt === 0 ? "Marque \"quem pegou\" em cada peixe para o placar contar." : st === fe ? "Empate! Ninguém paga o almoço hoje." : (st > fe ? "Stefani" : "Fernando") + " está na frente por " + Math.abs(st - fe) + " peixe" + (Math.abs(st-fe) > 1 ? "s" : "") + ".") + "</div></div>";
   if(mural.length){
@@ -1122,7 +1223,7 @@ function renderNos(){
   var anos2 = {}; list.forEach(function(r){ var a = (r.data || "").slice(0,4); if(!a) return; anos2[a] = anos2[a] || { n: 0, px: 0 }; anos2[a].n++; anos2[a].px += totalPeixes(r); });
   var ak = Object.keys(anos2).sort().reverse();
   if(ak.length) h += "<div class='cf-card'><h3>Por ano</h3>" + ak.map(function(a){ return "<div class='rank'><div class='rn' style='width:auto;padding:0 8px;border-radius:9px;'>" + a + "</div><div class='rx'>" + anos2[a].n + " registros</div><div class='rv'>" + anos2[a].px + " " + I("fish", "i-xs") + "</div></div>"; }).join("") + "</div>";
-  if(!list.length) h += "<div class='empty-big'><div class='e1'>" + I("heart") + "</div><b>A história começa agora</b>Registrem pescarias e momentos para ver os números de vocês aqui.</div>";
+  if(!list.length) h += "<div class='empty-big'><b>A história começa agora</b>Registrem as pescarias para ver os números de vocês aqui.</div>";
   $("nosBody").innerHTML = h;
   bgFill($("nosBody"), "data-mid");
   $("nosBody").onclick = function(e){
@@ -1300,6 +1401,7 @@ var Sync = CF.Sync = {
   uiAjustes: function(){
     var p = this.pertoId(), at = this.ativa(), big = $("syncBig"); if(!big) return;
     big.classList.toggle("perto", !!p);
+    var ic = big.querySelector(".sb-ic"); ic.className = "sb-ic char"; ic.innerHTML = CFChar.casal(p ? "tchau" : "esperando", look("Stefani"), look("Fernando"));
     var outroNome = cfg.dono === "Stefani" ? "Fernando" : cfg.dono === "Fernando" ? "Stefani" : "o outro celular";
     $("syncTitle").textContent = !APP ? "Disponível no app do celular" : at ? "Trocando registros com " + this.peerName(at.outro) + "..." : p ? this.peerName(p) + " está por perto" : "Procurando " + outroNome + "...";
     $("syncSub").innerHTML = !APP ? "Instale o app nos dois celulares." : I("bt", "i-xs") + " " + esc(this.txt(this.estado.bt)) + " &nbsp; " + I("wifi", "i-xs") + " " + esc(this.txt(this.estado.wifi));
@@ -1326,6 +1428,8 @@ function setOwner(n){
 }
 function renderAjustes(){
   $("ownerPick").innerHTML = ownerHtml();
+  $("pfCards").innerHTML = CASAL.map(function(c){ return "<button class='pf-card' data-pf='" + c.nome + "'>" + CFChar.um(c.nome, "tchau", look(c.nome)) + c.nome + "<small>" + I("palette", "i-xs") + "mudar visual</small></button>"; }).join("");
+  Offline.ui();
   $("famList").innerHTML = (cfg.familia || []).map(function(p, i){ return "<span class='pchip on'>" + avatar(p) + esc(p) + " <b data-delfam='" + i + "' style='margin-left:4px;color:var(--danger);display:flex;'>" + I("close", "i-xs") + "</b></span>"; }).join("") + "<button class='pchip add' id='famAdd'>" + I("plus") + "adicionar</button>";
   $("juntosDesde").value = cfg.juntosDesde || "";
   $("swFundo").checked = !!cfg.fundo;
@@ -1375,6 +1479,8 @@ function wireAjustes(){
     if(cfg.fundo && APP.bateriaLivre && !APP.bateriaLivre()) ask("Para funcionar com a tela apagada, permita que o app ignore a economia de bateria.", function(){ APP.ajuste("bateria"); }, { yes: "ABRIR AJUSTE" });
   });
   $("btnPlace").addEventListener("click", openPlace);
+  $("pfCards").addEventListener("click", function(e){ var b = e.target.closest("[data-pf]"); if(b) openPerfil(b.getAttribute("data-pf")); });
+  $("btnOffline").addEventListener("click", function(){ Offline.ubatuba(true); });
   $("btnBackup").addEventListener("click", backup);
   $("btnRestore").addEventListener("click", function(){ $("restoreInput").click(); });
   $("restoreInput").addEventListener("change", function(){ var f = this.files && this.files[0]; this.value = ""; if(f) restore(f); });
@@ -1432,6 +1538,204 @@ function restore(file){
   rd.readAsText(file);
 }
 
+
+/* =====================================================================
+   PERFIS (visual dos personagens) — gravados como registro "perfil",
+   então o visual escolhido num celular aparece no outro também.
+   ===================================================================== */
+var PF = null;
+var CORES_BARBA = [["#9a948c","Grisalha"],["#d9d6d0","Branca"],["#1E1A18","Preta"],["#6B4226","Castanha"],["#B5381E","Ruiva"],["#F2C661","Loira"]];
+function openPerfil(nome){
+  var l = CFChar.vis(nome, look(nome));
+  PF = { nome: nome, look: JSON.parse(JSON.stringify(l)), pose: "tchau" };
+  $("pfTitle").textContent = "Visual de " + nome;
+  renderPerfil();
+  openSheet("sheetPerfil");
+}
+function renderPerfil(){
+  var v = PF.look, ste = PF.nome === "Stefani";
+  $("pfPrev").innerHTML = CFChar.um(PF.nome, PF.pose, v);
+  $("pfPoses").innerHTML = [["tchau","Oi"],["pesca","Pescando"],["peixe","Com peixe"],["comemora","Comemorando"],["sentado","Esperando"]].map(function(p){ return "<button class='" + (PF.pose === p[0] ? "on" : "") + "' data-pose='" + p[0] + "'>" + p[1] + "</button>"; }).join("");
+  var sw = function(campo, cores, multi){
+    return "<div class='sw'>" + cores.map(function(c){ var cor = c[0] || c, idx = multi ? v[campo].indexOf(cor) : -1, on = multi ? idx >= 0 : v[campo] === cor;
+      return "<button class='" + (on ? "on" : "") + "' style='background:" + cor + "' title='" + esc(c[1] || "") + "' data-sw='" + campo + "' data-cor='" + cor + "'>" + (multi && on && v[campo].length > 1 ? "<i>" + (idx + 1) + "</i>" : "") + "</button>"; }).join("") + "</div>";
+  };
+  var op = function(campo, lista){ return "<div class='pchips'>" + lista.map(function(o){ return "<button class='pchip " + (v[campo] === o[0] ? "on" : "") + "' data-op='" + campo + "' data-val='" + o[0] + "'>" + o[1] + "</button>"; }).join("") + "</div>"; };
+  var tg = function(campo, txt){ return "<button class='pchip " + (v[campo] ? "on" : "") + "' data-tg='" + campo + "'>" + txt + "</button>"; };
+  var h = "";
+  if(ste){
+    h += "<div class='field'><label>Cor do cabelo — escolha uma ou várias juntas</label>" + sw("cabelo", CFChar.PALETA_CABELO, true) +
+      (v.cabelo.length > 1 ? "<div style='margin-top:10px;'>" + op("estiloCor", [["degrade","Degradê"],["mechas","Mechas"]]) + "</div>" : "") +
+      "<div class='hair-prev' style='background:" + (v.cabelo.length > 1 ? (v.estiloCor === "mechas" ? "repeating-linear-gradient(55deg," + v.cabelo.map(function(c, i){ return c + " " + (i*10) + "px " + ((i+1)*10) + "px"; }).join(",") + ")" : "linear-gradient(90deg," + v.cabelo.join(",") + ")") : v.cabelo[0]) + "'></div></div>";
+    h += "<div class='field'><label>Cabelo</label>" + op("corte", [["cacheado","Cacheado volumoso"],["rabo","Rabo de cavalo"],["liso","Liso longo"],["curto","Curtinho"]]) + "</div>";
+  }else{
+    h += "<div class='field'><label>Cabelo</label>" + op("corte", [["careca","Careca"],["raspado","Raspado"],["curto","Curto"],["topete","Topete"]]) + "</div>";
+    if(v.corte !== "careca") h += "<div class='field'><label>Cor do cabelo</label>" + sw("cabelo1", CFChar.PALETA_CABELO.map(function(c){ return [c[0], c[1]]; })) + "</div>";
+    h += "<div class='field'><label>Barba</label>" + op("barba", [["cheia","Cheia"],["curta","Curta"],["sem","Sem barba"]]) + "</div>";
+    if(v.barba !== "sem") h += "<div class='field'><label>Cor da barba</label>" + sw("barbaCor", CORES_BARBA) + "</div>";
+  }
+  h += "<div class='field'><label>Pele</label>" + sw("pele", CFChar.PELES) + "</div>";
+  h += "<div class='field'><label>Óculos</label>" + op("oculos", [["gatinho","Gatinho"],["redondo","Redondo"],["sol","De sol"],["sem","Sem óculos"]]) + "</div>";
+  h += "<div class='field'><label>Na cabeça</label>" + op("acessorio", [["nenhum","Nada"],["bone","Boné"],["chapeu","Chapéu de pesca"],["viseira","Viseira"]]) + "</div>";
+  if(v.acessorio !== "nenhum") h += "<div class='field'><label>Cor do " + (v.acessorio === "viseira" ? "viseira" : v.acessorio === "chapeu" ? "chapéu" : "boné") + "</label>" + sw("acessorioCor", CFChar.ROUPAS) + "</div>";
+  h += "<div class='field'><label>Jaqueta</label>" + sw("jaqueta", CFChar.ROUPAS) + "</div>";
+  h += "<div class='field'><label>Camiseta</label>" + sw("camiseta", CFChar.ROUPAS) + "</div>";
+  h += "<div class='field'><label>Calça</label>" + sw("calca", CFChar.ROUPAS) + "</div>";
+  h += "<div class='field'><label>Detalhes</label><div class='pchips'>" + tg("sardas", "Sardas") + tg("piercing", "Piercing no nariz") + tg("colar", "Colar") + "</div></div>";
+  $("pfBody").innerHTML = h;
+}
+function wirePerfil(){
+  $("pfPoses").addEventListener("click", function(e){ var b = e.target.closest("[data-pose]"); if(b){ PF.pose = b.getAttribute("data-pose"); renderPerfil(); } });
+  $("pfBody").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b || !PF) return;
+    var v = PF.look;
+    if(b.hasAttribute("data-sw")){
+      var campo = b.getAttribute("data-sw"), cor = b.getAttribute("data-cor");
+      if(campo === "cabelo"){
+        var i = v.cabelo.indexOf(cor);
+        if(i >= 0){ if(v.cabelo.length > 1) v.cabelo.splice(i, 1); }
+        else if(v.cabelo.length >= 5) toast("No máximo 5 cores juntas.");
+        else v.cabelo.push(cor);
+      }else if(campo === "cabelo1") v.cabelo = [cor];
+      else v[campo] = cor;
+    }
+    else if(b.hasAttribute("data-op")) v[b.getAttribute("data-op")] = b.getAttribute("data-val");
+    else if(b.hasAttribute("data-tg")) v[b.getAttribute("data-tg")] = !v[b.getAttribute("data-tg")];
+    else return;
+    haptic(8); var sc = $("pfBody").scrollTop; renderPerfil(); $("pfBody").scrollTop = sc;
+  });
+  $("pfReset").addEventListener("click", function(){ PF.look = JSON.parse(JSON.stringify(CFChar.PADRAO[PF.nome])); renderPerfil(); });
+  $("pfSave").addEventListener("click", function(){
+    var p = { id: "perfil-" + PF.nome, tipo: "perfil", nome: PF.nome, look: PF.look, ts: Date.now() };
+    PF = null;
+    saveLocal(p).then(function(){ closeSheet("sheetPerfil"); toast("Visual salvo."); $("welcomeArt").innerHTML = CFChar.casal("juntos", look("Stefani"), look("Fernando")); renderAjustes(); Sync.uiAjustes(); });
+  });
+}
+
+/* =====================================================================
+   COMEMORAÇÃO (ao salvar uma pescaria com peixe)
+   ===================================================================== */
+function celebrar(r){
+  var n = totalPeixes(r), c = {};
+  (r.capturas || []).forEach(function(x){ if(x.quem) c[x.quem] = (c[x.quem] || 0) + (+x.qtd || 0); });
+  var quem = Object.keys(c).sort(function(a, b){ return c[b] - c[a]; })[0];
+  $("ceArte").innerHTML = CFChar.casal("comemorando", look("Stefani"), look("Fernando"));
+  $("ceTxt").textContent = n + (n > 1 ? " peixes" : " peixe") + " no diário!";
+  $("ceSub").textContent = quem ? (quem === "Stefani" || quem === "Fernando" ? quem + " foi quem mais pescou hoje." : "Boa pescaria!") : "Boa pescaria!";
+  $("cfCelebra").classList.add("show");
+  haptic(60);
+  clearTimeout(celebrar.t); celebrar.t = setTimeout(function(){ $("cfCelebra").classList.remove("show"); }, 2600);
+}
+
+/* =====================================================================
+   COMPARTILHAR (WhatsApp e outros) — cartão da pescaria + fotos
+   ===================================================================== */
+function svgImg(svg){ return new Promise(function(res){ var im = new Image(); im.onload = function(){ res(im); }; im.onerror = function(){ res(null); }; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); }); }
+function dataImg(src){ return new Promise(function(res){ if(!src){ res(null); return; } var im = new Image(); im.onload = function(){ res(im); }; im.onerror = function(){ res(null); }; im.src = src; }); }
+function estrela(ctx, x, y, r, cheia){
+  ctx.beginPath();
+  for(var i=0;i<10;i++){ var a = -Math.PI/2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  ctx.closePath(); ctx.fillStyle = cheia ? "#ffc94d" : "rgba(255,255,255,.18)"; ctx.fill();
+}
+function linhas(ctx, txt, max){
+  var ws = String(txt).split(" "), out = [], cur = "";
+  ws.forEach(function(w){ var t = cur ? cur + " " + w : w; if(ctx.measureText(t).width > max && cur){ out.push(cur); cur = w; } else cur = t; });
+  if(cur) out.push(cur); return out;
+}
+/* desenha o cartão 1080x1350 e devolve uma imagem JPEG (data URL) */
+function makeCard(r){
+  var W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  var ctx = cv.getContext("2d"), capa = capaFoto(r), n = totalPeixes(r);
+  return Promise.all([
+    capa ? fotoGet(capa).then(function(f){ return dataImg(f ? f.data : null); }) : Promise.resolve(null),
+    svgImg(CFChar.casal(n ? "comemorando" : "pescando", look("Stefani"), look("Fernando")))
+  ]).then(function(im){
+    var foto = im[0], casal = im[1], g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#0e3a46"); g.addColorStop(1, "#07141b");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    var FH = 740;
+    if(foto){
+      var k = Math.max(W / foto.width, FH / foto.height), w = foto.width * k, h = foto.height * k;
+      ctx.drawImage(foto, (W - w) / 2, (FH - h) / 2, w, h);
+    }else{
+      var g2 = ctx.createLinearGradient(0, 0, 0, FH); g2.addColorStop(0, "#5fb8c9"); g2.addColorStop(0.6, "#1d6f86"); g2.addColorStop(1, "#0e3a46");
+      ctx.fillStyle = g2; ctx.fillRect(0, 0, W, FH);
+      ctx.fillStyle = "rgba(255,255,255,.12)"; for(var wv=0; wv<4; wv++){ ctx.beginPath(); for(var x=0;x<=W;x+=20) ctx.lineTo(x, 520 + wv*55 + Math.sin(x/60 + wv) * 10); ctx.lineTo(W, FH); ctx.lineTo(0, FH); ctx.fill(); }
+      if(casal) ctx.drawImage(casal, 160, 70, 760, 500);
+    }
+    var gf = ctx.createLinearGradient(0, FH - 260, 0, FH); gf.addColorStop(0, "rgba(7,20,27,0)"); gf.addColorStop(1, "rgba(7,20,27,1)");
+    ctx.fillStyle = gf; ctx.fillRect(0, FH - 260, W, 260);
+    ctx.fillStyle = "#ffffff"; ctx.font = "800 64px sans-serif";
+    var y = FH + 10;
+    linhas(ctx, r.titulo || "Pescaria", W - 120).slice(0, 2).forEach(function(l){ ctx.fillText(l, 60, y); y += 74; });
+    ctx.fillStyle = "#8fd9cb"; ctx.font = "600 34px sans-serif";
+    ctx.fillText((longDate(r.data) + (r.local ? " · " + r.local : "")).slice(0, 60), 60, y); y += 64;
+    ctx.font = "700 40px sans-serif";
+    (r.capturas || []).slice(0, 4).forEach(function(c){
+      ctx.fillStyle = "#43C5B0"; ctx.beginPath(); ctx.arc(76, y - 13, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText((c.qtd + "x " + c.esp + (c.peso ? " · " + fmtNum(c.peso, 2) + " kg" : "") + (c.tam ? " · " + fmtNum(c.tam) + " cm" : "")).slice(0, 34), 100, y);
+      if(c.quem){ ctx.fillStyle = "#9bb3ba"; ctx.font = "600 30px sans-serif"; ctx.fillText(c.quem, 100, y + 38); ctx.font = "700 40px sans-serif"; y += 38; }
+      y += 62;
+    });
+    if((r.capturas || []).length > 4){ ctx.fillStyle = "#9bb3ba"; ctx.font = "600 30px sans-serif"; ctx.fillText("+ " + ((r.capturas.length) - 4) + " espécies", 100, y); }
+    if(r.nota) for(var i=0;i<5;i++) estrela(ctx, 84 + i * 56, H - 150, 24, i < r.nota);
+    if(foto && casal) ctx.drawImage(casal, W - 470, H - 340, 450, 296);
+    ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.font = "700 30px sans-serif"; ctx.fillText("Casal Firmino · Ubatuba", 60, H - 60);
+    return cv.toDataURL("image/jpeg", 0.86);
+  });
+}
+var SH = null;
+function openShare(r){
+  SH = { r: r, card: null };
+  var nf = regFotos(r).length;
+  $("shFotosTxt").textContent = nf ? nf + " foto" + (nf > 1 ? "s" : "") + " (do dia e dos peixes)" : "Esta pescaria não tem fotos";
+  $("shFotos").checked = nf > 0; $("shFotos").disabled = !nf;
+  $("shPrev").innerHTML = "<div class='note' style='padding:20px;'>Montando o cartão...</div>";
+  openSheet("sheetShare");
+  makeCard(r).then(function(d){ if(!SH || SH.r !== r) return; SH.card = d; $("shPrev").innerHTML = "<img src='" + d + "' alt='Cartão da pescaria'>"; });
+}
+function fotosParaEnviar(){
+  var r = SH.r, lista = [];
+  if($("shCard").checked && SH.card) lista.push(Promise.resolve(SH.card));
+  if($("shFotos").checked) regFotos(r).slice(0, 9).forEach(function(id){ lista.push(fotoGet(id).then(function(f){ return f ? f.data : null; })); });
+  return Promise.all(lista).then(function(l){ return l.filter(Boolean); });
+}
+/* manda para o Android (WhatsApp direto ou escolher o app); no navegador usa o compartilhar do sistema */
+function enviarFotos(datas, texto, whats){
+  var b64 = datas.map(function(d){ return d.split(",")[1]; });
+  if(APP && APP.compartilharFotos){
+    var r = APP.compartilharFotos(JSON.stringify({ texto: texto, fotos: b64, whatsapp: !!whats }));
+    if(r && r.indexOf("err") === 0) toast("Não consegui compartilhar (" + r + ").");
+    return;
+  }
+  try{
+    var files = datas.map(function(d, i){ var bin = atob(d.split(",")[1]), u = new Uint8Array(bin.length); for(var k=0;k<bin.length;k++) u[k] = bin.charCodeAt(k); return new File([u], "casal-firmino-" + (i+1) + ".jpg", { type: "image/jpeg" }); });
+    if(navigator.canShare && navigator.canShare({ files: files })){ navigator.share({ files: files, text: texto }).catch(function(){}); return; }
+  }catch(e){}
+  if(navigator.share){ navigator.share({ text: texto }).catch(function(){}); return; }
+  if(whats) window.open("https://wa.me/?text=" + encodeURIComponent(texto));
+  else toast("Compartilhar não está disponível aqui.");
+}
+function wireShare(){
+  var go2 = function(whats){
+    if(!SH) return;
+    var r = SH.r;
+    fotosParaEnviar().then(function(fs){ enviarFotos(fs, shareText(r), whats); closeSheet("sheetShare"); });
+  };
+  $("shWhats").addEventListener("click", function(){ go2(true); });
+  $("shOutros").addEventListener("click", function(){ go2(false); });
+  $("shGaleria").addEventListener("click", function(){
+    if(!SH) return;
+    fotosParaEnviar().then(function(fs){
+      if(!fs.length){ toast("Nada para salvar."); return; }
+      if(APP && APP.salvarGaleria){ var r = APP.salvarGaleria(JSON.stringify({ fotos: fs.map(function(d){ return d.split(",")[1]; }) })); toast(r && r.indexOf("ok") === 0 ? "Salvo na galeria (pasta Casal Firmino)." : "Não consegui salvar (" + r + ")."); }
+      else fs.forEach(function(d, i){ var a = document.createElement("a"); a.href = d; a.download = "casal-firmino-" + (i+1) + ".jpg"; document.body.appendChild(a); a.click(); a.remove(); });
+    });
+  });
+  $("cfCelebra").addEventListener("click", function(){ this.classList.remove("show"); });
+}
+
 /* =====================================================================
    INÍCIO
    ===================================================================== */
@@ -1475,6 +1779,7 @@ function wire(){
     if(e.target.classList && e.target.classList.contains("cfo")) closeSheet("sheet" + e.target.id.slice(2));
   });
   $("cfPhotoView").addEventListener("click", function(e){
+    if(e.target.closest("#pvShare")){ var it = PV.list[PV.i]; if(it) fotoGet(it.id).then(function(f){ if(f) enviarFotos([f.data], (it.cap || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() + "\n\nCasal Firmino", true); }); return; }
     if(e.target.closest("#pvPrev")){ PV.i = (PV.i - 1 + PV.list.length) % PV.list.length; pvShow(); return; }
     if(e.target.closest("#pvNext")){ PV.i = (PV.i + 1) % PV.list.length; pvShow(); return; }
     if(e.target.closest(".pv-cap")) return;
@@ -1492,7 +1797,19 @@ function wire(){
   $("mapChips").addEventListener("click", function(e){ var b = e.target.closest("[data-mf]"); if(!b) return; MapC.f.tipo = b.getAttribute("data-mf"); MapC.render(); MapC.fit(); });
   $("mapMe").addEventListener("click", function(){ MapC.locate(true); });
   $("mapFit").addEventListener("click", function(){ MapC.fit(); });
-  $("mapAddHere").addEventListener("click", function(){ if(!MapC.picking) $("mapAddMenu").classList.toggle("on"); });
+  $("mapLayers").addEventListener("click", function(){
+    $("mapAddMenu").classList.remove("on");
+    var m = $("mapLayMenu"), atual = cfg.camada || "mapa";
+    var bs = m.querySelectorAll("[data-lay]"); for(var i=0;i<bs.length;i++) bs[i].classList.toggle("on", bs[i].getAttribute("data-lay") === atual);
+    m.classList.toggle("on");
+  });
+  $("mapLayMenu").addEventListener("click", function(e){
+    var b = e.target.closest("[data-lay]"); if(!b) return;
+    $("mapLayMenu").classList.remove("on");
+    var v = b.getAttribute("data-lay");
+    if(v === "baixar") Offline.area(); else { MapC.setLayer(v); toast(v === "mapa" ? "Mapa" : v === "sat" ? "Satélite" : "Satélite com nomes"); }
+  });
+  $("mapAddHere").addEventListener("click", function(){ $("mapLayMenu").classList.remove("on"); if(!MapC.picking) $("mapAddMenu").classList.toggle("on"); });
   $("mapAddMenu").addEventListener("click", function(e){
     var b = e.target.closest("[data-add]"); if(!b) return;
     $("mapAddMenu").classList.remove("on");
@@ -1527,7 +1844,7 @@ function wire(){
     closeSheet("sheetMapFilter"); MapC.render(); MapC.fit();
   });
   $("mfClear").addEventListener("click", function(){ MapC.f = { tipo: "todos", pessoa: "", ano: "", esp: "", fav: false, spots: true, cluster: true }; closeSheet("sheetMapFilter"); MapC.render(); MapC.fit(); });
-  wireForm(); wireView(); wireAjustes();
+  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare();
   /* app em segundo plano: Bluetooth em modo econômico */
   document.addEventListener("visibilitychange", function(){ try{ if(APP && APP.syncFundo) APP.syncFundo(document.hidden); }catch(e){} if(!document.hidden) Sync.tick(); });
 }
@@ -1535,15 +1852,18 @@ function start(){
   try{ lastChange = +(localStorage.getItem("cf_lastChange") || 0); }catch(e){}
   wire();
   dbOpen().then(function(){ return dbAllRegs(); }).then(function(list){
-    list.forEach(function(r){ regs[r.id] = r; });
+    list.forEach(function(r){ regs[r.id] = normTipo(r); });
     return migrateOldPins();
   }).then(function(){
+    $("welcomeArt").innerHTML = CFChar.casal("juntos", look("Stefani"), look("Fernando"));
     if(!cfg.dono) $("cfWelcome").classList.add("show");
+    /* primeira vez com internet: guarda o mapa de Ubatuba para usar sem sinal */
+    if(!cfg.offlineUba && navigator.onLine && (!cfg.offlineErro || Date.now() - cfg.offlineErro > 6*3600*1000)) setTimeout(function(){ Offline.ubatuba(false); }, 6000);
     Sync.start();
     if(cfg.fundo && APP && APP.servicoFundo) try{ APP.servicoFundo(true, ""); }catch(e){}
     Sync.ui();
   });
 }
 if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
-CF._debug = { regs: function(){ return regs; }, cfg: cfg, save: saveLocal, go: go, openForm: openForm, map: MapC };
+CF._debug = { regs: function(){ return regs; }, cfg: cfg, save: saveLocal, go: go, openForm: openForm, map: MapC, offline: Offline, card: makeCard, perfil: openPerfil };
 })();

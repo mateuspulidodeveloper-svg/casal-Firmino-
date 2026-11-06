@@ -11,6 +11,14 @@ App de pescaria e diário do casal **Stefani A. Firmino & Fernando Firmino** (Sk
 - **Diário** — linha do tempo por mês, busca, filtros e "Neste dia, em outros anos".
 - **Nós** — contador de dias juntos, placar do casal (quem pescou mais), recordes, peixes mais pescados, melhores pontos e a maré/lua que mais deu peixe para vocês.
 - **Sincronizar os dois celulares** — quando os celulares estão perto (**Bluetooth**) ou na mesma rede **Wi-Fi** (inclusive roteador de um dos celulares), os registros e fotos de um aparecem no outro sozinhos, sem internet. Basta um registrar. Edições e exclusões também viajam. Opção para continuar sincronizando com o app fechado.
+- **Novidades da versão 2.2**
+  - App só de pescarias (saíram família, passeio e datas especiais; registros antigos desses tipos viram pescaria).
+  - Mapa com **satélite** (Esri) e satélite com nomes. Na primeira vez com internet o app baixa sozinho o mapa de Ubatuba (Tabatinga a Camburi) para usar sem sinal; dá para baixar qualquer outra área pelo botão de camadas. O download respeita o limite do OpenStreetMap (até 250 partes de zoom alto por vez).
+  - Lista de peixes conferida para Ubatuba (robalo, corvina, betara, pampo, tainha, parati, carapeba, xerelete, espada, pescada, bagre, sargo, marimbá, salema, caratinga, cavala, sororoca, carapau, lula...). Saíram os de água doce de outras regiões (tilápia, tambaqui, pacu, traíra, tucunaré) e as iscas (tatuí, corrupto). O nome do peixe agora é um campo livre: toca num nome sugerido ou escreve qualquer um.
+  - Compartilhar no **WhatsApp** com fotos: cartão da pescaria (foto, peixes, estrelas e os personagens) + fotos do dia e dos peixes; também "outros apps" e "salvar na galeria" (pasta Casal Firmino). Cada foto aberta também tem botão de enviar.
+  - **Personagens do casal** (baseados nos bonecos e fotos enviados) em várias poses de pesca: pescando, mostrando o peixe, comemorando, sentados no cooler, acenando e juntos com coração. Aparecem na boas-vindas, no diário vazio, no placar, no contador do casal, na sincronização, na comemoração ao salvar peixe e no cartão. Os avatares viraram as cabeças dos personagens.
+  - Perfil de cada um (Ajustes > Personagens do casal): Stefani pode trocar a cor do cabelo com **uma ou várias cores juntas** (degradê ou mechas), corte, óculos, pele, boné/chapéu/viseira, roupas, sardas, piercing e colar; Fernando tem barba, boné, óculos etc. O visual vai para o celular do outro.
+  - Ícone novo com os dois personagens no mar ao pôr do sol (gerado por `node tools/icon.js`).
 - **Novidades da versão 2.1**
   - Fotos para **cada peixe** pescado (além das fotos do dia). Tocar no peixe edita; as fotos aparecem no detalhe, no "Mural das capturas" e viajam na sincronização.
   - Peixe com quantidade (+/−), quem pegou, peso, tamanho, isca, hora, observação e "devolvido ao mar". As espécies mais pescadas por vocês aparecem primeiro.

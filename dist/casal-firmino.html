@@ -1248,6 +1248,62 @@ html,body{background:transparent !important;}
 .field input,.field select,.field textarea{max-width:100%;min-width:0;}
 .locbtns button{min-width:0;}
 
+/* ---------- personagens ---------- */
+.av.av-svg{background:#0e252e;overflow:hidden;padding:0;}
+.av.av-svg svg{width:100%;height:100%;display:block;}
+.pf-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px;}
+.pf-card{background:rgba(255,255,255,.04);border:1px solid var(--bg4);border-radius:16px;padding:8px 6px 10px 6px;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:12.5px;}
+.pf-card svg{width:100%;height:130px;}
+.pf-card small{color:var(--accent);font-size:10px;display:flex;align-items:center;gap:4px;}
+.pf-prev{flex:0 0 auto;height:200px;display:flex;justify-content:center;background:radial-gradient(circle at 50% 70%,rgba(67,197,176,.18),rgba(0,0,0,0) 70%);}
+.pf-prev svg{height:100%;}
+.pf-poses{flex:0 0 auto;display:flex;gap:6px;justify-content:center;padding:0 12px 8px 12px;}
+.pf-poses button{background:var(--bg2);border:1px solid var(--bg4);color:var(--muted);border-radius:10px;padding:5px 9px;font-size:10.5px;font-weight:800;}
+.pf-poses button.on{color:#04211D;background:var(--accent);border-color:var(--accent);}
+.sw{display:flex;flex-wrap:wrap;gap:8px;}
+.sw button{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.18);position:relative;padding:0;}
+.sw button.on{border-color:#fff;box-shadow:0 0 0 3px var(--accent);}
+.sw button i{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;border-radius:9px;background:var(--accent);color:#04211D;font-size:10px;font-style:normal;font-weight:900;display:flex;align-items:center;justify-content:center;}
+.hair-prev{height:14px;border-radius:7px;margin-top:10px;border:1px solid rgba(255,255,255,.15);}
+.wart{width:min(330px,86vw);margin-bottom:4px;}
+.wart svg{width:100%;}
+.scene{display:block;width:100%;max-width:330px;margin:0 auto;}
+.scene svg{width:100%;display:block;}
+.love .scene{max-width:240px;margin-top:6px;}
+.empty-big .scene{max-width:260px;margin-bottom:6px;}
+.vs-side .vs-char{width:86px;height:110px;margin:0 auto;}
+.vs-side .vs-char svg{width:100%;height:100%;}
+.sync-big .sb-ic.char{width:auto;height:64px;background:none;animation:none;}
+.sync-big .sb-ic.char svg{height:64px;width:auto;}
+#cfCelebra{position:fixed;inset:0;z-index:4600;background:rgba(4,14,19,.93);display:none;align-items:center;justify-content:center;padding:24px;}
+#cfCelebra.show{display:flex;animation:cfIn .25s ease both;}
+#cfCelebra .ce-in{text-align:center;max-width:360px;}
+#cfCelebra #ceArte svg{width:100%;animation:ceHop 1s ease-in-out infinite alternate;}
+@keyframes ceHop{from{transform:translateY(0);}to{transform:translateY(-8px);}}
+#cfCelebra b{display:block;font-size:22px;font-weight:900;margin-top:6px;}
+#cfCelebra span{display:block;color:var(--muted);font-size:13px;margin-top:4px;}
+
+/* ---------- peixe: nome livre ---------- */
+.esp-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:132px;overflow-y:auto;}
+.esp-chips button{border:1px solid var(--bg4);background:var(--bg2);color:var(--text);border-radius:16px;padding:6px 10px;font-size:12px;font-weight:700;}
+.esp-chips button.on{background:var(--accent);color:#04211D;border-color:var(--accent);}
+.esp-chips button.fr{border-color:rgba(67,197,176,.5);}
+.esp-chips .sep{width:100%;font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:800;margin-top:2px;}
+
+/* ---------- mapa: camadas e download ---------- */
+.map-laymenu{bottom:120px;}
+.map-laymenu button.on{border-color:var(--accent);color:var(--accent);}
+.map-dl{position:absolute;left:10px;right:62px;top:10px;z-index:1100;background:rgba(7,20,27,.9);border:1px solid rgba(127,231,214,.35);border-radius:12px;padding:8px 11px;font-size:11.5px;color:#dff5f0;display:none;}
+.map-dl.on{display:block;}
+.map-dl i{display:block;height:4px;border-radius:3px;background:var(--accent);margin-top:6px;transition:width .3s;}
+
+/* ---------- compartilhar ---------- */
+.share-prev{border-radius:14px;overflow:hidden;background:var(--bg2);margin-bottom:8px;min-height:60px;display:flex;justify-content:center;}
+.share-prev img{max-width:100%;max-height:300px;display:block;}
+.share-btns{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+.btn.wa{background:#25D366;color:#06301a;}
+#cfPhotoView .pv-sh{top:14px;right:66px;background:rgba(37,211,102,.85);color:#06301a;}
+
 </style>
 </head>
 <body>
@@ -1465,10 +1521,18 @@ html,body{background:transparent !important;}
       <div id="cfMap"></div>
       <div class="cfmap-hint" id="mapPickBar"><span id="mapPickTxt">Arraste o mapa ou toque no local</span><button id="mapPickCancel">CANCELAR</button><button class="ok" id="mapPickOk">USAR ESTE</button></div>
       <div class="map-fabs">
-        <button class="map-fab" id="mapFit" title="Ver todos"><svg class="i"><use href="#i-layers"/></svg></button>
+        <button class="map-fab" id="mapLayers" title="Satélite e mapa sem internet"><svg class="i"><use href="#i-layers"/></svg></button>
+        <button class="map-fab" id="mapFit" title="Ver todos"><svg class="i"><use href="#i-expand"/></svg></button>
         <button class="map-fab" id="mapMe" title="Minha localização"><svg class="i"><use href="#i-gps"/></svg></button>
         <button class="map-fab pri" id="mapAddHere" title="Adicionar"><svg class="i"><use href="#i-plus"/></svg></button>
       </div>
+      <div class="map-addmenu map-laymenu" id="mapLayMenu">
+        <button data-lay="mapa"><svg class="i"><use href="#i-map"/></svg>Mapa</button>
+        <button data-lay="sat"><svg class="i"><use href="#i-sat"/></svg>Satélite</button>
+        <button data-lay="hib"><svg class="i"><use href="#i-sat"/></svg>Satélite com nomes</button>
+        <button data-lay="baixar"><svg class="i"><use href="#i-download"/></svg>Baixar esta área (sem internet)</button>
+      </div>
+      <div class="map-dl" id="mapDl"></div>
       <div class="map-addmenu" id="mapAddMenu">
         <button data-add="reg"><svg class="i"><use href="#i-book"/></svg>Registrar aqui</button>
         <button data-add="spot"><svg class="i"><use href="#i-flag"/></svg>Salvar ponto de pesca</button>
@@ -1484,7 +1548,7 @@ html,body{background:transparent !important;}
 
   <!-- DIÁRIO -->
   <div class="screen" id="screen-diario">
-    <div class="cf-head"><div class="cf-h1">Nosso diário</div><div class="cf-sub">Pescarias, passeios e momentos em família — tudo num lugar só.</div></div>
+    <div class="cf-head"><div class="cf-h1">Diário de pesca</div><div class="cf-sub">Todas as pescarias do casal: peixes, fotos, lugares e como estava o mar.</div></div>
     <div class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="diarySearch" placeholder="Buscar por local, peixe, pessoa..."></div>
     <div class="chips" id="diaryChips"></div>
     <div id="diaryMemory"></div>
@@ -1493,7 +1557,7 @@ html,body{background:transparent !important;}
 
   <!-- NÓS (estatísticas) -->
   <div class="screen" id="screen-nos">
-    <div class="cf-head"><div class="cf-h1">Nós dois</div><div class="cf-sub">Os números da nossa história no mar e fora dele.</div></div>
+    <div class="cf-head"><div class="cf-h1">Nós dois</div><div class="cf-sub">Os números da nossa história no mar.</div></div>
     <div id="nosBody"></div>
   </div>
 
@@ -1504,6 +1568,12 @@ html,body{background:transparent !important;}
     <div class="cf-card">
       <h3>Este celular é de</h3>
       <div class="owner" id="ownerPick"></div>
+    </div>
+
+    <div class="cf-card">
+      <h3>Personagens do casal</h3>
+      <div class="pf-cards" id="pfCards"></div>
+      <div class="note" style="font-style:normal;font-size:11px;">Toque para mudar o visual (cor do cabelo, óculos, roupa, boné...). O visual vai para o celular do outro também.</div>
     </div>
 
     <div class="cf-card">
@@ -1523,8 +1593,8 @@ html,body{background:transparent !important;}
     </div>
 
     <div class="cf-card">
-      <h3>Família</h3>
-      <div class="note" style="font-style:normal;margin:0 0 8px 0;font-size:11px;">Pessoas que aparecem nos registros (filhos, pais, sobrinhos, amigos...).</div>
+      <h3>Turma de pesca</h3>
+      <div class="note" style="font-style:normal;margin:0 0 8px 0;font-size:11px;">Quem às vezes pesca junto com vocês (amigos, filhos, parentes).</div>
       <div class="pchips" id="famList"></div>
     </div>
 
@@ -1532,6 +1602,12 @@ html,body{background:transparent !important;}
       <h3>Nossa história</h3>
       <div class="set-row"><div>Juntos desde<small>Para o contador de dias juntos.</small></div><input type="date" id="juntosDesde" style="background:var(--bg2);border:1px solid var(--bg4);border-radius:10px;color:var(--text);padding:8px;"></div>
       <div class="set-row"><div>Local da previsão<small id="placeSub">Maré, vento e peixes calculados para este ponto.</small></div><button class="btn btn-ghost sm" id="btnPlace" style="width:auto;padding:8px 12px;">TROCAR</button></div>
+    </div>
+
+    <div class="cf-card">
+      <h3>Mapa sem internet</h3>
+      <div class="note" style="font-style:normal;margin:0 0 10px 0;font-size:11px;">Na primeira vez com internet o app baixa o mapa de Ubatuba (do Tabatinga até a Picinguaba) para funcionar no mar e na trilha, sem sinal. Tudo o que vocês abrirem no mapa (inclusive o satélite) também fica guardado.</div>
+      <div class="set-row"><div>Mapa de Ubatuba<small id="offSub">--</small></div><button class="btn btn-ghost sm" id="btnOffline" style="width:auto;padding:8px 12px;">BAIXAR</button></div>
     </div>
 
     <div class="cf-card">
@@ -3004,6 +3080,12 @@ window.CFPrev = {
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/></symbol>
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 17v3h16v-3"/></symbol>
   <symbol id="i-anchor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><path d="M12 7.2V21M5 13a7 7 0 0014 0M8.5 10.5h7"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-sat" viewBox="0 0 24 24"><path d="M6.5 13.5l4 4M8 8l8 8M4.5 11l3.5-3.5 2 2L6.5 13z M13 16.5l3.5-3.5 2 2-3.5 3.5z"/><path d="M15 4a5 5 0 015 5M15 7a2 2 0 012 2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 20l1.4-4.2A8 8 0 1112 20a8 8 0 01-3.8-1z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.4-2-1-.9.8a4 4 0 01-2.2-2.2l.8-.9-1-2-1.4 1.2z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1.1 0 1.7-.8 1.7-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.8-1.7H17a4 4 0 004-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="10" cy="7" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="7.5" r="1.3" fill="currentColor" stroke="none"/></symbol>
 </svg>
 
 <nav id="cfNav">
@@ -3020,7 +3102,6 @@ window.CFPrev = {
   <div class="sheet-handle"></div>
   <div class="sheet-head"><div class="title" id="formTitle">Novo registro</div><button class="close" data-close><svg class="i"><use href="#i-close"/></svg></button></div>
   <div class="sheet-body">
-    <div class="seg" id="fTipo"></div>
     <div class="field"><label>Título</label><input type="text" id="fTitulo" maxlength="80" placeholder="Ex: Pescaria no costão da Vermelha"></div>
     <div class="row3">
       <div class="field"><label>Data</label><input type="date" id="fData"></div>
@@ -3032,9 +3113,7 @@ window.CFPrev = {
       <datalist id="dlLocais"></datalist>
       <div class="locbtns"><button id="fLocGps"><svg class="i"><use href="#i-gps"/></svg>ONDE ESTOU</button><button id="fLocMap"><svg class="i"><use href="#i-map"/></svg>NO MAPA</button><button id="fLocSaved"><svg class="i"><use href="#i-flag"/></svg>SALVOS</button><button id="fLocNone"><svg class="i"><use href="#i-close"/></svg>NENHUM</button></div>
     </div>
-    <div class="field"><label>Quem estava</label><div class="pchips" id="fPessoas"></div></div>
-
-    <div id="fCatBox" class="field"><label>Tipo de momento</label><div class="pchips" id="fCategoria"></div></div>
+    <div class="field"><label>Quem pescou</label><div class="pchips" id="fPessoas"></div></div>
 
     <div id="fPescaBox">
       <div class="sec-t"><svg class="i"><use href="#i-rod"/></svg>Pescaria</div>
@@ -3064,8 +3143,8 @@ window.CFPrev = {
   <div class="sheet-head"><div class="title" id="cTitle">Peixe pescado</div><button class="close" data-close><svg class="i"><use href="#i-close"/></svg></button></div>
   <div class="sheet-body">
     <div class="field"><label>Fotos deste peixe</label><div class="photos" id="cFotos"></div><input type="file" id="cFotoInput" accept="image/*" multiple style="display:none;"></div>
-    <div class="field"><label>Espécie</label><select id="cEsp"></select></div>
-    <div class="field" id="cOutraBox" style="display:none;"><label>Qual?</label><input type="text" id="cOutra" placeholder="Nome do peixe"></div>
+    <div class="field"><label>Peixe</label><input type="text" id="cEsp" maxlength="40" list="dlPeixes" placeholder="Toque num nome abaixo ou escreva o nome do peixe" autocomplete="off"><datalist id="dlPeixes"></datalist>
+      <div class="esp-chips" id="cEspChips"></div></div>
     <div class="field"><label>Quantidade</label><div class="stepper"><button id="cMenos"><svg class="i"><use href="#i-minus"/></svg></button><input type="number" id="cQtd" min="1" value="1" inputmode="numeric"><button id="cMais"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
     <div class="field"><label>Quem pegou</label><div class="pchips" id="cQuem"></div></div>
     <div class="row2">
@@ -3137,17 +3216,274 @@ window.CFPrev = {
   <div class="sheet-body" id="pkBody"></div>
 </div>
 
-<div id="cfPhotoView"><img id="cfPhotoImg" alt=""><div class="pv-cap" id="cfPhotoCap"></div><button class="pv-x" id="pvClose"><svg class="i"><use href="#i-close"/></svg></button><button class="pv-nav pv-prev" id="pvPrev"><svg class="i"><use href="#i-left"/></svg></button><button class="pv-nav pv-next" id="pvNext"><svg class="i"><use href="#i-right"/></svg></button></div>
+<!-- perfil (personagem) -->
+<div class="cfo" id="foPerfil"></div>
+<div class="cfs tall" id="sheetPerfil">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><div class="title" id="pfTitle">Perfil</div><button class="close" data-close><svg class="i"><use href="#i-close"/></svg></button></div>
+  <div class="pf-prev" id="pfPrev"></div>
+  <div class="pf-poses" id="pfPoses"></div>
+  <div class="sheet-body" id="pfBody"></div>
+  <div class="sheet-foot"><button class="btn btn-outline" id="pfReset" style="flex:0 0 auto;width:auto;padding:14px 16px;">PADRÃO</button><button class="btn" id="pfSave"><svg class="i"><use href="#i-check"/></svg>SALVAR VISUAL</button></div>
+</div>
+
+<!-- compartilhar -->
+<div class="cfo z2" id="foShare"></div>
+<div class="cfs z2" id="sheetShare">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><div class="title">Compartilhar pescaria</div><button class="close" data-close><svg class="i"><use href="#i-close"/></svg></button></div>
+  <div class="sheet-body">
+    <div class="share-prev" id="shPrev"></div>
+    <div class="set-row"><div>Cartão da pescaria<small>Uma imagem com a foto, os peixes e o casal.</small></div><label class="switch"><input type="checkbox" id="shCard" checked><i></i></label></div>
+    <div class="set-row"><div>Fotos<small id="shFotosTxt">Fotos do dia e dos peixes</small></div><label class="switch"><input type="checkbox" id="shFotos" checked><i></i></label></div>
+    <div class="share-btns">
+      <button class="btn wa" id="shWhats"><svg class="i"><use href="#i-chat"/></svg>ENVIAR NO WHATSAPP</button>
+      <button class="btn btn-outline" id="shOutros"><svg class="i"><use href="#i-share"/></svg>OUTROS APPS</button>
+      <button class="btn btn-outline" id="shGaleria"><svg class="i"><use href="#i-download"/></svg>SALVAR NA GALERIA</button>
+    </div>
+  </div>
+</div>
+
+<div id="cfCelebra"><div class="ce-in"><div id="ceArte"></div><b id="ceTxt"></b><span id="ceSub"></span></div></div>
+
+<div id="cfPhotoView"><img id="cfPhotoImg" alt=""><div class="pv-cap" id="cfPhotoCap"></div><button class="pv-sh" id="pvShare" title="Compartilhar foto"><svg class="i"><use href="#i-chat"/></svg></button><button class="pv-x" id="pvClose"><svg class="i"><use href="#i-close"/></svg></button><button class="pv-nav pv-prev" id="pvPrev"><svg class="i"><use href="#i-left"/></svg></button><button class="pv-nav pv-next" id="pvNext"><svg class="i"><use href="#i-right"/></svg></button></div>
 <div id="cfToast"></div>
 <div id="cfConfirm"><div class="box"><p id="cfConfirmText"></p><input type="text" id="cfConfirmInput" style="display:none;"><div class="btn-row"><button class="btn btn-outline sm" id="cfConfirmNo">CANCELAR</button><button class="btn sm" id="cfConfirmYes">OK</button></div></div></div>
 
 <div class="welcome" id="cfWelcome">
-  <div class="wlogo"><svg class="i"><use href="#i-rod"/></svg><svg class="i h"><use href="#i-heart"/></svg></div>
+  <div class="wart" id="welcomeArt"></div>
   <h2>Bem-vindos ao Casal Firmino</h2>
-  <p>O diário de pescarias e momentos de vocês dois.<br>De quem é este celular?</p>
+  <p>O diário de pescarias de vocês dois em Ubatuba.<br>De quem é este celular?</p>
   <div class="owner" id="welcomeOwner"></div>
 </div>
 
+<script>
+/* =====================================================================
+   PERSONAGENS DO CASAL (Stefani e Fernando) — desenhados em SVG, em
+   várias poses de pesca. A aparência vem do "visual" de cada um (perfil),
+   que pode ser mudado no app: cor do cabelo (uma ou várias cores juntas),
+   corte, óculos, roupa, boné...
+   Uso: CFChar.um(nome, pose, visual)  /  CFChar.casal(cena, visualSte, visualFer)
+        CFChar.cabeca(nome, visual)  (avatar redondo)
+   ===================================================================== */
+(function(){
+"use strict";
+var OL = "#3b2416"; /* contorno */
+var seq = 0;
+
+var PADRAO = {
+  Stefani: { pele: "#F1C29B", cabelo: ["#F26B1D"], estiloCor: "degrade", corte: "cacheado", oculos: "gatinho", armacao: "#3a2214",
+    jaqueta: "#C8262E", camiseta: "#1d1d1f", calca: "#1f1f22", tenis: "#1b1b1b", acessorio: "nenhum", acessorioCor: "#E0A030", sardas: true, piercing: true, colar: true },
+  Fernando: { pele: "#E3A57C", cabelo: ["#4a4038"], estiloCor: "degrade", corte: "careca", barba: "cheia", barbaCor: "#9a948c", oculos: "redondo", armacao: "#1f2430",
+    jaqueta: "#A8682C", camiseta: "#C9C6C2", calca: "#8A5A34", tenis: "#6B4226", acessorio: "bone", acessorioCor: "#E0A030", sardas: false, piercing: false, colar: false }
+};
+var PALETA_CABELO = [["#F26B1D","Laranja"],["#B5381E","Ruivo"],["#D2232A","Vermelho"],["#FF5FA2","Rosa"],["#E83E8C","Pink"],["#8E44DD","Roxo"],["#C59CF2","Lilás"],["#2F7BEB","Azul"],["#57C7FF","Azul claro"],["#2FBF71","Verde"],["#33D1C4","Verde-água"],["#F2C661","Loiro"],["#F7E3A1","Platinado"],["#6B4226","Castanho"],["#1E1A18","Preto"],["#9A948C","Grisalho"],["#EDEDED","Branco"]];
+var PELES = ["#F8D9C2","#F1C29B","#E3A57C","#C98A5E","#A86A43","#7A4A2E","#55331F"];
+var ROUPAS = ["#C8262E","#A8682C","#1d1d1f","#2F4858","#2F7BEB","#2FBF71","#E0A030","#8E44DD","#FF5FA2","#C9C6C2","#F2F2F2","#6B4226"];
+
+function vis(nome, v){ var o = {}, p = PADRAO[nome] || PADRAO.Fernando, k; for(k in p) o[k] = p[k]; if(v) for(k in v) if(v[k] !== undefined && v[k] !== null) o[k] = v[k]; if(!o.cabelo || !o.cabelo.length) o.cabelo = p.cabelo; return o; }
+function escurece(hex, f){ var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; f = f || 0.75; return "rgb(" + Math.round(r*f) + "," + Math.round(g*f) + "," + Math.round(b*f) + ")"; }
+
+/* ---------- cabelo: uma cor, degradê ou mechas ---------- */
+function hairPaint(v, defs){
+  var c = v.cabelo;
+  if(c.length === 1) return c[0];
+  var id = "cfh" + (++seq);
+  if(v.estiloCor === "mechas"){
+    var st = "", n = c.length, w = 100 / n;
+    c.forEach(function(col, i){ st += "<stop offset='" + (i*w) + "%' stop-color='" + col + "'/><stop offset='" + ((i+1)*w) + "%' stop-color='" + col + "'/>"; });
+    defs.push("<linearGradient id='" + id + "' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='" + (14*n) + "' y2='" + (10*n) + "' spreadMethod='repeat'>" + st + "</linearGradient>");
+  }else{
+    var s2 = c.map(function(col, i){ return "<stop offset='" + Math.round(i / (c.length-1) * 100) + "%' stop-color='" + col + "'/>"; }).join("");
+    defs.push("<linearGradient id='" + id + "' gradientUnits='userSpaceOnUse' x1='100' y1='30' x2='100' y2='190'>" + s2 + "</linearGradient>");
+  }
+  return "url(#" + id + ")";
+}
+
+/* cachos: muitas bolinhas formam a nuvem de cabelo */
+function cachos(cx, cy, rx, ry, a0, a1, n, r, fill){
+  var o = "";
+  for(var i=0;i<n;i++){
+    var a = (a0 + (a1 - a0) * i / (n - 1)) * Math.PI / 180;
+    var x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry, rr = r * (0.82 + 0.3 * ((i * 37) % 10) / 10);
+    o += "<circle cx='" + x.toFixed(1) + "' cy='" + y.toFixed(1) + "' r='" + rr.toFixed(1) + "' fill='" + fill + "' stroke='" + OL + "' stroke-width='2.6'/>";
+  }
+  return o;
+}
+function espirais(pts){
+  return pts.map(function(p){ return "<path d='M" + p[0] + " " + p[1] + " q4 -5 8 0 q-2 6 -7 3' fill='none' stroke='rgba(0,0,0,.22)' stroke-width='2' stroke-linecap='round'/>"; }).join("");
+}
+
+function hairBack(v, hp){
+  if(v.corte === "cacheado") return cachos(100, 104, 64, 66, 140, 400, 17, 21, hp) + "<ellipse cx='100' cy='100' rx='60' ry='62' fill='" + hp + "'/>" +
+    cachos(100, 150, 54, 26, 10, 170, 7, 17, hp) + "<ellipse cx='100' cy='122' rx='54' ry='40' fill='" + hp + "'/>";
+  if(v.corte === "rabo") return "<path d='M140 70 Q186 80 176 150 Q170 176 150 186 Q160 150 146 110Z' fill='" + hp + "' stroke='" + OL + "' stroke-width='3'/>" + cachos(166, 150, 12, 26, 60, 300, 6, 11, hp);
+  if(v.corte === "liso") return "<path d='M52 96 Q48 40 100 40 Q152 40 148 96 L154 176 Q128 186 100 184 Q72 186 46 176Z' fill='" + hp + "' stroke='" + OL + "' stroke-width='3'/>";
+  if(v.corte === "curto") return "<path d='M52 96 Q48 40 100 40 Q152 40 148 96 L150 132 Q100 140 50 132Z' fill='" + hp + "' stroke='" + OL + "' stroke-width='3'/>";
+  return "";
+}
+function hairFront(v, hp){
+  if(v.corte === "cacheado") return cachos(100, 76, 44, 30, 195, 345, 8, 13, hp) + espirais([[70,66],[92,58],[112,60],[130,68],[56,104],[140,110],[60,140],[136,146]]);
+  if(v.corte === "rabo") return "<path d='M56 92 Q58 50 100 48 Q142 50 144 92 Q132 70 112 66 Q96 74 78 68 Q64 74 56 92Z' fill='" + hp + "' stroke='" + OL + "' stroke-width='3'/>" + espirais([[84,62],[110,60]]);
+  if(v.corte === "liso") return "<path d='M54 94 Q56 48 100 46 Q144 48 146 94 Q130 66 108 62 Q98 76 78 70 Q62 76 54 94Z' fill='" + hp + "' stroke='" + OL + "' stroke-width='3'/>";
+  if(v.corte === "curto") return "<path d='M54 94 Q56 48 100 46 Q144 48 146 94 Q124 64 100 64 Q76 64 54 94Z' fill='" + hp + "' stroke='" + OL + "' stroke-width='3'/>";
+  if(v.corte === "raspado") return "<path d='M56 90 Q58 50 100 48 Q142 50 144 90 Q100 70 56 90Z' fill='" + hp + "' opacity='.55'/>";
+  if(v.corte === "topete") return "<path d='M56 90 Q54 46 96 38 Q120 30 140 48 Q150 64 144 90 Q126 62 100 60 Q76 62 56 90Z' fill='" + hp + "' stroke='" + OL + "' stroke-width='3'/>";
+  return "";
+}
+
+/* ---------- rosto ---------- */
+function rosto(v, boca){
+  var o = "";
+  /* orelhas (só aparecem sem cabelo volumoso) */
+  if(v.corte !== "cacheado" && v.corte !== "liso") o += "<circle cx='55' cy='100' r='9' fill='" + v.pele + "' stroke='" + OL + "' stroke-width='3'/><circle cx='145' cy='100' r='9' fill='" + v.pele + "' stroke='" + OL + "' stroke-width='3'/>";
+  o += "<circle cx='100' cy='96' r='45' fill='" + v.pele + "' stroke='" + OL + "' stroke-width='3'/>";
+  if(v.corte === "careca" && v.acessorio !== "bone" && v.acessorio !== "chapeu") o += "<ellipse cx='88' cy='66' rx='14' ry='7' fill='#fff' opacity='.35' transform='rotate(-20 88 66)'/>";
+  if(v.corte === "careca") o += "<path d='M57 90 Q60 104 62 112' stroke='" + (v.barbaCor || "#9a948c") + "' stroke-width='5' fill='none' opacity='.55' stroke-linecap='round'/><path d='M143 90 Q140 104 138 112' stroke='" + (v.barbaCor || "#9a948c") + "' stroke-width='5' fill='none' opacity='.55' stroke-linecap='round'/>";
+  /* bochechas, sardas */
+  o += "<ellipse cx='74' cy='114' rx='8' ry='4.5' fill='#ff8a7a' opacity='.4'/><ellipse cx='126' cy='114' rx='8' ry='4.5' fill='#ff8a7a' opacity='.4'/>";
+  if(v.sardas) [[70,108],[75,111],[79,107],[121,107],[125,111],[130,108]].forEach(function(p){ o += "<circle cx='" + p[0] + "' cy='" + p[1] + "' r='1.3' fill='#b0613d' opacity='.7'/>"; });
+  /* barba */
+  if(v.barba === "cheia" || v.barba === "curta"){
+    var bc = v.barbaCor || "#9a948c", baixo = v.barba === "cheia" ? 150 : 138;
+    o += "<path d='M56 98 Q56 " + (baixo - 8) + " 100 " + baixo + " Q144 " + (baixo - 8) + " 144 98 Q140 118 128 120 Q100 128 72 120 Q60 118 56 98Z' fill='" + bc + "' stroke='" + OL + "' stroke-width='2.6'/>";
+    o += "<path d='M80 130 l3 6 M94 136 l1 6 M108 136 l-1 6 M120 130 l-3 6 M70 120 l2 5 M130 120 l-2 5' stroke='" + escurece(bc, 0.7) + "' stroke-width='1.6' stroke-linecap='round'/>";
+    o += "<path d='M84 112 Q100 104 116 112 Q108 117 100 114 Q92 117 84 112Z' fill='" + bc + "' stroke='" + OL + "' stroke-width='2'/>";
+  }
+  /* olhos */
+  [82, 118].forEach(function(x, i){
+    o += "<ellipse cx='" + x + "' cy='96' rx='7' ry='8.5' fill='#4a2c1a'/><circle cx='" + (x - 2.4) + "' cy='92.5' r='2.6' fill='#fff'/><circle cx='" + (x + 2.6) + "' cy='99' r='1.2' fill='#fff' opacity='.8'/>";
+    if(v.corte !== "careca" && v.barba !== "cheia") o += "<path d='M" + (i ? x + 6 : x - 6) + " 90 l" + (i ? 5 : -5) + " -4' stroke='" + OL + "' stroke-width='2.4' stroke-linecap='round'/>";
+  });
+  o += "<path d='M74 82 Q82 78 90 81 M110 81 Q118 78 126 82' stroke='" + OL + "' stroke-width='2.6' fill='none' stroke-linecap='round'/>";
+  /* nariz e piercing */
+  o += "<path d='M97 106 Q100 109 103 106' stroke='#b06a4a' stroke-width='2.2' fill='none' stroke-linecap='round'/>";
+  if(v.piercing) o += "<circle cx='95.5' cy='107' r='2.3' fill='none' stroke='#c9ccd2' stroke-width='1.3'/>";
+  /* boca */
+  if(boca === "aberta") o += "<path d='M86 116 Q100 134 114 116 Z' fill='#7a2e22' stroke='" + OL + "' stroke-width='2.4' stroke-linejoin='round'/><path d='M88 117 Q100 121 112 117 L111 120 Q100 123 89 120Z' fill='#fff'/><ellipse cx='100' cy='126' rx='6' ry='3' fill='#e0796b'/>";
+  else o += "<path d='M83 114 Q100 134 117 114 Q100 120 83 114Z' fill='#fff' stroke='" + OL + "' stroke-width='2.6' stroke-linejoin='round'/><path d='M88 122 Q100 128 112 122' stroke='#e8b4a8' stroke-width='1.6' fill='none'/>";
+  /* óculos */
+  var a = v.armacao || "#2b1a10";
+  if(v.oculos === "gatinho") o += "<path d='M64 88 Q80 84 94 88 Q96 100 90 106 Q78 110 68 104 Q62 96 64 88Z M136 88 Q120 84 106 88 Q104 100 110 106 Q122 110 132 104 Q138 96 136 88Z' fill='rgba(255,255,255,.14)' stroke='" + a + "' stroke-width='4.4' stroke-linejoin='round'/><path d='M94 92 Q100 89 106 92' stroke='" + a + "' stroke-width='3.4' fill='none'/><path d='M64 88 L58 84 M136 88 L142 84' stroke='" + a + "' stroke-width='4' stroke-linecap='round'/><circle cx='66' cy='90' r='1.4' fill='#E2B33C'/><circle cx='134' cy='90' r='1.4' fill='#E2B33C'/>";
+  else if(v.oculos === "redondo") o += "<circle cx='82' cy='97' r='13' fill='rgba(255,255,255,.12)' stroke='" + a + "' stroke-width='3.6'/><circle cx='118' cy='97' r='13' fill='rgba(255,255,255,.12)' stroke='" + a + "' stroke-width='3.6'/><path d='M95 95 Q100 92 105 95 M69 95 L56 92 M131 95 L144 92' stroke='" + a + "' stroke-width='3' fill='none' stroke-linecap='round'/>";
+  else if(v.oculos === "sol") o += "<path d='M64 88 L94 88 Q95 104 86 107 Q72 109 66 102Z M136 88 L106 88 Q105 104 114 107 Q128 109 134 102Z' fill='#1b1f24' stroke='" + OL + "' stroke-width='2.6'/><path d='M94 91 Q100 88 106 91' stroke='" + OL + "' stroke-width='3' fill='none'/><path d='M70 92 l8 0' stroke='#fff' opacity='.5' stroke-width='2'/>";
+  return o;
+}
+
+/* ---------- boné, chapéu, viseira ---------- */
+function acessorio(v){
+  var c = v.acessorioCor || "#E0A030";
+  if(v.acessorio === "bone") return "<g transform='translate(0 -10)'><path d='M54 92 Q50 44 100 40 Q150 44 146 92 Q100 82 54 92Z' fill='" + c + "' stroke='" + OL + "' stroke-width='3'/><path d='M100 41 L100 84 M76 48 Q72 66 72 86 M124 48 Q128 66 128 86' stroke='" + escurece(c, 0.78) + "' stroke-width='1.8' fill='none'/><circle cx='100' cy='40' r='5' fill='" + c + "' stroke='" + OL + "' stroke-width='2.4'/>" +
+    "<path d='M48 94 Q100 74 152 94 Q158 104 148 106 Q100 88 52 106 Q42 104 48 94Z' fill='" + escurece(c, 0.88) + "' stroke='" + OL + "' stroke-width='3'/>" +
+    "<g transform='translate(100 64)'><path d='M-13 0 Q-4 -8 7 0 Q-4 8 -13 0Z M7 0 L14 -6 L14 6Z' fill='#1f2a44'/><circle cx='-7' cy='-1' r='1.3' fill='" + c + "'/></g></g>";
+  if(v.acessorio === "chapeu") return "<g transform='translate(0 -6)'><path d='M60 80 Q62 40 100 40 Q138 40 140 80Z' fill='" + c + "' stroke='" + OL + "' stroke-width='3'/><path d='M60 74 L140 74' stroke='" + escurece(c, 0.7) + "' stroke-width='5'/><ellipse cx='100' cy='82' rx='60' ry='11' fill='" + escurece(c, 0.9) + "' stroke='" + OL + "' stroke-width='3'/></g>";
+  if(v.acessorio === "viseira") return "<path d='M56 76 Q100 62 144 76 L144 84 Q100 70 56 84Z' fill='" + c + "' stroke='" + OL + "' stroke-width='2.6'/><path d='M60 82 Q100 66 140 82 Q150 92 140 94 Q100 80 60 94 Q50 92 60 82Z' fill='" + escurece(c, 0.85) + "' stroke='" + OL + "' stroke-width='2.6'/>";
+  return "";
+}
+
+/* ---------- corpo, braços, pernas ---------- */
+function corpo(v, mulher){
+  var o = "", j = v.jaqueta, jd = escurece(j, 0.8);
+  o += "<rect x='91' y='136' width='18' height='12' fill='" + v.pele + "' stroke='" + OL + "' stroke-width='2.6'/>";
+  o += "<path d='M68 156 Q68 144 100 144 Q132 144 132 156 L134 214 L66 214Z' fill='" + v.camiseta + "' stroke='" + OL + "' stroke-width='3'/>";
+  if(mulher){
+    o += "<rect x='86' y='160' width='28' height='30' rx='5' fill='#8e8e8e' opacity='.7'/><circle cx='100' cy='172' r='7' fill='#d6d6d6' opacity='.7'/>";
+  }
+  if(v.colar) o += "<path d='M88 146 Q100 160 112 146' fill='none' stroke='#E2B33C' stroke-width='2.4' stroke-dasharray='3 2'/>";
+  o += "<path d='M64 156 Q66 144 88 142 L92 166 L88 216 L62 214Z' fill='" + j + "' stroke='" + OL + "' stroke-width='3' stroke-linejoin='round'/>";
+  o += "<path d='M136 156 Q134 144 112 142 L108 166 L112 216 L138 214Z' fill='" + j + "' stroke='" + OL + "' stroke-width='3' stroke-linejoin='round'/>";
+  o += "<path d='M88 142 L80 160 L92 166Z M112 142 L120 160 L108 166Z' fill='" + jd + "' stroke='" + OL + "' stroke-width='2.4' stroke-linejoin='round'/>";
+  if(!mulher) o += "<rect x='68' y='170' width='15' height='12' rx='2' fill='" + jd + "' stroke='" + OL + "' stroke-width='2'/><rect x='117' y='170' width='15' height='12' rx='2' fill='" + jd + "' stroke='" + OL + "' stroke-width='2'/>";
+  else o += "<rect x='67' y='192' width='16' height='10' rx='2' fill='" + jd + "' stroke='" + OL + "' stroke-width='2'/><rect x='117' y='192' width='16' height='10' rx='2' fill='" + jd + "' stroke='" + OL + "' stroke-width='2'/>";
+  o += "<circle cx='90' cy='184' r='2' fill='" + OL + "'/><circle cx='90' cy='200' r='2' fill='" + OL + "'/>";
+  return o;
+}
+function pernas(v, sentado){
+  var p = v.calca, t = v.tenis;
+  if(sentado){
+    return "<rect x='54' y='214' width='92' height='48' rx='8' fill='#2F7BEB' stroke='" + OL + "' stroke-width='3'/><rect x='54' y='214' width='92' height='14' rx='6' fill='#f2f2f2' stroke='" + OL + "' stroke-width='3'/><rect x='88' y='238' width='24' height='6' rx='3' fill='#f2f2f2'/>" +
+      "<path d='M70 206 L136 206 L140 226 L70 226Z' fill='" + p + "' stroke='" + OL + "' stroke-width='3' stroke-linejoin='round'/><path d='M124 222 L146 222 L148 256 L128 256Z M104 222 L126 222 L126 256 L106 256Z' fill='" + p + "' stroke='" + OL + "' stroke-width='3' stroke-linejoin='round'/>" +
+      "<path d='M102 254 Q102 266 116 266 L132 266 Q134 256 126 254Z M126 254 Q126 266 140 266 L156 266 Q158 256 148 254Z' fill='" + t + "' stroke='" + OL + "' stroke-width='3'/>";
+  }
+  return "<path d='M70 212 L99 212 L98 254 L74 254Z' fill='" + p + "' stroke='" + OL + "' stroke-width='3' stroke-linejoin='round'/><path d='M101 212 L130 212 L126 254 L102 254Z' fill='" + p + "' stroke='" + OL + "' stroke-width='3' stroke-linejoin='round'/>" +
+    "<path d='M74 248 L98 248 M102 248 L126 248' stroke='" + escurece(p, 0.7) + "' stroke-width='2'/>" +
+    "<path d='M70 254 Q68 268 86 268 L100 268 Q101 256 96 254Z M130 254 Q132 268 114 268 L100 268 Q99 256 104 254Z' fill='" + t + "' stroke='" + OL + "' stroke-width='3' stroke-linejoin='round'/>" +
+    "<path d='M72 264 L98 264 M102 264 L128 264' stroke='#f2f2f2' stroke-width='2.4'/>";
+}
+function braco(v, pts){
+  var d = "M" + pts[0][0] + " " + pts[0][1] + " Q" + pts[1][0] + " " + pts[1][1] + " " + pts[2][0] + " " + pts[2][1];
+  return "<path d='" + d + "' fill='none' stroke='" + OL + "' stroke-width='21' stroke-linecap='round'/><path d='" + d + "' fill='none' stroke='" + v.jaqueta + "' stroke-width='15' stroke-linecap='round'/>" +
+    "<circle cx='" + pts[2][0] + "' cy='" + pts[2][1] + "' r='9.5' fill='" + v.pele + "' stroke='" + OL + "' stroke-width='2.8'/>";
+}
+function peixe(x, y, len, ang, cor){
+  cor = cor || "#9fc7d6";
+  return "<g transform='translate(" + x + " " + y + ") rotate(" + ang + ")'>" +
+    "<path d='M" + (len*0.38) + " 0 L" + (len*0.62) + " -" + (len*0.2) + " L" + (len*0.62) + " " + (len*0.2) + "Z' fill='" + escurece(cor, 0.85) + "' stroke='" + OL + "' stroke-width='2.4' stroke-linejoin='round'/>" +
+    "<ellipse cx='0' cy='0' rx='" + (len*0.42) + "' ry='" + (len*0.19) + "' fill='" + cor + "' stroke='" + OL + "' stroke-width='2.6'/>" +
+    "<path d='M-" + (len*0.05) + " -" + (len*0.17) + " Q" + (len*0.08) + " -" + (len*0.32) + " " + (len*0.2) + " -" + (len*0.14) + "' fill='" + escurece(cor, 0.85) + "' stroke='" + OL + "' stroke-width='2'/>" +
+    "<path d='M-" + (len*0.3) + " " + (len*0.04) + " Q-" + (len*0.18) + " " + (len*0.1) + " -" + (len*0.08) + " " + (len*0.03) + "' stroke='" + OL + "' stroke-width='1.6' fill='none'/>" +
+    "<circle cx='-" + (len*0.27) + "' cy='-" + (len*0.04) + "' r='" + (len*0.04) + "' fill='" + OL + "'/>" +
+    "<path d='M-" + (len*0.1) + " " + (len*0.02) + " L" + (len*0.3) + " " + (len*0.02) + "' stroke='#fff' opacity='.5' stroke-width='2'/></g>";
+}
+function coracao(x, y, s, cor){ return "<path transform='translate(" + x + " " + y + ") scale(" + s + ")' d='M0 6 C-14 -4 -10 -16 0 -9 C10 -16 14 -4 0 6Z' fill='" + (cor || "#F0567A") + "' stroke='" + OL + "' stroke-width='" + (2.4 / s) + "'/>"; }
+function vara(x1, y1, x2, y2, linhaAte){
+  var o = "<path d='M" + x1 + " " + y1 + " L" + x2 + " " + y2 + "' stroke='" + OL + "' stroke-width='6' stroke-linecap='round'/><path d='M" + x1 + " " + y1 + " L" + x2 + " " + y2 + "' stroke='#c7a26a' stroke-width='3' stroke-linecap='round'/>";
+  if(linhaAte) o += "<path d='M" + x2 + " " + y2 + " Q" + (linhaAte[0] + 6) + " " + ((y2 + linhaAte[1]) / 2) + " " + linhaAte[0] + " " + linhaAte[1] + "' stroke='#e8f3f3' stroke-width='1.4' fill='none' opacity='.9'/>";
+  return o;
+}
+
+/* poses: posição de ombro, cotovelo e mão; extras desenhados por cima */
+var OMBRO_E = [68, 156], OMBRO_D = [132, 156];
+var POSES = {
+  neutro:   { e: [[60,186],[62,210]], d: [[140,186],[138,210]] },
+  tchau:    { e: [[60,186],[62,210]], d: [[158,140],[166,106]], boca: "aberta" },
+  pesca:    { e: [[82,192],[110,196]], d: [[138,184],[124,190]], extra: function(){ return vara(96, 222, 196, 36, [214, 280]) + "<circle cx='116' cy='196' r='6' fill='#888' stroke='" + OL + "' stroke-width='2.4'/>"; }, frente: true },
+  peixe:    { e: [[54,184],[72,198]], d: [[162,144],[164,112]], boca: "aberta", extra: function(v){ return "<path d='M164 112 L166 124' stroke='" + OL + "' stroke-width='2'/>" + peixe(168, 160, 72, 90, v.peixeCor); } },
+  comemora: { e: [[46,132],[42,100]], d: [[154,132],[158,100]], boca: "aberta" },
+  coracao:  { e: [[78,196],[94,200]], d: [[122,196],[106,200]], boca: "aberta", extra: function(){ return coracao(100, 196, 1.3); }, frente: true },
+  sentado:  { e: [[82,190],[110,192]], d: [[138,182],[124,186]], sentado: true, extra: function(){ return vara(98, 214, 196, 30, [212, 280]) + "<circle cx='116' cy='192' r='6' fill='#888' stroke='" + OL + "' stroke-width='2.4'/>"; }, frente: true }
+};
+
+function corpoSvg(nome, pose, v){
+  v = vis(nome, v);
+  var P = POSES[pose] || POSES.neutro, defs = [], hp = hairPaint(v, defs), mulher = nome === "Stefani";
+  var o = "<ellipse cx='100' cy='270' rx='" + (P.sentado ? 66 : 48) + "' ry='7' fill='rgba(0,0,0,.25)'/>";
+  o += hairBack(v, hp);
+  o += pernas(v, P.sentado);
+  if(!P.frente) o += braco(v, [OMBRO_E, P.e[0], P.e[1]]) + braco(v, [OMBRO_D, P.d[0], P.d[1]]);
+  o += corpo(v, mulher);
+  o += rosto(v, P.boca);
+  o += hairFront(v, hp);
+  o += acessorio(v);
+  if(P.frente) o += braco(v, [OMBRO_E, P.e[0], P.e[1]]) + braco(v, [OMBRO_D, P.d[0], P.d[1]]);
+  if(P.extra) o += P.extra(v);
+  return { defs: defs.join(""), g: o };
+}
+function wrap(defs, body, vb, cls){
+  return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='" + vb + "'" + (cls ? " class='" + cls + "'" : "") + " stroke-linecap='round'>" + (defs ? "<defs>" + defs + "</defs>" : "") + body + "</svg>";
+}
+
+var CFChar = {
+  PADRAO: PADRAO, PALETA_CABELO: PALETA_CABELO, PELES: PELES, ROUPAS: ROUPAS, vis: vis,
+  um: function(nome, pose, v, cls){ var c = corpoSvg(nome, pose, v); return wrap(c.defs, c.g, "-6 14 226 266", cls); },
+  cabeca: function(nome, v){ var c = corpoSvg(nome, "neutro", v); return wrap(c.defs, c.g, "28 22 144 144"); },
+  /* cenas com os dois (Stefani à esquerda, Fernando à direita) */
+  casal: function(cena, vs, vf, cls){
+    var mapa = { juntos: ["coracao","coracao"], pescando: ["pesca","pesca"], comemorando: ["comemora","peixe"], esperando: ["sentado","sentado"], tchau: ["tchau","tchau"], peixes: ["peixe","peixe"] };
+    var p = mapa[cena] || mapa.juntos;
+    var a = corpoSvg("Stefani", p[0], vs), b = corpoSvg("Fernando", p[1], vf);
+    var espelhaF = cena === "tchau" || cena === "comemorando" || cena === "peixes" || cena === "juntos";
+    var body = "<g transform='translate(14 0)'>" + a.g + "</g>" +
+      "<g transform='" + (espelhaF ? "translate(400 0) scale(-1 1)" : "translate(196 0)") + "'>" + b.g + "</g>";
+    if(cena === "juntos") body += coracao(200, 40, 2.2) + coracao(170, 24, 0.9, "#ff8fab") + coracao(232, 20, 0.7, "#ff8fab");
+    if(cena === "comemorando") body += "<path d='M30 40 l6 -10 M48 30 l0 -12 M370 40 l-6 -10 M352 30 l0 -12' stroke='#ffc94d' stroke-width='4' stroke-linecap='round'/>";
+    return wrap(a.defs + b.defs, body, "0 10 410 270", cls);
+  }
+};
+window.CFChar = CFChar;
+})();
+
+</script>
 <script>
 /* =====================================================================
    CASAL FIRMINO — diário de pescarias e momentos, mapa organizado,
@@ -3222,27 +3558,22 @@ var CASAL = [
   { nome: "Stefani", completo: "Stefani A. Firmino", cls: "ste", ini: "S" },
   { nome: "Fernando", completo: "Fernando Firmino", cls: "fer", ini: "F" }
 ];
+function look(nome){ var r = regs["perfil-" + nome]; return r && !r.apagado && r.look ? r.look : null; }
 function avatar(nome, style){
   var c = CASAL.filter(function(x){ return x.nome === nome; })[0];
+  if(c && window.CFChar) return "<span class='av av-svg'" + (style ? " style='" + style + "'" : "") + ">" + CFChar.cabeca(nome, look(nome)) + "</span>";
   return "<span class='av " + (c ? c.cls : "") + "'" + (style ? " style='" + style + "'" : "") + ">" + esc((nome || "?").charAt(0).toUpperCase()) + "</span>";
 }
 function grupoHex(){ return hash8("casal-firmino:" + String(cfg.codigo || "").trim().toUpperCase()); }
 
-var TIPOS = {
-  pesca:   { nome: "Pescaria", ic: "rod",   hex: "#43C5B0" },
-  familia: { nome: "Família",  ic: "users", hex: "#F08DA8" },
-  passeio: { nome: "Passeio",  ic: "mount", hex: "#F2B84B" },
-  especial:{ nome: "Especial", ic: "heart", hex: "#A98BFF" }
-};
+var TIPOS = { pesca: { nome: "Pescaria", ic: "rod", hex: "#43C5B0" } };
 var MODOS = [["praia","Praia"],["costao","Costão"],["barco","Barco"],["pier","Píer"],["rio","Rio / canal"],["pesqueiro","Pesqueiro"],["caiaque","Caiaque"]];
-var CATEGORIAS = {
-  familia: ["Almoço / jantar", "Aniversário", "Visita", "Festa", "Churrasco", "Viagem", "Praia", "Dia em casa"],
-  passeio: ["Praia", "Trilha", "Cachoeira", "Passeio de barco", "Viagem", "Restaurante", "Cidade", "Camping"],
-  especial: ["Aniversário de namoro", "Casamento", "Conquista", "Primeira vez", "Surpresa", "Data comemorativa"]
-};
 var CLIMA = [["sol","Sol","sun"],["nublado","Nublado","cloud"],["chuva","Chuva","rain"],["vento","Vento forte","wind"],["calmo","Mar calmo","wave"],["agitado","Mar agitado","wave"],["limpa","Água limpa","drop"],["turva","Água turva","drop"],["frio","Frio","thermo"],["calor","Calor","thermo"]];
 var SPOT_TIPOS = [["praia","Praia"],["costao","Costão"],["pier","Píer"],["barco","Pesqueiro de barco"],["rio","Rio / canal"],["isca","Lugar de isca"]];
-var MAIS_PEIXES = ["Espada","Carapau","Peixe-galo","Badejo","Cavala","Sororoca","Olho-de-boi","Paru","Baiacu","Prejereba","Tilápia","Tambaqui","Pacu","Traíra","Tucunaré","Lula","Siri","Tatuí"];
+/* peixes comuns em Ubatuba (litoral norte de SP): praia, costão, píer, barco e rio / mangue.
+   Os primeiros são os mais pescados por lá. Sem peixes de água doce de outras regiões. */
+var PEIXES_UBA = ["Robalo","Corvina","Betara (papa-terra)","Pampo","Tainha","Parati","Carapeba","Xerelete","Espada","Pescada","Bagre","Sargo","Marimbá","Salema","Caratinga","Cavala","Sororoca","Carapau","Lula","Baiacu","Linguado","Garoupa","Anchova","Badejo","Cação","Olhete","Olho-de-boi","Peixe-galo","Paru","Prejereba","Roncador","Corcoroca","Miraguaia","Bicuda","Agulha","Dourado","Bonito","Enchova","Sardinha","Polvo","Siri"];
+var PEIXES_COMUNS = 16;
 
 /* ---------------- banco de dados (IndexedDB) ---------------- */
 var DB = null;
@@ -3278,8 +3609,10 @@ function dbAllRegs(){
   if(!DB){ try{ return Promise.resolve(JSON.parse(localStorage.getItem("cf_regs_bkp") || "[]")); }catch(e){ return Promise.resolve([]); } }
   return new Promise(function(res){ var r = DB.transaction("regs").objectStore("regs").getAll(); r.onsuccess = function(){ res(r.result || []); }; r.onerror = function(){ res([]); }; });
 }
+/* o app agora é só de pescarias: registros antigos de outros tipos viram pescaria */
+function normTipo(r){ if(r && r.tipo && r.tipo !== "pesca" && r.tipo !== "ponto" && r.tipo !== "perfil") r.tipo = "pesca"; return r; }
 function dbPutRegs(list){
-  list.forEach(function(r){ regs[r.id] = r; });
+  list.forEach(function(r){ normTipo(r); regs[r.id] = r; });
   if(!DB){ try{ localStorage.setItem("cf_regs_bkp", JSON.stringify(Object.keys(regs).map(function(k){ return regs[k]; }))); }catch(e){} return Promise.resolve(); }
   return tx("regs", "readwrite", function(s){ list.forEach(function(r){ s.put(r); }); });
 }
@@ -3309,7 +3642,7 @@ function regFotos(r){
 }
 function capaFoto(r){ var f = regFotos(r); return f.length ? f[0] : null; }
 function listRegs(){
-  return Object.keys(regs).map(function(k){ return regs[k]; }).filter(function(r){ return !r.apagado && r.tipo !== "ponto"; })
+  return Object.keys(regs).map(function(k){ return regs[k]; }).filter(function(r){ return !r.apagado && r.tipo !== "ponto" && r.tipo !== "perfil"; })
     .sort(function(a,b){ return (b.ts || 0) - (a.ts || 0); });
 }
 function listSpots(){ return Object.keys(regs).map(function(k){ return regs[k]; }).filter(function(r){ return !r.apagado && r.tipo === "ponto"; }); }
@@ -3392,7 +3725,8 @@ function go(name){
   var bs = document.querySelectorAll("#cfNav [data-go]");
   for(var j=0;j<bs.length;j++) bs[j].classList.toggle("on", bs[j].getAttribute("data-go") === name);
   var sc = $("screen-" + name); if(sc) sc.scrollTop = 0;
-  if(name !== "mapa"){ $("mapPanel").classList.remove("on"); $("mapAddMenu").classList.remove("on"); }
+  if(name !== "mapa"){ $("mapPanel").classList.remove("on"); $("mapAddMenu").classList.remove("on"); $("mapLayMenu").classList.remove("on"); }
+  Offline.ui();
   if(name === "mapa") MapC.show();
   if(name === "diario"){ renderDiary(); unseen = 0; updateBadge(); }
   if(name === "nos") renderNos();
@@ -3491,12 +3825,21 @@ function tilePrune(){
     c.onsuccess = function(){ var cur = c.result; if(cur && n < 1500){ cur.delete(); n++; cur.continue(); } };
   }catch(e){}
 }
-function makeCachedLayer(){
+/* camadas: mapa (OpenStreetMap), satélite (Esri World Imagery) e nomes por cima do satélite */
+var CAMADAS = {
+  osm: { url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", pre: "", attr: "&copy; OpenStreetMap", max: 19 },
+  sat: { url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", pre: "s/", attr: "Imagens &copy; Esri, Maxar, Earthstar Geographics", max: 18 },
+  lbl: { url: "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", pre: "l/", attr: "", max: 18 }
+};
+function tileUrl(kind, z, x, y){ return CAMADAS[kind].url.replace("{z}", z).replace("{x}", x).replace("{y}", y); }
+function makeCachedLayer(kind){
+  kind = kind || "osm";
+  var cam = CAMADAS[kind];
   var Layer = L.TileLayer.extend({
     createTile: function(coords, done){
       var img = document.createElement("img");
       img.alt = ""; img.setAttribute("role", "presentation");
-      var url = this.getTileUrl(coords), key = coords.z + "/" + coords.x + "/" + coords.y;
+      var url = this.getTileUrl(coords), key = cam.pre + coords.z + "/" + coords.x + "/" + coords.y;
       var finish = function(src){
         img.onload = function(){ if(src.indexOf("blob:") === 0) setTimeout(function(){ URL.revokeObjectURL(src); }, 1000); done(null, img); };
         img.onerror = function(){ done(new Error("tile"), img); };
@@ -3511,8 +3854,89 @@ function makeCachedLayer(){
       return img;
     }
   });
-  return new Layer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap" });
+  return new Layer(cam.url, { maxZoom: 19, maxNativeZoom: cam.max, attribution: cam.attr });
 }
+function addBase(map, modo){
+  var out = [];
+  if(modo === "sat" || modo === "hib"){ out.push(makeCachedLayer("sat").addTo(map)); if(modo === "hib") out.push(makeCachedLayer("lbl").addTo(map)); }
+  else out.push(makeCachedLayer("osm").addTo(map));
+  return out;
+}
+
+/* ---------- mapa sem internet ----------
+   Baixa os pedaços (tiles) do mapa para guardar no celular. Respeita a regra do OpenStreetMap
+   (no máximo 250 pedaços de zoom 13 ou mais por vez) e baixa devagar, de 2 em 2. */
+function lon2x(lon, z){ return Math.floor((lon + 180) / 360 * Math.pow(2, z)); }
+function lat2y(lat, z){ var r = lat * Math.PI / 180; return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * Math.pow(2, z)); }
+var Offline = {
+  rodando: false, feitos: 0, total: 0, erros: 0, nome: "",
+  plano: function(S, N, W, E, zmin, zmax, cLat, cLon){
+    var baixo = [], alto = [];
+    for(var z = zmin; z <= zmax; z++){
+      var x0 = lon2x(W, z), x1 = lon2x(E, z), y0 = lat2y(N, z), y1 = lat2y(S, z);
+      for(var x = x0; x <= x1; x++) for(var y = y0; y <= y1; y++){
+        var t = { z: z, x: x, y: y };
+        if(z >= 13){ var n = Math.pow(2, z), lo = (x + 0.5) / n * 360 - 180, la = Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + 0.5) / n))) * 180 / Math.PI; t.d = Math.pow(la - cLat, 2) + Math.pow((lo - cLon) * 0.92, 2); alto.push(t); }
+        else baixo.push(t);
+      }
+    }
+    alto.sort(function(a, b){ return a.z - b.z || a.d - b.d; });
+    return { lista: baixo.concat(alto.slice(0, 250)), cortado: alto.length > 250 };
+  },
+  baixar: function(lista, nome, fim){
+    if(this.rodando){ toast("Já estou baixando o mapa. Aguarde terminar."); return; }
+    var self = this, i = 0, ativos = 0;
+    this.rodando = true; this.feitos = 0; this.total = lista.length; this.erros = 0; this.nome = nome;
+    this.ui();
+    function prox(){
+      if(i >= lista.length){ if(ativos === 0){ self.rodando = false; self.ui(); if(fim) fim(self.erros, self.total); } return; }
+      var t = lista[i++], key = t.z + "/" + t.x + "/" + t.y;
+      ativos++;
+      tileGet(key).then(function(c){
+        if(c && c.b && Date.now() - c.t < 1000*60*60*24*30) return true;
+        return fetch(tileUrl("osm", t.z, t.x, t.y)).then(function(r){ if(!r.ok) throw new Error("http"); return r.blob(); }).then(function(b){ tilePut(key, b); });
+      }).catch(function(){ self.erros++; }).then(function(){
+        ativos--; self.feitos++;
+        if(self.feitos % 5 === 0 || self.feitos === self.total) self.ui();
+        setTimeout(prox, 40);
+      });
+    }
+    prox(); prox();
+  },
+  /* Ubatuba inteira: do Tabatinga até Picinguaba / Camburi */
+  ubatuba: function(manual){
+    var self = this;
+    if(!navigator.onLine){ if(manual) toast("Sem internet agora. O mapa baixa quando a internet voltar."); return; }
+    var c = window.CFPrev ? CFPrev.place() : { lat: -23.433, lon: -45.083 };
+    var p = this.plano(-23.62, -23.28, -45.24, -44.74, 9, 14, -23.44, -45.07);
+    if(manual) toast("Baixando o mapa de Ubatuba (" + p.lista.length + " partes)...");
+    this.baixar(p.lista, "Ubatuba", function(erros, total){
+      if(erros > total / 2){ cfg.offlineErro = Date.now(); saveCfg(); if(manual) toast("Não consegui baixar o mapa agora. Tente com uma internet melhor."); self.ui(); return; }
+      cfg.offlineUba = Date.now(); saveCfg(); self.ui();
+      toast("Mapa de Ubatuba guardado: funciona sem internet.");
+    });
+  },
+  area: function(){
+    var m = MapC.map; if(!m) return;
+    if(!navigator.onLine){ toast("Precisa de internet para baixar o mapa."); return; }
+    var b = m.getBounds(), z = m.getZoom(), c = m.getCenter();
+    var p = this.plano(b.getSouth(), b.getNorth(), b.getWest(), b.getEast(), Math.max(9, z - 3), Math.min(17, z + 2), c.lat, c.lng);
+    if(p.cortado) toast("Área grande: baixando o centro dela. Para mais detalhes, aproxime o mapa e baixe de novo.");
+    else toast("Baixando esta área (" + p.lista.length + " partes)...");
+    this.baixar(p.lista, "esta área", function(erros, total){ toast(erros > total / 2 ? "Não consegui baixar. Verifique a internet." : "Área guardada: funciona sem internet."); });
+  },
+  ui: function(){
+    var dl = $("mapDl");
+    if(dl){
+      dl.classList.toggle("on", this.rodando && screen === "mapa");
+      if(this.rodando) dl.innerHTML = "Baixando mapa de " + esc(this.nome) + " para usar sem internet... " + this.feitos + "/" + this.total + "<i style='width:" + Math.round(this.feitos / Math.max(1, this.total) * 100) + "%'></i>";
+    }
+    var sub = $("offSub");
+    if(sub) sub.textContent = this.rodando ? "Baixando... " + Math.round(this.feitos / Math.max(1, this.total) * 100) + "%" :
+      cfg.offlineUba ? "Guardado em " + brDate(isoDate(new Date(cfg.offlineUba))) + ". Funciona sem internet." : "Ainda não baixado (precisa de internet uma vez).";
+  }
+};
+
 function markerIcon(tipo, fav){
   var t = TIPOS[tipo] || TIPOS.pesca;
   return L.divIcon({ className: "", html: "<div class='mk" + (fav ? " fav" : "") + "' style='background:" + t.hex + "'>" + I(t.ic) + "</div>", iconSize: [34, 34], iconAnchor: [5, 34], popupAnchor: [12, -30] });
@@ -3536,10 +3960,10 @@ var MapC = {
     var el = $("cfMap"); if(!el || !el.offsetWidth) return false;
     var pl = window.CFPrev ? CFPrev.place() : { lat: -23.433, lon: -45.083 };
     this.map = L.map("cfMap", { zoomControl: false, attributionControl: true }).setView([pl.lat, pl.lon], 12);
-    makeCachedLayer().addTo(this.map);
+    this.base = addBase(this.map, cfg.camada || "mapa");
     this.layer = L.layerGroup().addTo(this.map);
     var self = this;
-    this.map.on("click", function(e){ $("mapAddMenu").classList.remove("on"); if(self.picking) self.setPick(e.latlng.lat, e.latlng.lng); });
+    this.map.on("click", function(e){ $("mapAddMenu").classList.remove("on"); $("mapLayMenu").classList.remove("on"); if(self.picking) self.setPick(e.latlng.lat, e.latlng.lng); });
     this.map.on("zoomend", function(){ self.draw(); });
     return true;
   },
@@ -3554,7 +3978,8 @@ var MapC = {
   passa: function(r){
     var f = this.f;
     if(r.tipo === "ponto") return f.spots && (f.tipo === "todos" || f.tipo === "ponto") && !f.pessoa && !f.ano && !f.fav && (!f.esp || norm(r.peixes).indexOf(norm(f.esp)) >= 0);
-    if(f.tipo !== "todos" && r.tipo !== f.tipo) return false;
+    if(f.tipo === "ponto") return false;
+    if(f.tipo === "fav" && !r.fav) return false;
     if(f.pessoa && (r.pessoas || []).indexOf(f.pessoa) < 0 && !(r.capturas || []).some(function(c){ return c.quem === f.pessoa; })) return false;
     if(f.ano && (r.data || "").slice(0, 4) !== f.ano) return false;
     if(f.esp && !(r.capturas || []).some(function(c){ return c.esp === f.esp; })) return false;
@@ -3605,6 +4030,12 @@ var MapC = {
     var l = this.items || [];
     if(l.length === 1) this.map.setView([l[0].lat, l[0].lon], 14);
     else if(l.length > 1) this.map.fitBounds(L.latLngBounds(l.map(function(r){ return [r.lat, r.lon]; })).pad(0.2), { maxZoom: 15 });
+  },
+  setLayer: function(modo){
+    cfg.camada = modo; saveCfg();
+    if(!this.map) return;
+    var m = this.map; (this.base || []).forEach(function(l){ m.removeLayer(l); });
+    this.base = addBase(m, modo);
   },
   flyTo: function(lat, lon, z){ if(this.map) this.map.setView([lat, lon], z || 16); },
   locate: function(center, cb){
@@ -3745,7 +4176,7 @@ var ViewMap = {
     if(typeof L === "undefined" || !hasLL(r)) return;
     try{
       this.m = L.map(el, { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false }).setView([r.lat, r.lon], 14);
-      makeCachedLayer().addTo(this.m);
+      addBase(this.m, cfg.camada || "mapa");
       L.marker([r.lat, r.lon], { icon: markerIcon(r.tipo, r.fav) }).addTo(this.m);
       var m = this.m; setTimeout(function(){ try{ m.invalidateSize(); }catch(e){} }, 300);
     }catch(e){}
@@ -3759,10 +4190,12 @@ var ViewMap = {
 var diaryFiltro = "todos", diaryBusca = "";
 function totalPeixes(r){ var n = 0; (r.capturas || []).forEach(function(c){ n += (+c.qtd || 0); }); return n; }
 function chipsHtml(sel, attr, comPontos){
-  var out = "<button class='chip " + (sel === "todos" ? "on" : "") + "' " + attr + "='todos'>Tudo</button>";
-  Object.keys(TIPOS).forEach(function(k){ out += "<button class='chip " + (sel === k ? "on" : "") + "' " + attr + "='" + k + "'><span class='dotc' style='background:" + TIPOS[k].hex + "'></span>" + TIPOS[k].nome + "</button>"; });
-  if(comPontos) out += "<button class='chip " + (sel === "ponto" ? "on" : "") + "' " + attr + "='ponto'>" + I("flag") + "Pontos</button>";
-  else out += "<button class='chip " + (sel === "fav" ? "on" : "") + "' " + attr + "='fav'>" + I("star") + "Favoritos</button>";
+  var ch = function(v, txt, ic){ return "<button class='chip " + (sel === v ? "on" : "") + "' " + attr + "='" + v + "'>" + (ic ? I(ic) : "") + txt + "</button>"; };
+  var out = ch("todos", "Tudo");
+  if(comPontos) return out + ch("pesca", "Pescarias", "rod") + ch("ponto", "Pontos salvos", "flag") + ch("fav", "Favoritas", "star");
+  out += ch("fav", "Favoritas", "star") + ch("fotos", "Com fotos", "camera");
+  var usados = {}; listRegs().forEach(function(r){ if(r.modo) usados[r.modo] = 1; });
+  MODOS.forEach(function(m){ if(usados[m[0]]) out += ch(m[0], m[1]); });
   return out;
 }
 function searchText(r){
@@ -3798,12 +4231,12 @@ function fillThumbs(root){
 function renderDiary(){
   $("diaryChips").innerHTML = chipsHtml(diaryFiltro, "data-df");
   var q = norm(diaryBusca);
-  var list = listRegs().filter(function(r){ return (diaryFiltro === "todos" || r.tipo === diaryFiltro || (diaryFiltro === "fav" && r.fav)) && (!q || searchText(r).indexOf(q) >= 0); });
+  var list = listRegs().filter(function(r){ return (diaryFiltro === "todos" || (diaryFiltro === "fav" && r.fav) || (diaryFiltro === "fotos" && regFotos(r).length) || r.modo === diaryFiltro) && (!q || searchText(r).indexOf(q) >= 0); });
   var hoje = new Date(), md = "-" + p2(hoje.getMonth()+1) + "-" + p2(hoje.getDate());
   var mems = listRegs().filter(function(r){ return r.data && r.data.slice(4) === md && r.data.slice(0,4) !== String(hoje.getFullYear()); });
   $("diaryMemory").innerHTML = (!q && diaryFiltro === "todos" && mems.length) ? "<div class='tl-month'>" + I("sparkle", "i-xs") + " Neste dia, em outros anos</div>" + mems.map(function(r){ return recCard(r).replace("class='rec'", "class='rec memory'"); }).join("") : "";
   if(!list.length){
-    $("diaryList").innerHTML = "<div class='empty-big'><div class='e1'>" + I(q ? "search" : "book") + "</div><b>" + (q ? "Nada encontrado" : diaryFiltro !== "todos" ? "Nada aqui ainda" : "O diário está vazio") + "</b>" + (q ? "Tente outra palavra." : "Toque no + lá embaixo para registrar a primeira pescaria ou um momento em família.") + "</div>";
+    $("diaryList").innerHTML = "<div class='empty-big'>" + (q || diaryFiltro !== "todos" ? "<div class='e1'>" + I(q ? "search" : "book") + "</div>" : "<div class='scene'>" + CFChar.casal("esperando", look("Stefani"), look("Fernando")) + "</div>") + "<b>" + (q ? "Nada encontrado" : diaryFiltro !== "todos" ? "Nada aqui ainda" : "O diário está vazio") + "</b>" + (q ? "Tente outra palavra." : "Toque no + lá embaixo para registrar a primeira pescaria de vocês.") + "</div>";
   }else{
     var html = "", mes = "";
     list.forEach(function(r){
@@ -3828,9 +4261,7 @@ function renderDiary(){
 var F = null; /* registro em edição */
 var DRAFT_KEY = "cf_rascunho";
 function speciesNames(){
-  var out = [];
-  try{ CFPrev.species().forEach(function(s){ out.push(s.nome); }); }catch(e){}
-  MAIS_PEIXES.forEach(function(n){ if(out.indexOf(n) < 0) out.push(n); });
+  var out = PEIXES_UBA.slice();
   listRegs().forEach(function(r){ (r.capturas || []).forEach(function(c){ if(c.esp && out.indexOf(c.esp) < 0) out.push(c.esp); }); });
   return out;
 }
@@ -3901,14 +4332,10 @@ function gpsToForm(quiet){
 }
 function renderLoc(){ $("fCoords").textContent = hasLL(F) ? "Ponto no mapa: " + F.lat.toFixed(5) + ", " + F.lon.toFixed(5) : "Sem ponto no mapa"; }
 function renderForm(){
-  $("fTipo").innerHTML = Object.keys(TIPOS).map(function(k){ var t = TIPOS[k]; return "<button style='--c:" + t.hex + "' class='" + (F.tipo === k ? "on" : "") + "' data-tipo='" + k + "'>" + I(t.ic) + t.nome + "</button>"; }).join("");
-  $("fTitulo").placeholder = F.tipo === "pesca" ? "Ex: Pescaria no costão da Vermelha" : F.tipo === "familia" ? "Ex: Almoço de domingo na casa da vó" : F.tipo === "passeio" ? "Ex: Trilha até a cachoeira" : "Ex: Nosso aniversário de casamento";
+  $("fTitulo").placeholder = "Ex: Pescaria no costão da Vermelha";
   $("fPessoas").innerHTML = pessoasTodas().map(function(p){ return "<button class='pchip " + (F.pessoas.indexOf(p) >= 0 ? "on" : "") + "' data-pes='" + esc(p) + "'>" + avatar(p) + esc(p) + "</button>"; }).join("") + "<button class='pchip add' id='fAddPes'>" + I("plus") + "pessoa</button>";
-  $("fPescaBox").style.display = F.tipo === "pesca" ? "block" : "none";
-  $("fCatBox").style.display = F.tipo === "pesca" ? "none" : "block";
-  $("fCategoria").innerHTML = (CATEGORIAS[F.tipo] || []).map(function(c){ return "<button class='pchip " + (F.categoria === c ? "on" : "") + "' data-cat='" + esc(c) + "'>" + esc(c) + "</button>"; }).join("");
   $("fModo").innerHTML = MODOS.map(function(m){ return "<button class='pchip " + (F.modo === m[0] ? "on" : "") + "' data-modo='" + m[0] + "'>" + m[1] + "</button>"; }).join("");
-  $("fClima").innerHTML = CLIMA.filter(function(c){ return F.tipo === "pesca" || ["calmo","agitado","limpa","turva"].indexOf(c[0]) < 0; }).map(function(c){ return "<button class='pchip " + (F.clima.indexOf(c[0]) >= 0 ? "on" : "") + "' data-cli='" + c[0] + "'>" + I(c[2]) + c[1] + "</button>"; }).join("");
+  $("fClima").innerHTML = CLIMA.map(function(c){ return "<button class='pchip " + (F.clima.indexOf(c[0]) >= 0 ? "on" : "") + "' data-cli='" + c[0] + "'>" + I(c[2]) + c[1] + "</button>"; }).join("");
   $("fCapturas").innerHTML = F.capturas.map(function(c, i){ return catchRow(c, i, true); }).join("");
   bgFill($("fCapturas"), "data-cth");
   $("fNota").innerHTML = [1,2,3,4,5].map(function(n){ return "<button data-nota='" + n + "' class='" + (F.nota >= n ? "on" : "") + "'>" + I("star") + "</button>"; }).join("");
@@ -3954,14 +4381,9 @@ function openCatch(i){
   Cidx = i;
   C = i >= 0 ? JSON.parse(JSON.stringify(F.capturas[i])) : { esp: "", qtd: 1, peso: null, tam: null, quem: cfg.dono && F.pessoas.indexOf(cfg.dono) >= 0 ? cfg.dono : "", isca: "", hora: hm(new Date()), obs: "", solto: false, fotos: [] };
   C.fotos = C.fotos || [];
-  var freq = especiesFrequentes(), todas = speciesNames();
-  var opt = function(n){ return "<option" + (C.esp === n ? " selected" : "") + ">" + esc(n) + "</option>"; };
-  var html = "<option value=''>Escolha o peixe...</option>";
-  if(freq.length) html += "<optgroup label='Mais pescados por vocês'>" + freq.map(opt).join("") + "</optgroup>";
-  html += "<optgroup label='Todos'>" + todas.filter(function(n){ return freq.indexOf(n) < 0; }).map(opt).join("") + "</optgroup><option value='__outra'>Outro peixe...</option>";
-  $("cEsp").innerHTML = html;
-  if(C.esp && todas.indexOf(C.esp) < 0){ $("cEsp").value = "__outra"; $("cOutra").value = C.esp; } else $("cOutra").value = "";
-  $("cOutraBox").style.display = $("cEsp").value === "__outra" ? "block" : "none";
+  $("cEsp").value = C.esp || "";
+  $("dlPeixes").innerHTML = speciesNames().map(function(n){ return "<option value='" + esc(n) + "'>"; }).join("");
+  renderEspChips();
   $("cQtd").value = C.qtd || 1; $("cPeso").value = C.peso || ""; $("cTam").value = C.tam || ""; $("cIsca").value = C.isca || "";
   $("cHora").value = C.hora || ""; $("cObs").value = C.obs || ""; $("cSolto").checked = !!C.solto;
   $("cTitle").textContent = i >= 0 ? "Editar peixe" : "Peixe pescado";
@@ -3970,6 +4392,17 @@ function openCatch(i){
   renderCatchSheet();
   openSheet("sheetCatch");
   $("sheetCatch").querySelector(".sheet-body").scrollTop = 0;
+}
+function renderEspChips(){
+  var atual = norm($("cEsp").value), freq = especiesFrequentes(), q = atual;
+  var comuns = PEIXES_UBA.filter(function(n){ return freq.indexOf(n) < 0; });
+  var filtro = function(n){ return !q || norm(n).indexOf(q) >= 0; };
+  var b = function(n, cls){ return "<button class='" + (norm(n) === atual ? "on " : "") + (cls || "") + "' data-esp='" + esc(n) + "'>" + esc(n) + "</button>"; };
+  var h = "", f1 = freq.filter(filtro), f2 = comuns.filter(filtro);
+  if(f1.length) h += "<div class='sep'>Mais pescados por vocês</div>" + f1.map(function(n){ return b(n, "fr"); }).join("");
+  if(f2.length) h += "<div class='sep'>Peixes de Ubatuba</div>" + f2.map(function(n){ return b(n); }).join("");
+  if(q && !f1.concat(f2).some(function(n){ return norm(n) === q; })) h += "<div class='sep'>Nome escrito por vocês</div><button class='on'>" + esc($("cEsp").value.trim()) + "</button>";
+  $("cEspChips").innerHTML = h;
 }
 function renderCatchSheet(){
   $("cQuem").innerHTML = ["", ].concat(F.pessoas).map(function(p){ return "<button class='pchip " + (C.quem === p ? "on" : "") + "' data-quem='" + esc(p) + "'>" + (p ? avatar(p) + esc(p) : "Não sei") + "</button>"; }).join("");
@@ -4034,10 +4467,12 @@ function wireForm(){
     var files = Array.prototype.slice.call(this.files || []); this.value = "";
     addPhotos(files, function(id){ if(C){ C.fotos.push(id); renderCatchSheet(); } });
   });
-  $("cEsp").addEventListener("change", function(){ $("cOutraBox").style.display = this.value === "__outra" ? "block" : "none"; if(this.value === "__outra") $("cOutra").focus(); });
+  $("cEsp").addEventListener("input", renderEspChips);
+  $("cEspChips").addEventListener("click", function(e){ var b = e.target.closest("[data-esp]"); if(!b) return; $("cEsp").value = b.getAttribute("data-esp"); renderEspChips(); haptic(); });
   $("cSave").addEventListener("click", function(){
-    var esp = $("cEsp").value === "__outra" ? $("cOutra").value.trim() : $("cEsp").value;
-    if(!esp){ toast("Escolha qual peixe."); return; }
+    var esp = $("cEsp").value.trim().replace(/\s+/g, " ");
+    if(!esp){ toast("Escreva ou escolha o nome do peixe."); $("cEsp").focus(); return; }
+    esp = esp.charAt(0).toUpperCase() + esp.slice(1);
     C.esp = esp; C.qtd = Math.max(1, Math.round(num($("cQtd").value) || 1)); C.peso = num($("cPeso").value); C.tam = num($("cTam").value);
     C.isca = $("cIsca").value.trim(); C.hora = $("cHora").value; C.obs = $("cObs").value.trim(); C.solto = $("cSolto").checked;
     if(Cidx >= 0) F.capturas[Cidx] = C; else F.capturas.push(C);
@@ -4052,9 +4487,10 @@ function wireForm(){
     F.data = F.data || isoDate(new Date());
     if(!F.titulo){
       var t = TIPOS[F.tipo];
-      F.titulo = F.tipo === "pesca" ? "Pescaria" + (F.local ? " em " + F.local : "") : (F.categoria || t.nome) + (F.local ? " · " + F.local : "");
+      F.titulo = "Pescaria" + (F.local ? " em " + F.local : "");
     }
     F.ts = new Date(F.data + "T" + (F.hora || "12:00") + ":00").getTime();
+    F.tipo = "pesca";
     var novo = F._novo; delete F._novo;
     var r = F; F = null; clearDraft();
     saveLocal(r).then(function(){
@@ -4062,6 +4498,7 @@ function wireForm(){
       toast(novo ? "Registrado!" + (Sync.pertoNome() ? " Enviando para " + Sync.pertoNome() + "..." : "") : "Alterações salvas.");
       haptic(30);
       if(sheetStack.indexOf("sheetView") >= 0) openView(r.id);
+      if(novo && totalPeixes(r)) celebrar(r);
     });
   });
   /* ponto salvo */
@@ -4164,7 +4601,7 @@ function shareText(r){
   if(r.pessoas && r.pessoas.length) s += "\nCom: " + r.pessoas.join(", ");
   if(r.obs) s += "\n\n" + r.obs;
   if(hasLL(r)) s += "\n\nhttps://www.openstreetmap.org/?mlat=" + r.lat.toFixed(5) + "&mlon=" + r.lon.toFixed(5) + "#map=16/" + r.lat.toFixed(5) + "/" + r.lon.toFixed(5);
-  return s + "\n\n— Casal Firmino";
+  return s + "\n\nCasal Firmino · Stefani & Fernando";
 }
 function wireView(){
   $("vBody").addEventListener("click", function(e){
@@ -4182,7 +4619,7 @@ function wireView(){
       openForm(null, { tipo: r.tipo, lat: r.lat, lon: r.lon, local: r.local, pessoas: (r.pessoas || []).slice(), modo: r.modo, iscas: r.iscas, equip: r.equip, categoria: r.categoria, titulo: r.titulo });
       toast("Mesmo lugar e turma. Agora é só contar como foi hoje.");
     }
-    else if(a === "share"){ var txt = shareText(r); if(APP && APP.shareText) APP.shareText(txt); else if(navigator.share) navigator.share({ text: txt }).catch(function(){}); else { try{ navigator.clipboard.writeText(txt); toast("Texto copiado."); }catch(err){} } }
+    else if(a === "share") openShare(r);
     else if(a === "nav"){ if(hasLL(r)) navTo(r.lat, r.lon, r.local || r.titulo); }
     else if(a === "del"){ ask("Apagar \"" + (r.titulo || "este registro") + "\"? Ele também some do celular do outro.", function(){ var tomb = { id: r.id, apagado: true, tipo: r.tipo, ts: r.ts, data: r.data }; saveLocal(tomb).then(function(){ closeSheet("sheetView"); toast("Registro apagado."); }); }, { yes: "APAGAR" }); }
   });
@@ -4198,9 +4635,9 @@ function renderNos(){
   if(cfg.juntosDesde){
     var d0 = new Date(cfg.juntosDesde + "T00:00:00"), dias = Math.floor((Date.now() - d0.getTime()) / 86400000);
     var anos = Math.floor(dias / 365.25);
-    h += "<div class='cf-card love'><div class='ln'>" + I("heart") + " Juntos há</div><div class='lc'>" + dias.toLocaleString("pt-BR") + " dias</div><div class='ls'>" + (anos ? anos + (anos > 1 ? " anos" : " ano") + " de história · " : "") + "desde " + brDate(cfg.juntosDesde) + "</div></div>";
+    h += "<div class='cf-card love'><div class='ln'>" + I("heart") + " Juntos há</div><div class='lc'>" + dias.toLocaleString("pt-BR") + " dias</div><div class='scene'>" + CFChar.casal("juntos", look("Stefani"), look("Fernando")) + "</div><div class='ls'>" + (anos ? anos + (anos > 1 ? " anos" : " ano") + " de história · " : "") + "desde " + brDate(cfg.juntosDesde) + "</div></div>";
   }else{
-    h += "<div class='cf-card love' id='nosSetDate' style='cursor:pointer;'><div class='ln'>" + I("heart") + " Contador do casal</div><div class='ls' style='margin-top:6px;'>Toque aqui para colocar a data em que vocês ficaram juntos.</div></div>";
+    h += "<div class='cf-card love' id='nosSetDate' style='cursor:pointer;'><div class='ln'>" + I("heart") + " Contador do casal</div><div class='scene'>" + CFChar.casal("juntos", look("Stefani"), look("Fernando")) + "</div><div class='ls' style='margin-top:6px;'>Toque aqui para colocar a data em que vocês ficaram juntos.</div></div>";
   }
   var totalPx = 0, porPessoa = { Stefani: 0, Fernando: 0 }, esp = {}, maiorPeso = null, maiorTam = null, soltos = 0, mins = 0, gasto = 0, mural = [];
   list.forEach(function(r){ if(r.gasto) gasto += r.gasto; });
@@ -4216,19 +4653,19 @@ function renderNos(){
       (c.fotos || []).forEach(function(f){ mural.push({ id: f, c: c, r: r }); });
     });
   });
-  var fam = list.filter(function(r){ return r.tipo !== "pesca"; }).length;
+  var nFotos = 0; list.forEach(function(r){ nFotos += regFotos(r).length; });
   var lugares = buildPlaces(list).length;
   h += "<div class='cf-card'><h3>Resumo</h3><div class='kpis'>" +
     "<div class='kpi'><b>" + pescas.length + "</b><small>Pescarias</small></div>" +
     "<div class='kpi'><b>" + totalPx + "</b><small>Peixes</small></div>" +
-    "<div class='kpi'><b>" + fam + "</b><small>Momentos</small></div>" +
+    "<div class='kpi'><b>" + nFotos + "</b><small>Fotos</small></div>" +
     "<div class='kpi'><b>" + lugares + "</b><small>Lugares</small></div>" +
     "<div class='kpi'><b>" + Object.keys(esp).length + "</b><small>Espécies</small></div>" +
     "<div class='kpi'><b>" + (mins ? Math.round(mins / 60) + "h" : soltos) + "</b><small>" + (mins ? "Pescando" : "Devolvidos") + "</small></div></div>" +
     (gasto ? "<div class='note' style='font-style:normal;text-align:center;'>Gastos anotados: " + money(gasto) + (totalPx ? " · " + money(gasto / totalPx) + " por peixe" : "") + "</div>" : "") + "</div>";
   var st = porPessoa.Stefani, fe = porPessoa.Fernando, tt = st + fe;
   var big = "width:34px;height:34px;font-size:15px;margin:0 auto 4px auto;";
-  h += "<div class='cf-card'><h3>Placar do casal</h3><div class='versus'><div class='vs-side'>" + avatar("Stefani", big) + "<b style='color:var(--ste)'>" + st + "</b><small>Stefani</small></div><div class='vs-mid'>VS</div><div class='vs-side'>" + avatar("Fernando", big) + "<b style='color:var(--fer)'>" + fe + "</b><small>Fernando</small></div></div>" +
+  h += "<div class='cf-card'><h3>Placar do casal</h3><div class='versus'><div class='vs-side'><div class='vs-char'>" + CFChar.um("Stefani", st >= fe && st ? "peixe" : "pesca", look("Stefani")) + "</div><b style='color:var(--ste)'>" + st + "</b><small>Stefani</small></div><div class='vs-mid'>VS</div><div class='vs-side'><div class='vs-char'>" + CFChar.um("Fernando", fe >= st && fe ? "peixe" : "pesca", look("Fernando")) + "</div><b style='color:var(--fer)'>" + fe + "</b><small>Fernando</small></div></div>" +
     "<div class='vs-bar'><i style='width:" + (tt ? st/tt*100 : 50) + "%;background:var(--ste)'></i><i style='width:" + (tt ? fe/tt*100 : 50) + "%;background:var(--fer)'></i></div>" +
     "<div class='note' style='text-align:center;font-style:normal;'>" + (tt === 0 ? "Marque \"quem pegou\" em cada peixe para o placar contar." : st === fe ? "Empate! Ninguém paga o almoço hoje." : (st > fe ? "Stefani" : "Fernando") + " está na frente por " + Math.abs(st - fe) + " peixe" + (Math.abs(st-fe) > 1 ? "s" : "") + ".") + "</div></div>";
   if(mural.length){
@@ -4273,7 +4710,7 @@ function renderNos(){
   var anos2 = {}; list.forEach(function(r){ var a = (r.data || "").slice(0,4); if(!a) return; anos2[a] = anos2[a] || { n: 0, px: 0 }; anos2[a].n++; anos2[a].px += totalPeixes(r); });
   var ak = Object.keys(anos2).sort().reverse();
   if(ak.length) h += "<div class='cf-card'><h3>Por ano</h3>" + ak.map(function(a){ return "<div class='rank'><div class='rn' style='width:auto;padding:0 8px;border-radius:9px;'>" + a + "</div><div class='rx'>" + anos2[a].n + " registros</div><div class='rv'>" + anos2[a].px + " " + I("fish", "i-xs") + "</div></div>"; }).join("") + "</div>";
-  if(!list.length) h += "<div class='empty-big'><div class='e1'>" + I("heart") + "</div><b>A história começa agora</b>Registrem pescarias e momentos para ver os números de vocês aqui.</div>";
+  if(!list.length) h += "<div class='empty-big'><b>A história começa agora</b>Registrem as pescarias para ver os números de vocês aqui.</div>";
   $("nosBody").innerHTML = h;
   bgFill($("nosBody"), "data-mid");
   $("nosBody").onclick = function(e){
@@ -4451,6 +4888,7 @@ var Sync = CF.Sync = {
   uiAjustes: function(){
     var p = this.pertoId(), at = this.ativa(), big = $("syncBig"); if(!big) return;
     big.classList.toggle("perto", !!p);
+    var ic = big.querySelector(".sb-ic"); ic.className = "sb-ic char"; ic.innerHTML = CFChar.casal(p ? "tchau" : "esperando", look("Stefani"), look("Fernando"));
     var outroNome = cfg.dono === "Stefani" ? "Fernando" : cfg.dono === "Fernando" ? "Stefani" : "o outro celular";
     $("syncTitle").textContent = !APP ? "Disponível no app do celular" : at ? "Trocando registros com " + this.peerName(at.outro) + "..." : p ? this.peerName(p) + " está por perto" : "Procurando " + outroNome + "...";
     $("syncSub").innerHTML = !APP ? "Instale o app nos dois celulares." : I("bt", "i-xs") + " " + esc(this.txt(this.estado.bt)) + " &nbsp; " + I("wifi", "i-xs") + " " + esc(this.txt(this.estado.wifi));
@@ -4477,6 +4915,8 @@ function setOwner(n){
 }
 function renderAjustes(){
   $("ownerPick").innerHTML = ownerHtml();
+  $("pfCards").innerHTML = CASAL.map(function(c){ return "<button class='pf-card' data-pf='" + c.nome + "'>" + CFChar.um(c.nome, "tchau", look(c.nome)) + c.nome + "<small>" + I("palette", "i-xs") + "mudar visual</small></button>"; }).join("");
+  Offline.ui();
   $("famList").innerHTML = (cfg.familia || []).map(function(p, i){ return "<span class='pchip on'>" + avatar(p) + esc(p) + " <b data-delfam='" + i + "' style='margin-left:4px;color:var(--danger);display:flex;'>" + I("close", "i-xs") + "</b></span>"; }).join("") + "<button class='pchip add' id='famAdd'>" + I("plus") + "adicionar</button>";
   $("juntosDesde").value = cfg.juntosDesde || "";
   $("swFundo").checked = !!cfg.fundo;
@@ -4526,6 +4966,8 @@ function wireAjustes(){
     if(cfg.fundo && APP.bateriaLivre && !APP.bateriaLivre()) ask("Para funcionar com a tela apagada, permita que o app ignore a economia de bateria.", function(){ APP.ajuste("bateria"); }, { yes: "ABRIR AJUSTE" });
   });
   $("btnPlace").addEventListener("click", openPlace);
+  $("pfCards").addEventListener("click", function(e){ var b = e.target.closest("[data-pf]"); if(b) openPerfil(b.getAttribute("data-pf")); });
+  $("btnOffline").addEventListener("click", function(){ Offline.ubatuba(true); });
   $("btnBackup").addEventListener("click", backup);
   $("btnRestore").addEventListener("click", function(){ $("restoreInput").click(); });
   $("restoreInput").addEventListener("change", function(){ var f = this.files && this.files[0]; this.value = ""; if(f) restore(f); });
@@ -4583,6 +5025,204 @@ function restore(file){
   rd.readAsText(file);
 }
 
+
+/* =====================================================================
+   PERFIS (visual dos personagens) — gravados como registro "perfil",
+   então o visual escolhido num celular aparece no outro também.
+   ===================================================================== */
+var PF = null;
+var CORES_BARBA = [["#9a948c","Grisalha"],["#d9d6d0","Branca"],["#1E1A18","Preta"],["#6B4226","Castanha"],["#B5381E","Ruiva"],["#F2C661","Loira"]];
+function openPerfil(nome){
+  var l = CFChar.vis(nome, look(nome));
+  PF = { nome: nome, look: JSON.parse(JSON.stringify(l)), pose: "tchau" };
+  $("pfTitle").textContent = "Visual de " + nome;
+  renderPerfil();
+  openSheet("sheetPerfil");
+}
+function renderPerfil(){
+  var v = PF.look, ste = PF.nome === "Stefani";
+  $("pfPrev").innerHTML = CFChar.um(PF.nome, PF.pose, v);
+  $("pfPoses").innerHTML = [["tchau","Oi"],["pesca","Pescando"],["peixe","Com peixe"],["comemora","Comemorando"],["sentado","Esperando"]].map(function(p){ return "<button class='" + (PF.pose === p[0] ? "on" : "") + "' data-pose='" + p[0] + "'>" + p[1] + "</button>"; }).join("");
+  var sw = function(campo, cores, multi){
+    return "<div class='sw'>" + cores.map(function(c){ var cor = c[0] || c, idx = multi ? v[campo].indexOf(cor) : -1, on = multi ? idx >= 0 : v[campo] === cor;
+      return "<button class='" + (on ? "on" : "") + "' style='background:" + cor + "' title='" + esc(c[1] || "") + "' data-sw='" + campo + "' data-cor='" + cor + "'>" + (multi && on && v[campo].length > 1 ? "<i>" + (idx + 1) + "</i>" : "") + "</button>"; }).join("") + "</div>";
+  };
+  var op = function(campo, lista){ return "<div class='pchips'>" + lista.map(function(o){ return "<button class='pchip " + (v[campo] === o[0] ? "on" : "") + "' data-op='" + campo + "' data-val='" + o[0] + "'>" + o[1] + "</button>"; }).join("") + "</div>"; };
+  var tg = function(campo, txt){ return "<button class='pchip " + (v[campo] ? "on" : "") + "' data-tg='" + campo + "'>" + txt + "</button>"; };
+  var h = "";
+  if(ste){
+    h += "<div class='field'><label>Cor do cabelo — escolha uma ou várias juntas</label>" + sw("cabelo", CFChar.PALETA_CABELO, true) +
+      (v.cabelo.length > 1 ? "<div style='margin-top:10px;'>" + op("estiloCor", [["degrade","Degradê"],["mechas","Mechas"]]) + "</div>" : "") +
+      "<div class='hair-prev' style='background:" + (v.cabelo.length > 1 ? (v.estiloCor === "mechas" ? "repeating-linear-gradient(55deg," + v.cabelo.map(function(c, i){ return c + " " + (i*10) + "px " + ((i+1)*10) + "px"; }).join(",") + ")" : "linear-gradient(90deg," + v.cabelo.join(",") + ")") : v.cabelo[0]) + "'></div></div>";
+    h += "<div class='field'><label>Cabelo</label>" + op("corte", [["cacheado","Cacheado volumoso"],["rabo","Rabo de cavalo"],["liso","Liso longo"],["curto","Curtinho"]]) + "</div>";
+  }else{
+    h += "<div class='field'><label>Cabelo</label>" + op("corte", [["careca","Careca"],["raspado","Raspado"],["curto","Curto"],["topete","Topete"]]) + "</div>";
+    if(v.corte !== "careca") h += "<div class='field'><label>Cor do cabelo</label>" + sw("cabelo1", CFChar.PALETA_CABELO.map(function(c){ return [c[0], c[1]]; })) + "</div>";
+    h += "<div class='field'><label>Barba</label>" + op("barba", [["cheia","Cheia"],["curta","Curta"],["sem","Sem barba"]]) + "</div>";
+    if(v.barba !== "sem") h += "<div class='field'><label>Cor da barba</label>" + sw("barbaCor", CORES_BARBA) + "</div>";
+  }
+  h += "<div class='field'><label>Pele</label>" + sw("pele", CFChar.PELES) + "</div>";
+  h += "<div class='field'><label>Óculos</label>" + op("oculos", [["gatinho","Gatinho"],["redondo","Redondo"],["sol","De sol"],["sem","Sem óculos"]]) + "</div>";
+  h += "<div class='field'><label>Na cabeça</label>" + op("acessorio", [["nenhum","Nada"],["bone","Boné"],["chapeu","Chapéu de pesca"],["viseira","Viseira"]]) + "</div>";
+  if(v.acessorio !== "nenhum") h += "<div class='field'><label>Cor do " + (v.acessorio === "viseira" ? "viseira" : v.acessorio === "chapeu" ? "chapéu" : "boné") + "</label>" + sw("acessorioCor", CFChar.ROUPAS) + "</div>";
+  h += "<div class='field'><label>Jaqueta</label>" + sw("jaqueta", CFChar.ROUPAS) + "</div>";
+  h += "<div class='field'><label>Camiseta</label>" + sw("camiseta", CFChar.ROUPAS) + "</div>";
+  h += "<div class='field'><label>Calça</label>" + sw("calca", CFChar.ROUPAS) + "</div>";
+  h += "<div class='field'><label>Detalhes</label><div class='pchips'>" + tg("sardas", "Sardas") + tg("piercing", "Piercing no nariz") + tg("colar", "Colar") + "</div></div>";
+  $("pfBody").innerHTML = h;
+}
+function wirePerfil(){
+  $("pfPoses").addEventListener("click", function(e){ var b = e.target.closest("[data-pose]"); if(b){ PF.pose = b.getAttribute("data-pose"); renderPerfil(); } });
+  $("pfBody").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b || !PF) return;
+    var v = PF.look;
+    if(b.hasAttribute("data-sw")){
+      var campo = b.getAttribute("data-sw"), cor = b.getAttribute("data-cor");
+      if(campo === "cabelo"){
+        var i = v.cabelo.indexOf(cor);
+        if(i >= 0){ if(v.cabelo.length > 1) v.cabelo.splice(i, 1); }
+        else if(v.cabelo.length >= 5) toast("No máximo 5 cores juntas.");
+        else v.cabelo.push(cor);
+      }else if(campo === "cabelo1") v.cabelo = [cor];
+      else v[campo] = cor;
+    }
+    else if(b.hasAttribute("data-op")) v[b.getAttribute("data-op")] = b.getAttribute("data-val");
+    else if(b.hasAttribute("data-tg")) v[b.getAttribute("data-tg")] = !v[b.getAttribute("data-tg")];
+    else return;
+    haptic(8); var sc = $("pfBody").scrollTop; renderPerfil(); $("pfBody").scrollTop = sc;
+  });
+  $("pfReset").addEventListener("click", function(){ PF.look = JSON.parse(JSON.stringify(CFChar.PADRAO[PF.nome])); renderPerfil(); });
+  $("pfSave").addEventListener("click", function(){
+    var p = { id: "perfil-" + PF.nome, tipo: "perfil", nome: PF.nome, look: PF.look, ts: Date.now() };
+    PF = null;
+    saveLocal(p).then(function(){ closeSheet("sheetPerfil"); toast("Visual salvo."); $("welcomeArt").innerHTML = CFChar.casal("juntos", look("Stefani"), look("Fernando")); renderAjustes(); Sync.uiAjustes(); });
+  });
+}
+
+/* =====================================================================
+   COMEMORAÇÃO (ao salvar uma pescaria com peixe)
+   ===================================================================== */
+function celebrar(r){
+  var n = totalPeixes(r), c = {};
+  (r.capturas || []).forEach(function(x){ if(x.quem) c[x.quem] = (c[x.quem] || 0) + (+x.qtd || 0); });
+  var quem = Object.keys(c).sort(function(a, b){ return c[b] - c[a]; })[0];
+  $("ceArte").innerHTML = CFChar.casal("comemorando", look("Stefani"), look("Fernando"));
+  $("ceTxt").textContent = n + (n > 1 ? " peixes" : " peixe") + " no diário!";
+  $("ceSub").textContent = quem ? (quem === "Stefani" || quem === "Fernando" ? quem + " foi quem mais pescou hoje." : "Boa pescaria!") : "Boa pescaria!";
+  $("cfCelebra").classList.add("show");
+  haptic(60);
+  clearTimeout(celebrar.t); celebrar.t = setTimeout(function(){ $("cfCelebra").classList.remove("show"); }, 2600);
+}
+
+/* =====================================================================
+   COMPARTILHAR (WhatsApp e outros) — cartão da pescaria + fotos
+   ===================================================================== */
+function svgImg(svg){ return new Promise(function(res){ var im = new Image(); im.onload = function(){ res(im); }; im.onerror = function(){ res(null); }; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); }); }
+function dataImg(src){ return new Promise(function(res){ if(!src){ res(null); return; } var im = new Image(); im.onload = function(){ res(im); }; im.onerror = function(){ res(null); }; im.src = src; }); }
+function estrela(ctx, x, y, r, cheia){
+  ctx.beginPath();
+  for(var i=0;i<10;i++){ var a = -Math.PI/2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  ctx.closePath(); ctx.fillStyle = cheia ? "#ffc94d" : "rgba(255,255,255,.18)"; ctx.fill();
+}
+function linhas(ctx, txt, max){
+  var ws = String(txt).split(" "), out = [], cur = "";
+  ws.forEach(function(w){ var t = cur ? cur + " " + w : w; if(ctx.measureText(t).width > max && cur){ out.push(cur); cur = w; } else cur = t; });
+  if(cur) out.push(cur); return out;
+}
+/* desenha o cartão 1080x1350 e devolve uma imagem JPEG (data URL) */
+function makeCard(r){
+  var W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  var ctx = cv.getContext("2d"), capa = capaFoto(r), n = totalPeixes(r);
+  return Promise.all([
+    capa ? fotoGet(capa).then(function(f){ return dataImg(f ? f.data : null); }) : Promise.resolve(null),
+    svgImg(CFChar.casal(n ? "comemorando" : "pescando", look("Stefani"), look("Fernando")))
+  ]).then(function(im){
+    var foto = im[0], casal = im[1], g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#0e3a46"); g.addColorStop(1, "#07141b");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    var FH = 740;
+    if(foto){
+      var k = Math.max(W / foto.width, FH / foto.height), w = foto.width * k, h = foto.height * k;
+      ctx.drawImage(foto, (W - w) / 2, (FH - h) / 2, w, h);
+    }else{
+      var g2 = ctx.createLinearGradient(0, 0, 0, FH); g2.addColorStop(0, "#5fb8c9"); g2.addColorStop(0.6, "#1d6f86"); g2.addColorStop(1, "#0e3a46");
+      ctx.fillStyle = g2; ctx.fillRect(0, 0, W, FH);
+      ctx.fillStyle = "rgba(255,255,255,.12)"; for(var wv=0; wv<4; wv++){ ctx.beginPath(); for(var x=0;x<=W;x+=20) ctx.lineTo(x, 520 + wv*55 + Math.sin(x/60 + wv) * 10); ctx.lineTo(W, FH); ctx.lineTo(0, FH); ctx.fill(); }
+      if(casal) ctx.drawImage(casal, 160, 70, 760, 500);
+    }
+    var gf = ctx.createLinearGradient(0, FH - 260, 0, FH); gf.addColorStop(0, "rgba(7,20,27,0)"); gf.addColorStop(1, "rgba(7,20,27,1)");
+    ctx.fillStyle = gf; ctx.fillRect(0, FH - 260, W, 260);
+    ctx.fillStyle = "#ffffff"; ctx.font = "800 64px sans-serif";
+    var y = FH + 10;
+    linhas(ctx, r.titulo || "Pescaria", W - 120).slice(0, 2).forEach(function(l){ ctx.fillText(l, 60, y); y += 74; });
+    ctx.fillStyle = "#8fd9cb"; ctx.font = "600 34px sans-serif";
+    ctx.fillText((longDate(r.data) + (r.local ? " · " + r.local : "")).slice(0, 60), 60, y); y += 64;
+    ctx.font = "700 40px sans-serif";
+    (r.capturas || []).slice(0, 4).forEach(function(c){
+      ctx.fillStyle = "#43C5B0"; ctx.beginPath(); ctx.arc(76, y - 13, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText((c.qtd + "x " + c.esp + (c.peso ? " · " + fmtNum(c.peso, 2) + " kg" : "") + (c.tam ? " · " + fmtNum(c.tam) + " cm" : "")).slice(0, 34), 100, y);
+      if(c.quem){ ctx.fillStyle = "#9bb3ba"; ctx.font = "600 30px sans-serif"; ctx.fillText(c.quem, 100, y + 38); ctx.font = "700 40px sans-serif"; y += 38; }
+      y += 62;
+    });
+    if((r.capturas || []).length > 4){ ctx.fillStyle = "#9bb3ba"; ctx.font = "600 30px sans-serif"; ctx.fillText("+ " + ((r.capturas.length) - 4) + " espécies", 100, y); }
+    if(r.nota) for(var i=0;i<5;i++) estrela(ctx, 84 + i * 56, H - 150, 24, i < r.nota);
+    if(foto && casal) ctx.drawImage(casal, W - 470, H - 340, 450, 296);
+    ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.font = "700 30px sans-serif"; ctx.fillText("Casal Firmino · Ubatuba", 60, H - 60);
+    return cv.toDataURL("image/jpeg", 0.86);
+  });
+}
+var SH = null;
+function openShare(r){
+  SH = { r: r, card: null };
+  var nf = regFotos(r).length;
+  $("shFotosTxt").textContent = nf ? nf + " foto" + (nf > 1 ? "s" : "") + " (do dia e dos peixes)" : "Esta pescaria não tem fotos";
+  $("shFotos").checked = nf > 0; $("shFotos").disabled = !nf;
+  $("shPrev").innerHTML = "<div class='note' style='padding:20px;'>Montando o cartão...</div>";
+  openSheet("sheetShare");
+  makeCard(r).then(function(d){ if(!SH || SH.r !== r) return; SH.card = d; $("shPrev").innerHTML = "<img src='" + d + "' alt='Cartão da pescaria'>"; });
+}
+function fotosParaEnviar(){
+  var r = SH.r, lista = [];
+  if($("shCard").checked && SH.card) lista.push(Promise.resolve(SH.card));
+  if($("shFotos").checked) regFotos(r).slice(0, 9).forEach(function(id){ lista.push(fotoGet(id).then(function(f){ return f ? f.data : null; })); });
+  return Promise.all(lista).then(function(l){ return l.filter(Boolean); });
+}
+/* manda para o Android (WhatsApp direto ou escolher o app); no navegador usa o compartilhar do sistema */
+function enviarFotos(datas, texto, whats){
+  var b64 = datas.map(function(d){ return d.split(",")[1]; });
+  if(APP && APP.compartilharFotos){
+    var r = APP.compartilharFotos(JSON.stringify({ texto: texto, fotos: b64, whatsapp: !!whats }));
+    if(r && r.indexOf("err") === 0) toast("Não consegui compartilhar (" + r + ").");
+    return;
+  }
+  try{
+    var files = datas.map(function(d, i){ var bin = atob(d.split(",")[1]), u = new Uint8Array(bin.length); for(var k=0;k<bin.length;k++) u[k] = bin.charCodeAt(k); return new File([u], "casal-firmino-" + (i+1) + ".jpg", { type: "image/jpeg" }); });
+    if(navigator.canShare && navigator.canShare({ files: files })){ navigator.share({ files: files, text: texto }).catch(function(){}); return; }
+  }catch(e){}
+  if(navigator.share){ navigator.share({ text: texto }).catch(function(){}); return; }
+  if(whats) window.open("https://wa.me/?text=" + encodeURIComponent(texto));
+  else toast("Compartilhar não está disponível aqui.");
+}
+function wireShare(){
+  var go2 = function(whats){
+    if(!SH) return;
+    var r = SH.r;
+    fotosParaEnviar().then(function(fs){ enviarFotos(fs, shareText(r), whats); closeSheet("sheetShare"); });
+  };
+  $("shWhats").addEventListener("click", function(){ go2(true); });
+  $("shOutros").addEventListener("click", function(){ go2(false); });
+  $("shGaleria").addEventListener("click", function(){
+    if(!SH) return;
+    fotosParaEnviar().then(function(fs){
+      if(!fs.length){ toast("Nada para salvar."); return; }
+      if(APP && APP.salvarGaleria){ var r = APP.salvarGaleria(JSON.stringify({ fotos: fs.map(function(d){ return d.split(",")[1]; }) })); toast(r && r.indexOf("ok") === 0 ? "Salvo na galeria (pasta Casal Firmino)." : "Não consegui salvar (" + r + ")."); }
+      else fs.forEach(function(d, i){ var a = document.createElement("a"); a.href = d; a.download = "casal-firmino-" + (i+1) + ".jpg"; document.body.appendChild(a); a.click(); a.remove(); });
+    });
+  });
+  $("cfCelebra").addEventListener("click", function(){ this.classList.remove("show"); });
+}
+
 /* =====================================================================
    INÍCIO
    ===================================================================== */
@@ -4626,6 +5266,7 @@ function wire(){
     if(e.target.classList && e.target.classList.contains("cfo")) closeSheet("sheet" + e.target.id.slice(2));
   });
   $("cfPhotoView").addEventListener("click", function(e){
+    if(e.target.closest("#pvShare")){ var it = PV.list[PV.i]; if(it) fotoGet(it.id).then(function(f){ if(f) enviarFotos([f.data], (it.cap || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() + "\n\nCasal Firmino", true); }); return; }
     if(e.target.closest("#pvPrev")){ PV.i = (PV.i - 1 + PV.list.length) % PV.list.length; pvShow(); return; }
     if(e.target.closest("#pvNext")){ PV.i = (PV.i + 1) % PV.list.length; pvShow(); return; }
     if(e.target.closest(".pv-cap")) return;
@@ -4643,7 +5284,19 @@ function wire(){
   $("mapChips").addEventListener("click", function(e){ var b = e.target.closest("[data-mf]"); if(!b) return; MapC.f.tipo = b.getAttribute("data-mf"); MapC.render(); MapC.fit(); });
   $("mapMe").addEventListener("click", function(){ MapC.locate(true); });
   $("mapFit").addEventListener("click", function(){ MapC.fit(); });
-  $("mapAddHere").addEventListener("click", function(){ if(!MapC.picking) $("mapAddMenu").classList.toggle("on"); });
+  $("mapLayers").addEventListener("click", function(){
+    $("mapAddMenu").classList.remove("on");
+    var m = $("mapLayMenu"), atual = cfg.camada || "mapa";
+    var bs = m.querySelectorAll("[data-lay]"); for(var i=0;i<bs.length;i++) bs[i].classList.toggle("on", bs[i].getAttribute("data-lay") === atual);
+    m.classList.toggle("on");
+  });
+  $("mapLayMenu").addEventListener("click", function(e){
+    var b = e.target.closest("[data-lay]"); if(!b) return;
+    $("mapLayMenu").classList.remove("on");
+    var v = b.getAttribute("data-lay");
+    if(v === "baixar") Offline.area(); else { MapC.setLayer(v); toast(v === "mapa" ? "Mapa" : v === "sat" ? "Satélite" : "Satélite com nomes"); }
+  });
+  $("mapAddHere").addEventListener("click", function(){ $("mapLayMenu").classList.remove("on"); if(!MapC.picking) $("mapAddMenu").classList.toggle("on"); });
   $("mapAddMenu").addEventListener("click", function(e){
     var b = e.target.closest("[data-add]"); if(!b) return;
     $("mapAddMenu").classList.remove("on");
@@ -4678,7 +5331,7 @@ function wire(){
     closeSheet("sheetMapFilter"); MapC.render(); MapC.fit();
   });
   $("mfClear").addEventListener("click", function(){ MapC.f = { tipo: "todos", pessoa: "", ano: "", esp: "", fav: false, spots: true, cluster: true }; closeSheet("sheetMapFilter"); MapC.render(); MapC.fit(); });
-  wireForm(); wireView(); wireAjustes();
+  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare();
   /* app em segundo plano: Bluetooth em modo econômico */
   document.addEventListener("visibilitychange", function(){ try{ if(APP && APP.syncFundo) APP.syncFundo(document.hidden); }catch(e){} if(!document.hidden) Sync.tick(); });
 }
@@ -4686,17 +5339,20 @@ function start(){
   try{ lastChange = +(localStorage.getItem("cf_lastChange") || 0); }catch(e){}
   wire();
   dbOpen().then(function(){ return dbAllRegs(); }).then(function(list){
-    list.forEach(function(r){ regs[r.id] = r; });
+    list.forEach(function(r){ regs[r.id] = normTipo(r); });
     return migrateOldPins();
   }).then(function(){
+    $("welcomeArt").innerHTML = CFChar.casal("juntos", look("Stefani"), look("Fernando"));
     if(!cfg.dono) $("cfWelcome").classList.add("show");
+    /* primeira vez com internet: guarda o mapa de Ubatuba para usar sem sinal */
+    if(!cfg.offlineUba && navigator.onLine && (!cfg.offlineErro || Date.now() - cfg.offlineErro > 6*3600*1000)) setTimeout(function(){ Offline.ubatuba(false); }, 6000);
     Sync.start();
     if(cfg.fundo && APP && APP.servicoFundo) try{ APP.servicoFundo(true, ""); }catch(e){}
     Sync.ui();
   });
 }
 if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
-CF._debug = { regs: function(){ return regs; }, cfg: cfg, save: saveLocal, go: go, openForm: openForm, map: MapC };
+CF._debug = { regs: function(){ return regs; }, cfg: cfg, save: saveLocal, go: go, openForm: openForm, map: MapC, offline: Offline, card: makeCard, perfil: openPerfil };
 })();
 
 </script>

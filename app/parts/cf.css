@@ -338,3 +338,59 @@
 .row2>*,.row3>*{min-width:0;}
 .field input,.field select,.field textarea{max-width:100%;min-width:0;}
 .locbtns button{min-width:0;}
+
+/* ---------- personagens ---------- */
+.av.av-svg{background:#0e252e;overflow:hidden;padding:0;}
+.av.av-svg svg{width:100%;height:100%;display:block;}
+.pf-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px;}
+.pf-card{background:rgba(255,255,255,.04);border:1px solid var(--bg4);border-radius:16px;padding:8px 6px 10px 6px;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:12.5px;}
+.pf-card svg{width:100%;height:130px;}
+.pf-card small{color:var(--accent);font-size:10px;display:flex;align-items:center;gap:4px;}
+.pf-prev{flex:0 0 auto;height:200px;display:flex;justify-content:center;background:radial-gradient(circle at 50% 70%,rgba(67,197,176,.18),rgba(0,0,0,0) 70%);}
+.pf-prev svg{height:100%;}
+.pf-poses{flex:0 0 auto;display:flex;gap:6px;justify-content:center;padding:0 12px 8px 12px;}
+.pf-poses button{background:var(--bg2);border:1px solid var(--bg4);color:var(--muted);border-radius:10px;padding:5px 9px;font-size:10.5px;font-weight:800;}
+.pf-poses button.on{color:#04211D;background:var(--accent);border-color:var(--accent);}
+.sw{display:flex;flex-wrap:wrap;gap:8px;}
+.sw button{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.18);position:relative;padding:0;}
+.sw button.on{border-color:#fff;box-shadow:0 0 0 3px var(--accent);}
+.sw button i{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;border-radius:9px;background:var(--accent);color:#04211D;font-size:10px;font-style:normal;font-weight:900;display:flex;align-items:center;justify-content:center;}
+.hair-prev{height:14px;border-radius:7px;margin-top:10px;border:1px solid rgba(255,255,255,.15);}
+.wart{width:min(330px,86vw);margin-bottom:4px;}
+.wart svg{width:100%;}
+.scene{display:block;width:100%;max-width:330px;margin:0 auto;}
+.scene svg{width:100%;display:block;}
+.love .scene{max-width:240px;margin-top:6px;}
+.empty-big .scene{max-width:260px;margin-bottom:6px;}
+.vs-side .vs-char{width:86px;height:110px;margin:0 auto;}
+.vs-side .vs-char svg{width:100%;height:100%;}
+.sync-big .sb-ic.char{width:auto;height:64px;background:none;animation:none;}
+.sync-big .sb-ic.char svg{height:64px;width:auto;}
+#cfCelebra{position:fixed;inset:0;z-index:4600;background:rgba(4,14,19,.93);display:none;align-items:center;justify-content:center;padding:24px;}
+#cfCelebra.show{display:flex;animation:cfIn .25s ease both;}
+#cfCelebra .ce-in{text-align:center;max-width:360px;}
+#cfCelebra #ceArte svg{width:100%;animation:ceHop 1s ease-in-out infinite alternate;}
+@keyframes ceHop{from{transform:translateY(0);}to{transform:translateY(-8px);}}
+#cfCelebra b{display:block;font-size:22px;font-weight:900;margin-top:6px;}
+#cfCelebra span{display:block;color:var(--muted);font-size:13px;margin-top:4px;}
+
+/* ---------- peixe: nome livre ---------- */
+.esp-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:132px;overflow-y:auto;}
+.esp-chips button{border:1px solid var(--bg4);background:var(--bg2);color:var(--text);border-radius:16px;padding:6px 10px;font-size:12px;font-weight:700;}
+.esp-chips button.on{background:var(--accent);color:#04211D;border-color:var(--accent);}
+.esp-chips button.fr{border-color:rgba(67,197,176,.5);}
+.esp-chips .sep{width:100%;font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:800;margin-top:2px;}
+
+/* ---------- mapa: camadas e download ---------- */
+.map-laymenu{bottom:120px;}
+.map-laymenu button.on{border-color:var(--accent);color:var(--accent);}
+.map-dl{position:absolute;left:10px;right:62px;top:10px;z-index:1100;background:rgba(7,20,27,.9);border:1px solid rgba(127,231,214,.35);border-radius:12px;padding:8px 11px;font-size:11.5px;color:#dff5f0;display:none;}
+.map-dl.on{display:block;}
+.map-dl i{display:block;height:4px;border-radius:3px;background:var(--accent);margin-top:6px;transition:width .3s;}
+
+/* ---------- compartilhar ---------- */
+.share-prev{border-radius:14px;overflow:hidden;background:var(--bg2);margin-bottom:8px;min-height:60px;display:flex;justify-content:center;}
+.share-prev img{max-width:100%;max-height:300px;display:block;}
+.share-btns{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+.btn.wa{background:#25D366;color:#06301a;}
+#cfPhotoView .pv-sh{top:14px;right:66px;background:rgba(37,211,102,.85);color:#06301a;}
