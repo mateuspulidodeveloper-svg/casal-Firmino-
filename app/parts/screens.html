@@ -9,10 +9,18 @@
       <div id="cfMap"></div>
       <div class="cfmap-hint" id="mapPickBar"><span id="mapPickTxt">Arraste o mapa ou toque no local</span><button id="mapPickCancel">CANCELAR</button><button class="ok" id="mapPickOk">USAR ESTE</button></div>
       <div class="map-fabs">
-        <button class="map-fab" id="mapFit" title="Ver todos"><svg class="i"><use href="#i-layers"/></svg></button>
+        <button class="map-fab" id="mapLayers" title="Satélite e mapa sem internet"><svg class="i"><use href="#i-layers"/></svg></button>
+        <button class="map-fab" id="mapFit" title="Ver todos"><svg class="i"><use href="#i-expand"/></svg></button>
         <button class="map-fab" id="mapMe" title="Minha localização"><svg class="i"><use href="#i-gps"/></svg></button>
         <button class="map-fab pri" id="mapAddHere" title="Adicionar"><svg class="i"><use href="#i-plus"/></svg></button>
       </div>
+      <div class="map-addmenu map-laymenu" id="mapLayMenu">
+        <button data-lay="mapa"><svg class="i"><use href="#i-map"/></svg>Mapa</button>
+        <button data-lay="sat"><svg class="i"><use href="#i-sat"/></svg>Satélite</button>
+        <button data-lay="hib"><svg class="i"><use href="#i-sat"/></svg>Satélite com nomes</button>
+        <button data-lay="baixar"><svg class="i"><use href="#i-download"/></svg>Baixar esta área (sem internet)</button>
+      </div>
+      <div class="map-dl" id="mapDl"></div>
       <div class="map-addmenu" id="mapAddMenu">
         <button data-add="reg"><svg class="i"><use href="#i-book"/></svg>Registrar aqui</button>
         <button data-add="spot"><svg class="i"><use href="#i-flag"/></svg>Salvar ponto de pesca</button>
@@ -28,7 +36,7 @@
 
   <!-- DIÁRIO -->
   <div class="screen" id="screen-diario">
-    <div class="cf-head"><div class="cf-h1">Nosso diário</div><div class="cf-sub">Pescarias, passeios e momentos em família — tudo num lugar só.</div></div>
+    <div class="cf-head"><div class="cf-h1">Diário de pesca</div><div class="cf-sub">Todas as pescarias do casal: peixes, fotos, lugares e como estava o mar.</div></div>
     <div class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="diarySearch" placeholder="Buscar por local, peixe, pessoa..."></div>
     <div class="chips" id="diaryChips"></div>
     <div id="diaryMemory"></div>
@@ -37,7 +45,7 @@
 
   <!-- NÓS (estatísticas) -->
   <div class="screen" id="screen-nos">
-    <div class="cf-head"><div class="cf-h1">Nós dois</div><div class="cf-sub">Os números da nossa história no mar e fora dele.</div></div>
+    <div class="cf-head"><div class="cf-h1">Nós dois</div><div class="cf-sub">Os números da nossa história no mar.</div></div>
     <div id="nosBody"></div>
   </div>
 
@@ -48,6 +56,12 @@
     <div class="cf-card">
       <h3>Este celular é de</h3>
       <div class="owner" id="ownerPick"></div>
+    </div>
+
+    <div class="cf-card">
+      <h3>Personagens do casal</h3>
+      <div class="pf-cards" id="pfCards"></div>
+      <div class="note" style="font-style:normal;font-size:11px;">Toque para mudar o visual (cor do cabelo, óculos, roupa, boné...). O visual vai para o celular do outro também.</div>
     </div>
 
     <div class="cf-card">
@@ -67,8 +81,8 @@
     </div>
 
     <div class="cf-card">
-      <h3>Família</h3>
-      <div class="note" style="font-style:normal;margin:0 0 8px 0;font-size:11px;">Pessoas que aparecem nos registros (filhos, pais, sobrinhos, amigos...).</div>
+      <h3>Turma de pesca</h3>
+      <div class="note" style="font-style:normal;margin:0 0 8px 0;font-size:11px;">Quem às vezes pesca junto com vocês (amigos, filhos, parentes).</div>
       <div class="pchips" id="famList"></div>
     </div>
 
@@ -76,6 +90,12 @@
       <h3>Nossa história</h3>
       <div class="set-row"><div>Juntos desde<small>Para o contador de dias juntos.</small></div><input type="date" id="juntosDesde" style="background:var(--bg2);border:1px solid var(--bg4);border-radius:10px;color:var(--text);padding:8px;"></div>
       <div class="set-row"><div>Local da previsão<small id="placeSub">Maré, vento e peixes calculados para este ponto.</small></div><button class="btn btn-ghost sm" id="btnPlace" style="width:auto;padding:8px 12px;">TROCAR</button></div>
+    </div>
+
+    <div class="cf-card">
+      <h3>Mapa sem internet</h3>
+      <div class="note" style="font-style:normal;margin:0 0 10px 0;font-size:11px;">Na primeira vez com internet o app baixa o mapa de Ubatuba (do Tabatinga até a Picinguaba) para funcionar no mar e na trilha, sem sinal. Tudo o que vocês abrirem no mapa (inclusive o satélite) também fica guardado.</div>
+      <div class="set-row"><div>Mapa de Ubatuba<small id="offSub">--</small></div><button class="btn btn-ghost sm" id="btnOffline" style="width:auto;padding:8px 12px;">BAIXAR</button></div>
     </div>
 
     <div class="cf-card">

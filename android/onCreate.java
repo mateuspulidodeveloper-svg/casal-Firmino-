@@ -247,6 +247,93 @@ startActivity(android.content.Intent.createChooser(s, "Compartilhar"));
 } catch (Exception e) { }
 } });
 }
+/* grava uma foto JPEG na galeria (pasta Pictures/Casal Firmino) e devolve o endereço dela para compartilhar */
+@SuppressWarnings("deprecation")
+android.net.Uri salvarImagem(String nome, byte[] dados) {
+try {
+if (android.os.Build.VERSION.SDK_INT >= 29) {
+android.content.ContentValues cv = new android.content.ContentValues();
+cv.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, nome);
+cv.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "image/jpeg");
+cv.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_PICTURES + "/Casal Firmino");
+android.net.Uri uri = getContentResolver().insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+if (uri == null) return null;
+java.io.OutputStream os = getContentResolver().openOutputStream(uri);
+if (os == null) return null;
+os.write(dados);
+os.close();
+return uri;
+}
+if (android.os.Build.VERSION.SDK_INT >= 23 && checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+runOnUiThread(new Runnable() { public void run() { requestPermissions(new String[]{android.Manifest.permission.WRITE_EXTERNAL_STORAGE}, 2115); } });
+return null;
+}
+java.io.File dir = new java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES), "Casal Firmino");
+if (!dir.exists()) dir.mkdirs();
+java.io.File f = new java.io.File(dir, nome);
+java.io.FileOutputStream fo = new java.io.FileOutputStream(f);
+fo.write(dados);
+fo.close();
+String u = android.provider.MediaStore.Images.Media.insertImage(getContentResolver(), f.getAbsolutePath(), nome, null);
+return u == null ? null : android.net.Uri.parse(u);
+} catch (Exception e) {
+return null;
+}
+}
+java.util.ArrayList<android.net.Uri> salvarTodas(org.json.JSONArray fs) throws Exception {
+java.util.ArrayList<android.net.Uri> uris = new java.util.ArrayList<android.net.Uri>();
+long agora = System.currentTimeMillis();
+for (int i = 0; fs != null && i < fs.length(); i++) {
+android.net.Uri u = salvarImagem("casal_firmino_" + agora + "_" + (i + 1) + ".jpg", android.util.Base64.decode(fs.getString(i), android.util.Base64.DEFAULT));
+if (u != null) uris.add(u);
+}
+return uris;
+}
+/* compartilha fotos + texto. json = {texto, fotos:[base64 jpeg], whatsapp:true|false}
+   whatsapp=true abre direto o WhatsApp (ou o WhatsApp Business); senão mostra a lista de apps */
+@android.webkit.JavascriptInterface
+public String compartilharFotos(String json) {
+try {
+org.json.JSONObject o = new org.json.JSONObject(json);
+final String texto = o.optString("texto", "");
+final boolean whats = o.optBoolean("whatsapp", false);
+final java.util.ArrayList<android.net.Uri> uris = salvarTodas(o.optJSONArray("fotos"));
+runOnUiThread(new Runnable() { public void run() {
+android.content.Intent it;
+if (uris.size() > 1) {
+it = new android.content.Intent(android.content.Intent.ACTION_SEND_MULTIPLE);
+it.setType("image/jpeg");
+it.putParcelableArrayListExtra(android.content.Intent.EXTRA_STREAM, uris);
+} else if (uris.size() == 1) {
+it = new android.content.Intent(android.content.Intent.ACTION_SEND);
+it.setType("image/jpeg");
+it.putExtra(android.content.Intent.EXTRA_STREAM, uris.get(0));
+} else {
+it = new android.content.Intent(android.content.Intent.ACTION_SEND);
+it.setType("text/plain");
+}
+it.putExtra(android.content.Intent.EXTRA_TEXT, texto);
+it.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+if (whats) {
+for (String pk : new String[]{"com.whatsapp", "com.whatsapp.w4b"}) {
+try { it.setPackage(pk); startActivity(it); return; } catch (Exception e) { }
+}
+it.setPackage(null);
+js("window.CF&&CF.toast&&CF.toast('WhatsApp não encontrado. Escolha outro app.')");
+}
+try { startActivity(android.content.Intent.createChooser(it, "Compartilhar pescaria")); } catch (Exception e) { js("window.CF&&CF.toast&&CF.toast('Nenhum aplicativo para compartilhar.')"); }
+} });
+return "ok:" + uris.size();
+} catch (Exception e) { return "err:" + e.getMessage(); }
+}
+/* só salva as fotos na galeria. json = {fotos:[base64 jpeg]} */
+@android.webkit.JavascriptInterface
+public String salvarGaleria(String json) {
+try {
+java.util.ArrayList<android.net.Uri> uris = salvarTodas(new org.json.JSONObject(json).optJSONArray("fotos"));
+return uris.isEmpty() ? "err:sem permissão" : "ok:" + uris.size();
+} catch (Exception e) { return "err:" + e.getMessage(); }
+}
 /* abre o local no app de mapas / GPS do celular */
 @android.webkit.JavascriptInterface
 public void abrirMapa(final double lat, final double lon, final String nome) {

@@ -32,7 +32,7 @@ def montar_html():
         "<!--CF_SCREENS-->": ler(APP, "parts", "screens.html"),
         "<!--CF_SHEETS-->": ler(APP, "parts", "sheets.html"),
         "/*CF_EXPOSE*/": ler(APP, "parts", "expose.js"),
-        "<!--CF_SCRIPT-->": "<script>\n" + ler(APP, "parts", "cf.js") + "\n</script>",
+        "<!--CF_SCRIPT-->": "<script>\n" + ler(APP, "parts", "personagens.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "cf.js") + "\n</script>",
     }
     for k, v in trocas.items():
         assert html.count(k) == 1, k
