@@ -94,8 +94,8 @@
     <button class="btn-sm big" id="fAddCatch"><svg class="i"><use href="#i-plus"/></svg>ADICIONAR PEIXE</button>
     <div class="note" style="font-style:normal;margin:4px 0 0 0;">Não pegaram nada? Pode salvar assim mesmo — faz parte!</div>
 
-    <div class="sec-t"><svg class="i"><use href="#i-camera"/></svg>Fotos do dia</div>
-    <div class="photos" id="fFotos"></div><input type="file" id="fFotoInput" accept="image/*" multiple style="display:none;">
+    <div class="sec-t"><svg class="i"><use href="#i-camera"/></svg>Fotos e vídeos do dia</div>
+    <div class="photos" id="fFotos"></div><input type="file" id="fFotoInput" accept="image/*,video/*" multiple style="display:none;">
 
     <div class="sec-t"><svg class="i"><use href="#i-pin"/></svg>Onde e quando</div>
     <div class="field">
@@ -134,7 +134,7 @@
   <div class="sheet-handle"></div>
   <div class="sheet-head"><div class="title" id="cTitle">Peixe pescado</div><button class="close" data-close><svg class="i"><use href="#i-close"/></svg></button></div>
   <div class="sheet-body">
-    <div class="field"><label>Fotos deste peixe</label><div class="photos" id="cFotos"></div><input type="file" id="cFotoInput" accept="image/*" multiple style="display:none;"></div>
+    <div class="field"><label>Fotos deste peixe</label><div class="photos" id="cFotos"></div><input type="file" id="cFotoInput" accept="image/*,video/*" multiple style="display:none;"></div>
     <div class="field"><label>Qual peixe?</label>
       <div class="esp-sel" id="cEspSel"></div>
       <div class="search" style="margin:8px 0 0 0;"><svg class="i"><use href="#i-search"/></svg><input type="search" id="cEsp" maxlength="40" placeholder="Buscar na biblioteca ou escrever o nome" autocomplete="off"></div>
@@ -226,6 +226,16 @@
   <div class="sheet-body" id="iscaBody"></div>
 </div>
 
+<!-- cadastro de pessoa -->
+<div class="cfo z2" id="foPessoa"></div>
+<div class="cfs z2" id="sheetPessoa">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><div class="title" id="psTitle">Pessoa</div><button class="close" data-close><svg class="i"><use href="#i-close"/></svg></button></div>
+  <div class="sheet-body" id="psBody"></div>
+  <div class="sheet-foot"><button class="btn" id="psSave"><svg class="i"><use href="#i-check"/></svg>SALVAR</button></div>
+  <input type="file" id="psInput" accept="image/*" style="display:none;">
+</div>
+
 <!-- nova meta -->
 <div class="cfo z2" id="foMeta"></div>
 <div class="cfs z2 tall" id="sheetMeta">
@@ -265,7 +275,7 @@
 
 <div id="cfCelebra"><div class="ce-in"><div id="ceArte"></div><b id="ceTxt"></b><span id="ceSub"></span></div></div>
 
-<div id="cfPhotoView"><img id="cfPhotoImg" alt=""><div class="pv-cap" id="cfPhotoCap"></div><button class="pv-sh" id="pvShare" title="Compartilhar foto"><svg class="i"><use href="#i-chat"/></svg></button><button class="pv-x" id="pvClose"><svg class="i"><use href="#i-close"/></svg></button><button class="pv-nav pv-prev" id="pvPrev"><svg class="i"><use href="#i-left"/></svg></button><button class="pv-nav pv-next" id="pvNext"><svg class="i"><use href="#i-right"/></svg></button></div>
+<div id="cfPhotoView"><img id="cfPhotoImg" alt=""><video id="cfPhotoVid" controls playsinline preload="metadata" style="display:none"></video><div class="pv-cap" id="cfPhotoCap"></div><button class="pv-sh" id="pvShare" title="Compartilhar foto"><svg class="i"><use href="#i-chat"/></svg></button><button class="pv-x" id="pvClose"><svg class="i"><use href="#i-close"/></svg></button><button class="pv-nav pv-prev" id="pvPrev"><svg class="i"><use href="#i-left"/></svg></button><button class="pv-nav pv-next" id="pvNext"><svg class="i"><use href="#i-right"/></svg></button></div>
 <div id="cfToast"></div>
 <div id="cfConfirm"><div class="box"><p id="cfConfirmText"></p><input type="text" id="cfConfirmInput" style="display:none;"><div class="btn-row"><button class="btn btn-outline sm" id="cfConfirmNo">CANCELAR</button><button class="btn sm" id="cfConfirmYes">OK</button></div></div></div>
 

@@ -88,11 +88,18 @@ cfCamUri[0] = null;
 try {
 boolean imagem = false;
 String[] tipos = params.getAcceptTypes();
-if (tipos != null) for (String t : tipos) if (t != null && t.startsWith("image")) imagem = true;
+boolean video = false;
+if (tipos != null) for (String t : tipos) { if (t != null && t.contains("image")) imagem = true; if (t != null && t.contains("video")) video = true; }
 boolean varios = params.getMode() == android.webkit.WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE;
 android.content.Intent cam = null;
 boolean podeCamera = android.os.Build.VERSION.SDK_INT < 23 || checkSelfPermission(android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED;
-if (imagem && !podeCamera) requestPermissions(new String[]{android.Manifest.permission.CAMERA}, 2112);
+if ((imagem || video) && !podeCamera) requestPermissions(new String[]{android.Manifest.permission.CAMERA}, 2112);
+/* filmar direto da câmera (vídeos dos momentos da pescaria; até 2 minutos) */
+android.content.Intent camV = null;
+if (video && podeCamera) {
+camV = new android.content.Intent(android.provider.MediaStore.ACTION_VIDEO_CAPTURE);
+camV.putExtra(android.provider.MediaStore.EXTRA_DURATION_LIMIT, 120);
+}
 if (imagem && podeCamera) {
 try {
 android.content.ContentValues cv = new android.content.ContentValues();
@@ -112,10 +119,14 @@ it = cam;
 } else {
 android.content.Intent pick = new android.content.Intent(android.content.Intent.ACTION_GET_CONTENT);
 pick.addCategory(android.content.Intent.CATEGORY_OPENABLE);
-pick.setType(imagem ? "image/*" : "*/*");
+if (imagem && video) { pick.setType("*/*"); pick.putExtra(android.content.Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "video/*"}); }
+else pick.setType(imagem ? "image/*" : video ? "video/*" : "*/*");
 if (varios) pick.putExtra(android.content.Intent.EXTRA_ALLOW_MULTIPLE, true);
-it = android.content.Intent.createChooser(pick, imagem ? "Fotos" : "Arquivo");
-if (cam != null) it.putExtra(android.content.Intent.EXTRA_INITIAL_INTENTS, new android.os.Parcelable[]{cam});
+it = android.content.Intent.createChooser(pick, imagem && video ? "Fotos e vídeos" : imagem ? "Fotos" : video ? "Vídeos" : "Arquivo");
+java.util.ArrayList<android.os.Parcelable> extras = new java.util.ArrayList<android.os.Parcelable>();
+if (cam != null) extras.add(cam);
+if (camV != null) extras.add(camV);
+if (!extras.isEmpty()) it.putExtra(android.content.Intent.EXTRA_INITIAL_INTENTS, extras.toArray(new android.os.Parcelable[0]));
 }
 cfFilePick.launch(it);
 } catch (Exception e) {
