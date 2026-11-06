@@ -39,6 +39,16 @@ def fotos_peixes(pasta_nome="peixes_fotos", var="CFPeixes"):
     return "<script>window." + var + "Fotos=" + json.dumps(fotos) + ";window." + var + "Creditos=" + json.dumps(cred, ensure_ascii=False) + ";</script>\n"
 
 
+def fontes():
+    """fontes do título (Cinzel e Playfair Display, licença OFL) embutidas para funcionar sem internet"""
+    import base64
+    out = ""
+    for fam, arq, estilo, peso in (("CF Cinzel", "cinzel-600.woff2", "normal", 600), ("CF Playfair", "playfair-italic-700.woff2", "italic", 700)):
+        d = base64.b64encode(open(os.path.join(APP, "fonts", arq), "rb").read()).decode()
+        out += "@font-face{font-family:'%s';font-style:%s;font-weight:%d;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2');}\n" % (fam, estilo, peso, d)
+    return out
+
+
 def montar_html():
     html = ler(APP, "casal.html")
     trocas = {
@@ -48,8 +58,8 @@ def montar_html():
         "<!--CF_SCREENS-->": ler(APP, "parts", "screens.html"),
         "<!--CF_SHEETS-->": ler(APP, "parts", "sheets.html"),
         "/*CF_EXPOSE*/": ler(APP, "parts", "expose.js"),
-        "<!--CF_LOGO-->": ler(APP, "parts", "logo.svg"),
-        "<!--CF_SCRIPT-->": fotos_peixes() + fotos_peixes("iscas_fotos", "CFIscas") + "<script>\n" + ler(APP, "parts", "peixes.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "iscas.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "personagens.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "cf.js").replace("/*CF_EXTRAS*/", ler(APP, "parts", "extras.js")) + "\n</script>",
+        "/*CF_FONTS*/": fontes(),
+        "<!--CF_SCRIPT-->": fotos_peixes() + fotos_peixes("iscas_fotos", "CFIscas") + "<script>\n" + ler(APP, "parts", "peixes.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "iscas.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "personagens.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "cf.js").replace("/*CF_EXTRAS*/", ler(APP, "parts", "extras.js") + "\n" + ler(APP, "parts", "extras2.js")) + "\n</script>",
     }
     for k, v in trocas.items():
         assert html.count(k) == 1, k

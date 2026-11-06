@@ -166,10 +166,12 @@ function rosto(ctx, v, boca){
     var bc = v.barbaCor || "#8f8a83", baixo = v.barba === "cheia" ? 150 : 140;
     var gb = "cfbb" + (++seq);
     ctx.defs.push("<linearGradient id='" + gb + "' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='" + escurece(bc, 0.55) + "'/><stop offset='.45' stop-color='" + escurece(bc, 0.8) + "'/><stop offset='1' stop-color='" + clareia(bc, 0.25) + "'/></linearGradient>");
-    o += "<path d='M57 100 Q58 " + (baixo - 10) + " 100 " + baixo + " Q142 " + (baixo - 10) + " 143 100 Q138 118 126 122 Q112 126 100 126 Q88 126 74 122 Q62 118 57 100Z' fill='url(#" + gb + ")' stroke='" + OL + "' stroke-width='" + (SW - 0.2) + "'/>";
+    /* barba e bigode numa peça só: sobe pelos lados da boca até embaixo do nariz */
+    o += "<path d='M57 100 Q58 " + (baixo - 10) + " 100 " + baixo + " Q142 " + (baixo - 10) + " 143 100 Q140 110 129 113 Q118 107.5 106 109.5 Q100 111 94 109.5 Q82 107.5 71 113 Q60 110 57 100Z' fill='url(#" + gb + ")' stroke='" + OL + "' stroke-width='" + (SW - 0.2) + "' stroke-linejoin='round'/>";
     var t = ""; for(var i=0;i<14;i++){ var x = 66 + i * 5, y = 124 + Math.sin(i) * 3 + (i > 3 && i < 11 ? 8 : 0); t += "M" + x + " " + y + " l" + (i % 2 ? 1 : -1) + " 5 "; }
     o += "<path d='" + t + "' stroke='" + escurece(bc, 0.62) + "' stroke-width='1.2' stroke-linecap='round' opacity='.6'/>";
-    o += "<path d='M82 115 Q91 108 100 111 Q109 108 118 115 Q109 117.6 100 116 Q91 117.6 82 115Z' fill='" + escurece(bc, 0.66) + "' stroke='" + OL + "' stroke-width='1.4'/><path d='M86 113.6 l2 2 M90 112 l1.6 2.6 M94 111.4 l1 2.8 M106 111.4 l-1 2.8 M110 112 l-1.6 2.6 M114 113.6 l-2 2' stroke='" + clareia(bc, 0.3) + "' stroke-width='1' opacity='.8'/>";
+    /* bigode: mais escuro, desce pelos cantos da boca e se funde com a barba (sem contorno separado) */
+    o += "<path d='M79 117 Q89 108.6 100 111.2 Q111 108.6 121 117 Q125 123 123 129 Q116 120.5 100 120.5 Q84 120.5 77 129 Q75 123 79 117Z' fill='" + escurece(bc, 0.6) + "' opacity='.92'/><path d='M84 114.6 l2.2 2.4 M88.5 112.6 l1.8 2.8 M93 111.6 l1.2 3 M107 111.6 l-1.2 3 M111.5 112.6 l-1.8 2.8 M116 114.6 l-2.2 2.4 M80 121 l1.6 3 M120 121 l-1.6 3' stroke='" + clareia(bc, 0.25) + "' stroke-width='1' opacity='.7' stroke-linecap='round'/>";
   }
   /* olhos: Stefani de olhos abertos (verdes); Fernando apertando os olhos no sorriso, como na foto */
   var olhos = "";
@@ -194,12 +196,21 @@ function rosto(ctx, v, boca){
   o += "<path d='M98.4 100 Q97 106 95.6 109' stroke='" + pd + "' stroke-width='1.4' fill='none' stroke-linecap='round' opacity='.7'/><path d='M94.6 108.6 Q96 112.4 100 112.2 Q104 112.4 105.4 108.6' stroke='" + escurece(v.pele, 0.68) + "' stroke-width='1.8' fill='none' stroke-linecap='round'/><ellipse cx='100' cy='109' rx='3.6' ry='2.2' fill='#fff' opacity='.18'/>";
   if(v.piercing) o += "<circle cx='95.4' cy='110.4' r='2.1' fill='none' stroke='#d7dbe0' stroke-width='1.2'/>";
   /* boca: sorriso calmo; aberta só nas poses de alegria */
-  if(v.sorriso || boca === "aberta") o += "<path d='M84 117.4 Q100 135 116 117.4 Q100 121.6 84 117.4Z' fill='#6e2a20' stroke='" + OL + "' stroke-width='1.8' stroke-linejoin='round'/>" +
+  var sorriso = "<path d='M84 117.4 Q100 135 116 117.4 Q100 121.6 84 117.4Z' fill='#6e2a20' stroke='" + OL + "' stroke-width='1.8' stroke-linejoin='round'/>" +
     "<path d='M86.2 118.4 Q100 122.6 113.8 118.4 L112.6 122.6 Q100 126.4 87.4 122.6Z' fill='#fbfaf6'/><path d='M93 119.6 v4.4 M100 120.4 v5 M107 119.6 v4.4' stroke='#e2ddd3' stroke-width='.8'/>" +
     "<path d='M90 128 Q100 133.6 110 128' fill='none' stroke='" + (v.barba !== "sem" ? escurece(v.barbaCor, 0.7) : "#c96f6a") + "' stroke-width='1.6' opacity='.7'/>" +
     (v.barba === "sem" ? "<path d='M80 114 q-2 4 0 8 M120 114 q2 4 0 8' stroke='" + pd + "' stroke-width='1.4' fill='none' opacity='.7'/>" : "");
-  else if(boca === "aberta") o += "<path d='M88 119 Q100 132 112 119 Q100 122 88 119Z' fill='#6e2a20' stroke='" + OL + "' stroke-width='1.8' stroke-linejoin='round'/><path d='M89.6 119.6 Q100 122.4 110.4 119.6 L109.6 121.4 Q100 123.6 90.4 121.4Z' fill='#fff'/>";
-  else o += "<path d='M89 119.5 Q100 126.5 111 119.5' fill='none' stroke='#7a3326' stroke-width='2.2' stroke-linecap='round'/><path d='M95 124.6 Q100 126 105 124.6' fill='none' stroke='" + pd + "' stroke-width='1.2' opacity='.7'/>";
+  var calma = v.barba === "sem"
+    ? "<path d='M90.5 120.6 Q100 124.6 109.5 120.6 Q100 129.4 90.5 120.6Z' fill='#c86a62' opacity='.75'/><path d='M89 120.2 Q100 125 111 120.2' fill='none' stroke='#8d3a30' stroke-width='2.1' stroke-linecap='round'/>"
+    : "<path d='M90 122 Q100 125.4 110 122' fill='none' stroke='#4e2620' stroke-width='2.2' stroke-linecap='round'/><path d='M93.5 126.4 Q100 128.6 106.5 126.4' fill='none' stroke='" + escurece(v.barbaCor || "#888", 0.5) + "' stroke-width='1.4' opacity='.8'/>";
+  if(boca === "aberta") o += sorriso;
+  else if(ANIMAR){
+    /* troca suave: fica sério a maior parte do tempo e sorri de vez em quando */
+    var d = v.barba === "sem" ? 17 : 21, kt = "0;.52;.56;.78;.82;1";
+    o += "<g>" + calma + "<animate attributeName='opacity' values='1;1;0;0;1;1' keyTimes='" + kt + "' dur='" + d + "s' repeatCount='indefinite'/></g>";
+    o += "<g opacity='0'>" + sorriso + "<animate attributeName='opacity' values='0;0;1;1;0;0' keyTimes='" + kt + "' dur='" + d + "s' repeatCount='indefinite'/></g>";
+  }
+  else o += calma;
   /* óculos com brilho na lente */
   var a = v.armacao || "#2b1a10", lente = "<path d='M%X1 93 l6 -3' stroke='#fff' stroke-width='1.8' opacity='.55' stroke-linecap='round'/>";
   if(v.oculos === "gatinho") o += "<path d='M64 89 Q81 85 95 89.5 Q96.5 101 90 106.5 Q78 110 68.5 104.5 Q62 97 64 89Z M136 89 Q119 85 105 89.5 Q103.5 101 110 106.5 Q122 110 131.5 104.5 Q138 97 136 89Z' fill='rgba(255,255,255,.1)' stroke='#6b4426' stroke-width='3.4' stroke-linejoin='round'/>" +
@@ -378,13 +389,12 @@ var CFChar = {
   peixe: peixe,
   /* cenas com os dois (Stefani à esquerda, Fernando à direita) */
   casal: function(cena, vs, vf, cls, anim){
-    var mapa = { juntos: ["coracao","coracao"], pescando: ["pesca","pesca"], comemorando: ["comemora","peixe"], esperando: ["sentado","sentado"], tchau: ["tchau","tchau"], peixes: ["peixe","peixe"] };
+    var mapa = { juntos: ["coracao","neutro"], pescando: ["pesca","pesca"], comemorando: ["comemora","peixe"], esperando: ["sentado","sentado"], tchau: ["tchau","tchau"], peixes: ["peixe","peixe"] };
     var p = mapa[cena] || mapa.juntos;
     var a = corpoSvg("Stefani", p[0], vs, anim), b = corpoSvg("Fernando", p[1], vf, anim);
     var espelhaF = cena === "tchau" || cena === "comemorando" || cena === "peixes" || cena === "juntos";
     var body = "<g transform='translate(14 0)'>" + a.g + "</g>" +
       "<g transform='" + (espelhaF ? "translate(400 0) scale(-1 1)" : "translate(196 0)") + "'>" + b.g + "</g>";
-    if(cena === "juntos") body += coracao(200, 40, 2) + coracao(172, 24, 0.8, "#f08aa4") + coracao(230, 22, 0.65, "#f08aa4");
     if(cena === "comemorando") body += "<path d='M30 40 l6 -10 M48 30 l0 -12 M370 40 l-6 -10 M352 30 l0 -12' stroke='#e6b84a' stroke-width='3.4' stroke-linecap='round'/>";
     return wrap(a.defs + b.defs, body, "0 10 410 270", cls);
   }

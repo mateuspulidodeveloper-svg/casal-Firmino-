@@ -72,7 +72,7 @@ function openIsca(id){
   var x = CFIscas.porId[id]; if(!x) return;
   iscaAtual = id;
   var e = estoque(id), f = CFIscas.foto(id), cr = CFIscas.credito(id);
-  $("iscaHero").innerHTML = "<div class='ish-f'>" + CFIscas.desenho(id) + "</div>" + (f && cr ? "<div class='pxh-cred'>Foto: " + esc(cr.autor || "?") + " · " + esc(cr.licenca || "") + (cr.especie ? " (" + esc(cr.especie) + ")" : "") + " · Wikimedia Commons</div>" : "");
+  $("iscaHero").innerHTML = "<div class='ish-f'>" + CFIscas.desenho(id) + "</div>";
   var lin = function(ic, t, v){ return v ? I(ic) + "<div><b>" + t + "</b>" + esc(v) + "</div>" : ""; };
   var h = "<div class='px-title'><div><h2>" + esc(x.nome) + "</h2><i>" + esc(x.sci) + "</i></div><span class='px-un " + (e.qtd > 0 ? "" : "no") + "'>" + I(e.qtd > 0 ? "check" : "box") + (e.qtd > 0 ? "Na caixa" : "Não tem") + "</span></div>";
   h += "<div class='sec-t'>" + I("box") + "Na caixa de iscas</div><div class='is-est'>" +
