@@ -282,5 +282,208 @@
   "pagina": "https://commons.wikimedia.org/wiki/File:Alacha_(Sardinella_aurita).jpg",
   "autor": "Foundling",
   "licenca": "CC BY-SA 4.0"
+ },
+ "porquinho": {
+  "arquivo": "File:Stephanolepis hispidus.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Stephanolepis_hispidus.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Stephanolepis_hispidus.jpg",
+  "autor": "Desconhecido",
+  "licenca": "Public domain"
+ },
+ "voador": {
+  "arquivo": "File:Cheilopogon melanurus (beached).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Cheilopogon_melanurus_%28beached%29.jpg/960px-Cheilopogon_melanurus_%28beached%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Cheilopogon_melanurus_(beached).jpg",
+  "autor": "Hans Hillewaert",
+  "licenca": "CC BY-SA 4.0"
+ },
+ "coio": {
+  "arquivo": "File:Dactylopterus volitans - MHNT - ICHT.1995.88.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Dactylopterus_volitans_-_MHNT_-_ICHT.1995.88.jpg/960px-Dactylopterus_volitans_-_MHNT_-_ICHT.1995.88.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Dactylopterus_volitans_-_MHNT_-_ICHT.1995.88.jpg",
+  "autor": "PierreSelim",
+  "licenca": "CC BY 3.0"
+ },
+ "peixeporco": {
+  "arquivo": "File:Pez ballesta (Balistes capriscus), Parque natural de la Arrábida, Portugal, 2020-07-31, DD 27.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Pez_ballesta_%28Balistes_capriscus%29%2C_Parque_natural_de_la_Arr%C3%A1bida%2C_Portugal%2C_2020-07-31%2C_DD_27.jpg/960px-Pez_ballesta_%28Balistes_capriscus%29%2C_Parque_natural_de_la_Arr%C3%A1bida%2C_Portugal%2C_2020-07-31%2C_DD_27.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Pez_ballesta_(Balistes_capriscus),_Parque_natural_de_la_Arr%C3%A1bida,_Portugal,_2020-07-31,_DD_27.jpg",
+  "autor": "Diego Delso",
+  "licenca": "CC BY-SA 4.0"
+ },
+ "cabrinha": {
+  "arquivo": "File:Mexican searobin ( Prionotus paralatus ).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Mexican_searobin_%28_Prionotus_paralatus_%29.jpg/960px-Mexican_searobin_%28_Prionotus_paralatus_%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Mexican_searobin_(_Prionotus_paralatus_).jpg",
+  "autor": "NOAA's Fisheries Collection; Collection of Brandi Noble",
+  "licenca": "Public domain",
+  "especie": "foto de Prionotus paralatus, muito parecida"
+ },
+ "trilha": {
+  "arquivo": "File:Mullus surmuletus.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Mullus_surmuletus.jpg/960px-Mullus_surmuletus.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Mullus_surmuletus.jpg",
+  "autor": "Hans Hillewaert",
+  "licenca": "CC BY-SA 4.0",
+  "especie": "foto de Mullus surmuletus, muito parecida"
+ },
+ "peixerei": {
+  "arquivo": "File:Atherinichthys brasiliensis - 1700-1880 - Print - Iconographia Zoologica - Special Collections University of Amsterdam - UBA01 IZ13800031 (cropped).tif",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Atherinichthys_brasiliensis_-_1700-1880_-_Print_-_Iconographia_Zoologica_-_Special_Collections_University_of_Amsterdam_-_UBA01_IZ13800031_%28cropped%29.tif/lossy-page1-960px-Atherinichthys_brasiliensis_-_1700-1880_-_Print_-_Iconographia_Zoologica_-_Special_Collections_University_of_Amsterdam_-_UBA01_IZ13800031_%28cropped%29.tif.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Atherinichthys_brasiliensis_-_1700-1880_-_Print_-_Iconographia_Zoologica_-_Special_Collections_University_of_Amsterdam_-_UBA01_IZ13800031_(cropped).tif",
+  "autor": "Desconhecido",
+  "licenca": "Public domain",
+  "especie": "ilustração (não há foto real disponível)"
+ },
+ "marialuisa": {
+  "arquivo": "File:Paralonchurus brasiliensis.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Paralonchurus_brasiliensis.jpg/960px-Paralonchurus_brasiliensis.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Paralonchurus_brasiliensis.jpg",
+  "autor": "Albert C.L.G. Günther",
+  "licenca": "Public domain",
+  "especie": "ilustração (não há foto real disponível)"
+ },
+ "guaivira": {
+  "arquivo": "File:Oligoplites saliens.png",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Oligoplites_saliens.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Oligoplites_saliens.png",
+  "autor": "Fernando Mistrorigo de Almeida",
+  "licenca": "CC BY 3.0"
+ },
+ "palombeta": {
+  "arquivo": "File:Chloroscombrus chrysurus.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Chloroscombrus_chrysurus.jpg/960px-Chloroscombrus_chrysurus.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Chloroscombrus_chrysurus.jpg",
+  "autor": "SEFSC Pascagoula Laboratory; Collection of Brandi Noble, NOAA/NMFS/SEFSC",
+  "licenca": "Public domain"
+ },
+ "ubarana": {
+  "arquivo": "File:Elops saurus.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Elops_saurus.jpg/960px-Elops_saurus.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Elops_saurus.jpg",
+  "autor": "SEFSC Pascagoula Laboratory; Collection of Brandi Noble, NOAA/NMFS/SEFSC",
+  "licenca": "Public domain"
+ },
+ "budiao": {
+  "arquivo": "File:Figure 2. Brazilian endemic parrotfishes now under inverted management (Sparisoma frondosum).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/3/32/Figure_2._Brazilian_endemic_parrotfishes_now_under_inverted_management_%28Sparisoma_frondosum%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Figure_2._Brazilian_endemic_parrotfishes_now_under_inverted_management_(Sparisoma_frondosum).jpg",
+  "autor": "C.L.S Sampaio, L.A. Rocha",
+  "licenca": "CC BY 4.0"
+ },
+ "manjuba": {
+  "arquivo": "File:Anchoa mitchilli SERC 121520 0193.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Anchoa_mitchilli_SERC_121520_0193.jpg/960px-Anchoa_mitchilli_SERC_121520_0193.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Anchoa_mitchilli_SERC_121520_0193.jpg",
+  "autor": "Smithsonian Environmental Research Center",
+  "licenca": "CC BY 2.0",
+  "especie": "foto de Anchoa mitchilli, muito parecida"
+ },
+ "pargo": {
+  "arquivo": "File:Pagrus pagrus.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Pagrus_pagrus.jpg/960px-Pagrus_pagrus.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Pagrus_pagrus.jpg",
+  "autor": "SEFSC Pascagoula Laboratory; Collection of Brandi Noble, NOAA/NMFS/SEFSC /  NOAA Photo Library",
+  "licenca": "Public domain"
+ },
+ "namorado": {
+  "arquivo": "File:Pseudopercis numida.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Pseudopercis_numida.jpg/960px-Pseudopercis_numida.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Pseudopercis_numida.jpg",
+  "autor": "Fernando Mistrorigo de Almeida",
+  "licenca": "CC BY 3.0"
+ },
+ "cioba": {
+  "arquivo": "File:Lutjanus analis SI2.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Lutjanus_analis_SI2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Lutjanus_analis_SI2.jpg",
+  "autor": "D Ross Robertson",
+  "licenca": "Public domain"
+ },
+ "caranha": {
+  "arquivo": "File:Lutjanus cyanopterus SI.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Lutjanus_cyanopterus_SI.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Lutjanus_cyanopterus_SI.jpg",
+  "autor": "D Ross Robertson",
+  "licenca": "Public domain"
+ },
+ "dentao": {
+  "arquivo": "File:Lutjanus jocu SI2.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/0/05/Lutjanus_jocu_SI2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Lutjanus_jocu_SI2.jpg",
+  "autor": "D Ross Robertson",
+  "licenca": "Public domain"
+ },
+ "xareu": {
+  "arquivo": "File:Caranx hippos Brazil.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Caranx_hippos_Brazil.jpg/960px-Caranx_hippos_Brazil.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Caranx_hippos_Brazil.jpg",
+  "autor": "Caio Henrique G. Cutrim",
+  "licenca": "CC BY 4.0"
+ },
+ "atum": {
+  "arquivo": "File:Thon albacore (Thunnus albacares) (Ifremer 00764-87616).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Thon_albacore_%28Thunnus_albacares%29_%28Ifremer_00764-87616%29.jpg/960px-Thon_albacore_%28Thunnus_albacares%29_%28Ifremer_00764-87616%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Thon_albacore_(Thunnus_albacares)_(Ifremer_00764-87616).jpg",
+  "autor": "Hugues Evano (IFREMER, Délégation océan Indien (DOI), Département Ressources Biologiques et Environnement (RBE), F-97420 Le Port, France)",
+  "licenca": "CC BY 4.0"
+ },
+ "cherne": {
+  "arquivo": "File:Epinephelus niveatus - pone.0010676.g051.png",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Epinephelus_niveatus_-_pone.0010676.g051.png/960px-Epinephelus_niveatus_-_pone.0010676.g051.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Epinephelus_niveatus_-_pone.0010676.g051.png",
+  "autor": "Williams, J. T.; Carpenter, K. E.; Van Tassell, J. L.; Hoetjes, P.; Toller, W.; Etnoyer, P.; Smith, M.",
+  "licenca": "CC BY 2.5"
+ },
+ "agulhao": {
+  "arquivo": "File:Atlantic Sailfish (Istiophorus albicans) Art Patrick J. Lynch CC-BY.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Atlantic_Sailfish_%28Istiophorus_albicans%29_Art_Patrick_J._Lynch_CC-BY.jpg/960px-Atlantic_Sailfish_%28Istiophorus_albicans%29_Art_Patrick_J._Lynch_CC-BY.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Atlantic_Sailfish_(Istiophorus_albicans)_Art_Patrick_J._Lynch_CC-BY.jpg",
+  "autor": "Patrick.lynch",
+  "licenca": "CC BY 4.0",
+  "especie": "ilustração (não há boa foto real disponível)"
+ },
+ "raiamanteiga": {
+  "arquivo": "File:Gymnura altavela (S0951) (12657334434).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Gymnura_altavela_%28S0951%29_%2812657334434%29.jpg/960px-Gymnura_altavela_%28S0951%29_%2812657334434%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Gymnura_altavela_(S0951)_(12657334434).jpg",
+  "autor": "Smithsonian Environmental Research Center",
+  "licenca": "CC BY 2.0"
+ },
+ "raiaviola": {
+  "arquivo": "File:Zapteryx brevirostris 389928863.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Zapteryx_brevirostris_389928863.jpg/960px-Zapteryx_brevirostris_389928863.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Zapteryx_brevirostris_389928863.jpg",
+  "autor": "R Vasconcellos",
+  "licenca": "CC BY 4.0"
+ },
+ "moreia": {
+  "arquivo": "File:Gymnothorax funebris in Oceanogràfic Valencia.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Gymnothorax_funebris_in_Oceanogr%C3%A0fic_Valencia.jpg/960px-Gymnothorax_funebris_in_Oceanogr%C3%A0fic_Valencia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Gymnothorax_funebris_in_Oceanogr%C3%A0fic_Valencia.jpg",
+  "autor": "Anidae",
+  "licenca": "CC BY 4.0"
+ },
+ "mangaga": {
+  "arquivo": "File:Scorpaena plumieri 360854367.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/63/Scorpaena_plumieri_360854367.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Scorpaena_plumieri_360854367.jpg",
+  "autor": "Pauline Walsh Jacobson",
+  "licenca": "CC BY 4.0"
+ },
+ "niquim": {
+  "arquivo": "File:FMIB 35443 Thalassophryne dowi 2.jpeg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/FMIB_35443_Thalassophryne_dowi_2.jpeg/960px-FMIB_35443_Thalassophryne_dowi_2.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "pagina": "https://commons.wikimedia.org/wiki/File:FMIB_35443_Thalassophryne_dowi_2.jpeg",
+  "autor": "David Starr Jordan",
+  "licenca": "Public domain",
+  "especie": "ilustração (não há boa foto real disponível)"
+ },
+ "mero": {
+  "arquivo": "File:Epinephelus itajara 465630335.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Epinephelus_itajara_465630335.jpg/960px-Epinephelus_itajara_465630335.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Epinephelus_itajara_465630335.jpg",
+  "autor": "Dan Schofield",
+  "licenca": "CC BY 4.0"
  }
 }

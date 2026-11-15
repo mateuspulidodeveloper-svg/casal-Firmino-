@@ -376,6 +376,19 @@ function fakeBridge(meu) {
     if (await B.evaluate(() => (CF._debug.regs()["isca-camarao"] || {}).qtd === 2)) break;
   }
   check(await B.evaluate(() => (CF._debug.regs()["isca-camarao"] || {}).qtd === 2), "caixa de iscas (2 dúzias de camarão) chegou no outro celular");
+  /* bilhete, pescaria planejada e equipamento vão para o outro celular */
+  await A.evaluate(async () => {
+    await CF._debug.save({ id: "bteste", tipo: "recado", de: "Stefani", para: "Fernando", txt: "Bora amanhã?", t: Date.now(), lido: false, ts: Date.now() });
+    await CF._debug.save({ id: "pteste2", tipo: "plano", data: "2099-01-10", hora: "06:00", local: "Praia Vermelha", pessoas: ["Stefani", "Fernando"], ts: Date.now() });
+    await CF._debug.save({ id: "eteste", tipo: "equip", nome: "Vara 4,20 m", cat: "vara", ts: Date.now() });
+  });
+  for (let i = 0; i < 40; i++) {
+    await A.evaluate(() => CF.Sync.tick()); await B.evaluate(() => CF.Sync.tick());
+    await pump(); await A.waitForTimeout(100);
+    if (await B.evaluate(() => !!(CF._debug.regs()["bteste"] && CF._debug.regs()["pteste2"] && CF._debug.regs()["eteste"]))) break;
+  }
+  check(await B.evaluate(() => { const r = CF._debug.regs(); return r.bteste && r.bteste.tipo === "recado" && r.pteste2 && r.pteste2.tipo === "plano" && r.eteste && r.eteste.tipo === "equip"; }), "bilhete, pescaria planejada e equipamento chegaram no outro celular");
+  check(await B.evaluate(() => CFPeixes.lista.length === 68 && !!CFPeixes.porId.porquinho && !!CFPeixes.achar("cangulo")), "coleção com 68 espécies (porquinho, voador...) e busca por apelido caiçara");
   check(errs.length === 0, "sem erros de JavaScript" + (errs.length ? ":\n  " + errs.join("\n  ") : ""));
   await browser.close(); srv.close();
   process.exit(ok ? 0 : 1);

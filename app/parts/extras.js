@@ -143,7 +143,9 @@ function montarAvisos(){
   /* no máximo 3 avisos por dia e 14 no total */
   var porDia = {}, out = [];
   lista.forEach(function(x){ var k = new Date(x.t).toDateString(); porDia[k] = (porDia[k] || 0) + 1; if(porDia[k] <= 3 && out.length < 14) out.push(x); });
-  return out;
+  /* avisos da pescaria em andamento, da pescaria planejada, da hora de volta e lembranças (fora do limite) */
+  try{ out = out.concat(avisosExtras().filter(function(x){ return x.t > agora + 60000; })); }catch(e){}
+  return out.sort(function(x, y){ return x.t - y.t; }).slice(0, 20);
 }
 function agendarAvisos(forcar){
   var l = montarAvisos(), j = JSON.stringify(l);
@@ -272,7 +274,7 @@ function atualizarWidget(forcar){
 /* chamado pela previsão sempre que ela é atualizada */
 CF.aoPrev = function(){
   try{ agendarAvisos(false); }catch(e){}
-  try{ atualizarWidget(false); }catch(e){}
+  try{ atualizarWidget(false); atualizarWidgetP(); }catch(e){}
   if(screen === "peixes" && pxTab === "iscas") renderIscas();
   if(screen === "ajustes") renderAvisos();
 };

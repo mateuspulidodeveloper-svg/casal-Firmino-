@@ -2058,7 +2058,7 @@ var Ocean = (function(){
     cx=cv.getContext("2d"); if(!cx) return;
     resize();
     window.addEventListener("resize",function(){ setTimeout(resize,60); });
-    document.addEventListener("visibilitychange",function(){ if(document.hidden){ running=false; if(raf) cancelAnimationFrame(raf); } else if(!running){ running=true; lastT=performance.now(); raf=requestAnimationFrame(loop); } });
+    document.addEventListener("visibilitychange",function(){ if(document.hidden){ running=false; if(raf) cancelAnimationFrame(raf); } else if(!running && !window.CF_ECONOMIA){ running=true; lastT=performance.now(); raf=requestAnimationFrame(loop); } });
     document.addEventListener("pointerdown",function(e){ touch.down=true; touch.x=e.clientX*W/(window.innerWidth||360); touch.y=e.clientY*H/(window.innerHeight||640); touch.t=time; ripple(e.clientX,e.clientY,false); for(var i=0;i<2;i++) spawnBubble(touch.x+rnd(-10,10),touch.y+rnd(-4,10),false); },{capture:true,passive:true});
     document.addEventListener("pointermove",function(e){ if(!touch.down) return; touch.x=e.clientX*W/(window.innerWidth||360); touch.y=e.clientY*H/(window.innerHeight||640); touch.t=time; if(Math.random()<.08) ripple(e.clientX,e.clientY,false); },{capture:true,passive:true});
     var up=function(){ touch.down=false; };
@@ -2082,7 +2082,9 @@ var Ocean = (function(){
     if(o.cloud!==undefined&&o.cloud!==null) tgt.cloud=clamp(o.cloud,0,100);
     if(o.age!==undefined&&o.age!==null) tgt.age=o.age;
   }
-  return {start:start,setEnv:setEnv,ripple:ripple,burst:function(){ evT=0; }};
+  /* modo economia: para e volta a animação do fundo */
+  function pausar(sim){ if(sim){ running=false; if(raf) cancelAnimationFrame(raf); if(cx){ try{ draw(); }catch(e){} } } else if(!running && cx){ running=true; lastT=performance.now(); raf=requestAnimationFrame(loop); } }
+  return {start:start,setEnv:setEnv,ripple:ripple,burst:function(){ evT=0; },pausar:pausar};
 })();
 
 </script>

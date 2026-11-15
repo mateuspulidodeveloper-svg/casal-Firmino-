@@ -59,7 +59,7 @@ def montar_html():
         "<!--CF_SHEETS-->": ler(APP, "parts", "sheets.html"),
         "/*CF_EXPOSE*/": ler(APP, "parts", "expose.js"),
         "/*CF_FONTS*/": fontes(),
-        "<!--CF_SCRIPT-->": fotos_peixes() + fotos_peixes("iscas_fotos", "CFIscas") + "<script>\n" + ler(APP, "parts", "peixes.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "iscas.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "personagens.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "cf.js").replace("/*CF_EXTRAS*/", ler(APP, "parts", "extras.js") + "\n" + ler(APP, "parts", "extras2.js") + "\n" + ler(APP, "parts", "extras3.js") + "\n" + ler(APP, "parts", "memoria.js")) + "\n</script>",
+        "<!--CF_SCRIPT-->": fotos_peixes() + fotos_peixes("iscas_fotos", "CFIscas") + "<script>\n" + ler(APP, "parts", "peixes.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "peixes_mais.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "iscas.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "personagens.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "cf.js").replace("/*CF_EXTRAS*/", ler(APP, "parts", "extras.js") + "\n" + ler(APP, "parts", "extras2.js") + "\n" + ler(APP, "parts", "extras3.js") + "\n" + ler(APP, "parts", "memoria.js") + "\n" + ler(APP, "parts", "extras4.js") + "\n" + ler(APP, "parts", "extras5.js")) + "\n</script>",
     }
     for k, v in trocas.items():
         assert html.count(k) == 1, k
@@ -135,6 +135,8 @@ def montar_swb(java):
         ("data/files/java/CfServico.java", ler(RAIZ, "android", "java", "CfServico.java").encode(), False),
         ("data/files/java/CfAviso.java", ler(RAIZ, "android", "java", "CfAviso.java").encode(), False),
         ("data/files/java/CfWidget.java", ler(RAIZ, "android", "java", "CfWidget.java").encode(), False),
+        ("data/files/java/CfWidgetP.java", ler(RAIZ, "android", "java", "CfWidgetP.java").encode(), False),
+        ("data/files/resource/xml/cf_widget_p_info.xml", ler(RAIZ, "android", "res", "xml", "cf_widget_p_info.xml").encode(), False),
         ("data/files/resource/xml/cf_widget_info.xml", ler(RAIZ, "android", "res", "xml", "cf_widget_info.xml").encode(), False),
         ("data/files/resource/layout/cf_widget.xml", ler(RAIZ, "android", "res", "layout", "cf_widget.xml").encode(), False),
         ("data/Injection/androidmanifest/app_components.txt", ler(RAIZ, "android", "app_components.txt").encode(), False),

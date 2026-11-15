@@ -79,5 +79,62 @@
   "virar": true,
   "sat": 0.55,
   "niveis": false
+ },
+ "agulhao": "File:Atlantic Sailfish (Istiophorus albicans) Art Patrick J. Lynch CC-BY.jpg",
+ "atum": "File:Thon albacore (Thunnus albacares) (Ifremer 00764-87616).jpg",
+ "budiao": "File:Figure 2. Brazilian endemic parrotfishes now under inverted management (Sparisoma frondosum).jpg",
+ "cabrinha": "File:Mexican searobin ( Prionotus paralatus ).jpg",
+ "caranha": "File:Lutjanus cyanopterus SI.jpg",
+ "cherne": "File:Epinephelus niveatus - pone.0010676.g051.png",
+ "cioba": "File:Lutjanus analis SI2.jpg",
+ "coio": "File:Dactylopterus volitans - MHNT - ICHT.1995.88.jpg",
+ "dentao": "File:Lutjanus jocu SI2.jpg",
+ "guaivira": "File:Oligoplites saliens.png",
+ "mangaga": "File:Scorpaena plumieri 360854367.jpg",
+ "manjuba": "File:Anchoa mitchilli SERC 121520 0193.jpg",
+ "marialuisa": "File:Paralonchurus brasiliensis.jpg",
+ "marialuisa:opcoes": {
+  "virar": true,
+  "especie": "ilustração (não há foto real disponível)"
+ },
+ "mero": "File:Epinephelus itajara 465630335.jpg",
+ "moreia": "File:Gymnothorax funebris in Oceanogràfic Valencia.jpg",
+ "namorado": "File:Pseudopercis numida.jpg",
+ "niquim": "File:FMIB 35443 Thalassophryne dowi 2.jpeg",
+ "palombeta": "File:Chloroscombrus chrysurus.jpg",
+ "pargo": "File:Pagrus pagrus.jpg",
+ "peixeporco": "File:Pez ballesta (Balistes capriscus), Parque natural de la Arrábida, Portugal, 2020-07-31, DD 27.jpg",
+ "peixerei": "File:Atherinichthys brasiliensis - 1700-1880 - Print - Iconographia Zoologica - Special Collections University of Amsterdam - UBA01 IZ13800031 (cropped).tif",
+ "peixerei:opcoes": {
+  "especie": "ilustração (não há foto real disponível)"
+ },
+ "porquinho": "File:Stephanolepis hispidus.jpg",
+ "raiamanteiga": "File:Gymnura altavela (S0951) (12657334434).jpg",
+ "raiamanteiga:opcoes": {
+  "girar": 0
+ },
+ "raiaviola": "File:Zapteryx brevirostris 389928863.jpg",
+ "raiaviola:opcoes": {
+  "girar": 0
+ },
+ "trilha": "File:Mullus surmuletus.jpg",
+ "trilha:opcoes": {
+  "virar": true,
+  "especie": "foto de Mullus surmuletus, muito parecida"
+ },
+ "ubarana": "File:Elops saurus.jpg",
+ "voador": "File:Cheilopogon melanurus (beached).jpg",
+ "xareu": "File:Caranx hippos Brazil.jpg",
+ "cabrinha:opcoes": {
+  "especie": "foto de Prionotus paralatus, muito parecida"
+ },
+ "manjuba:opcoes": {
+  "especie": "foto de Anchoa mitchilli, muito parecida"
+ },
+ "niquim:opcoes": {
+  "especie": "ilustração (não há boa foto real disponível)"
+ },
+ "agulhao:opcoes": {
+  "especie": "ilustração (não há boa foto real disponível)"
  }
 }

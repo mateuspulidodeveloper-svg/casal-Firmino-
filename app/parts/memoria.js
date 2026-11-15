@@ -125,7 +125,7 @@ function tileBlob(kind, z, x, y){
     return fetch(tileUrl(kind, z, x, y)).then(function(r){ if(!r.ok) throw 0; return r.blob(); }).then(function(b){ tilePut(key, b); return b; });
   }).then(function(b){ return new Promise(function(res){ var u = URL.createObjectURL(b), im = new Image(); im.onload = function(){ res(im); }; im.onerror = function(){ res(null); }; im.src = u; }); }).catch(function(){ return null; });
 }
-function mapaImg(lat, lon, w, h){
+function mapaImg(lat, lon, w, h, trilha){
   if(!isFinite(lat) || !isFinite(lon)) return Promise.resolve(null);
   var z = 15, n = Math.pow(2, z), fx = (lon + 180) / 360 * n, la = lat * Math.PI / 180, fy = (1 - Math.log(Math.tan(la) + 1 / Math.cos(la)) / Math.PI) / 2 * n;
   var px = fx * 256, py = fy * 256, x0 = Math.floor((px - w / 2) / 256), y0 = Math.floor((py - h / 2) / 256), x1 = Math.floor((px + w / 2) / 256), y1 = Math.floor((py + h / 2) / 256);
@@ -137,6 +137,12 @@ function mapaImg(lat, lon, w, h){
   })(tx, ty);
   return Promise.all(pedidos).then(function(){
     if(!ok) return null;
+    /* caminho gravado na pescaria */
+    if((trilha || []).length > 1){
+      c.strokeStyle = "rgba(0,0,0,.35)"; c.lineWidth = 9; c.lineJoin = c.lineCap = "round";
+      var proj = function(p){ var x = (p[1] + 180) / 360 * n * 256, a = p[0] * Math.PI / 180, y = (1 - Math.log(Math.tan(a) + 1 / Math.cos(a)) / Math.PI) / 2 * n * 256; return [x - (px - w / 2), y - (py - h / 2)]; };
+      [["rgba(0,0,0,.35)", 9], ["#e9b949", 5]].forEach(function(st){ c.strokeStyle = st[0]; c.lineWidth = st[1]; c.beginPath(); trilha.forEach(function(p, i){ var q = proj(p); if(i) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); }); c.stroke(); });
+    }
     /* alfinete */
     var cx = w / 2, cy = h / 2;
     c.fillStyle = "rgba(0,0,0,.3)"; c.beginPath(); c.ellipse(cx, cy + 4, 14, 5, 0, 0, 7); c.fill();
@@ -347,7 +353,7 @@ function prepararDia(r, sel){
   jobs.push(Promise.all(pais.slice(0, 6).map(imgFoto)).then(function(ims){ ctx.paisImgs = ims.filter(Boolean); }));
   var mom = (r.fotos || []).filter(function(f){ return escolhidas.indexOf(f) >= 0; });
   jobs.push(Promise.all(mom.slice(0, 9).map(function(id){ return imgFoto(id).then(function(im){ return im ? { im: im, video: ehVideo(id) } : null; }); })).then(function(l){ ctx.momImgs = l.filter(Boolean); }));
-  if(hasLL(r)) jobs.push(mapaImg(r.lat, r.lon, 1080, 560).then(function(cv){ ctx.mapa = cv; }));
+  if(hasLL(r)) jobs.push(mapaImg(r.lat, r.lon, 1080, 560, r.trilha).then(function(cv){ ctx.mapa = cv; }));
   jobs.push(svgImg(CFChar.casal("pescando", look("Stefani"), look("Fernando"), "", false).replace("<svg ", "<svg width='820' height='540' ")).then(function(im){ ctx.casal = im; }));
   return Promise.all(jobs).then(function(){ return ctx; });
 }
