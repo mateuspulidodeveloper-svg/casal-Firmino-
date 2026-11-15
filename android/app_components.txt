@@ -11,3 +11,9 @@
     </intent-filter>
     <meta-data android:name="android.appwidget.provider" android:resource="@xml/cf_widget_info" />
 </receiver>
+<receiver android:name="com.casal.firmino.CfWidgetP" android:exported="false" android:label="Casal Firmino: maré e começar">
+    <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+    </intent-filter>
+    <meta-data android:name="android.appwidget.provider" android:resource="@xml/cf_widget_p_info" />
+</receiver>

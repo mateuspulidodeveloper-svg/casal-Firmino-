@@ -131,6 +131,8 @@ def main():
     cred_path = os.path.join(SAIDA, "creditos.json")
     creditos = json.load(open(cred_path)) if os.path.exists(cred_path) else {}
     js = open(os.path.join(RAIZ, "app", "parts", "iscas.js" if ISCAS else "peixes.js"), encoding="utf-8").read()
+    if not ISCAS:
+        js += open(os.path.join(RAIZ, "app", "parts", "peixes_mais.js"), encoding="utf-8").read()
     especies = re.findall(r'\{ id: "([a-z]+)", nome: "([^"]+)", sci: "([^"]+)"', js)
     so = set(sys.argv[1:])
     for pid, nome, sci in especies:

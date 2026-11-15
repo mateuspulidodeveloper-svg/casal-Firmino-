@@ -78,7 +78,7 @@ function notasHtml(r, max){
   var n = (r.notas || []).slice().sort(function(a, b){ return b.t - a.t; });
   if(!n.length) return "";
   if(max) n = n.slice(0, max);
-  return "<div class='vv-notas'>" + n.map(function(x){ return "<div><time>" + hm(new Date(x.t)) + "</time><span>" + esc(x.txt) + (x.quem ? "<small> · " + esc(x.quem) + "</small>" : "") + "</span></div>"; }).join("") + "</div>";
+  return "<div class='vv-notas'>" + n.map(function(x){ return "<div><time>" + hm(new Date(x.t)) + "</time><span>" + (x.audio ? "<button class='vv-audio' data-audio='" + x.audio + "'>" + I("play") + "</button>" : "") + esc(x.txt) + (x.quem ? "<small> · " + esc(x.quem) + "</small>" : "") + "</span></div>"; }).join("") + "</div>";
 }
 function vivoCardHtml(r){
   var dur = duracaoTxt(Date.now() - inicioDe(r)), px = totalPeixes(r), fs = regFotos(r), nv = fs.filter(ehVideo).length;
@@ -87,6 +87,7 @@ function vivoCardHtml(r){
   if(fs.length) h += "<div class='vv-fotos'>" + fs.slice(-8).reverse().map(function(f){ return "<div data-vvf='" + f + "' data-fid='" + f + "'></div>"; }).join("") + "</div>";
   h += notasHtml(r, 3);
   h += "<div class='vv-acoes'><button data-vivo='peixe'>" + I("fish") + "<span>Peixe</span></button><button data-vivo='midia'>" + I("camera") + "<span>Momento</span></button><button data-vivo='pais'>" + I("mount") + "<span>Paisagem</span></button><button data-vivo='nota'>" + I("edit") + "<span>Anotação</span></button></div>";
+  h += vivoExtrasHtml(r);
   h += "<div class='vv-fim-row'><button class='btn btn-ghost sm' data-vivo='ver'>" + I("book") + "VER TUDO</button><button class='btn btn-outline vv-fim' data-vivo='fim'>" + I("check") + "FINALIZAR</button></div></div>";
   return h;
 }
@@ -105,6 +106,7 @@ function vivoAcao(a, el){
 /* cartão no topo do Hoje + pílula nas outras telas */
 function vivoUI(){
   var ab = pescaAberta(), home = $("screen-home");
+  try{ vivoMudou(ab); }catch(e){}
   var card = $("vivoCard");
   if(home){
     if(!card){ card = document.createElement("div"); card.id = "vivoCard"; var hc = $("hojeCard"); if(hc) home.insertBefore(card, hc); else home.insertBefore(card, home.firstChild); }

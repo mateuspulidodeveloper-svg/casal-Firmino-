@@ -353,6 +353,7 @@ function balanco(g, amp, dur, cx, cy){
 function corpoSvg(nome, pose, v, anim){
   v = vis(nome, v);
   if(anim === undefined) anim = true;
+  if(window.CF_ECONOMIA) anim = false; /* modo economia: personagens parados */
   ANIMAR = !!anim;
   var ctx = new Ctx(), P = POSES[pose] || POSES.neutro, mulher = nome === "Stefani";
   var o = "<ellipse cx='100' cy='270' rx='" + (P.sentado ? 64 : 46) + "' ry='6' fill='rgba(0,0,0,.22)'/>";

@@ -288,6 +288,21 @@ window.CFPeixes = {
     var f = window.CFPeixesFotos && CFPeixesFotos[id];
     return f ? "<img class='peixe-svg peixe-foto' src='" + f + "' alt='" + p.nome + "' draggable='false'>" : desenho(p);
   },
-  credito: function(id){ var c = window.CFPeixesCreditos && CFPeixesCreditos[id]; return c || null; }
+  credito: function(id){ var c = window.CFPeixesCreditos && CFPeixesCreditos[id]; return c || null; },
+  /* mais espécies (peixes_mais.js) e informações extras de cada uma (meses, cozinha, grupo, parecidos, regras) */
+  mais: function(novos, info){
+    (novos || []).forEach(function(p){
+      if(porId[p.id]) return;
+      P.push(p); porId[p.id] = p; porNome[nrm(p.nome)] = p;
+      (p.outros || "").split(",").forEach(function(o){ if(o.trim()) porNome[nrm(o)] = p; });
+    });
+    Object.keys(info || {}).forEach(function(id){
+      var p = porId[id], x = info[id]; if(!p) return;
+      for(var k in x){
+        if(k === "apelidos"){ p.outros = (p.outros ? p.outros + ", " : "") + x[k]; x[k].split(",").forEach(function(o){ if(o.trim()) porNome[nrm(o)] = p; }); }
+        else p[k] = x[k];
+      }
+    });
+  }
 };
 })();

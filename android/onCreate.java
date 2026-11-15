@@ -27,6 +27,7 @@ java.util.ArrayList<String> cfPerms = new java.util.ArrayList<String>();
 if (android.os.Build.VERSION.SDK_INT < 29 && checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != android.content.pm.PackageManager.PERMISSION_GRANTED) cfPerms.add(android.Manifest.permission.WRITE_EXTERNAL_STORAGE);
 if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED) { cfPerms.add(android.Manifest.permission.ACCESS_FINE_LOCATION); cfPerms.add(android.Manifest.permission.ACCESS_COARSE_LOCATION); }
 if (checkSelfPermission(android.Manifest.permission.CAMERA) != android.content.pm.PackageManager.PERMISSION_GRANTED) cfPerms.add(android.Manifest.permission.CAMERA);
+if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) cfPerms.add(android.Manifest.permission.RECORD_AUDIO);
 if (android.os.Build.VERSION.SDK_INT >= 31) {
 for (String p : new String[]{"android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_ADVERTISE", "android.permission.BLUETOOTH_CONNECT"}) if (checkSelfPermission(p) != android.content.pm.PackageManager.PERMISSION_GRANTED) cfPerms.add(p);
 }
@@ -68,6 +69,19 @@ if (cb != null) cb.onReceiveValue(out);
 });
 
 binding.webview1.setWebChromeClient(new android.webkit.WebChromeClient() {
+/* microfone para a anotação por voz */
+@Override
+public void onPermissionRequest(final android.webkit.PermissionRequest req) {
+runOnUiThread(new Runnable() { public void run() {
+try {
+boolean temAudio = android.os.Build.VERSION.SDK_INT < 23 || checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+java.util.ArrayList<String> ok = new java.util.ArrayList<String>();
+for (String r : req.getResources()) if (android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r) && temAudio) ok.add(r);
+if (ok.isEmpty()) { req.deny(); if (!temAudio && android.os.Build.VERSION.SDK_INT >= 23) requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 2115); }
+else req.grant(ok.toArray(new String[0]));
+} catch (Throwable e) { try { req.deny(); } catch (Throwable e2) { } }
+} });
+}
 /* localização (marcar a pescaria onde vocês estão) */
 @Override
 public void onGeolocationPermissionsShowPrompt(final String origin, final android.webkit.GeolocationPermissions.Callback callback) {
@@ -147,6 +161,8 @@ final String cfHtml = cfHtmlSb.toString();
 abstract class CfUriCb {
 abstract void got(android.net.Uri uri);
 }
+/* ação que veio do widget pequeno ("comecar"): a página pergunta com acaoPendente() */
+final String[] cfAcao = new String[]{ getIntent() != null ? getIntent().getStringExtra("cf_acao") : null };
 class CfPonte {
 void js(final String code) {
 binding.webview1.post(new Runnable() {
@@ -464,6 +480,51 @@ java.io.FileOutputStream fo = new java.io.FileOutputStream(tmp);
 fo.write(png); fo.close();
 tmp.renameTo(new java.io.File(getFilesDir(), "cf_widget.png"));
 return String.valueOf(cfChamar("CfWidget", "atualizar", new Class<?>[]{android.content.Context.class}, new Object[]{getApplicationContext()}));
+} catch (Throwable e) { return "err:" + e.getMessage(); }
+}
+/* brilho da tela: 0 a 1; negativo devolve o brilho do sistema (modo sol forte / tela vermelha) */
+@android.webkit.JavascriptInterface
+public void brilho(final float v) {
+runOnUiThread(new Runnable() { public void run() {
+try { android.view.WindowManager.LayoutParams lp = getWindow().getAttributes(); lp.screenBrightness = v < 0 ? android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE : Math.max(0.02f, Math.min(1f, v)); getWindow().setAttributes(lp); } catch (Throwable e) { }
+} });
+}
+/* tela sempre ligada durante a pescaria em andamento */
+@android.webkit.JavascriptInterface
+public void telaLigada(final boolean liga) {
+runOnUiThread(new Runnable() { public void run() {
+try { if (liga) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); } catch (Throwable e) { }
+} });
+}
+/* manda um texto direto no WhatsApp (hora de volta, "está tudo bem") */
+@android.webkit.JavascriptInterface
+public String whatsTexto(final String texto) {
+try {
+android.content.Intent it = new android.content.Intent(android.content.Intent.ACTION_SEND);
+it.setType("text/plain"); it.putExtra(android.content.Intent.EXTRA_TEXT, texto);
+for (String pk : new String[]{"com.whatsapp", "com.whatsapp.w4b"}) {
+try { it.setPackage(pk); startActivity(it); return "ok"; } catch (Exception e) { }
+}
+it.setPackage(null); startActivity(android.content.Intent.createChooser(it, "Enviar"));
+return "ok:chooser";
+} catch (Throwable e) { return "err:" + e.getMessage(); }
+}
+@android.webkit.JavascriptInterface
+public String acaoPendente() { String a = cfAcao[0]; cfAcao[0] = null; return a == null ? "" : a; }
+@android.webkit.JavascriptInterface
+public void pedirMicrofone() {
+runOnUiThread(new Runnable() { public void run() { try { if (android.os.Build.VERSION.SDK_INT >= 23) requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 2115); } catch (Throwable e) { } } });
+}
+/* widget pequeno: imagem desenhada pela página */
+@android.webkit.JavascriptInterface
+public String widgetP(String base64) {
+try {
+byte[] png = android.util.Base64.decode(base64, android.util.Base64.DEFAULT);
+java.io.File tmp = new java.io.File(getFilesDir(), "cf_widget_p.tmp");
+java.io.FileOutputStream fo = new java.io.FileOutputStream(tmp);
+fo.write(png); fo.close();
+tmp.renameTo(new java.io.File(getFilesDir(), "cf_widget_p.png"));
+return String.valueOf(cfChamar("CfWidgetP", "atualizar", new Class<?>[]{android.content.Context.class}, new Object[]{getApplicationContext()}));
 } catch (Throwable e) { return "err:" + e.getMessage(); }
 }
 @android.webkit.JavascriptInterface

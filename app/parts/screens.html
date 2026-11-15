@@ -49,7 +49,8 @@
   <div class="screen" id="screen-peixes">
     <div class="cf-head"><div class="cf-h1">Peixes de Ubatuba</div><div class="cf-sub">Pesque para desbloquear cada espécie, crie metas e cuide da caixa de iscas.</div></div>
     <div class="cf-card px-prog" id="pxProg"></div>
-    <div class="seg2 wide" id="pxTabs"><button data-pt="bib" class="on"><svg class="i"><use href="#i-grid"/></svg>Coleção</button><button data-pt="metas"><svg class="i"><use href="#i-target"/></svg>Metas</button><button data-pt="iscas"><svg class="i"><use href="#i-worm"/></svg>Iscas</button></div>
+    <div class="seg2 wide" id="pxTabs"><button data-pt="bib" class="on"><svg class="i"><use href="#i-grid"/></svg>Coleção</button><button data-pt="metas"><svg class="i"><use href="#i-target"/></svg>Metas</button><button data-pt="iscas"><svg class="i"><use href="#i-worm"/></svg>Iscas</button><button data-pt="equip"><svg class="i"><use href="#i-tool"/></svg>Equipos</button></div>
+    <div class="cf-card md-card" id="pxMedalhas"></div>
     <div id="pxBib">
       <div class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="pxBusca" placeholder="Buscar peixe..."></div>
       <div class="chips" id="pxChips"></div>
@@ -57,6 +58,7 @@
       <div class="note" id="pxNota" style="text-align:center;margin:10px 16px;"></div>
     </div>
     <div id="pxIscas" style="display:none"></div>
+    <div id="pxEquip" style="display:none"></div>
     <div id="pxMetas" style="display:none">
       <div id="metasList"></div>
       <div style="padding:0 16px;"><button class="btn" id="btnNovaMeta"><svg class="i"><use href="#i-plus"/></svg>NOVA META</button></div>
@@ -100,6 +102,11 @@
       <div class="set-row"><div>Diagnóstico<small>Bluetooth, Wi-Fi, permissões.</small></div><button class="btn btn-ghost sm" id="btnDiag" style="width:auto;padding:8px 12px;">VER</button></div>
       <div class="diag" id="diagBox"></div>
       <div class="sync-log" id="syncLog"></div>
+    </div>
+
+    <div class="cf-card">
+      <h3>Na pescaria</h3>
+      <div id="modosBox"></div>
     </div>
 
     <div class="cf-card">

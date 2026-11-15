@@ -11,6 +11,13 @@ App de pescaria e diário do casal **Stefani A. Firmino & Fernando Firmino** (Sk
 - **Diário** — linha do tempo por mês, busca, filtros e "Neste dia, em outros anos".
 - **Nós** — contador de dias juntos, placar do casal (quem pescou mais), recordes, peixes mais pescados, melhores pontos e a maré/lua que mais deu peixe para vocês.
 - **Sincronizar os dois celulares** — quando os celulares estão perto (**Bluetooth**) ou na mesma rede **Wi-Fi** (inclusive roteador de um dos celulares), os registros e fotos de um aparecem no outro sozinhos, sem internet. Basta um registrar. Edições e exclusões também viajam. Opção para continuar sincronizando com o app fechado.
+- **Novidades da versão 2.9**
+  - **68 espécies na coleção** (28 novas, com foto sem fundo): porquinho, peixe-voador, coió, peixe-porco, cabrinha, trilha, peixe-rei, maria-luísa, guaivira, palombeta, ubarana, budião, manjuba, pargo, namorado, cioba, caranha, dentão, xaréu, atum, cherne, agulhão-vela, raia-manteiga, raia-viola, moreia, mangangá, niquim e mero.
+  - Coleção: grupos "Cuidado ao pegar" e "Protegidos" (com como manusear e soltar), filtro "Da estação", meses em que cada peixe aparece mais, "Como diferenciar" os parecidos, "Na cozinha", regras em destaque, busca por nomes caiçaras e **medalhas**.
+  - Tela Hoje: peixes da estação, bilhete do outro, próxima pescaria planejada, desafio da semana com placar, lembrança do dia e aviso de trocar a linha; atalhos "O que levar", "Planejar" e "Bilhete".
+  - Pescaria em andamento: anotação por voz, aviso quando a maré virar, alerta de mudança de tempo, hora de volta (manda onde estão no WhatsApp e avisa se passar da hora), caminho gravado no mapa e no PDF, tela sempre ligada, modo sol forte e tela vermelha para a noite.
+  - Antes de sair: lista do que levar (com as iscas da caixa), pescaria planejada (aviso na véspera com a previsão) e equipamentos (qual pega mais peixe, hora de trocar a linha).
+  - Mapa de calor (todas, nesta maré, nesta época). Painel de gastos por tipo. Retrospectiva do ano em telas, para mandar no WhatsApp. Cópia de segurança automática toda semana. Widget pequeno com a próxima maré e "começar pescaria". Modo economia.
 - **Novidades da versão 2.8**
   - **Memória do dia em PDF** (botão "Memória PDF" na pescaria): capa com a foto escolhida, quem estava (com foto ou personagem), "o dia e o mar" (frase do momento, mosaico da paisagem, nota da pesca, maré, ondas, vento, água, lua, tempo e o mapa do lugar), peixes do dia (foto da espécie ao lado da foto de vocês, peso, tamanho, isca, quem pegou, selo de espécie nova), linha do tempo (início, peixes, anotações e fim, com os momentos; vídeos aparecem com a capa e o selo "vídeo") e a página de vocês (dias juntos, nº da pescaria, coleção e espécies novas).
   - Antes de gerar: escolher as fotos que entram, a foto da capa e o formato (A4 para guardar e imprimir, ou tela cheia para o celular). Salva em Downloads ou vai direto para o WhatsApp.
@@ -96,7 +103,7 @@ app/casal.html        app original (previsão) com os pontos de encaixe
 app/parts/            novas telas: cf.css, screens.html, sheets.html, cf.js (diário, mapa, sync), expose.js
 app/peixes_fotos/     fotos recortadas dos peixes (.webp), escolhas.json e creditos.json
 app/iscas_fotos/      fotos recortadas das iscas (python3 tools/fotos_peixes.py --iscas tatui ...)
-app/parts/iscas.js    catálogo de iscas; extras.js: caixa de iscas, lembretes e widget; extras2.js: pescaria ao vivo e pessoas; extras3.js: paisagem, tour e efeitos; memoria.js: memória e livro em PDF; logo.svg: ícone
+app/parts/iscas.js    catálogo de iscas; extras.js: caixa de iscas, lembretes e widget; extras2.js: pescaria ao vivo e pessoas; extras3.js: paisagem, tour e efeitos; memoria.js: memória e livro em PDF; extras4.js e extras5.js: ideias da 2.9; peixes_mais.js: espécies novas e informações extras; logo.svg: ícone
 app/fonts/            fontes do título (Cinzel, Playfair Display — licença OFL)
 app/vendor/           Leaflet 1.9.4 (embutido para funcionar sem internet)
 android/onCreate.java ponte Android: Bluetooth (GATT), Wi-Fi (UDP + TCP), fotos, arquivos, notificações

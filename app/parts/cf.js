@@ -128,7 +128,7 @@ function dbAllRegs(){
   return new Promise(function(res){ var r = DB.transaction("regs").objectStore("regs").getAll(); r.onsuccess = function(){ res(r.result || []); }; r.onerror = function(){ res([]); }; });
 }
 /* o app agora é só de pescarias: registros antigos de outros tipos viram pescaria */
-function normTipo(r){ if(r && r.tipo && r.tipo !== "pesca" && r.tipo !== "ponto" && r.tipo !== "perfil" && r.tipo !== "meta" && r.tipo !== "isca" && r.tipo !== "pessoa") r.tipo = "pesca"; return r; }
+function normTipo(r){ if(r && r.tipo && r.tipo !== "pesca" && r.tipo !== "ponto" && r.tipo !== "perfil" && r.tipo !== "meta" && r.tipo !== "isca" && r.tipo !== "pessoa" && r.tipo !== "lista" && r.tipo !== "plano" && r.tipo !== "equip" && r.tipo !== "recado") r.tipo = "pesca"; return r; }
 function dbPutRegs(list){
   list.forEach(function(r){ normTipo(r); regs[r.id] = r; });
   if(!DB){ try{ localStorage.setItem("cf_regs_bkp", JSON.stringify(Object.keys(regs).map(function(k){ return regs[k]; }))); }catch(e){} return Promise.resolve(); }
@@ -158,6 +158,8 @@ function regFotos(r){
   (r.capturas || []).forEach(function(c){ (c.fotos || []).forEach(function(f){ out.push(f); }); });
   return out;
 }
+/* tudo que precisa ir para o outro celular: fotos, vídeos e os áudios das anotações */
+function regMidias(r){ var o = regFotos(r); (r.notas || []).forEach(function(n){ if(n.audio) o.push(n.audio); }); return o; }
 function capaFoto(r){ var f = regFotos(r); return f.length ? f[0] : null; }
 function listRegs(){
   return Object.keys(regs).map(function(k){ return regs[k]; }).filter(function(r){ return !r.apagado && (r.tipo === "pesca" || !r.tipo); })
@@ -614,6 +616,7 @@ var MapC = {
         });
       }
     });
+    try{ desenharExtrasMapa(self); }catch(e){}
   },
   fit: function(){
     if(!this.map) return;
@@ -791,6 +794,7 @@ var ViewMap = {
       this.m = L.map(el, { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false }).setView([r.lat, r.lon], 14);
       addBase(this.m, cfg.camada || "mapa");
       L.marker([r.lat, r.lon], { icon: markerIcon(r.tipo, r.fav) }).addTo(this.m);
+      if((r.trilha || []).length > 1){ var tl = L.polyline(r.trilha.map(function(p){ return [p[0], p[1]]; }), { color: "#e9b949", weight: 4, opacity: .9 }).addTo(this.m); this.m.fitBounds(tl.getBounds().pad(.25)); }
       var m = this.m; setTimeout(function(){ try{ m.invalidateSize(); }catch(e){} }, 300);
     }catch(e){}
   },
@@ -922,7 +926,9 @@ function collectForm(){
   if(!F) return;
   F.titulo = $("fTitulo").value.trim(); F.data = $("fData").value; F.hora = $("fHora").value; F.horaFim = $("fHoraFim").value;
   F.local = $("fLocal").value.trim(); F.iscas = $("fIscas").value.trim(); F.equip = $("fEquip").value.trim();
-  F.obs = $("fObs").value.trim(); F.gasto = num($("fGasto").value);
+  F.obs = $("fObs").value.trim();
+  F.gastos = { isca: num($("fGIsca").value) || 0, comb: num($("fGComb").value) || 0, equip: num($("fGEquip").value) || 0, outros: num($("fGOutros").value) || 0 };
+  F.gasto = F.gastos.isca + F.gastos.comb + F.gastos.equip + F.gastos.outros || null;
   F.dia = ($("fDia").value || "").trim();
 }
 var draftT = null;
@@ -957,7 +963,8 @@ function fillForm(r, gps){
   $("formTitle").textContent = F._novo ? "Nova pescaria" : "Editar pescaria";
   $("fTitulo").value = F.titulo || ""; $("fData").value = F.data || ""; $("fHora").value = F.hora || ""; $("fHoraFim").value = F.horaFim || "";
   $("fLocal").value = F.local || ""; $("fIscas").value = F.iscas || ""; $("fEquip").value = F.equip || "";
-  $("fObs").value = F.obs || ""; $("fGasto").value = F.gasto === null || F.gasto === undefined ? "" : F.gasto;
+  $("fObs").value = F.obs || ""; var gg = gastosDe(F), vz = function(v){ return v ? v : ""; }; $("fGIsca").value = vz(gg.isca); $("fGComb").value = vz(gg.comb); $("fGEquip").value = vz(gg.equip); $("fGOutros").value = vz(gg.outros);
+  renderFormEquips();
   $("dlLocais").innerHTML = knownPlaces().map(function(g){ return "<option value='" + esc(g.nome) + "'>"; }).join("");
   $("dlIscas").innerHTML = valoresUsados(function(r){ var o = (r.iscas || "").split(","); (r.capturas || []).forEach(function(c){ o.push(c.isca); }); return o; }).concat(["Camarão","Tatuí","Corrupto","Sardinha","Lula","Minhoca","Mexilhão","Massa"]).map(function(v){ return "<option value='" + esc(v) + "'>"; }).join("");
   $("dlEquip").innerHTML = valoresUsados(function(r){ return [r.equip]; }).map(function(v){ return "<option value='" + esc(v) + "'>"; }).join("");
@@ -1397,7 +1404,13 @@ function renderNos(){
   var ak = Object.keys(anos2).sort().reverse();
   if(ak.length) h += "<div class='cf-card'><h3>Por ano</h3>" + ak.map(function(a){ return "<div class='rank'><div class='rn' style='width:auto;padding:0 8px;border-radius:9px;'>" + a + "</div><div class='rx'>" + anos2[a].n + " registros</div><div class='rv'>" + anos2[a].px + " " + I("fish", "i-xs") + "</div></div>"; }).join("") + "</div>";
   if(!list.length) h += "<div class='empty-big'><b>A história começa agora</b>Registrem as pescarias para ver os números de vocês aqui.</div>";
+  h += "<div class='cf-card retro-card'><div><b>Retrospectiva " + new Date().getFullYear() + "</b><small>O ano de vocês no mar, tela por tela, para ver e mandar no WhatsApp.</small></div><button class='btn sm' id='btnRetro'>" + I("gift") + "VER</button></div>";
+  h += painelGastos();
+  var rc = listRecados().slice(0, 6);
+  h += "<div class='cf-card'><h3>" + I("msg") + "Bilhetes</h3>" + (rc.length ? rc.map(function(r){ return "<div class='bl'><b>" + esc(r.de) + "</b> para " + esc(r.para) + " · <small>" + quandoTxt(r.t) + "</small><p>“" + esc(r.txt) + "”</p></div>"; }).join("") : "<div class='note' style='font-style:normal'>Nenhum bilhete ainda.</div>") + "<button class='btn sm btn-outline' id='btnBilhete' style='margin-top:8px'>" + I("msg") + "DEIXAR UM BILHETE</button></div>";
   $("nosBody").innerHTML = h;
+  var br = $("btnRetro"); if(br) br.onclick = function(){ abrirRetro(); };
+  var bb = $("btnBilhete"); if(bb) bb.onclick = function(){ escreverRecado(); };
   bgFill($("nosBody"), "data-mid");
   $("nosBody").onclick = function(e){
     if(e.target.closest("#nosSetDate")){ go("ajustes"); setTimeout(function(){ try{ $("juntosDesde").showPicker(); }catch(err){ $("juntosDesde").focus(); } }, 200); return; }
@@ -1518,7 +1531,7 @@ var Sync = CF.Sync = {
       s.env = mandar.length;
       var temLa = {}; (m.f || []).forEach(function(id){ temLa[id] = 1; });
       var precisa = {};
-      Object.keys(regs).forEach(function(k){ if(regs[k].apagado) return; regFotos(regs[k]).forEach(function(f){ if(!temLa[f]) precisa[f] = 1; }); });
+      Object.keys(regs).forEach(function(k){ if(regs[k].apagado) return; regMidias(regs[k]).forEach(function(f){ if(!temLa[f]) precisa[f] = 1; }); });
       var ids = Object.keys(precisa), chain = Promise.resolve();
       ids.forEach(function(fid){ chain = chain.then(function(){ return self.mandarMidia(s, fid); }); });
       chain.then(function(){ if(self.sess[s.con]){ self.send(s, { t: "fim", n: mandar.length, f: ids.length }); s.fimEnv = true; self.check(s); } });
@@ -1537,7 +1550,7 @@ var Sync = CF.Sync = {
         }
         if(!cur || (inc.alterado || 0) > (cur.alterado || 0) || ((inc.alterado || 0) === (cur.alterado || 0) && String(inc.dev || "") > String(cur.dev || ""))) novos.push(inc);
       });
-      if(novos.length){ s.rec += novos.length; this.recebidosAgora += novos.length; dbPutRegs(novos).then(function(){ refreshAll(); }); }
+      if(novos.length){ s.rec += novos.length; this.recebidosAgora += novos.length; dbPutRegs(novos).then(function(){ refreshAll(); try{ checarRecadosNovos(); }catch(e){} }); }
       this.send(s, { t: "ok" });
     }
     else if(m.t === "foto"){
@@ -1562,7 +1575,7 @@ var Sync = CF.Sync = {
           var mt = vr.meta, blob = new Blob(vr.partes, { type: mt.mime || "video/mp4" });
           delete this.vrec[m.id];
           if(mt.mini) miniCache[mt.id] = mt.mini;
-          fotoPut({ id: mt.id, video: true, blob: blob, mime: mt.mime, tam: mt.tam, dur: mt.dur, data: mt.data, mini: mt.mini }).then(function(){ vidPend(mt.id, false); refreshAll(true); });
+          fotoPut({ id: mt.id, video: !mt.audio, audio: !!mt.audio, blob: blob, mime: mt.mime, tam: mt.tam, dur: mt.dur, data: mt.data, mini: mt.mini }).then(function(){ vidPend(mt.id, false); refreshAll(true); });
           this.addLog("Vídeo recebido");
         }
       }
@@ -1594,18 +1607,19 @@ var Sync = CF.Sync = {
     var self = this;
     this.send(s, { t: "regs", r: list });
     var chain = Promise.resolve();
-    list.forEach(function(r){ regFotos(r).forEach(function(fid){ chain = chain.then(function(){ return self.mandarMidia(s, fid); }); }); });
+    list.forEach(function(r){ regMidias(r).forEach(function(fid){ chain = chain.then(function(){ return self.mandarMidia(s, fid); }); }); });
   },
   /* foto: manda inteira; vídeo: pelo Wi-Fi em pedaços (esperando o "ok" de cada um), pelo Bluetooth só a capa */
   mandarMidia: function(s, fid){
     var self = this;
     return fotoGet(fid).then(function(f){
       if(!f || !self.sess[s.con]) return;
-      if(!f.video){ self.send(s, { t: "foto", id: f.id, data: f.data, mini: f.mini }); return; }
-      if(s.via !== "wifi" || !f.blob){ self.send(s, { t: "foto", id: f.id, data: f.data, mini: f.mini, video: true }); return; }
+      if(!f.video && !f.audio){ self.send(s, { t: "foto", id: f.id, data: f.data, mini: f.mini }); return; }
+      if(f.audio && !f.blob) return;
+      if(!f.audio && (s.via !== "wifi" || !f.blob)){ self.send(s, { t: "foto", id: f.id, data: f.data, mini: f.mini, video: true }); return; }
       var PARTE = 1536 * 1024, n = Math.max(1, Math.ceil(f.blob.size / PARTE)), i = 0;
-      self.addLog("Enviando vídeo (" + Math.round(f.blob.size / 1048576) + " MB)");
-      self.send(s, { t: "vid0", id: f.id, n: n, mime: f.mime, tam: f.tam, dur: f.dur, data: f.data, mini: f.mini });
+      self.addLog(f.audio ? "Enviando anotação de voz" : "Enviando vídeo (" + Math.round(f.blob.size / 1048576) + " MB)");
+      self.send(s, { t: "vid0", id: f.id, n: n, mime: f.mime, tam: f.tam, dur: f.dur, data: f.data, mini: f.mini, audio: !!f.audio });
       var prox = function(){
         if(i >= n || !self.sess[s.con]) return Promise.resolve();
         return lerB64(f.blob.slice(i * PARTE, Math.min(f.blob.size, (i + 1) * PARTE))).then(function(b64){
@@ -1669,7 +1683,7 @@ function renderAjustes(){
   try{ $("placeSub").textContent = "Agora: " + CFPrev.place().nome + ". Maré, vento e peixes calculados para este ponto."; }catch(e){}
   var n = listRegs().length, sp = listSpots().length;
   fotoIds().then(function(f){ $("storageInfo").textContent = n + " registros, " + sp + " pontos salvos e " + f.length + " fotos neste celular."; });
-  renderAvisos();
+  renderAvisos(); renderModos();
   try{ var wp = $("wgPrev"); if(wp){ wp.innerHTML = ""; var wc = desenharWidget(); wc.style.width = "100%"; wp.appendChild(wc); } }catch(e){}
   Sync.uiAjustes();
   var el = $("syncLog"); if(el) el.innerHTML = Sync.log.map(esc).join("<br>");
@@ -1732,18 +1746,20 @@ function openPlace(){
 }
 
 /* cópia de segurança (registros + fotos) */
-function backup(){
-  toast("Preparando a cópia...");
+function backup(auto){
+  if(auto !== true){ auto = false; toast("Preparando a cópia..."); }
   var out = { app: "casal-firmino", versao: 2, criado: new Date().toISOString(), por: cfg.dono || "", regs: Object.keys(regs).map(function(k){ return regs[k]; }), fotos: [], ajustes: { familia: cfg.familia, juntosDesde: cfg.juntosDesde || "" } };
   fotoIds().then(function(ids){ return Promise.all(ids.map(function(id){ return fotoGet(id); })); }).then(function(fs){
     /* vídeos vão só com a capa (o arquivo do vídeo é grande demais para a cópia) */
-    out.fotos = fs.filter(Boolean).map(function(f){ return f.video ? { id: f.id, video: true, data: f.data, mini: f.mini, mime: f.mime, dur: f.dur } : f; });
+    out.fotos = fs.filter(Boolean).filter(function(f){ return !f.audio; }).map(function(f){ return f.video ? { id: f.id, video: true, data: f.data, mini: f.mini, mime: f.mime, dur: f.dur } : f; });
     var json = JSON.stringify(out), nome = "casal-firmino-" + isoDate(new Date()) + ".json";
     if(APP && APP.saveFile){
       var b64 = btoa(unescape(encodeURIComponent(json)));
       var r = APP.saveFile(nome, "application/json", b64);
       if(r.indexOf("ok:") === 0){
         var onde = r.slice(3).split("|")[0];
+        cfg.ultimoBackup = Date.now(); saveCfg();
+        if(auto){ toast("Cópia semanal salva em Downloads.", "ENVIAR", function(){ APP.share(r.split("|")[1] || "", nome, "application/json", ""); }); return; }
         ask("Cópia salva em " + onde + ". Quer enviar para o Drive ou WhatsApp também?", function(){ APP.share(r.split("|")[1] || "", nome, "application/json", ""); }, { yes: "ENVIAR", no: "AGORA NÃO" });
       }else toast("Não consegui salvar (" + r + ").");
     }else{
@@ -2005,15 +2021,21 @@ function renderPeixes(){
   $("pxMetas").style.display = pxTab === "metas" ? "block" : "none";
   $("pxIscas").style.display = pxTab === "iscas" ? "block" : "none";
   if(pxTab === "metas"){ renderMetas(); return; }
+  $("pxEquip").style.display = pxTab === "equip" ? "block" : "none";
+  $("pxMedalhas").style.display = pxTab === "bib" ? "block" : "none";
+  if(pxTab === "bib") $("pxMedalhas").innerHTML = medalhasHtml();
   if(pxTab === "iscas"){ renderIscas(); return; }
+  if(pxTab === "equip"){ renderEquips(); return; }
   var ch = function(v, t){ return "<button class='chip " + (pxFiltro === v ? "on" : "") + "' data-pf='" + v + "'>" + t + "</button>"; };
-  $("pxChips").innerHTML = ch("todos", "Todos") + ch("tem", "Na coleção") + ch("falta", "Faltando") + ch("r3", "Raros") + Object.keys(CFPeixes.HAB).map(function(k){ return ch(k, CFPeixes.HAB[k]); }).join("");
+  $("pxChips").innerHTML = ch("todos", "Todos") + ch("tem", "Na coleção") + ch("falta", "Faltando") + ch("estacao", "Da estação") + ch("r3", "Raros") + ch("cuidado", "Cuidado ao pegar") + ch("protegido", "Protegidos") + Object.keys(CFPeixes.HAB).map(function(k){ return ch(k, CFPeixes.HAB[k]); }).join("");
   var q = norm(pxBusca);
   var lista = L.filter(function(p){
     if(q && norm(p.nome + " " + (p.outros || "") + " " + p.sci).indexOf(q) < 0) return false;
     if(pxFiltro === "tem") return !!col[p.id];
     if(pxFiltro === "falta") return !col[p.id];
     if(pxFiltro === "r3") return p.r === 3;
+    if(pxFiltro === "estacao") return (p.meses || []).indexOf(new Date().getMonth() + 1) >= 0;
+    if(pxFiltro === "cuidado" || pxFiltro === "protegido") return p.grupo === pxFiltro;
     if(CFPeixes.HAB[pxFiltro]) return p.hab.indexOf(pxFiltro) >= 0;
     return true;
   });
@@ -2027,6 +2049,7 @@ function renderPeixes(){
     return "<div class='pxc r" + p.r + (ok ? "" : " lock") + "' data-px='" + p.id + "'><div class='pxa'>" + CFPeixes.desenho(p.id) + "</div>" +
       (ok ? "<span class='cnt'>" + cont[p.id] + "</span>" : "<span class='lk'>" + I("lock") + "</span>") +
       (ok && nFotos[p.id] ? "<span class='nf'>" + I("camera") + nFotos[p.id] + "</span>" : "") +
+      (p.grupo ? "<span class='gp " + p.grupo + "' title='" + CFPeixes.GRUPO[p.grupo] + "'>" + I(p.grupo === "cuidado" ? "alert" : "heart") + "</span>" : "") +
       "<b>" + esc(p.nome) + "</b><small>" + CFPeixes.RAR[p.r] + "</small></div>";
   }).join("") : "<div class='empty-big' style='grid-column:1/-1'><b>Nenhum peixe</b>Tente outro filtro.</div>";
   var fs = $("pxGrid").querySelectorAll("[data-pxf]");
@@ -2048,13 +2071,20 @@ function openPeixe(id){
   var ag = null; try{ if(p.prev) ag = CFPrev.speciesNow(p.prev); }catch(e){}
   if(ag && isFinite(ag.score)) h += "<div class='px-agora'>" + I("target") + "<div style='flex:1'>Agora, pela maré e pelo mar de " + esc(CFPrev.place().nome) + "</div><b style='color:" + (ag.score >= 64 ? "#43C5B0" : ag.score >= 40 ? "#E0B85C" : "#E0645A") + "'>" + Math.round(ag.score) + "</b></div>";
   var lin = function(ic, t, v){ return v ? I(ic) + "<div><b>" + t + "</b>" + esc(v) + "</div>" : ""; };
+  if(p.grupo) h += "<div class='px-grupo " + p.grupo + "'>" + I(p.grupo === "cuidado" ? "alert" : "heart") + "<div><b>" + CFPeixes.GRUPO[p.grupo] + "</b>" + esc(p.manejo || "") + "</div></div>";
+  else if(p.manejo) h += "<div class='px-grupo'>" + I("info") + "<div><b>Como soltar</b>" + esc(p.manejo) + "</div></div>";
+  if(p.regra) h += "<div class='px-regra'>" + I("ruler") + "<div><b>Regras</b>" + esc(p.regra) + " <span>As regras mudam: confira a do ano antes de levar.</span></div></div>";
+  if(p.meses && p.meses.length < 12) h += "<div class='px-meses'>" + ["J","F","M","A","M","J","J","A","S","O","N","D"].map(function(l, k){ return "<i class='" + (p.meses.indexOf(k + 1) >= 0 ? "on" : "") + (new Date().getMonth() === k ? " hoje" : "") + "'>" + l + "</i>"; }).join("") + "<small>quando aparece mais</small></div>";
   h += "<div class='sec-t'>" + I("info") + "Conhecer</div><div class='px-info'>" + lin("fish", "Sobre", p.sobre) + lin("pin", "Onde em Ubatuba", p.onde) + lin("calendar", "Época", p.epoca) + lin("worm", "Isca", p.isca) + lin("ruler", "Tamanho comum", p.tam) + lin("sparkle", "Dica", p.dica) + "</div>";
   /* iscas do catálogo que pegam este peixe (com o que tem na caixa) */
   var iscasP = CFIscas.lista.filter(function(x){ return (x.peixes || []).indexOf(p.id) >= 0; });
   if(iscasP.length) h += "<div class='sec-t'>" + I("worm") + "Iscas para ele</div><div class='px-iscas'>" + iscasP.map(function(x){ var e = estoque(x.id); return "<button data-pxisca='" + x.id + "'>" + CFIscas.desenho(x.id) + "<b>" + esc(x.nome) + "</b><small class='" + (e.qtd > 0 ? "tem" : "") + "'>" + (e.qtd > 0 ? "na caixa: " + fmtQtd(e.qtd, e.un) : "não tem") + "</small></button>"; }).join("") + "</div>";
   var como = null; try{ if(p.prev) como = CFPrev.speciesHow(p.prev); }catch(e){}
   if(como) h += "<div class='sec-t'>" + I("rod") + "Como pescar</div><div class='px-info'>" + lin("rod", "Montagem", como.montagem) + lin("wave", "Técnica", como.tecnica) + lin("users", "A dois", como.casal) + "</div>";
-  if(p.aviso) h += "<div class='px-aviso'>" + I("alert") + "<div>" + esc(p.aviso) + " As regras mudam: confira a regra atual antes de levar o peixe.</div></div>";
+  var par = (p.parecidos || []).filter(function(x){ return x !== p.id && CFPeixes.porId[x]; });
+  if(p.difere) h += "<div class='sec-t'>" + I("search") + "Como diferenciar</div><div class='px-dif'>" + (par.length ? "<div class='px-dif-l'>" + par.map(function(x){ return "<button data-pxpar='" + x + "'>" + CFPeixes.desenho(x) + "<span>" + esc(CFPeixes.porId[x].nome) + "</span></button>"; }).join("") + "</div>" : "") + "<p>" + esc(p.difere) + "</p></div>";
+  if(p.cozinha) h += "<div class='sec-t'>" + I("sparkle") + "Na cozinha</div><div class='px-coz'>" + esc(p.cozinha) + "</div>";
+  if(p.aviso && !p.regra) h += "<div class='px-aviso'>" + I("alert") + "<div>" + esc(p.aviso) + " As regras mudam: confira a regra atual antes de levar o peixe.</div></div>";
   h += "<div class='sec-t'>" + I("heart") + "Vocês e este peixe</div>";
   if(ok){
     var qk = Object.keys(st.quem).sort(function(a, b){ return st.quem[b] - st.quem[a]; });
@@ -2067,6 +2097,7 @@ function openPeixe(id){
   $("pxBody").scrollTop = 0;
   $("pxBody").onclick = function(e){
     var g = e.target.closest("[data-pxg]"); if(g){ showPhotos(st.fotos, +g.getAttribute("data-pxg")); return; }
+    var pp = e.target.closest("[data-pxpar]"); if(pp){ var sb = $("sheetPeixe").querySelector(".sheet-body"); openPeixe(pp.getAttribute("data-pxpar")); if(sb) sb.scrollTop = 0; return; }
     var b = e.target.closest("[data-pa]"); if(!b) return;
     var a = b.getAttribute("data-pa");
     if(a === "diario"){ closeSheet("sheetPeixe"); diaryPeixe = id; diaryFiltro = "todos"; go("diario"); renderDiary(); }
@@ -2295,6 +2326,7 @@ function renderHoje(){
   }catch(e){}
   var ultima = regsL.filter(function(x){ return !x.aberta; })[0];
   if(ultima){ var u = ultima; o += "<div class='hoje-row' data-hrec='" + u.id + "'><div class='hr-i' style='width:30px;color:var(--accent)'>" + I("book") + "</div><div class='hr-t'><b>" + esc(u.titulo || "Pescaria") + "</b><span>Última pescaria · " + brDate(u.data) + (totalPeixes(u) ? " · " + totalPeixes(u) + " peixes" : "") + "</span></div>" + I("right", "i-xs") + "</div>"; }
+  try{ o += hojeExtrasHtml(); }catch(e){}
   o += "<div class='hoje-btns'><button class='btn hoje-btn' id='hojeAdd'>" + I("plus") + "REGISTRAR</button><button class='btn hoje-btn vivo-btn' id='hojeComecar' data-vivo='comecar'><i class='vv-dot'></i>COMEÇAR AGORA</button></div></div>";
   card.innerHTML = o;
   vivoUI();
@@ -2444,7 +2476,7 @@ function wire(){
     closeSheet("sheetMapFilter"); MapC.render(); MapC.fit();
   });
   $("mfClear").addEventListener("click", function(){ MapC.f = { tipo: "todos", pessoa: "", ano: "", esp: "", fav: false, spots: true, cluster: true }; closeSheet("sheetMapFilter"); MapC.render(); MapC.fit(); });
-  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro();
+  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5();
   $("diaryView").addEventListener("click", function(e){ var b = e.target.closest("[data-dv]"); if(b){ diaryView = b.getAttribute("data-dv"); renderDiary(); } });
   $("diaryFish").addEventListener("click", function(e){ var b = e.target.closest("[data-fp]"); if(b){ diaryPeixe = b.getAttribute("data-fp"); renderDiary(); } });
   /* botão "abrir pescaria" na foto aberta */
