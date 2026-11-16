@@ -54,9 +54,16 @@ function renderIscas(){
   var cond = null; try{ cond = CFPrev.isca(); }catch(e){}
   if(cond && cond.agora && cond.agora.level && cond.agora.level !== "none"){
     var a = cond.agora, cor = a.level === "good" ? "good" : a.level === "mid" ? "mid" : "bad";
-    h += "<div class='cf-card isca-hoje " + cor + "'><div class='ih-dot'></div><div class='ih-t'><small>Tatuí e corrupto agora</small><b>" + esc(a.title) + "</b><span>" + esc(a.sub || "") + "</span>";
+    h += "<div class='cf-card isca-hoje " + cor + "'><div class='ih-dot'></div><div class='ih-t'><small>Tatuí agora (ondas)</small><b>" + esc(a.title) + "</b><span>" + esc(a.sub || "") + "</span>";
     if(cond.prox && cond.prox.time && cond.prox.level === "good" && a.level !== "good") h += "<span class='ih-prox'>" + I("clock") + "Próxima hora boa: " + quandoTxt(new Date(cond.prox.time).getTime()) + "</span>";
     h += "</div><button class='ih-bell " + (avisos().isca ? "on" : "") + "' data-ibell='1' aria-label='Lembrete'>" + I("bell") + "</button></div>";
+    var c2 = cond.corrupto, cp = cond.corruptoProx;
+    if(c2){
+      var cc = c2.level === "good" ? "good" : c2.level === "mid" ? "mid" : "bad";
+      h += "<div class='cf-card isca-hoje " + cc + "'><div class='ih-dot'></div><div class='ih-t'><small>Corrupto agora (maré seca)</small><b>" + esc(c2.title) + "</b><span>" + esc(c2.sub || "") + "</span>";
+      if(cp && c2.level !== "good") h += "<span class='ih-prox'>" + I("clock") + (cp.melhorPossivel ? "Maré mais seca da semana: " : "Próxima maré boa: ") + quandoTxt(cp.t) + " (" + String(cp.nivel.toFixed(2)).replace(".", ",") + " m)</span>";
+      h += "</div></div>";
+    }
   }
   h += "<div class='isca-lista'>" + L.map(function(x){
     var e = estoque(x.id), nv = nivelIsca(e);
@@ -136,7 +143,8 @@ function montarAvisos(){
   };
   J.forEach(function(j){
     if(j.tipo === "pesca" && a.pesca) add(j.ini, "p" + j.ini, (j.nota >= 75 ? "Mar ótimo para pescar" : "Hora boa para pescar") + " às " + hm(j.ini), "Nota " + j.nota + " em " + local + ", até " + hm(j.fim) + (j.motivo ? ": " + j.motivo : "") + ".");
-    if(j.tipo === "isca" && a.isca) add(j.ini, "i" + j.ini, "Bom para pegar tatuí e corrupto às " + hm(j.ini), (j.motivo || "Mar calmo e maré baixa.") + " Leve balde e peneira.");
+    if(j.tipo === "isca" && a.isca && j.isca === "corrupto") add(j.ini, "c" + j.ini, "Maré boa para corrupto às " + hm(j.ini), (j.motivo || "Maré bem seca.") + " Leve a bomba e o balde.");
+    else if(j.tipo === "isca" && a.isca) add(j.ini, "i" + j.ini, "Bom para pegar tatuí às " + hm(j.ini), (j.motivo || "Mar calmo.") + " Leve balde e peneira.");
   });
   if(a.mare) M.forEach(function(m){ var h = new Date(m.t).getHours(); if(h >= 6 && h <= 20) add(m.t, "m" + m.t, (m.tipo === "alta" ? "Maré alta" : "Maré baixa") + " às " + hm(m.t), (m.tipo === "baixa" ? "Areia exposta: boa hora para isca de praia." : "Maré cheia: peixe chega mais perto da praia.") + " " + local + "."); });
   lista.sort(function(x, y){ return x.t - y.t; });
