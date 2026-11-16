@@ -2499,7 +2499,33 @@ function buildMarineUrl(){
 
 function comRetentativa(url){ return fetchWithTimeout(url, 20000).catch(function(){ return new Promise(function(r){ setTimeout(r, 1500); }).then(function(){ return fetchWithTimeout(url, 25000); }); }); }
 function loadWeather(){ return comRetentativa(buildWeatherUrl()); }
-function loadMarine(){ return comRetentativa(buildMarineUrl()); }
+/* ondas do "mar aberto" (modelo ECMWF, grade de 25 km): é o número que Nautide e outros apps mostram.
+   O modelo padrão (perto da costa) dá ondas menores; fica guardado como wave_height_costa. */
+function ondasMarAberto(){ return safeGet("cf_ondas_mar", true) !== false; }
+function buildOndasUrl(){
+  return "https://marine-api.open-meteo.com/v1/marine?latitude=" + LAT + "&longitude=" + LON +
+    "&hourly=wave_height,wave_direction,wave_period&models=ecmwf_wam025&timezone=auto&forecast_days=7";
+}
+function loadMarine(){
+  var base = comRetentativa(buildMarineUrl());
+  if(!ondasMarAberto()) return base;
+  var mar = fetchWithTimeout(buildOndasUrl(), 20000).catch(function(){ return null; });
+  return Promise.all([base, mar]).then(function(r){
+    var d = r[0], o = r[1];
+    try{
+      if(o && o.hourly && o.hourly.time && d.hourly){
+        var ix = {}; o.hourly.time.forEach(function(t, i){ ix[t] = i; });
+        ["wave_height", "wave_direction", "wave_period"].forEach(function(k){
+          var src = o.hourly[k]; if(!src || !d.hourly[k]) return;
+          d.hourly[k + "_costa"] = d.hourly[k].slice();
+          d.hourly[k] = d.hourly.time.map(function(t, i){ var j = ix[t]; var v = j !== undefined ? src[j] : null; return v === null || v === undefined ? d.hourly[k][i] : v; });
+        });
+        d.ondasMar = true;
+      }
+    }catch(e){}
+    return d;
+  });
+}
 function quandoTxt(ts){ var d = new Date(ts), hoje = fmtDateISO(d) === fmtDateISO(new Date()); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + (hoje ? "" : " de " + pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1)); }
 
 function loadAll(showLoadingUi){
@@ -9832,6 +9858,10 @@ var AJUDAS = {
     "<p>Arraste a barra ou use <b>− 20 min</b> e <b>+ 20 min</b>. <b>Agora</b> volta para o horário atual.</p>" +
     "<p>A previsão vem de hora em hora; nos minutos entre uma hora e outra o app calcula o valor do meio.</p>" +
     "<p>As cores da barra mostram a nota da pesca em cada hora: verde é melhor, vermelho é pior.</p>"],
+  ondas: ["Altura das ondas",
+    "<p><b>Mar aberto</b> (padrão): ondas do modelo europeu ECMWF, numa grade de 25 km. É a mesma referência usada por apps como o Nautide, por isso os números ficam parecidos.</p>" +
+    "<p><b>Perto da costa</b>: um modelo mais fino, que pega o ponto de mar mais perto da praia. Costuma dar ondas um pouco menores, mais perto do que chega na areia.</p>" +
+    "<p>O período (segundos entre uma onda e outra) e a direção também mudam junto.</p>"],
   corrupto: ["Maré para corrupto",
     "<p>O corrupto fica em tocas na faixa de areia que só aparece com a <b>maré bem seca</b>. O app procura as baixamares de dia em que a maré desce até o limite escolhido (padrão <b>0,3 m</b>, na escala da tábua da Marinha) e o mar não está agitado (ondas até 0,9 m).</p>" +
     "<p>A melhor hora vai de <b>1h30 antes até 1 hora depois</b> da maré seca. As marés mais secas vêm 1 a 3 dias depois da lua cheia ou nova.</p><p>No gráfico da maré, a baixamar boa para corrupto ganha um <b>anel dourado</b>.</p>"],
@@ -9886,6 +9916,10 @@ function iscaLimiteHtml(){
   var v = limiteIsca();
   return "<div class='isca-lim'><div class='il-t'>Ondas boas para tatuí <button class='ajuda' data-ajuda='isca' aria-label='Ajuda'>?</button><small>Até quanto de onda vale ir cavar. Padrão: 0,3 m.</small></div><div class='il-ops'>" +
     [0.2, 0.3, 0.4, 0.5, 0.6].map(function(x){ return "<button data-lim='" + x + "' class='" + (Math.abs(x - v) < 0.001 ? "on" : "") + "'>" + String(x).replace(".", ",") + " m</button>"; }).join("") + "</div></div>";
+}
+function ondasEscalaHtml(){
+  var mar = (function(){ try{ return JSON.parse(localStorage.getItem("cf_ondas_mar")) !== false; }catch(e){ return true; } })();
+  return "<div class='isca-lim'><div class='il-t'>Altura das ondas <button class='ajuda' data-ajuda='ondas' aria-label='Ajuda'>?</button><small>Mar aberto é o número que Nautide e outros apps mostram. Perto da costa costuma dar menos.</small></div><div class='il-ops'><button data-oesc='1' class='" + (mar ? "on" : "") + "'>Mar aberto</button><button data-oesc='0' class='" + (mar ? "" : "on") + "'>Perto da costa</button></div></div>";
 }
 function limiteCorrupto(){ try{ var v = parseFloat(JSON.parse(localStorage.getItem("cf_corrupto_mare") || "0.3")); return isFinite(v) ? v : 0.3; }catch(e){ return 0.3; } }
 function corruptoLimiteHtml(){
@@ -9967,6 +10001,7 @@ function wireExtras6(){
   /* limite de ondas nos Ajustes, logo abaixo de "Na pescaria" */
   var mb = $("modosBox");
   if(mb && !$("mareEscBox")){ var me = document.createElement("div"); me.id = "mareEscBox"; mb.parentNode.insertBefore(me, mb.nextSibling); me.innerHTML = mareEscalaHtml(); me.addEventListener("click", function(e){ var x = e.target.closest("[data-mesc]"); if(!x) return; try{ localStorage.setItem("cf_mare_tabua", x.getAttribute("data-mesc") === "1" ? "true" : "false"); }catch(er){} me.innerHTML = mareEscalaHtml(); try{ CFPrev.render(); }catch(er){} toast(x.getAttribute("data-mesc") === "1" ? "Maré com as alturas da tábua da Marinha." : "Maré a partir do nível médio do mar."); }); }
+  if(mb && !$("ondEscBox")){ var oe = document.createElement("div"); oe.id = "ondEscBox"; mb.parentNode.insertBefore(oe, mb.nextSibling); oe.innerHTML = ondasEscalaHtml(); oe.addEventListener("click", function(e){ var x = e.target.closest("[data-oesc]"); if(!x) return; try{ localStorage.setItem("cf_ondas_mar", x.getAttribute("data-oesc") === "1" ? "true" : "false"); }catch(er){} oe.innerHTML = ondasEscalaHtml(); toast("Atualizando as ondas..."); atualizarPrevisao(); }); }
   if(mb && !$("corLimBox")){ var cb = document.createElement("div"); cb.id = "corLimBox"; mb.parentNode.insertBefore(cb, mb.nextSibling); cb.innerHTML = corruptoLimiteHtml(); cb.addEventListener("click", function(e){ var x = e.target.closest("[data-climc]"); if(!x) return; var v = parseFloat(x.getAttribute("data-climc")); try{ localStorage.setItem("cf_corrupto_mare", JSON.stringify(v)); }catch(er){} cb.innerHTML = corruptoLimiteHtml(); try{ CFPrev.render(); }catch(er){} try{ if(typeof agendarAvisos === "function") agendarAvisos(true); }catch(er){} toast("Corrupto: bom com a maré secando até " + String(v).replace(".", ",") + " m."); }); }
   if(mb && !$("iscaLimBox")){ var d = document.createElement("div"); d.id = "iscaLimBox"; mb.parentNode.insertBefore(d, mb.nextSibling); d.innerHTML = iscaLimiteHtml(); d.addEventListener("click", function(e){ var x = e.target.closest("[data-lim]"); if(x) mudarLimiteIsca(parseFloat(x.getAttribute("data-lim"))); }); }
   /* botão para abrir o menu de conexão no cartão dos Ajustes */
