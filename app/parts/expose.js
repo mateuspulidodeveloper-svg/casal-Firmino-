@@ -10,6 +10,8 @@ function findHourIndex(ms){
   }catch(e){ return null; }
 }
 window.CFPrev = {
+  /* só para os testes automáticos */
+  _t: { get state(){ return state; }, renderSelectedHour: function(){ renderSelectedHour(); }, bait: function(hi){ return computeBaitCondition(hi); }, hora: function(ms){ return findHourIndex(ms); } },
   state: state,
   species: function(){ return SPECIES; },
   moon: computeMoon,
@@ -45,7 +47,7 @@ window.CFPrev = {
     try{ return scoreSpecies(sp, hi); }catch(e){ return null; }
   },
   speciesHow: function(id){ var sp = SPECIES.filter(function(x){ return x.id === id; })[0]; return sp ? sp.how : null; },
-  refresh: function(){ return loadAll(false).then(function(){ renderAll(); }); },
+  refresh: function(){ return loadAll(false).then(function(ok){ renderAll(); return ok; }); },
   render: function(){ renderAll(); },
   /* isca de praia (tatuí, corrupto) agora e a próxima hora boa */
   isca: function(){
@@ -56,7 +58,7 @@ window.CFPrev = {
   },
   /* marés (altas e baixas) da previsão baixada, em ms */
   mares: function(){
-    try{ return computeTideExtremes().map(function(e){ return { t: new Date(e.time).getTime(), tipo: e.type, nivel: e.level }; }); }catch(e){ return []; }
+    try{ return computeTideExtremes().map(function(e){ return { t: e.t || new Date(e.time).getTime(), tipo: e.type, nivel: e.level }; }); }catch(e){ return []; }
   },
   /* janelas boas nos próximos dias: pesca (nota >= 55) e isca de praia (condição boa, de dia) */
   janelas: function(){

@@ -574,7 +574,7 @@ class Con {
 String id = ""; boolean cliente; String via = "bt";
 /* bluetooth */
 android.bluetooth.BluetoothDevice dev; android.bluetooth.BluetoothGatt gatt;
-android.bluetooth.BluetoothGattCharacteristic rx, tx; int mtu = 23; boolean pronto, ocupado, fechado;
+android.bluetooth.BluetoothGattCharacteristic rx, tx; int mtu = 23; boolean pronto, ocupado, fechado; int nEnvio = 0;
 java.io.ByteArrayOutputStream buf = new java.io.ByteArrayOutputStream();
 java.util.LinkedList<byte[]> fila = new java.util.LinkedList<byte[]>();
 /* wi-fi */
@@ -684,13 +684,44 @@ c.ocupado = true;
 }
 boolean ok;
 try {
-if (c.cliente) { c.rx.setValue(b); c.rx.setWriteType(android.bluetooth.BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT); ok = c.gatt.writeCharacteristic(c.rx); }
-else { c.tx.setValue(b); ok = btGatt != null && btGatt.notifyCharacteristicChanged(c.dev, c.tx, false); }
+if (c.cliente) ok = btEscrever(c, b);
+else ok = btNotificar(c, b);
 } catch (Exception e) { ok = false; }
 if (!ok) {
 synchronized (c) { c.fila.addFirst(b); c.ocupado = false; }
 h.postDelayed(new Runnable() { public void run() { btProximo(c); } }, 40);
+return;
 }
+/* alguns celulares não avisam que o pedaço foi enviado: depois de 2,5 s segue mesmo assim */
+final int n;
+synchronized (c) { n = ++c.nEnvio; }
+h.postDelayed(new Runnable() { public void run() { boolean preso; synchronized (c) { preso = c.ocupado && c.nEnvio == n && !c.fechado; } if (preso) btEnviado(c); } }, 2500);
+}
+/* Android 13+: métodos novos (os antigos podem falhar); chamados por reflexão para compilar em qualquer versão */
+@SuppressWarnings("deprecation")
+boolean btEscrever(Con c, byte[] b) {
+if (android.os.Build.VERSION.SDK_INT >= 33) {
+try {
+Object r = c.gatt.getClass().getMethod("writeCharacteristic", android.bluetooth.BluetoothGattCharacteristic.class, byte[].class, int.class)
+.invoke(c.gatt, c.rx, b, android.bluetooth.BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT);
+return r instanceof Integer && ((Integer) r) == 0;
+} catch (Throwable e) { }
+}
+c.rx.setValue(b); c.rx.setWriteType(android.bluetooth.BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT);
+return c.gatt.writeCharacteristic(c.rx);
+}
+@SuppressWarnings("deprecation")
+boolean btNotificar(Con c, byte[] b) {
+if (btGatt == null) return false;
+if (android.os.Build.VERSION.SDK_INT >= 33) {
+try {
+Object r = btGatt.getClass().getMethod("notifyCharacteristicChanged", android.bluetooth.BluetoothDevice.class, android.bluetooth.BluetoothGattCharacteristic.class, boolean.class, byte[].class)
+.invoke(btGatt, c.dev, c.tx, false, b);
+return r instanceof Integer && ((Integer) r) == 0;
+} catch (Throwable e) { }
+}
+c.tx.setValue(b);
+return btGatt.notifyCharacteristicChanged(c.dev, c.tx, false);
 }
 void btEnviado(Con c) { synchronized (c) { c.ocupado = false; } btProximo(c); }
 Con btServidorNovo(android.bluetooth.BluetoothDevice d) {
@@ -802,15 +833,20 @@ return "err:" + e.getMessage();
 }
 }
 /* com o app aberto procura sem filtro (pega todos os modelos); em segundo plano filtra pelo serviço */
+Runnable btRenova = null;
 void btBuscar() {
 try {
 if (btScan == null || btScanCb == null) return;
+if (btRenova != null) h.removeCallbacks(btRenova);
+btRenova = new Runnable() { public void run() { try { if (btScan != null && btScanCb != null) { btScan.stopScan(btScanCb); btBuscar(); } } catch (Exception e) { } } };
+h.postDelayed(btRenova, 9 * 60 * 1000);
 java.util.List<android.bluetooth.le.ScanFilter> f = null;
 if (btEmFundo) { f = new java.util.ArrayList<android.bluetooth.le.ScanFilter>(); f.add(new android.bluetooth.le.ScanFilter.Builder().setServiceUuid(new android.os.ParcelUuid(SV)).build()); }
 btScan.startScan(f, new android.bluetooth.le.ScanSettings.Builder().setScanMode(btEmFundo ? android.bluetooth.le.ScanSettings.SCAN_MODE_LOW_POWER : android.bluetooth.le.ScanSettings.SCAN_MODE_BALANCED).build(), btScanCb);
 } catch (Exception e) { btBusca = "falhou:" + e.getMessage(); }
 }
 void btDesligar() {
+if (btRenova != null) { h.removeCallbacks(btRenova); btRenova = null; }
 try { if (btScan != null && btScanCb != null) btScan.stopScan(btScanCb); } catch (Exception e) { }
 try { if (btAdv != null && btAdvCb != null) btAdv.stopAdvertising(btAdvCb); } catch (Exception e) { }
 for (Con c : cons.values()) if ("bt".equals(c.via)) fecharCon(c, "");
@@ -858,7 +894,10 @@ sjs("_conectou(" + jsStr(c.id) + ",'cliente'," + jsStr(outro) + ",'bt')");
 btProximo(c);
 }
 @Override
+@SuppressWarnings("deprecation")
 public void onCharacteristicChanged(android.bluetooth.BluetoothGatt g, android.bluetooth.BluetoothGattCharacteristic ch) { byte[] v = ch.getValue(); recebido(c, v, v == null ? 0 : v.length); }
+/* Android 13+: o valor chega aqui (sem @Override para compilar com android.jar antigo) */
+public void onCharacteristicChanged(android.bluetooth.BluetoothGatt g, android.bluetooth.BluetoothGattCharacteristic ch, byte[] v) { recebido(c, v, v == null ? 0 : v.length); }
 @Override
 public void onCharacteristicWrite(android.bluetooth.BluetoothGatt g, android.bluetooth.BluetoothGattCharacteristic ch, int status) { btEnviado(c); }
 };
@@ -1077,6 +1116,10 @@ if (x != null) fecharCon(x, "");
 }
 /* situação para a tela de diagnóstico */
 @android.webkit.JavascriptInterface
+public boolean wifiLigado() {
+try { android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager) getApplicationContext().getSystemService(android.content.Context.WIFI_SERVICE); return wm != null && wm.isWifiEnabled(); } catch (Throwable e) { return true; }
+}
+@android.webkit.JavascriptInterface
 public String syncDiag() {
 try {
 android.bluetooth.BluetoothAdapter ad = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
@@ -1087,7 +1130,7 @@ boolean anuncia = false;
 try { anuncia = ad != null && ad.isMultipleAdvertisementSupported(); } catch (Exception e) { }
 return "{\"sdk\":" + android.os.Build.VERSION.SDK_INT + ",\"bt\":" + (ad != null && ad.isEnabled()) + ",\"perm\":" + perm + ",\"local\":" + localLigada()
 + ",\"anuncia\":" + anuncia + ",\"anuncio\":\"" + btAnuncio + "\",\"busca\":\"" + btBusca + "\",\"vistos\":" + btVistos
-+ ",\"wifi\":\"" + wfEstado.replace("\"", "'") + "\",\"ips\":\"" + meusIps() + "\",\"conexoes\":" + cons.size() + "}";
++ ",\"wifi\":\"" + wfEstado.replace("\"", "'") + "\",\"ips\":\"" + meusIps() + "\",\"conexoes\":" + cons.size() + ",\"wifiLigado\":" + wifiLigado() + "}";
 } catch (Exception e) { return "{}"; }
 }
 }
