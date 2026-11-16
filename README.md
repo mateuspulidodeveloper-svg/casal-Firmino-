@@ -11,6 +11,9 @@ App de pescaria e diário do casal **Stefani A. Firmino & Fernando Firmino** (Sk
 - **Diário** — linha do tempo por mês, busca, filtros e "Neste dia, em outros anos".
 - **Nós** — contador de dias juntos, placar do casal (quem pescou mais), recordes, peixes mais pescados, melhores pontos e a maré/lua que mais deu peixe para vocês.
 - **Sincronizar os dois celulares** — quando os celulares estão perto (**Bluetooth**) ou na mesma rede **Wi-Fi** (inclusive roteador de um dos celulares), os registros e fotos de um aparecem no outro sozinhos, sem internet. Basta um registrar. Edições e exclusões também viajam. Opção para continuar sincronizando com o app fechado.
+- **Novidades da versão 3.2**
+  - Maré **ajustada com a tábua oficial da Marinha** (Porto de São Sebastião, novembro de 2025, 83 marés comparadas com o modelo do mesmo período). O modelo acertava o tamanho da maré, mas usava outro zero e adiantava a baixamar ~35 min e a preamar ~12 min. Agora as alturas ficam na escala da tábua (0,0 a 1,3 m; nível médio 0,64 m) e os horários são corrigidos. Erro médio depois do ajuste: ~10 cm e 20–30 min.
+  - Ajustes > Na pescaria: escolher "Tábua da Marinha" (padrão) ou "Nível médio".
 - **Correções da versão 3.1.1**
   - O aviso vermelho "Tempo esgotado - usando último cache" aparecia mesmo com a previsão atualizada (um relógio de 12 s sempre trocava o aviso). Agora mostra "Atualizado às HH:MM", e só avisa se a previsão realmente não chegou.
   - Previsão baixa com mais paciência (20 s, e tenta de novo), clima e mar separados (um falhar não derruba o outro) e atualiza sozinha ao voltar para o app ou quando a internet volta, se tiver mais de 30 min.

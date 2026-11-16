@@ -14,7 +14,7 @@ var AJUDAS = {
     "<p>A linha verde é o nível do mar ao longo do dia, da meia-noite até a meia-noite seguinte.</p>" +
     "<p>As etiquetas mostram a hora de cada <b class='a-alta'>preamar</b> e <b class='a-baixa'>baixamar</b>. A faixa dourada é o horário bom para tatuí e corrupto; a parte escura é a noite.</p>" +
     "<p>A linha branca é o horário escolhido. <b>Toque no gráfico</b> para escolher outro horário.</p>" +
-    "<p><b>Sobre os números:</b> a altura aqui é medida a partir do nível médio do mar (0). A tábua da Marinha mede a partir do ponto mais baixo, por isso lá os números são maiores. Os <b>horários</b> devem ficar parecidos (diferença de até uns 30 min); as alturas não se comparam.</p>"],
+    "<p><b>Sobre os números:</b> o app calcula a maré por um modelo do oceano e ajusta para ficar <b>como na tábua da Marinha</b> (mesmo zero, e horários corrigidos). Comparado com a tábua oficial, erra em média uns 10 cm na altura e uns 20 a 30 min no horário. A linha tracejada é o nível médio (0,64 m).</p><p>Nos Ajustes dá para ver as alturas a partir do nível médio do mar (0) em vez da escala da tábua.</p>"],
   horario: ["Escolher dia e horário",
     "<p>Arraste a barra ou use <b>− 20 min</b> e <b>+ 20 min</b>. <b>Agora</b> volta para o horário atual.</p>" +
     "<p>A previsão vem de hora em hora; nos minutos entre uma hora e outra o app calcula o valor do meio.</p>" +
@@ -62,6 +62,10 @@ function atualizarPrevisao(){
 
 /* ---------------- limite de ondas para tatuí e corrupto ---------------- */
 function limiteIsca(){ try{ var v = parseFloat(JSON.parse(localStorage.getItem("cf_isca_onda") || "0.3")); return isFinite(v) && v > 0 ? v : 0.3; }catch(e){ return 0.3; } }
+function mareEscalaHtml(){
+  var tab = (function(){ try{ return JSON.parse(localStorage.getItem("cf_mare_tabua")) !== false; }catch(e){ return true; } })();
+  return "<div class='isca-lim'><div class='il-t'>Alturas da maré <button class='ajuda' data-ajuda='grafico' aria-label='Ajuda'>?</button><small>Como na tábua da Marinha (0,0 a 1,3 m) ou a partir do nível médio do mar.</small></div><div class='il-ops'><button data-mesc='1' class='" + (tab ? "on" : "") + "'>Tábua da Marinha</button><button data-mesc='0' class='" + (tab ? "" : "on") + "'>Nível médio</button></div></div>";
+}
 function iscaLimiteHtml(){
   var v = limiteIsca();
   return "<div class='isca-lim'><div class='il-t'>Ondas boas para tatuí e corrupto <button class='ajuda' data-ajuda='isca' aria-label='Ajuda'>?</button><small>Até quanto de onda vale ir cavar. Padrão: 0,3 m.</small></div><div class='il-ops'>" +
@@ -140,6 +144,7 @@ function wireExtras6(){
   var b = $("btnAtualizar"); if(b) b.addEventListener("click", atualizarPrevisao);
   /* limite de ondas nos Ajustes, logo abaixo de "Na pescaria" */
   var mb = $("modosBox");
+  if(mb && !$("mareEscBox")){ var me = document.createElement("div"); me.id = "mareEscBox"; mb.parentNode.insertBefore(me, mb.nextSibling); me.innerHTML = mareEscalaHtml(); me.addEventListener("click", function(e){ var x = e.target.closest("[data-mesc]"); if(!x) return; try{ localStorage.setItem("cf_mare_tabua", x.getAttribute("data-mesc") === "1" ? "true" : "false"); }catch(er){} me.innerHTML = mareEscalaHtml(); try{ CFPrev.render(); }catch(er){} toast(x.getAttribute("data-mesc") === "1" ? "Maré com as alturas da tábua da Marinha." : "Maré a partir do nível médio do mar."); }); }
   if(mb && !$("iscaLimBox")){ var d = document.createElement("div"); d.id = "iscaLimBox"; mb.parentNode.insertBefore(d, mb.nextSibling); d.innerHTML = iscaLimiteHtml(); d.addEventListener("click", function(e){ var x = e.target.closest("[data-lim]"); if(x) mudarLimiteIsca(parseFloat(x.getAttribute("data-lim"))); }); }
   /* botão para abrir o menu de conexão no cartão dos Ajustes */
   var bn = $("btnSyncNow");

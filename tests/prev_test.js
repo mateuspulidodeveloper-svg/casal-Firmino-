@@ -36,6 +36,7 @@ function serie(url) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 820 }, deviceScaleFactor: FOTOS ? 2 : 1, timezoneId: "America/Sao_Paulo" });
   await ctx.addInitScript(() => {
     window.__semTour = true;
+    if (!sessionStorage.getItem("tabua")) localStorage.setItem("cf_mare_tabua", "false");
     localStorage.setItem("cf_cfg", JSON.stringify({ dono: "Stefani", tourVisto: true }));
     window.CFApp = { syncLigar: () => JSON.stringify({ bt: "ok", wifi: "ok" }), syncDiag: () => JSON.stringify({ bt: true, perm: true, local: false, anuncia: true, wifiLigado: true, ips: "192.168.0.9" }), syncDesligar: () => {}, syncConectar: () => {}, syncBt: () => "ok", vibrar: () => {}, ajuste: (t) => { window.__ajuste = t; } };
   });
@@ -96,6 +97,13 @@ function serie(url) {
   const esper = nivel(hoje.getTime() + 10 * H + 20 * 60000);
   const lido = parseFloat(meio.replace("−", "-").replace(",", ".").replace("+", ""));
   check(Math.abs(lido - esper) < 0.02, "nível às 10:20 calculado entre as horas: " + meio + " (certo ≈ " + esper.toFixed(2) + ")");
+
+  /* escala da tábua da Marinha (padrão do app): baixamar 35 min depois e altura 0,85 × modelo + 0,60 */
+  const tb = await p.evaluate(() => { localStorage.setItem("cf_mare_tabua", "true"); const m = CFPrev.mares(); localStorage.setItem("cf_mare_tabua", "false"); return m; });
+  const cru = app.concat(await p.evaluate(() => CFPrev.mares()));
+  const bx = tb.filter((e) => e.tipo === "baixa")[1], orig = cru.filter((e) => e.tipo === "baixa").sort((x, y) => Math.abs(x.t + 35 * 60000 - bx.t) - Math.abs(y.t + 35 * 60000 - bx.t))[0];
+  check(Math.abs(bx.t - orig.t - 35 * 60000) < 60000 && Math.abs(bx.nivel - (0.85 * orig.nivel + 0.60)) < 0.005, "escala da tábua: baixamar " + (bx.nivel).toFixed(2) + " m (modelo " + orig.nivel.toFixed(2) + " m), 35 min depois");
+  await p.evaluate(() => CFPrev.render());
 
   /* tatuí e corrupto: padrão 0,3 m, ajustável */
   const cond = (lim) => p.evaluate((lim) => { if (lim) localStorage.setItem("cf_isca_onda", JSON.stringify(lim)); else localStorage.removeItem("cf_isca_onda"); var T = CFPrev._t, hi = T.hora(new Date(new Date().setHours(9, 0, 0, 0)).getTime()); return { onda: T.state.marine.hourly.wave_height[hi], c: T.bait(hi).level }; }, lim);
