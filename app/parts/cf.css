@@ -1057,3 +1057,5 @@ html.economia *,html.economia *::before,html.economia *::after{animation-duratio
 .pf-card small svg,.pf-card small .i{width:12px !important;height:12px !important;animation:none !important}
 #pfPoses{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 #pfPoses button{white-space:nowrap;flex:0 0 auto}
+.tr-ev.fora{opacity:.55}
+.tr-ev span small{font-size:10px;color:var(--muted);margin-left:4px}

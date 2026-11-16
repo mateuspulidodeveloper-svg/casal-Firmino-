@@ -1978,6 +1978,8 @@ html.economia *,html.economia *::before,html.economia *::after{animation-duratio
 .pf-card small svg,.pf-card small .i{width:12px !important;height:12px !important;animation:none !important}
 #pfPoses{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 #pfPoses button{white-space:nowrap;flex:0 0 auto}
+.tr-ev.fora{opacity:.55}
+.tr-ev span small{font-size:10px;color:var(--muted);margin-left:4px}
 
 </style>
 </head>
@@ -2421,8 +2423,9 @@ function setLoadingMsg(t){
   var el = document.getElementById("loadingMsg");
   if(el) el.textContent = t;
 }
+/* se a previsão demorar demais, avisa (só se ainda não chegou) */
 setTimeout(function(){
-  try{ hideLoading(); setStatus(false, "Tempo esgotado - usando último cache"); }catch(e){}
+  try{ hideLoading(); if(!state.atualizadoEm) setStatus(false, "A previsão está demorando. Mostrando a última salva."); }catch(e){}
 }, LOAD_TIMEOUT_MS);
 
 function setStatus(online, textOverride){
@@ -2434,7 +2437,7 @@ function setStatus(online, textOverride){
     txt.textContent = textOverride || "Dados atualizados agora";
   }else{
     dot.classList.add("off");
-    txt.textContent = textOverride || "Sem conexão - usando último cache";
+    txt.textContent = textOverride || "Sem internet. Mostrando a última previsão salva.";
   }
 }
 
@@ -2478,33 +2481,28 @@ function buildMarineUrl(){
     "&timezone=auto&forecast_days=7";
 }
 
-function loadWeather(){ return fetchWithTimeout(buildWeatherUrl(), 10000); }
-function loadMarine(){ return fetchWithTimeout(buildMarineUrl(), 10000); }
+function comRetentativa(url){ return fetchWithTimeout(url, 20000).catch(function(){ return new Promise(function(r){ setTimeout(r, 1500); }).then(function(){ return fetchWithTimeout(url, 25000); }); }); }
+function loadWeather(){ return comRetentativa(buildWeatherUrl()); }
+function loadMarine(){ return comRetentativa(buildMarineUrl()); }
+function quandoTxt(ts){ var d = new Date(ts), hoje = fmtDateISO(d) === fmtDateISO(new Date()); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + (hoje ? "" : " de " + pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1)); }
 
 function loadAll(showLoadingUi){
   if(showLoadingUi) setLoadingMsg("Consultando condições de " + PLACE_NAME + "...");
-  return Promise.all([loadWeather(), loadMarine()]).then(function(res){
-    state.weather = res[0];
-    state.marine = res[1];
-    safeSet(KEY_WEATHER, { data: res[0], ts: Date.now() });
-    safeSet(KEY_MARINE, { data: res[1], ts: Date.now() });
-    setStatus(true);
-    return true;
-  }).catch(function(err){
-    var wCache = safeGet(KEY_WEATHER, null);
-    var mCache = safeGet(KEY_MARINE, null);
-    if(wCache && wCache.data) state.weather = wCache.data;
-    if(mCache && mCache.data) state.marine = mCache.data;
-    var ts = (wCache && wCache.ts) ? wCache.ts : null;
-    if(ts){
-      var d = new Date(ts);
-      setStatus(false, "Sem conexão. Última atualização: " + pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + " " + fmtDateBR(fmtDateISO(d)));
-    }else{
-      setStatus(false, "Sem conexão.");
-    }
+  var ok = [false, false];
+  var w = loadWeather().then(function(d){ state.weather = d; safeSet(KEY_WEATHER, { data: d, ts: Date.now() }); ok[0] = true; }, function(){ var c = safeGet(KEY_WEATHER, null); if(c && c.data && !state.weather) state.weather = c.data; });
+  var m = loadMarine().then(function(d){ state.marine = d; state._extremos = null; safeSet(KEY_MARINE, { data: d, ts: Date.now() }); ok[1] = true; }, function(){ var c = safeGet(KEY_MARINE, null); if(c && c.data && !state.marine) state.marine = c.data; });
+  return Promise.all([w, m]).then(function(){
+    if(ok[0] && ok[1]){ state.atualizadoEm = Date.now(); setStatus(true, "Atualizado às " + quandoTxt(Date.now())); return true; }
+    var wc = safeGet(KEY_WEATHER, null), ts = wc && wc.ts;
+    if(ok[0] || ok[1]){ state.atualizadoEm = Date.now(); setStatus(false, (ok[0] ? "Mar" : "Clima") + " sem resposta agora. " + (ok[0] ? "Clima" : "Mar") + " atualizado às " + quandoTxt(Date.now()) + "."); return true; }
+    setStatus(false, ts ? "Sem internet. Previsão salva às " + quandoTxt(ts) + "." : "Sem internet e sem previsão salva.");
     return false;
   });
 }
+/* voltou para o app (ou a internet voltou) e a previsão tem mais de 30 min: atualiza sozinho */
+function atualizarSeVelho(){ if(document.hidden) return; if(Date.now() - (state.atualizadoEm || 0) > 30 * 60000) loadAll(false).then(function(ok){ if(ok) renderAll(); }); }
+document.addEventListener("visibilitychange", atualizarSeVelho);
+window.addEventListener("online", atualizarSeVelho);
 
 /* ---------- MOON PHASE ---------- */
 function computeMoon(date){
@@ -2790,7 +2788,7 @@ function renderSelectedHour(){
     try{
       var rd = resumoDoDia(state.selectedDay);
       setText("heroLow", rd.baixa ? hmDe(rd.baixa.t) : "--");
-      setText("heroLowSub", rd.baixa ? fmtNivel(rd.baixa.level) : "");
+      setText("heroLowSub", rd.baixa ? fmtNivel(rd.baixa.level) + (rd.baixa.fora === "madrugada" ? " (madrugada)" : rd.baixa.fora ? " (ontem)" : "") : "");
       setText("heroWaveSub", rd.menorOnda ? "menor " + mBR(rd.menorOnda.v) + " às " + hmDe(rd.menorOnda.t) : "");
     }catch(e){}
 
@@ -2907,8 +2905,10 @@ function resumoDoDia(dia){
   var idxs = getHoursForDay(dia), out = { baixa: null, alta: null, menorOnda: null, maiorOnda: null };
   if(!idxs.length) return out;
   var ini = new Date(state.weather.hourly.time[idxs[0]]).getTime(), fim = ini + 24 * 3600000;
+  /* também vale a baixamar logo antes da meia-noite ou na madrugada seguinte (até 3 h), senão a curva desce mais que o "mais baixo" */
   computeTideExtremes().forEach(function(e){
-    if(e.t < ini || e.t >= fim) return;
+    if(e.t < ini - 3 * 3600000 || e.t >= fim + 3 * 3600000) return;
+    if(e.t < ini || e.t >= fim){ if(e.type !== "baixa") return; e = { t: e.t, level: e.level, type: e.type, fora: e.t < ini ? "ontem" : "madrugada" }; }
     if(e.type === "baixa" && (!out.baixa || e.level < out.baixa.level)) out.baixa = e;
     if(e.type === "alta" && (!out.alta || e.level > out.alta.level)) out.alta = e;
   });
@@ -3004,15 +3004,18 @@ function renderTidePanel(){
   var rd = resumoDoDia(state.selectedDay);
   if(resumo){
     var ch = function(cls, rot, v, sub){ return "<div class='tr-ch " + cls + "'><small>" + rot + "</small><b>" + v + "</b>" + (sub ? "<em>" + sub + "</em>" : "") + "</div>"; };
-    resumo.innerHTML = ch("baixa", "Maré mais baixa", rd.baixa ? hmDe(rd.baixa.t) : "--", rd.baixa ? fmtNivel(rd.baixa.level) : "") +
+    resumo.innerHTML = ch("baixa", "Maré mais baixa", rd.baixa ? hmDe(rd.baixa.t) : "--", rd.baixa ? fmtNivel(rd.baixa.level) + (rd.baixa.fora === "madrugada" ? " · madrugada seguinte" : rd.baixa.fora ? " · noite anterior" : "") : "") +
       ch("alta", "Maré mais alta", rd.alta ? hmDe(rd.alta.t) : "--", rd.alta ? fmtNivel(rd.alta.level) : "") +
       ch("onda", "Menor onda", rd.menorOnda ? mBR(rd.menorOnda.v) : "--", rd.menorOnda ? "às " + hmDe(rd.menorOnda.t) : "") +
       ch("agora", "No horário escolhido", tSel !== null ? fmtNivel(nivelEm(tSel)) : "--", tSel !== null ? faseTxt(tSel) : "");
   }
   /* lista das marés do dia */
-  eventsWrap.innerHTML = ev.length ? "<div class='tr-lista'>" + ev.map(function(e){
-    return "<div class='tr-ev " + e.type + "'><i></i><span>" + (e.type === "alta" ? "Preamar (maré cheia)" : "Baixamar (maré seca)") + "</span><b>" + hmDe(e.t) + "</b><em>" + fmtNivel(e.level) + "</em></div>";
-  }).join("") + "</div>" : "<div class='note'>Nenhuma preamar ou baixamar clara neste dia.</div>";
+  var todos = computeTideExtremes(), antes = null, depois = null;
+  todos.forEach(function(e){ if(e.t < ini && ini - e.t < 4 * 3600000) antes = e; if(!depois && e.t > fim && e.t - fim < 4 * 3600000) depois = e; });
+  var linha = function(e, quando){
+    return "<div class='tr-ev " + e.type + (quando ? " fora" : "") + "'><i></i><span>" + (e.type === "alta" ? "Preamar (maré cheia)" : "Baixamar (maré seca)") + (quando ? " <small>" + quando + "</small>" : "") + "</span><b>" + hmDe(e.t) + "</b><em>" + fmtNivel(e.level) + "</em></div>";
+  };
+  eventsWrap.innerHTML = ev.length ? "<div class='tr-lista'>" + (antes ? linha(antes, "dia anterior") : "") + ev.map(function(e){ return linha(e); }).join("") + (depois ? linha(depois, "madrugada seguinte") : "") + "</div>" : "<div class='note'>Nenhuma preamar ou baixamar clara neste dia.</div>";
 }
 /* tocar no gráfico escolhe o horário */
 (function(){
@@ -3341,7 +3344,7 @@ function init(){
   if(mCache && mCache.data){ state.marine = mCache.data; }
   if(hadCache){
     try{ renderAll(); }catch(e){}
-    setStatus(true, "Exibindo último cache enquanto atualiza...");
+    setStatus(true, "Atualizando a previsão...");
   }
 
   loadAll(!hadCache).then(function(){

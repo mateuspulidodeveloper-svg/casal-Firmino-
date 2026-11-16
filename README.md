@@ -11,6 +11,10 @@ App de pescaria e diário do casal **Stefani A. Firmino & Fernando Firmino** (Sk
 - **Diário** — linha do tempo por mês, busca, filtros e "Neste dia, em outros anos".
 - **Nós** — contador de dias juntos, placar do casal (quem pescou mais), recordes, peixes mais pescados, melhores pontos e a maré/lua que mais deu peixe para vocês.
 - **Sincronizar os dois celulares** — quando os celulares estão perto (**Bluetooth**) ou na mesma rede **Wi-Fi** (inclusive roteador de um dos celulares), os registros e fotos de um aparecem no outro sozinhos, sem internet. Basta um registrar. Edições e exclusões também viajam. Opção para continuar sincronizando com o app fechado.
+- **Correções da versão 3.1.1**
+  - O aviso vermelho "Tempo esgotado - usando último cache" aparecia mesmo com a previsão atualizada (um relógio de 12 s sempre trocava o aviso). Agora mostra "Atualizado às HH:MM", e só avisa se a previsão realmente não chegou.
+  - Previsão baixa com mais paciência (20 s, e tenta de novo), clima e mar separados (um falhar não derruba o outro) e atualiza sozinha ao voltar para o app ou quando a internet volta, se tiver mais de 30 min.
+  - Maré: "Maré mais baixa" considera a baixamar logo depois da meia-noite (ou logo antes), para bater com a curva; a lista mostra essas viradas vizinhas mais apagadas.
 - **Novidades da versão 3.1**
   - Personagens com expressão serena na maior parte do tempo e um sorriso leve, de boca fechada, de vez em quando. Sorriso aberto só comemorando, com peixe na mão ou quando alguém toca neles.
   - Stefani sempre com o cabelo cacheado (saíram liso, rabo e curtinho; a cor continua livre).
