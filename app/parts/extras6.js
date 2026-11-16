@@ -12,15 +12,18 @@ var AJUDAS = {
     "<p>Na lua cheia e na lua nova as marés são maiores (sobe mais e seca mais). Nos quartos de lua são menores.</p>"],
   grafico: ["Como ler o gráfico",
     "<p>A linha verde é o nível do mar ao longo do dia, da meia-noite até a meia-noite seguinte.</p>" +
-    "<p>As etiquetas mostram a hora de cada <b class='a-alta'>preamar</b> e <b class='a-baixa'>baixamar</b>. A faixa dourada é o horário bom para tatuí e corrupto; a parte escura é a noite.</p>" +
+    "<p>As etiquetas mostram a hora de cada <b class='a-alta'>preamar</b> e <b class='a-baixa'>baixamar</b>. A faixa dourada é o horário bom para tatuí; um anel dourado na baixamar quer dizer maré boa para corrupto; a parte escura é a noite.</p>" +
     "<p>A linha branca é o horário escolhido. <b>Toque no gráfico</b> para escolher outro horário.</p>" +
     "<p><b>Sobre os números:</b> o app calcula a maré por um modelo do oceano e ajusta para ficar <b>como na tábua da Marinha</b> (mesmo zero, e horários corrigidos). Comparado com a tábua oficial, erra em média uns 10 cm na altura e uns 20 a 30 min no horário. A linha tracejada é o nível médio (0,64 m).</p><p>Nos Ajustes dá para ver as alturas a partir do nível médio do mar (0) em vez da escala da tábua.</p>"],
   horario: ["Escolher dia e horário",
     "<p>Arraste a barra ou use <b>− 20 min</b> e <b>+ 20 min</b>. <b>Agora</b> volta para o horário atual.</p>" +
     "<p>A previsão vem de hora em hora; nos minutos entre uma hora e outra o app calcula o valor do meio.</p>" +
     "<p>As cores da barra mostram a nota da pesca em cada hora: verde é melhor, vermelho é pior.</p>"],
-  isca: ["Ondas para tatuí e corrupto",
-    "<p>Tatuí e corrupto são mais fáceis de achar com o mar calmo, quando a onda que quebra na areia é baixa.</p>" +
+  corrupto: ["Maré para corrupto",
+    "<p>O corrupto fica em tocas na faixa de areia que só aparece com a <b>maré bem seca</b>. O app procura as baixamares de dia em que a maré desce até o limite escolhido (padrão <b>0,3 m</b>, na escala da tábua da Marinha) e o mar não está agitado (ondas até 0,9 m).</p>" +
+    "<p>A melhor hora vai de <b>1h30 antes até 1 hora depois</b> da maré seca. As marés mais secas vêm 1 a 3 dias depois da lua cheia ou nova.</p><p>No gráfico da maré, a baixamar boa para corrupto ganha um <b>anel dourado</b>.</p>"],
+  isca: ["Ondas para tatuí",
+    "<p>O tatuí é mais fácil de achar com o mar calmo, quando a onda que quebra na areia é baixa. (O corrupto depende mais da maré seca; ele tem o próprio ajuste.)</p>" +
     "<p>O padrão é <b>até 0,3 m</b>. Se vocês costumam pegar com ondas um pouco maiores, aumente o limite. Os avisos, o gráfico e a agenda passam a usar o novo valor.</p>" +
     "<p>Até 0,15 m acima do limite aparece como <b>quase bom</b>. Perto da maré baixa fica <b>ótimo</b>.</p>"],
   conexao: ["Como os celulares se acham",
@@ -68,12 +71,18 @@ function mareEscalaHtml(){
 }
 function iscaLimiteHtml(){
   var v = limiteIsca();
-  return "<div class='isca-lim'><div class='il-t'>Ondas boas para tatuí e corrupto <button class='ajuda' data-ajuda='isca' aria-label='Ajuda'>?</button><small>Até quanto de onda vale ir cavar. Padrão: 0,3 m.</small></div><div class='il-ops'>" +
+  return "<div class='isca-lim'><div class='il-t'>Ondas boas para tatuí <button class='ajuda' data-ajuda='isca' aria-label='Ajuda'>?</button><small>Até quanto de onda vale ir cavar. Padrão: 0,3 m.</small></div><div class='il-ops'>" +
     [0.2, 0.3, 0.4, 0.5, 0.6].map(function(x){ return "<button data-lim='" + x + "' class='" + (Math.abs(x - v) < 0.001 ? "on" : "") + "'>" + String(x).replace(".", ",") + " m</button>"; }).join("") + "</div></div>";
+}
+function limiteCorrupto(){ try{ var v = parseFloat(JSON.parse(localStorage.getItem("cf_corrupto_mare") || "0.3")); return isFinite(v) ? v : 0.3; }catch(e){ return 0.3; } }
+function corruptoLimiteHtml(){
+  var v = limiteCorrupto();
+  return "<div class='isca-lim'><div class='il-t'>Maré seca boa para corrupto <button class='ajuda' data-ajuda='corrupto' aria-label='Ajuda'>?</button><small>Até quanto a maré precisa secar (como na tábua da Marinha). Padrão: 0,3 m.</small></div><div class='il-ops'>" +
+    [0.1, 0.2, 0.3, 0.4, 0.5].map(function(x){ return "<button data-climc='" + x + "' class='" + (Math.abs(x - v) < 0.001 ? "on" : "") + "'>" + String(x).replace(".", ",") + " m</button>"; }).join("") + "</div></div>";
 }
 function mudarLimiteIsca(v){
   try{ localStorage.setItem("cf_isca_onda", JSON.stringify(v)); }catch(e){}
-  toast("Tatuí e corrupto: bom com ondas até " + String(v).replace(".", ",") + " m.");
+  toast("Tatuí: bom com ondas até " + String(v).replace(".", ",") + " m.");
   try{ CFPrev.render(); }catch(e){}
   try{ if(typeof agendarAvisos === "function") agendarAvisos(); }catch(e){}
   var box = $("iscaLimBox"); if(box) box.innerHTML = iscaLimiteHtml();
@@ -145,6 +154,7 @@ function wireExtras6(){
   /* limite de ondas nos Ajustes, logo abaixo de "Na pescaria" */
   var mb = $("modosBox");
   if(mb && !$("mareEscBox")){ var me = document.createElement("div"); me.id = "mareEscBox"; mb.parentNode.insertBefore(me, mb.nextSibling); me.innerHTML = mareEscalaHtml(); me.addEventListener("click", function(e){ var x = e.target.closest("[data-mesc]"); if(!x) return; try{ localStorage.setItem("cf_mare_tabua", x.getAttribute("data-mesc") === "1" ? "true" : "false"); }catch(er){} me.innerHTML = mareEscalaHtml(); try{ CFPrev.render(); }catch(er){} toast(x.getAttribute("data-mesc") === "1" ? "Maré com as alturas da tábua da Marinha." : "Maré a partir do nível médio do mar."); }); }
+  if(mb && !$("corLimBox")){ var cb = document.createElement("div"); cb.id = "corLimBox"; mb.parentNode.insertBefore(cb, mb.nextSibling); cb.innerHTML = corruptoLimiteHtml(); cb.addEventListener("click", function(e){ var x = e.target.closest("[data-climc]"); if(!x) return; var v = parseFloat(x.getAttribute("data-climc")); try{ localStorage.setItem("cf_corrupto_mare", JSON.stringify(v)); }catch(er){} cb.innerHTML = corruptoLimiteHtml(); try{ CFPrev.render(); }catch(er){} try{ if(typeof agendarAvisos === "function") agendarAvisos(true); }catch(er){} toast("Corrupto: bom com a maré secando até " + String(v).replace(".", ",") + " m."); }); }
   if(mb && !$("iscaLimBox")){ var d = document.createElement("div"); d.id = "iscaLimBox"; mb.parentNode.insertBefore(d, mb.nextSibling); d.innerHTML = iscaLimiteHtml(); d.addEventListener("click", function(e){ var x = e.target.closest("[data-lim]"); if(x) mudarLimiteIsca(parseFloat(x.getAttribute("data-lim"))); }); }
   /* botão para abrir o menu de conexão no cartão dos Ajustes */
   var bn = $("btnSyncNow");

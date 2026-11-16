@@ -1059,3 +1059,4 @@ html.economia *,html.economia *::before,html.economia *::after{animation-duratio
 #pfPoses button{white-space:nowrap;flex:0 0 auto}
 .tr-ev.fora{opacity:.55}
 .tr-ev span small{font-size:10px;color:var(--muted);margin-left:4px}
+.tide-legenda .lg-cor{background:transparent;border:2px solid #e9b949}

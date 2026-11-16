@@ -323,15 +323,22 @@ html,body{background:transparent !important;}
         <div class="agenda-row">
           <div class="agenda-dot" id="agFishNowDot"></div>
           <div class="agenda-row-text">
-            <div class="agenda-row-title">Pesca agora <span class="agenda-badge" id="agFishNowBadge">--</span></div>
+            <div class="agenda-row-title"><span id="agFishNowTit">Pesca agora</span> <span class="agenda-badge" id="agFishNowBadge">--</span></div>
             <div class="agenda-row-sub" id="agFishNowSub">Avaliando condições...</div>
           </div>
         </div>
         <div class="agenda-row">
           <div class="agenda-dot" id="agBaitNowDot"></div>
           <div class="agenda-row-text">
-            <div class="agenda-row-title">Tatuí &amp; corrupto agora <span class="agenda-badge" id="agBaitNowBadge">--</span></div>
+            <div class="agenda-row-title"><span id="agBaitNowTit">Tatuí agora</span> <span class="agenda-badge" id="agBaitNowBadge">--</span></div>
             <div class="agenda-row-sub" id="agBaitNowSub">Avaliando condições...</div>
+          </div>
+        </div>
+        <div class="agenda-row">
+          <div class="agenda-dot" id="agCorNowDot"></div>
+          <div class="agenda-row-text">
+            <div class="agenda-row-title"><span id="agCorNowTit">Corrupto agora</span> <span class="agenda-badge" id="agCorNowBadge">--</span></div>
+            <div class="agenda-row-sub" id="agCorNowSub">Avaliando a maré...</div>
           </div>
         </div>
 
@@ -348,9 +355,17 @@ html,body{background:transparent !important;}
         <div class="agenda-row">
           <div class="agenda-icon"><svg class="i"><use href="#i-clock"/></svg></div>
           <div class="agenda-row-text">
-            <div class="agenda-row-title">Próxima boa janela: tatuí &amp; corrupto</div>
+            <div class="agenda-row-title"><span id="agBaitNextTit">Próxima hora boa: tatuí</span></div>
             <div class="agenda-row-when" id="agBaitNextWhen">Calculando...</div>
             <div class="agenda-row-sub" id="agBaitNextSub"></div>
+          </div>
+        </div>
+        <div class="agenda-row">
+          <div class="agenda-icon"><svg class="i"><use href="#i-clock"/></svg></div>
+          <div class="agenda-row-text">
+            <div class="agenda-row-title"><span id="agCorNextTit">Próxima maré boa: corrupto</span></div>
+            <div class="agenda-row-when" id="agCorNextWhen">Calculando...</div>
+            <div class="agenda-row-sub" id="agCorNextSub"></div>
           </div>
         </div>
 
@@ -378,7 +393,7 @@ html,body{background:transparent !important;}
           <div class="tide-agora"><span>Nível no horário escolhido</span><b id="seaLevel">--</b></div>
           <div class="tide-resumo" id="tideResumo"></div>
           <div class="tide-graf"><canvas id="tideCurveCanvas"></canvas></div>
-          <div class="tide-legenda"><span><i class="lg-alta"></i>preamar</span><span><i class="lg-baixa"></i>baixamar</span><span><i class="lg-isca"></i>bom p/ tatuí</span><span><i class="lg-noite"></i>noite</span><button class="ajuda" data-ajuda="grafico" aria-label="Como ler o gráfico">?</button></div>
+          <div class="tide-legenda"><span><i class="lg-alta"></i>preamar</span><span><i class="lg-baixa"></i>baixamar</span><span><i class="lg-isca"></i>bom p/ tatuí</span><span><i class="lg-cor"></i>bom p/ corrupto</span><span><i class="lg-noite"></i>noite</span><button class="ajuda" data-ajuda="grafico" aria-label="Como ler o gráfico">?</button></div>
           <div id="tideEvents" style="margin-top:10px;"></div>
           <div class="note">Modelo oceânico (Open-Meteo) ajustado com a tábua da Marinha: erro médio de uns 10 cm e 20 a 30 min. Para navegar, use a tábua oficial.</div>
         </div>
@@ -960,11 +975,11 @@ function renderSelectedHour(){
 }
 
 /* ---------- TIDE (extremos calculados a partir da curva do modelo) ---------- */
-function computeTideExtremes(){
+function computeTideExtremes(forcarTabua){
   try{
     if(!state.marine || !state.marine.hourly || !state.marine.hourly.sea_level_height_msl) return [];
-    var tab = mareTabua();
-    if(state._extremos && state._extremos.src === state.marine && state._extremos.tab === tab) return state._extremos.l;
+    var tab = forcarTabua || mareTabua(), ck = tab ? "t" : "m";
+    if(state._extremos && state._extremos.src === state.marine && state._extremos[ck]) return state._extremos[ck];
     var times = state.marine.hourly.time;
     var levels = state.marine.hourly.sea_level_height_msl;
     var events = [];
@@ -989,7 +1004,8 @@ function computeTideExtremes(){
       limpo.push(ev);
     });
     if(tab) limpo = limpo.map(function(e){ var d = (e.type === "alta" ? CAL_MARE.alta : CAL_MARE.baixa) * 60000; return { idx: e.idx, time: e.time, t: e.t + d, level: CAL_MARE.a * e.level + CAL_MARE.b, type: e.type }; });
-    state._extremos = { src: state.marine, l: limpo, tab: tab };
+    if(!state._extremos || state._extremos.src !== state.marine) state._extremos = { src: state.marine };
+    state._extremos[ck] = limpo;
     return limpo;
   }catch(e){ return []; }
 }
@@ -1109,6 +1125,7 @@ function renderTidePanel(){
   ctx.font = "700 10.5px Inter, Roboto, sans-serif";
   ev.forEach(function(e){
     var x = X(e.t), y = Y(e.level), alta = e.type === "alta";
+    if(!alta){ try{ var bt = computeTideExtremes(true).filter(function(q){ return q.type === "baixa" && Math.abs(q.t - e.t) < 3 * 3600000; })[0], ac = bt && avaliarCorrupto(bt); if(ac && ac.level === "good"){ ctx.strokeStyle = "#e9b949"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.stroke(); } }catch(er){} }
     ctx.fillStyle = alta ? "#43C5B0" : "#e9b949"; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 7); ctx.fill();
     ctx.strokeStyle = "#0b222b"; ctx.lineWidth = 2; ctx.stroke();
     var tx = hmDe(e.t), tw = ctx.measureText(tx).width + 10, bx = Math.min(W - padR - tw, Math.max(padL, x - tw / 2)), by = alta ? y - 22 : y + 8;
@@ -1176,15 +1193,16 @@ function nearestTideEventDistanceHours(targetTime, type){
   }catch(e){ return null; }
 }
 
-function computeBaitCondition(hiParam){
+function computeBaitCondition(hiParam, minutos){
   var hi = (hiParam !== undefined && hiParam !== null) ? hiParam : currentHourIndexGlobal();
   if(hi === null || !state.weather){
     return { level:"none", title:"Sem dados suficientes", sub:"Atualize as condições para avaliar tatuí e corrupto." };
   }
   var m = state.marine ? state.marine.hourly : null;
-  var wave = m ? safeIdx(m.wave_height, hi) : null;
+  var wave = m ? valorEm(m.wave_height, hi, minutos || 0) : null;
   var rain = safeIdx(state.weather.hourly.precipitation_probability, hi);
   var targetTime = state.weather.hourly.time[hi];
+  if(minutos) targetTime = new Date(new Date(targetTime).getTime() + minutos * 60000).toISOString();
   var distLow = nearestTideEventDistanceHours(targetTime, "baixa");
 
   if(wave === null){
@@ -1195,16 +1213,16 @@ function computeBaitCondition(hiParam){
   var chuvaForte = (rain !== null && rain >= 70);
 
   if(chuvaForte){
-    return { level:"bad", icon:"", title:"Condição ruim para tatuí e corrupto", sub:"Chuva forte prevista - mar sujo e areia instável.", time: targetTime };
+    return { level:"bad", icon:"", title:"Ruim para tatuí", sub:"Chuva forte prevista - mar sujo e areia instável.", time: targetTime };
   }
   var lim = limiteOndaIsca(), limTxt = mBR(lim);
   if(wave <= lim){
-    return { level:"good", icon:"", title: nearLowTide ? "Ótimo para tatuí e corrupto" : "Bom para tatuí e corrupto", sub: (nearLowTide ? "Ondas de " + mBR(wave) + " (até " + limTxt + ") e perto da maré baixa: areia bem exposta." : "Ondas de " + mBR(wave) + " (até " + limTxt + "): mar bom para cavar."), time: targetTime };
+    return { level:"good", icon:"", title: nearLowTide ? "Ótimo para tatuí" : "Bom para tatuí", sub: (nearLowTide ? "Ondas de " + mBR(wave) + " (até " + limTxt + ") e perto da maré baixa: areia bem exposta." : "Ondas de " + mBR(wave) + " (até " + limTxt + "): mar bom para cavar."), time: targetTime };
   }
   if(wave <= lim + 0.15){
-    return { level:"mid", icon:"", title:"Quase bom para tatuí e corrupto", sub:"Ondas de " + mBR(wave) + ", um pouco acima de " + limTxt + "." + (nearLowTide ? " A maré baixa ajuda." : ""), time: targetTime };
+    return { level:"mid", icon:"", title:"Quase bom para tatuí", sub:"Ondas de " + mBR(wave) + ", um pouco acima de " + limTxt + "." + (nearLowTide ? " A maré baixa ajuda." : ""), time: targetTime };
   }
-  return { level:"bad", icon:"", title:"Mar agitado para tatuí e corrupto", sub:"Ondas de " + mBR(wave) + " (o bom é até " + limTxt + ").", time: targetTime };
+  return { level:"bad", icon:"", title:"Mar agitado para tatuí", sub:"Ondas de " + mBR(wave) + " (o bom é até " + limTxt + ").", time: targetTime };
 }
 
 function dotClassFromLabel(label){
@@ -1242,7 +1260,7 @@ function setAgendaNext(whenId, subId, res){
     var now = new Date();
     var sameDay = d.toDateString() === now.toDateString();
     var dayLabel = sameDay ? "Hoje" : (weekdayShort(d) + " " + fmtDateBR(fmtDateISO(d)));
-    whenEl.textContent = dayLabel + ", " + pad2(d.getHours()) + ":00";
+    whenEl.textContent = dayLabel + ", " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
     var text = (res.reasons && res.reasons.length) ? res.reasons.join(" · ") : (res.sub || "Melhor opção disponível nas próximas horas.");
     subEl.textContent = text;
   }catch(e){}
@@ -1252,7 +1270,12 @@ function renderAgenda(){
   try{
     var hi = currentHourIndexGlobal();
     var fishNow = (hi !== null) ? computeFishingScore(hi) : null;
-    var baitNow = computeBaitCondition(hi);
+    var baitNow = computeBaitCondition(hi, state.selectedMin || 0);
+    var tSel = hi !== null ? new Date(state.weather.hourly.time[hi]).getTime() + (state.selectedMin || 0) * 60000 : Date.now();
+    var corNow = corruptoEm(tSel), ehAgora = Math.abs(tSel - Date.now()) < 30 * 60000;
+    var quando = ehAgora ? "agora" : "às " + hmDe(tSel) + (state.selectedDay ? " (" + weekdayShort(new Date(tSel)).toLowerCase() + ")" : "");
+    setText("agBaitNowTit", "Tatuí " + quando); setText("agCorNowTit", "Corrupto " + quando); setText("agFishNowTit", "Pesca " + quando);
+    setAgendaNow("agCorNowDot", "agCorNowBadge", "agCorNowSub", corNow.level === "good" ? "BOA" : corNow.level === "mid" ? "REGULAR" : "FRACA", corNow.sub);
     var baitNowLabel = (baitNow.level === "good") ? "BOA" : (baitNow.level === "mid" ? "REGULAR" : (baitNow.level === "bad" ? "FRACA" : null));
 
     setAgendaNow("agFishNowDot", "agFishNowBadge", "agFishNowSub",
@@ -1263,6 +1286,10 @@ function renderAgenda(){
 
     setAgendaNext("agFishNextWhen", "agFishNextSub", findNextGoodWindow());
     setAgendaNext("agBaitNextWhen", "agBaitNextSub", findNextGoodBaitWindow());
+    var pc = proximoCorrupto();
+    setAgendaNext("agCorNextWhen", "agCorNextSub", pc);
+    setText("agCorNextTit", pc && pc.melhorPossivel ? "Melhor maré para corrupto" : "Próxima maré boa: corrupto");
+    var tb = findNextGoodBaitWindow(); setText("agBaitNextTit", tb && tb.melhorPossivel ? "Mar mais calmo para tatuí" : "Próxima hora boa: tatuí");
   }catch(e){ /* fail-safe */ }
 }
 
@@ -1330,24 +1357,64 @@ function findNextGoodWindow(){
   }catch(e){ return null; }
 }
 
+/* ---------- TATUÍ: próxima hora boa de dia (ou a de menor onda da semana) ---------- */
 function findNextGoodBaitWindow(){
   try{
-    if(!state.weather || !state.weather.hourly) return null;
-    var times = state.weather.hourly.time;
-    var now = new Date();
-    var best = null;
-    var firstGood = null;
-    for(var i=0; i<times.length; i++){
-      var t = new Date(times[i]);
-      if(t.getTime() < now.getTime() - 3600000) continue;
+    if(!state.weather || !state.weather.hourly || !state.marine) return null;
+    var times = state.weather.hourly.time, agora = Date.now(), melhor = null, mOnda = null;
+    for(var i = 0; i < times.length; i++){
+      var ms = new Date(times[i]).getTime(), h = new Date(ms).getHours();
+      if(ms < agora - 1800000 || h < 6 || h > 18) continue;
       var res = computeBaitCondition(i);
       if(!res || res.level === "none") continue;
-      if(res.level === "good"){ firstGood = res; break; }
-      if(!best || (res.level === "mid" && best.level === "bad")) best = res;
-      if(!best) best = res;
+      if(res.level === "good") return res;
+      var w = safeIdx(state.marine.hourly.wave_height, i);
+      if(w !== null && (mOnda === null || w < mOnda)){ mOnda = w; melhor = res; }
     }
-    return firstGood || best;
+    if(melhor){ melhor = Object.assign({}, melhor); melhor.sub = "Nenhuma hora com ondas até " + mBR(limiteOndaIsca()) + " nos próximos dias. A mais calma: " + mBR(mOnda) + "."; melhor.melhorPossivel = true; }
+    return melhor;
   }catch(e){ return null; }
+}
+
+/* ---------- CORRUPTO: depende da maré seca (escala da tábua) e de mar não muito agitado ---------- */
+function limiteMareCorrupto(){ var v = parseFloat(safeGet("cf_corrupto_mare", 0.3)); return isFinite(v) ? v : 0.3; }
+function nivelTabua(ev){ return ev.level; }
+function avaliarCorrupto(baixa){
+  var m = state.marine && state.marine.hourly; if(!baixa || !m) return null;
+  var hi = findHourIndex(baixa.t), onda = null, chuva = null;
+  if(hi !== null){ var min = new Date(baixa.t).getMinutes(); onda = valorEm(m.wave_height, hi, min); chuva = safeIdx(state.weather.hourly.precipitation_probability, hi); }
+  var lim = limiteMareCorrupto(), nv = baixa.level, h = new Date(baixa.t).getHours(), dia = h >= 6 && h <= 18;
+  var level = "bad";
+  if(nv <= lim && (onda === null || onda <= 0.9)) level = "good";
+  else if(nv <= lim + 0.2 && (onda === null || onda <= 1.3)) level = "mid";
+  if(chuva !== null && chuva >= 70 && level === "good") level = "mid";
+  var txt = "Maré seca " + mBR(nv) + " às " + hmDe(baixa.t) + (onda !== null ? " · ondas " + mBR(onda) : "");
+  var porque = level === "good" ? "areia bem exposta" : nv > lim + 0.2 ? "maré não seca o bastante (bom até " + mBR(lim) + ")" : nv > lim ? "maré um pouco acima de " + mBR(lim) : "mar agitado";
+  return { level: level, t: baixa.t, nivel: nv, onda: onda, dia: dia, sub: txt + " — " + porque + ".", time: new Date(baixa.t).toISOString() };
+}
+/* corrupto num horário: bom de 1,5 h antes até 1 h depois de uma baixamar boa */
+function corruptoEm(ms){
+  var bx = computeTideExtremes(true).filter(function(e){ return e.type === "baixa"; }), perto = null;
+  bx.forEach(function(e){ if(ms >= e.t - 1.5 * 3600000 && ms <= e.t + 3600000) perto = e; });
+  var prox = bx.filter(function(e){ return e.t > ms; })[0];
+  if(!perto){
+    var r = prox ? avaliarCorrupto(prox) : null;
+    return { level: "bad", title: "Maré alta para corrupto", sub: prox ? "Próxima maré seca às " + hmDe(prox.t) + " (" + mBR(prox.level) + ")" + (r ? ", " + (r.level === "good" ? "boa" : r.level === "mid" ? "razoável" : "fraca") : "") + "." : "Sem dados de maré." };
+  }
+  var a = avaliarCorrupto(perto);
+  return { level: a.level, title: a.level === "good" ? "Bom para corrupto" : a.level === "mid" ? "Razoável para corrupto" : "Fraco para corrupto", sub: a.sub };
+}
+/* próxima maré seca boa para corrupto, de dia; se não houver, a mais seca da semana */
+function proximoCorrupto(){
+  var agora = Date.now(), melhor = null;
+  var bx = computeTideExtremes(true).filter(function(e){ return e.type === "baixa" && e.t > agora - 3600000; });
+  for(var i = 0; i < bx.length; i++){
+    var a = avaliarCorrupto(bx[i]); if(!a || !a.dia) continue;
+    if(a.level === "good") return a;
+    if(!melhor || a.nivel < melhor.nivel) melhor = a;
+  }
+  if(melhor){ melhor = Object.assign({}, melhor); melhor.sub += " Nenhuma maré até " + mBR(limiteMareCorrupto()) + " de dia nos próximos dias; esta é a mais seca."; melhor.melhorPossivel = true; }
+  return melhor;
 }
 
 /* ---------- MENU DE PESCA (recomendação a partir do clima) ---------- */

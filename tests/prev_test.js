@@ -86,12 +86,14 @@ function serie(url) {
   await p.evaluate(() => { document.querySelector("#tsAgora").click(); });
   const h0 = await p.textContent("#tsHour");
   check(/^\d\d:(00|20|40)$/.test(h0), "barra de horário em passos de 20 min (agora: " + h0 + ")");
+  await p.evaluate(() => { const T = CFPrev._t; T.state.selectedDay = 0; T.state.selectedHour = 12; T.state.selectedMin = 0; document.querySelector("#tsMais").click(); document.querySelector("#tsMenos").click(); });
+  const h0b = await p.textContent("#tsHour");
   await p.click("#tsMais");
   const h1 = await p.textContent("#tsHour");
   const mins = (s) => +s.slice(0, 2) * 60 + +s.slice(3, 5);
-  check((mins(h1) - mins(h0) + 1440) % 1440 === 20, "+20 min: " + h0 + " para " + h1);
+  check((mins(h1) - mins(h0b) + 1440) % 1440 === 20, "+20 min: " + h0b + " para " + h1);
   await p.click("#tsMenos"); await p.click("#tsMenos");
-  check((mins(h0) - mins(await p.textContent("#tsHour")) + 1440) % 1440 === 20, "−20 min volta 20 minutos");
+  check((mins(h0b) - mins(await p.textContent("#tsHour")) + 1440) % 1440 === 20, "−20 min volta 20 minutos");
   /* valor do meio entre duas horas */
   const meio = await p.evaluate(() => { const T = CFPrev._t; T.state.selectedDay = 0; T.state.selectedHour = 10; T.state.selectedMin = 20; T.renderSelectedHour(); return document.getElementById("seaLevel").textContent; });
   const esper = nivel(hoje.getTime() + 10 * H + 20 * 60000);

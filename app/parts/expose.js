@@ -54,7 +54,9 @@ window.CFPrev = {
     var hi = findHourIndex(Date.now()), agora = null, prox = null;
     try{ if(hi !== null) agora = computeBaitCondition(hi); }catch(e){}
     try{ prox = findNextGoodBaitWindow(); }catch(e){}
-    return { agora: agora, prox: prox };
+    var cor = null, corProx = null;
+    try{ cor = corruptoEm(Date.now()); corProx = proximoCorrupto(); }catch(e){}
+    return { agora: agora, prox: prox, corrupto: cor, corruptoProx: corProx };
   },
   /* marés (altas e baixas) da previsão baixada, em ms */
   mares: function(){
@@ -82,6 +84,8 @@ window.CFPrev = {
         } else fecha("isca");
       }
       fecha("pesca"); fecha("isca");
+      /* corrupto: marés secas boas de dia (de 1,5 h antes até 1 h depois) */
+      try{ computeTideExtremes(true).forEach(function(e){ if(e.type !== "baixa" || e.t < agora) return; var a = avaliarCorrupto(e); if(a && a.dia && a.level === "good") out.push({ tipo: "isca", isca: "corrupto", ini: e.t - 5400000, fim: e.t + 3600000, label: "Bom para corrupto", motivo: a.sub }); }); }catch(e){}
     }catch(e){}
     return out.sort(function(a, b){ return a.ini - b.ini; });
   },
