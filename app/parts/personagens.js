@@ -31,6 +31,7 @@ function vis(nome, v){
   for(k in p) o[k] = Array.isArray(p[k]) ? p[k].slice() : p[k];
   if(v && nome === "Stefani") for(k in MUDA) if(v[k] !== undefined && v[k] !== null) o[k] = v[k];
   if(!o.cabelo || !o.cabelo.length) o.cabelo = p.cabelo.slice();
+  if(nome === "Stefani") o.corte = "cacheado"; /* o cabelo dela é cacheado de verdade */
   return o;
 }
 function rgb(hex){ var n = parseInt(String(hex).slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
@@ -191,7 +192,9 @@ function rosto(ctx, v, boca){
   });
   o += piscar(olhos, v.barba !== "sem" ? 99 : 98, v.barba !== "sem" ? 5.6 : 4.4, v.barba !== "sem" ? 1.9 : 0, v);
   var sob = v.barba !== "sem" ? escurece(v.barbaCor || "#555", 0.6) : (v.corte === "cacheado" || v.cabelo.length ? escurece(v.cabelo[0], 0.55) : OL);
-  o += "<path d='M74 87 Q83 83 91 86 M109 86 Q117 83 126 87' stroke='" + sob + "' stroke-width='3' fill='none' stroke-linecap='round'/>";
+  var sobr = "<path d='M74 87 Q83 83 91 86 M109 86 Q117 83 126 87' stroke='" + sob + "' stroke-width='3' fill='none' stroke-linecap='round'/>";
+  var dHum = v.barba === "sem" ? 26 : 31;
+  o += ANIMAR ? "<g>" + sobr + "<animateTransform attributeName='transform' type='translate' values='0 0;0 0;0 -1.8;0 -1.8;0 0;0 0;0 -1.2;0 0;0 0' keyTimes='0;.66;.69;.75;.79;.9;.92;.95;1' dur='" + dHum + "s' repeatCount='indefinite' calcMode='spline' keySplines='" + suave(8) + "'/></g>" : sobr;
   /* nariz e piercing */
   o += "<path d='M98.4 100 Q97 106 95.6 109' stroke='" + pd + "' stroke-width='1.4' fill='none' stroke-linecap='round' opacity='.7'/><path d='M94.6 108.6 Q96 112.4 100 112.2 Q104 112.4 105.4 108.6' stroke='" + escurece(v.pele, 0.68) + "' stroke-width='1.8' fill='none' stroke-linecap='round'/><ellipse cx='100' cy='109' rx='3.6' ry='2.2' fill='#fff' opacity='.18'/>";
   if(v.piercing) o += "<circle cx='95.4' cy='110.4' r='2.1' fill='none' stroke='#d7dbe0' stroke-width='1.2'/>";
@@ -201,14 +204,19 @@ function rosto(ctx, v, boca){
     "<path d='M90 128 Q100 133.6 110 128' fill='none' stroke='" + (v.barba !== "sem" ? escurece(v.barbaCor, 0.7) : "#c96f6a") + "' stroke-width='1.6' opacity='.7'/>" +
     (v.barba === "sem" ? "<path d='M80 114 q-2 4 0 8 M120 114 q2 4 0 8' stroke='" + pd + "' stroke-width='1.4' fill='none' opacity='.7'/>" : "");
   var calma = v.barba === "sem"
-    ? "<path d='M90.5 120.6 Q100 124.6 109.5 120.6 Q100 129.4 90.5 120.6Z' fill='#c86a62' opacity='.75'/><path d='M89 120.2 Q100 125 111 120.2' fill='none' stroke='#8d3a30' stroke-width='2.1' stroke-linecap='round'/>"
-    : "<path d='M90 122 Q100 125.4 110 122' fill='none' stroke='#4e2620' stroke-width='2.2' stroke-linecap='round'/><path d='M93.5 126.4 Q100 128.6 106.5 126.4' fill='none' stroke='" + escurece(v.barbaCor || "#888", 0.5) + "' stroke-width='1.4' opacity='.8'/>";
+    ? "<path d='M91 121.4 Q100 123.2 109 121.4 Q100 127.4 91 121.4Z' fill='#c86a62' opacity='.7'/><path d='M90 121.2 Q100 123.6 110 121.2' fill='none' stroke='#8d3a30' stroke-width='2.1' stroke-linecap='round'/>"
+    : "<path d='M90.5 123 Q100 124.2 109.5 123' fill='none' stroke='#4e2620' stroke-width='2.2' stroke-linecap='round'/><path d='M94 127 Q100 128.4 106 127' fill='none' stroke='" + escurece(v.barbaCor || "#888", 0.5) + "' stroke-width='1.4' opacity='.8'/>";
+  var leve = v.barba === "sem"
+    ? "<path d='M89 120 Q100 127.6 111 120 Q100 130 89 120Z' fill='#c86a62' opacity='.75'/><path d='M88 119.6 Q100 126.6 112 119.6' fill='none' stroke='#8d3a30' stroke-width='2.1' stroke-linecap='round'/><path d='M86.4 118.4 q-1.2 1.6 0 3 M113.6 118.4 q1.2 1.6 0 3' stroke='" + pd + "' stroke-width='1.1' fill='none' opacity='.6'/>"
+    : "<path d='M89.5 121.6 Q100 127.4 110.5 121.6' fill='none' stroke='#4e2620' stroke-width='2.2' stroke-linecap='round'/><path d='M94 127.6 Q100 129.6 106 127.6' fill='none' stroke='" + escurece(v.barbaCor || "#888", 0.5) + "' stroke-width='1.4' opacity='.8'/>";
   if(boca === "aberta") o += sorriso;
   else if(ANIMAR){
-    /* troca suave: fica sério a maior parte do tempo e sorri de vez em quando */
-    var d = v.barba === "sem" ? 17 : 21, kt = "0;.52;.56;.78;.82;1";
-    o += "<g>" + calma + "<animate attributeName='opacity' values='1;1;0;0;1;1' keyTimes='" + kt + "' dur='" + d + "s' repeatCount='indefinite'/></g>";
-    o += "<g opacity='0'>" + sorriso + "<animate attributeName='opacity' values='0;0;1;1;0;0' keyTimes='" + kt + "' dur='" + d + "s' repeatCount='indefinite'/></g>";
+    /* fica sereno quase o tempo todo; de vez em quando um sorriso leve, de boca fechada */
+    var kt = "0;.68;.71;.8;.83;1", sp = "keySplines='" + suave(5) + "' calcMode='spline'";
+    o += "<g class='bc-normal'><g>" + calma + "<animate attributeName='opacity' values='1;1;0;0;1;1' keyTimes='" + kt + "' " + sp + " dur='" + dHum + "s' repeatCount='indefinite'/></g>" +
+      "<g opacity='0'>" + leve + "<animate attributeName='opacity' values='0;0;1;1;0;0' keyTimes='" + kt + "' " + sp + " dur='" + dHum + "s' repeatCount='indefinite'/></g></g>";
+    /* sorriso aberto só quando tocam no personagem */
+    o += "<g class='bc-toque'>" + sorriso + "</g>";
   }
   else o += calma;
   /* óculos com brilho na lente */
@@ -306,7 +314,7 @@ function molinete(x, y){ return "<circle cx='" + x + "' cy='" + y + "' r='6.4' f
 var OMBRO_E = [68, 156], OMBRO_D = [132, 156];
 var POSES = {
   neutro:   { e: [[60,186],[62,210]], d: [[140,186],[138,210]] },
-  tchau:    { e: [[60,186],[62,210]], d: [[158,140],[166,106]], boca: "aberta" },
+  tchau:    { e: [[60,186],[62,210]], d: [[158,140],[166,106]] },
   pesca:    { e: [[82,192],[110,196]], d: [[138,184],[124,190]], extra: function(){ return vara(96, 222, 196, 36, [214, 280]) + molinete(116, 198); }, frente: true },
   peixe:    { e: [[54,184],[72,198]], d: [[162,144],[164,112]], boca: "aberta", extra: function(v){ return "<path d='M164 112 L166 124' stroke='" + OL + "' stroke-width='1.6'/>" + peixe(168, 162, 74, 90, v.peixeCor); } },
   comemora: { e: [[46,132],[42,100]], d: [[154,132],[158,100]], boca: "aberta" },
@@ -375,7 +383,9 @@ function corpoSvg(nome, pose, v, anim){
     else if(anim && pose === "peixe") ex = girar(ex, [-4, 4, -4], [0, .5, 1], 2.2, 165, 114);
     cima += ex;
   }
-  o += respirar(cima, mulher ? 3.4 : 3.9);
+  o += anim ? girar(respirar(cima, mulher ? 3.4 : 3.9), [0, 0, .7, .7, 0, 0, -.5, -.5, 0], [0, .2, .28, .45, .53, .7, .77, .9, 1], mulher ? 14.3 : 16.9, 100, 268, mulher ? 0 : 2.2) : respirar(cima, 3.6);
+  /* comemorando: pulinhos de alegria */
+  if(anim && pose === "comemora") o = "<g>" + o + "<animateTransform attributeName='transform' type='translate' values='0 0;0 -7;0 0;0 0' keyTimes='0;.28;.56;1' dur='1.6s' repeatCount='indefinite' calcMode='spline' keySplines='.3 0 .6 1;.4 0 .7 1;0 0 1 1'/></g>";
   ANIMAR = true;
   return { defs: ctx.defs.join(""), g: "<g class='cf-pessoa' data-quem='" + nome + "'>" + o + "</g>" };
 }

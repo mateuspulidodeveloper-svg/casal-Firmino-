@@ -1828,7 +1828,6 @@ function renderPerfil(){
     h += "<div class='field'><label>Cor do cabelo — escolha uma ou várias juntas</label>" + sw("cabelo", CFChar.PALETA_CABELO, true) +
       (v.cabelo.length > 1 ? "<div style='margin-top:10px;'>" + op("estiloCor", [["degrade","Degradê"],["mechas","Mechas"]]) + "</div>" : "") +
       "<div class='hair-prev' style='background:" + (v.cabelo.length > 1 ? (v.estiloCor === "mechas" ? "repeating-linear-gradient(55deg," + v.cabelo.map(function(c, i){ return c + " " + (i*10) + "px " + ((i+1)*10) + "px"; }).join(",") + ")" : "linear-gradient(90deg," + v.cabelo.join(",") + ")") : v.cabelo[0]) + "'></div></div>";
-    h += "<div class='field'><label>Cabelo</label>" + op("corte", [["cacheado","Cacheado volumoso"],["rabo","Rabo de cavalo"],["liso","Liso longo"],["curto","Curtinho"]]) + "</div>";
   }
   $("pfBody").innerHTML = h;
 }
@@ -2413,8 +2412,9 @@ function wire(){
   /* toque num personagem: pulinho e um coração subindo */
   document.addEventListener("click", function(e){
     var g = e.target.closest && e.target.closest(".cf-pessoa"); if(!g) return;
-    g.classList.remove("toque"); void g.getBoundingClientRect(); g.classList.add("toque");
+    g.classList.remove("toque"); void g.getBoundingClientRect(); g.classList.add("toque", "feliz");
     setTimeout(function(){ g.classList.remove("toque"); }, 700);
+    clearTimeout(g._feliz); g._feliz = setTimeout(function(){ g.classList.remove("feliz"); }, 1800);
     haptic(10);
     var b = g.getBoundingClientRect(), f = document.createElement("div");
     f.className = "cf-flutua " + (g.getAttribute("data-quem") === "Stefani" ? "ste" : "fer");
