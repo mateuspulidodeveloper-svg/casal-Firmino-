@@ -14,7 +14,7 @@ var AJUDAS = {
     "<p>A linha verde é o nível do mar ao longo do dia, da meia-noite até a meia-noite seguinte.</p>" +
     "<p>As etiquetas mostram a hora de cada <b class='a-alta'>preamar</b> e <b class='a-baixa'>baixamar</b>. A faixa dourada é o horário bom para tatuí; um anel dourado na baixamar quer dizer maré boa para corrupto; a parte escura é a noite.</p>" +
     "<p>A linha branca é o horário escolhido. <b>Toque no gráfico</b> para escolher outro horário.</p>" +
-    "<p><b>Sobre os números:</b> o app calcula a maré por um modelo do oceano e ajusta para ficar <b>como na tábua da Marinha</b> (mesmo zero, e horários corrigidos). Comparado com a tábua oficial, erra em média uns 10 cm na altura e uns 20 a 30 min no horário. A linha tracejada é o nível médio (0,64 m).</p><p>Nos Ajustes dá para ver as alturas a partir do nível médio do mar (0) em vez da escala da tábua.</p>"],
+    "<p><b>Sobre os números:</b> o app calcula a maré por um modelo do oceano e ajusta para ficar <b>como na tábua da Marinha</b> (mesmo zero, e horários corrigidos). Comparado com o Nautide em 19 horários de Ubatuba, erra em média uns 5 cm, e subindo/descendo bate em 18 de 19. A linha tracejada é o nível médio (0,67 m).</p><p>Nos Ajustes dá para ver as alturas a partir do nível médio do mar (0) em vez da escala da tábua.</p>"],
   horario: ["Escolher dia e horário",
     "<p>Arraste a barra ou use <b>− 20 min</b> e <b>+ 20 min</b>. <b>Agora</b> volta para o horário atual.</p>" +
     "<p>A previsão vem de hora em hora; nos minutos entre uma hora e outra o app calcula o valor do meio.</p>" +

@@ -395,7 +395,7 @@ html,body{background:transparent !important;}
           <div class="tide-graf"><canvas id="tideCurveCanvas"></canvas></div>
           <div class="tide-legenda"><span><i class="lg-alta"></i>preamar</span><span><i class="lg-baixa"></i>baixamar</span><span><i class="lg-isca"></i>bom p/ tatuí</span><span><i class="lg-cor"></i>bom p/ corrupto</span><span><i class="lg-noite"></i>noite</span><button class="ajuda" data-ajuda="grafico" aria-label="Como ler o gráfico">?</button></div>
           <div id="tideEvents" style="margin-top:10px;"></div>
-          <div class="note">Modelo oceânico (Open-Meteo) ajustado com a tábua da Marinha: erro médio de uns 10 cm e 20 a 30 min. Para navegar, use a tábua oficial.</div>
+          <div class="note">Modelo oceânico (Open-Meteo) ajustado para Ubatuba na escala da tábua da Marinha: comparado com o Nautide, erro médio de uns 5 cm. Para navegar, use a tábua oficial.</div>
         </div>
 
       <div id="detailsPanel">
@@ -1036,10 +1036,11 @@ function computeTideExtremes(forcarTabua){
   }catch(e){ return []; }
 }
 /* nível do mar num instante (interpola a curva horária de forma suave) */
-/* Calibração com a tábua oficial da Marinha (Porto de São Sebastião, nov/2025, 83 marés):
-   altura da tábua ≈ 0,85 × modelo + 0,60 m (erro médio 9 cm) e o modelo adianta
-   a baixamar em ~35 min e a preamar em ~12 min. Ligado por padrão; dá para desligar nos Ajustes. */
-var CAL_MARE = { a: 0.85, b: 0.60, alta: 12, baixa: 35, curva: 24, medio: 0.64 };
+/* Calibração da maré de Ubatuba (escala da tábua da Marinha, zero no nível de redução).
+   Comparada com 19 horários do Nautide (16 a 19/11/2026): altura ≈ 1,02 × modelo + 0,67 m,
+   com o modelo 40 min adiantado; erro médio 5 cm e 18 de 19 subindo/descendo iguais.
+   (Antes: tábua de São Sebastião nov/2025 deu 0,85 × modelo + 0,60, erro 9 cm.) */
+var CAL_MARE = { a: 1.02, b: 0.67, alta: 40, baixa: 40, curva: 40, medio: 0.67 };
 function mareTabua(){ return safeGet("cf_mare_tabua", true) !== false; }
 function nivelEm(ms){
   var v = nivelBruto(mareTabua() ? ms - CAL_MARE.curva * 60000 : ms);

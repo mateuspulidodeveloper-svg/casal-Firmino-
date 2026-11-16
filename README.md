@@ -11,6 +11,8 @@ App de pescaria e diário do casal **Stefani A. Firmino & Fernando Firmino** (Sk
 - **Diário** — linha do tempo por mês, busca, filtros e "Neste dia, em outros anos".
 - **Nós** — contador de dias juntos, placar do casal (quem pescou mais), recordes, peixes mais pescados, melhores pontos e a maré/lua que mais deu peixe para vocês.
 - **Sincronizar os dois celulares** — quando os celulares estão perto (**Bluetooth**) ou na mesma rede **Wi-Fi** (inclusive roteador de um dos celulares), os registros e fotos de um aparecem no outro sozinhos, sem internet. Basta um registrar. Edições e exclusões também viajam. Opção para continuar sincronizando com o app fechado.
+- **Novidades da versão 3.5**
+  - Maré calibrada para Ubatuba com 19 horários do Nautide (16 a 19/11/2026): altura = 1,02 × modelo + 0,67 m, com o modelo 40 min adiantado. Erro médio de 5 cm (antes 9 cm); subindo/descendo bate em 18 de 19.
 - **Novidades da versão 3.4**
   - Ondas do **mar aberto** (modelo europeu ECMWF, 25 km), a mesma referência de apps como o Nautide: em 16/11 deu 1,04–1,20 m contra 1,2 m do Nautide (antes 0,90–1,00 m). Opção "Perto da costa" em Ajustes > Na pescaria.
 - **Novidades da versão 3.3**

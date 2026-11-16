@@ -100,11 +100,11 @@ function serie(url) {
   const lido = parseFloat(meio.replace("−", "-").replace(",", ".").replace("+", ""));
   check(Math.abs(lido - esper) < 0.02, "nível às 10:20 calculado entre as horas: " + meio + " (certo ≈ " + esper.toFixed(2) + ")");
 
-  /* escala da tábua da Marinha (padrão do app): baixamar 35 min depois e altura 0,85 × modelo + 0,60 */
+  /* escala da tábua (padrão do app, calibrada com o Nautide): 40 min depois e altura 1,02 × modelo + 0,67 */
   const tb = await p.evaluate(() => { localStorage.setItem("cf_mare_tabua", "true"); const m = CFPrev.mares(); localStorage.setItem("cf_mare_tabua", "false"); return m; });
   const cru = app.concat(await p.evaluate(() => CFPrev.mares()));
-  const bx = tb.filter((e) => e.tipo === "baixa")[1], orig = cru.filter((e) => e.tipo === "baixa").sort((x, y) => Math.abs(x.t + 35 * 60000 - bx.t) - Math.abs(y.t + 35 * 60000 - bx.t))[0];
-  check(Math.abs(bx.t - orig.t - 35 * 60000) < 60000 && Math.abs(bx.nivel - (0.85 * orig.nivel + 0.60)) < 0.005, "escala da tábua: baixamar " + (bx.nivel).toFixed(2) + " m (modelo " + orig.nivel.toFixed(2) + " m), 35 min depois");
+  const bx = tb.filter((e) => e.tipo === "baixa")[1], orig = cru.filter((e) => e.tipo === "baixa").sort((x, y) => Math.abs(x.t + 40 * 60000 - bx.t) - Math.abs(y.t + 40 * 60000 - bx.t))[0];
+  check(Math.abs(bx.t - orig.t - 40 * 60000) < 60000 && Math.abs(bx.nivel - (1.02 * orig.nivel + 0.67)) < 0.005, "escala da tábua: baixamar " + (bx.nivel).toFixed(2) + " m (modelo " + orig.nivel.toFixed(2) + " m), 40 min depois");
   await p.evaluate(() => CFPrev.render());
 
   /* tatuí e corrupto: padrão 0,3 m, ajustável */
