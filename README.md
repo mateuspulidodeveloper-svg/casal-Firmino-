@@ -11,6 +11,15 @@ App de pescaria e diário do casal **Stefani A. Firmino & Fernando Firmino** (Sk
 - **Diário** — linha do tempo por mês, busca, filtros e "Neste dia, em outros anos".
 - **Nós** — contador de dias juntos, placar do casal (quem pescou mais), recordes, peixes mais pescados, melhores pontos e a maré/lua que mais deu peixe para vocês.
 - **Sincronizar os dois celulares** — quando os celulares estão perto (**Bluetooth**) ou na mesma rede **Wi-Fi** (inclusive roteador de um dos celulares), os registros e fotos de um aparecem no outro sozinhos, sem internet. Basta um registrar. Edições e exclusões também viajam. Opção para continuar sincronizando com o app fechado.
+- **Novidades da versão 3.0**
+  - **Maré do dia** refeita: hora da preamar e da baixamar com minutos (antes era arredondada para a hora cheia, com até 30 min de erro), altura com 2 casas, sem "marés falsas" do modelo. Gráfico nítido com horas, noite, faixa boa para tatuí, "agora" e o horário escolhido (toque no gráfico para escolher). Resumo: maré mais baixa, mais alta, menor onda e se está enchendo ou vazando (cm/h).
+  - Botões **?** discretos explicando maré, gráfico, horário, ondas do tatuí e conexão. A ajuda avisa que a altura aqui é do nível médio do mar (a tábua da Marinha usa outro zero): compare os horários, não as alturas.
+  - Dia e horário de **20 em 20 minutos** (− 20 min, Agora, + 20 min), com os valores calculados entre as horas.
+  - No topo, entre ondas e chuva: **maré mais baixa do dia** (hora e altura). Embaixo das ondas: a menor onda do dia.
+  - Tatuí e corrupto: bom com ondas **até 0,3 m** (padrão), ajustável em Ajustes > Na pescaria (0,2 a 0,6 m).
+  - Botão de **atualizar clima e mar** no cabeçalho.
+  - Menu **Conectar os celulares** (toque no ícone do casal): situação, lista do que falta com botão para arrumar, sincronizar, procurar de novo, IP, registro.
+  - Bluetooth mais confiável: métodos novos do Android 13+, vigia contra envio travado, busca renovada a cada 9 min, espera entre tentativas que cresce, troca para Wi-Fi depois de falhas e reinício da busca se nada for achado em 3 min.
 - **Novidades da versão 2.9**
   - **68 espécies na coleção** (28 novas, com foto sem fundo): porquinho, peixe-voador, coió, peixe-porco, cabrinha, trilha, peixe-rei, maria-luísa, guaivira, palombeta, ubarana, budião, manjuba, pargo, namorado, cioba, caranha, dentão, xaréu, atum, cherne, agulhão-vela, raia-manteiga, raia-viola, moreia, mangangá, niquim e mero.
   - Coleção: grupos "Cuidado ao pegar" e "Protegidos" (com como manusear e soltar), filtro "Da estação", meses em que cada peixe aparece mais, "Como diferenciar" os parecidos, "Na cozinha", regras em destaque, busca por nomes caiçaras e **medalhas**.
@@ -103,7 +112,7 @@ app/casal.html        app original (previsão) com os pontos de encaixe
 app/parts/            novas telas: cf.css, screens.html, sheets.html, cf.js (diário, mapa, sync), expose.js
 app/peixes_fotos/     fotos recortadas dos peixes (.webp), escolhas.json e creditos.json
 app/iscas_fotos/      fotos recortadas das iscas (python3 tools/fotos_peixes.py --iscas tatui ...)
-app/parts/iscas.js    catálogo de iscas; extras.js: caixa de iscas, lembretes e widget; extras2.js: pescaria ao vivo e pessoas; extras3.js: paisagem, tour e efeitos; memoria.js: memória e livro em PDF; extras4.js e extras5.js: ideias da 2.9; peixes_mais.js: espécies novas e informações extras; logo.svg: ícone
+app/parts/iscas.js    catálogo de iscas; extras.js: caixa de iscas, lembretes e widget; extras2.js: pescaria ao vivo e pessoas; extras3.js: paisagem, tour e efeitos; memoria.js: memória e livro em PDF; extras4.js e extras5.js: ideias da 2.9; extras6.js: ajudas, atualizar, limite do tatuí e menu de conexão (3.0); peixes_mais.js: espécies novas e informações extras; logo.svg: ícone
 app/fonts/            fontes do título (Cinzel, Playfair Display — licença OFL)
 app/vendor/           Leaflet 1.9.4 (embutido para funcionar sem internet)
 android/onCreate.java ponte Android: Bluetooth (GATT), Wi-Fi (UDP + TCP), fotos, arquivos, notificações
@@ -113,11 +122,13 @@ sketchware/           arquivos do projeto Sketchware (tela, permissões, ícone)
 tools/fotos_peixes.py baixa e padroniza as fotos dos peixes (python3 tools/fotos_peixes.py tainha robalo ...)
 tools/build.py        gera dist/ (HTML, código onCreate e o .swb criptografado)
 tests/sync_test.js    teste com dois "celulares" sincronizando (Playwright)
+tests/prev_test.js    teste da previsão com maré de mentira conhecida (horários, 20 min, tatuí, conexão)
 ```
 
 ```
 python3 tools/build.py          # gera dist/
 python3 tools/verify_swb.py     # confere o .swb
 node tests/sync_test.js         # testa app + sincronização
+node tests/prev_test.js         # testa maré e previsão (sem internet)
 tools/javacheck/check.sh android-all.jar   # compila a ponte Java contra a API do Android
 ```

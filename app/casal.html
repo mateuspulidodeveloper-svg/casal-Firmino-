@@ -53,7 +53,7 @@ a,button{font-family:inherit;}
 .hero-temp{font-size:44px;font-weight:800;line-height:1;}
 .hero-loc{font-size:12px;color:var(--muted);margin-top:4px;}
 .hero-desc{font-size:12px;color:var(--accent);margin-top:2px;font-weight:600;}
-.hero-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px;}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr 1.15fr 1fr;gap:6px;margin-top:12px;}
 .hero-item{text-align:center;}
 .hero-item .lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;}
 .hero-item .val{font-size:15px;font-weight:700;margin-top:2px;}
@@ -281,7 +281,8 @@ html,body{background:transparent !important;}
       </div>
       <div class="hero-grid">
         <div class="hero-item"><div class="lbl">Vento</div><div class="val" id="heroWind">--</div></div>
-        <div class="hero-item"><div class="lbl">Ondas</div><div class="val" id="heroWave">--</div></div>
+        <div class="hero-item"><div class="lbl">Ondas</div><div class="val" id="heroWave">--</div><div class="sub" id="heroWaveSub"></div></div>
+        <div class="hero-item mare"><div class="lbl">Maré baixa</div><div class="val" id="heroLow">--</div><div class="sub" id="heroLowSub"></div></div>
         <div class="hero-item"><div class="lbl">Chuva</div><div class="val" id="heroRain">--</div></div>
       </div>
     </div>
@@ -294,6 +295,7 @@ html,body{background:transparent !important;}
         <span class="time-slider-badge" id="tsBadge"></span>
         <span class="time-slider-meta" id="tsMeta">--</span>
       </div>
+      <div class="ts-ctrl"><button id="tsMenos" aria-label="20 minutos antes">&minus; 20 min</button><button id="tsAgora">Agora</button><button id="tsMais" aria-label="20 minutos depois">+ 20 min</button><button class="ajuda" data-ajuda="horario" aria-label="Ajuda">?</button></div>
       <div class="time-slider-track" id="tsTrack">
         <div class="time-slider-quality" id="tsQuality"></div>
         <div class="time-slider-ticks" id="tsTicks"></div>
@@ -370,7 +372,18 @@ html,body{background:transparent !important;}
       <div class="sp-note">Estimativa a partir do modelo de clima e maré — use como guia, não como garantia, e sempre observe o mar antes de pescar.</div>
     </div>
 
-    <div class="section tab-panel" id="tabDetalhes" style="padding-top:6px;">      <div id="detailsPanel">
+    <div class="section tab-panel" id="tabDetalhes" style="padding-top:6px;">
+        <div class="section-title tide-tit">Maré do dia <button class="ajuda" data-ajuda="mare" aria-label="Ajuda sobre a maré">?</button></div>
+        <div class="panel tide-panel">
+          <div class="tide-agora"><span>Nível no horário escolhido</span><b id="seaLevel">--</b></div>
+          <div class="tide-resumo" id="tideResumo"></div>
+          <div class="tide-graf"><canvas id="tideCurveCanvas"></canvas></div>
+          <div class="tide-legenda"><span><i class="lg-alta"></i>preamar</span><span><i class="lg-baixa"></i>baixamar</span><span><i class="lg-isca"></i>bom p/ tatuí</span><span><i class="lg-noite"></i>noite</span><button class="ajuda" data-ajuda="grafico" aria-label="Como ler o gráfico">?</button></div>
+          <div id="tideEvents" style="margin-top:10px;"></div>
+          <div class="note">Calculada pelo modelo oceânico (Open-Meteo). Use como referência; para navegar, confira a tábua da Marinha.</div>
+        </div>
+
+      <div id="detailsPanel">
         <div class="section-title">Atmosfera</div>
         <div class="panel">
           <div class="grid3">
@@ -413,13 +426,6 @@ html,body{background:transparent !important;}
           </div>
         </div>
 
-        <div class="section-title">Nível do mar / Tábua de maré (estimada)</div>
-        <div class="panel">
-          <div class="stat-mini" style="text-align:left;margin-bottom:10px;"><div class="lbl">Nível agora</div><div class="val" id="seaLevel">--</div></div>
-          <canvas id="tideCurveCanvas" width="600" height="120"></canvas>
-          <div id="tideEvents" style="margin-top:10px;"></div>
-          <div class="note">Extremos calculados a partir da curva do modelo oceânico (Open-Meteo Marine). Estimativa — não substitui a tábua oficial de marés da Marinha do Brasil / DHN.</div>
-        </div>
 
         <div class="section-title">Sol e Lua</div>
         <div class="panel">
@@ -674,7 +680,7 @@ function buildDays(){
           state.selectedDay = idx;
           if(idx !== 0){
             var currentHours = getHoursForDay(idx);
-            if(currentHours.length > 0) state.selectedHour = 0;
+            if(currentHours.length > 0){ state.selectedHour = Math.min(6, currentHours.length - 1); state.selectedMin = 0; }
           }
           buildDays();
           buildTimeSlider();
@@ -730,6 +736,7 @@ function buildTimeSlider(){
       }
     }
     if(state.selectedHour >= idxs.length) state.selectedHour = 0;
+    if(state.selectedMin === undefined){ state.selectedMin = state.selectedDay === 0 ? Math.floor(new Date().getMinutes() / 20) * 20 : 0; }
 
     var n = idxs.length;
     var stops = [];
@@ -775,12 +782,13 @@ function updateTimeSliderVisual(idxs){
   if(idxs.length === 0) return;
   var hi = idxs[state.selectedHour] !== undefined ? idxs[state.selectedHour] : idxs[0];
   var d = new Date(state.weather.hourly.time[hi]);
-  var pct = idxs.length > 1 ? (state.selectedHour/(idxs.length-1)*100) : 0;
+  var passos = idxs.length * 3, passo = state.selectedHour * 3 + Math.round((state.selectedMin || 0) / 20);
+  var pct = passos > 1 ? (passo / (passos - 1) * 100) : 0;
   document.getElementById("tsThumb").style.left = pct + "%";
-  setText("tsHour", pad2(d.getHours()) + ":00");
-  var temp = safeIdx(state.weather.hourly.temperature_2m, hi);
-  var wave = state.marine && state.marine.hourly ? safeIdx(state.marine.hourly.wave_height, hi) : null;
-  var rain = safeIdx(state.weather.hourly.precipitation_probability, hi);
+  setText("tsHour", pad2(d.getHours()) + ":" + pad2(state.selectedMin || 0));
+  var temp = valorEm(state.weather.hourly.temperature_2m, hi);
+  var wave = state.marine && state.marine.hourly ? valorEm(state.marine.hourly.wave_height, hi) : null;
+  var rain = valorEm(state.weather.hourly.precipitation_probability, hi);
   var fs = computeFishingScore(hi);
   var meta = n0(temp) + "°";
   if(wave !== null) meta += " · " + n1(wave) + "m";
@@ -791,12 +799,40 @@ function updateTimeSliderVisual(idxs){
   else{ badge.style.display = "none"; }
 }
 
+/* passo de 20 minutos (0 = 00:00, 1 = 00:20, ...) a partir da posição do dedo */
 function hourIndexFromClientX(clientX, idxsLen){
   var track = document.getElementById("tsTrack");
   var rect = track.getBoundingClientRect();
   var frac = (clientX - rect.left) / rect.width;
   frac = frac < 0 ? 0 : (frac > 1 ? 1 : frac);
-  return Math.round(frac * (idxsLen - 1));
+  return Math.round(frac * (idxsLen * 3 - 1));
+}
+/* valor de uma série horária no horário escolhido (interpola entre a hora cheia e a seguinte) */
+function valorEm(arr, hi, min){
+  var a = safeIdx(arr, hi); if(a === null || a === undefined) return a;
+  var m = min === undefined ? (state.selectedMin || 0) : min;
+  if(!m) return a;
+  var b = safeIdx(arr, hi + 1); if(b === null || b === undefined) return a;
+  return a + (b - a) * m / 60;
+}
+/* vai para um passo de 20 min (pode passar para o dia seguinte/anterior) */
+function irParaPasso(passo){
+  var idxs = getHoursForDay(state.selectedDay);
+  if(!idxs.length) return;
+  var total = idxs.length * 3;
+  if(passo < 0){ if(state.selectedDay > 0){ state.selectedDay--; buildDays(); passo += getHoursForDay(state.selectedDay).length * 3; } else passo = 0; }
+  else if(passo >= total){ var nd = getHoursForDay(state.selectedDay + 1); if(nd.length){ passo -= total; state.selectedDay++; buildDays(); } else passo = total - 1; }
+  state.selectedHour = Math.floor(passo / 3); state.selectedMin = (passo % 3) * 20;
+  buildTimeSlider(); renderSelectedHour();
+}
+function passoAtual(){ return state.selectedHour * 3 + Math.round((state.selectedMin || 0) / 20); }
+function irParaAgora(){
+  var d = new Date();
+  state.selectedDay = 0; buildDays();
+  var idxs = getHoursForDay(0), achou = 0;
+  for(var k=0;k<idxs.length;k++){ if(new Date(state.weather.hourly.time[idxs[k]]).getHours() === d.getHours()){ achou = k; break; } }
+  state.selectedHour = achou; state.selectedMin = Math.floor(d.getMinutes() / 20) * 20;
+  buildTimeSlider(); renderSelectedHour();
 }
 
 function initTimeSliderEvents(){
@@ -806,9 +842,9 @@ function initTimeSliderEvents(){
   function setFromClientX(clientX){
     var idxs = getHoursForDay(state.selectedDay);
     if(idxs.length === 0) return;
-    var idx = hourIndexFromClientX(clientX, idxs.length);
-    if(idx === state.selectedHour) return;
-    state.selectedHour = idx;
+    var passo = hourIndexFromClientX(clientX, idxs.length);
+    if(passo === passoAtual()) return;
+    state.selectedHour = Math.floor(passo / 3); state.selectedMin = (passo % 3) * 20;
     updateTimeSliderVisual(idxs);
     renderSelectedHour();
   }
@@ -829,6 +865,10 @@ function initTimeSliderEvents(){
   }
   track.addEventListener("pointerup", endDrag);
   track.addEventListener("pointercancel", endDrag);
+  var bm = document.getElementById("tsMenos"), bp = document.getElementById("tsMais"), ba = document.getElementById("tsAgora");
+  if(bm) bm.addEventListener("click", function(){ irParaPasso(passoAtual() - 1); });
+  if(bp) bp.addEventListener("click", function(){ irParaPasso(passoAtual() + 1); });
+  if(ba) ba.addEventListener("click", irParaAgora);
 }
 
 function currentHourIndexGlobal(){
@@ -852,38 +892,46 @@ function renderSelectedHour(){
     var m = state.marine ? state.marine.hourly : null;
     var d = new Date(w.time[hi]);
 
-    setText("heroHourLabel", pad2(d.getHours())+":00");
+    setText("heroHourLabel", pad2(d.getHours()) + ":" + pad2(state.selectedMin || 0));
     setText("heroDateLabel", weekdayShort(d) + " " + fmtDateBR(fmtDateISO(d)));
-    setText("heroTemp", n0(safeIdx(w.temperature_2m, hi)) + "°");
-    var rainProb = safeIdx(w.precipitation_probability, hi);
+    setText("heroTemp", n0(valorEm(w.temperature_2m, hi)) + "°");
+    var rainProb = valorEm(w.precipitation_probability, hi);
+    if(rainProb !== null && rainProb !== undefined) rainProb = Math.round(rainProb);
     setText("heroDesc", (rainProb !== null && rainProb >= 50) ? "Chance de chuva" : "Tempo estável");
-    setText("heroWind", n0(safeIdx(w.wind_speed_10m, hi)) + " km/h");
-    setText("heroWave", m ? (n1(safeIdx(m.wave_height, hi)) + " m") : "--");
+    setText("heroWind", n0(valorEm(w.wind_speed_10m, hi)) + " km/h");
+    setText("heroWave", m ? (n1(valorEm(m.wave_height, hi)) + " m") : "--");
     setText("heroRain", (rainProb !== null ? rainProb+"%" : "--"));
+    /* maré mais baixa e menor onda do dia escolhido */
+    try{
+      var rd = resumoDoDia(state.selectedDay);
+      setText("heroLow", rd.baixa ? hmDe(rd.baixa.t) : "--");
+      setText("heroLowSub", rd.baixa ? fmtNivel(rd.baixa.level) : "");
+      setText("heroWaveSub", rd.menorOnda ? "menor " + mBR(rd.menorOnda.v) + " às " + hmDe(rd.menorOnda.t) : "");
+    }catch(e){}
 
-    setText("atTemp", n1(safeIdx(w.temperature_2m, hi)) + " °C");
-    setText("atFeel", n1(safeIdx(w.apparent_temperature, hi)) + " °C");
+    setText("atTemp", n1(valorEm(w.temperature_2m, hi)) + " °C");
+    setText("atFeel", n1(valorEm(w.apparent_temperature, hi)) + " °C");
     setText("atHum", n0(safeIdx(w.relative_humidity_2m, hi)) + " %");
     setText("atPress", n0(safeIdx(w.pressure_msl, hi)) + " hPa");
     setText("atCloud", n0(safeIdx(w.cloud_cover, hi)) + " %");
     var vis = safeIdx(w.visibility, hi);
     setText("atVis", vis !== null ? n1(vis/1000) + " km" : "--");
 
-    setText("wSpeed", n0(safeIdx(w.wind_speed_10m, hi)) + " km/h");
+    setText("wSpeed", n0(valorEm(w.wind_speed_10m, hi)) + " km/h");
     setText("wDir", dirToCompass(safeIdx(w.wind_direction_10m, hi)));
-    setText("wGust", n0(safeIdx(w.wind_gusts_10m, hi)) + " km/h");
+    setText("wGust", n0(valorEm(w.wind_gusts_10m, hi)) + " km/h");
 
     if(m){
-      setText("mWave", n1(safeIdx(m.wave_height, hi)) + " m");
+      setText("mWave", n1(valorEm(m.wave_height, hi)) + " m");
       setText("mWaveDir", dirToCompass(safeIdx(m.wave_direction, hi)));
       setText("mWavePer", n1(safeIdx(m.wave_period, hi)) + " s");
       setText("mSwell", n1(safeIdx(m.swell_wave_height, hi)) + " m");
       setText("mSwellDir", dirToCompass(safeIdx(m.swell_wave_direction, hi)));
       setText("mSwellPer", n1(safeIdx(m.swell_wave_period, hi)) + " s");
-      setText("oSst", n1(safeIdx(m.sea_surface_temperature, hi)) + " °C");
+      setText("oSst", n1(valorEm(m.sea_surface_temperature, hi)) + " °C");
       setText("oCurSpeed", n1(safeIdx(m.ocean_current_velocity, hi)) + " km/h");
       setText("oCurDir", dirToCompass(safeIdx(m.ocean_current_direction, hi)));
-      setText("seaLevel", n1(safeIdx(m.sea_level_height_msl, hi)) + " m (modelo oceânico)");
+      setText("seaLevel", fmtNivel(nivelEm(new Date(m.time[hi]).getTime() + (state.selectedMin || 0) * 60000)) + " · " + faseTxt(new Date(m.time[hi]).getTime() + (state.selectedMin || 0) * 60000));
     }else{
       ["mWave","mWaveDir","mWavePer","mSwell","mSwellDir","mSwellPer","oSst","oCurSpeed","oCurDir","seaLevel"].forEach(function(id){ setText(id,"--"); });
     }
@@ -919,102 +967,187 @@ function renderSelectedHour(){
 function computeTideExtremes(){
   try{
     if(!state.marine || !state.marine.hourly || !state.marine.hourly.sea_level_height_msl) return [];
+    if(state._extremos && state._extremos.src === state.marine) return state._extremos.l;
     var times = state.marine.hourly.time;
     var levels = state.marine.hourly.sea_level_height_msl;
     var events = [];
     for(var i = 1; i < levels.length - 1; i++){
-      var prev = levels[i-1], cur = levels[i], next = levels[i+1];
-      if(prev === null || cur === null || next === null) continue;
-      if(prev === undefined || cur === undefined || next === undefined) continue;
-      if(cur > prev && cur >= next){
-        events.push({ idx: i, time: times[i], level: cur, type: "alta" });
-      }else if(cur < prev && cur <= next){
-        events.push({ idx: i, time: times[i], level: cur, type: "baixa" });
-      }
+      var y0 = levels[i-1], y1 = levels[i], y2 = levels[i+1];
+      if(y0 === null || y1 === null || y2 === null || y0 === undefined || y1 === undefined || y2 === undefined) continue;
+      var alta = y1 > y0 && y1 >= y2, baixa = y1 < y0 && y1 <= y2;
+      if(!alta && !baixa) continue;
+      /* a curva só tem um valor por hora: uma parábola pelos 3 pontos acha o minuto e a altura do pico */
+      var den = y0 - 2 * y1 + y2, off = den ? 0.5 * (y0 - y2) / den : 0;
+      if(off > 0.5) off = 0.5; if(off < -0.5) off = -0.5;
+      var nivel = y1 - 0.25 * (y0 - y2) * off;
+      var t = new Date(times[i]).getTime() + off * 3600000;
+      events.push({ idx: i, time: times[i], t: t, level: nivel, type: alta ? "alta" : "baixa" });
     }
-    return events;
+    /* tira oscilações pequenas do modelo (menos de 4 cm) que não são maré de verdade */
+    var limpo = [];
+    events.forEach(function(ev){
+      var u = limpo[limpo.length - 1];
+      if(u && u.type === ev.type){ if((ev.type === "alta" && ev.level > u.level) || (ev.type === "baixa" && ev.level < u.level)) limpo[limpo.length - 1] = ev; return; }
+      if(u && Math.abs(ev.level - u.level) < 0.04){ limpo.pop(); return; }
+      limpo.push(ev);
+    });
+    state._extremos = { src: state.marine, l: limpo };
+    return limpo;
   }catch(e){ return []; }
+}
+/* nível do mar num instante (interpola a curva horária de forma suave) */
+function nivelEm(ms){
+  try{
+    var m = state.marine.hourly, t0 = new Date(m.time[0]).getTime(), f = (ms - t0) / 3600000, i = Math.floor(f), k = f - i;
+    var L = m.sea_level_height_msl, g = function(j){ var v = L[Math.max(0, Math.min(L.length - 1, j))]; return v === null || v === undefined ? null : v; };
+    var p0 = g(i - 1), p1 = g(i), p2 = g(i + 1), p3 = g(i + 2);
+    if(p1 === null || p2 === null) return p1;
+    if(p0 === null) p0 = p1; if(p3 === null) p3 = p2;
+    /* Catmull-Rom: passa por todos os pontos e não cria "dentes" */
+    return 0.5 * ((2 * p1) + (-p0 + p2) * k + (2 * p0 - 5 * p1 + 4 * p2 - p3) * k * k + (-p0 + 3 * p1 - 3 * p2 + p3) * k * k * k);
+  }catch(e){ return null; }
+}
+function hmDe(ms){ var d = new Date(ms); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
+function fmtNivel(v){ if(v === null || v === undefined || isNaN(v)) return "--"; return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2).replace(".", ",") + " m"; }
+/* subindo ou descendo, e quanto por hora */
+function faseTxt(ms){
+  var a = nivelEm(ms - 900000), b = nivelEm(ms + 900000);
+  if(a === null || b === null) return "";
+  var cm = Math.round((b - a) * 2 * 100);
+  if(Math.abs(cm) < 2) return "parada (virando)";
+  return cm > 0 ? "enchendo " + cm + " cm/h" : "vazando " + (-cm) + " cm/h";
+}
+/* maré mais baixa, mais alta e menor onda de um dia */
+function resumoDoDia(dia){
+  var idxs = getHoursForDay(dia), out = { baixa: null, alta: null, menorOnda: null, maiorOnda: null };
+  if(!idxs.length) return out;
+  var ini = new Date(state.weather.hourly.time[idxs[0]]).getTime(), fim = ini + 24 * 3600000;
+  computeTideExtremes().forEach(function(e){
+    if(e.t < ini || e.t >= fim) return;
+    if(e.type === "baixa" && (!out.baixa || e.level < out.baixa.level)) out.baixa = e;
+    if(e.type === "alta" && (!out.alta || e.level > out.alta.level)) out.alta = e;
+  });
+  var m = state.marine && state.marine.hourly;
+  if(m) idxs.forEach(function(i){ var v = safeIdx(m.wave_height, i); if(v === null || v === undefined) return; var t = new Date(m.time[i]).getTime(); if(!out.menorOnda || v < out.menorOnda.v) out.menorOnda = { v: v, t: t }; if(!out.maiorOnda || v > out.maiorOnda.v) out.maiorOnda = { v: v, t: t }; });
+  return out;
 }
 
 function renderTidePanel(){
   var canvas = document.getElementById("tideCurveCanvas");
   var eventsWrap = document.getElementById("tideEvents");
+  var resumo = document.getElementById("tideResumo");
   if(!canvas || !eventsWrap) return;
-  var ctx = canvas.getContext("2d");
-  var w = canvas.width, h = canvas.height;
-  ctx.clearRect(0,0,w,h);
-  ctx.fillStyle = "#0E252E";
-  ctx.fillRect(0,0,w,h);
-
   if(!state.marine || !state.marine.hourly || !state.marine.hourly.sea_level_height_msl){
-    eventsWrap.innerHTML = "<div class='note'>Sem dados de nível do mar disponíveis.</div>";
+    eventsWrap.innerHTML = "<div class='note'>Sem dados de nível do mar. Toque em atualizar (no alto) com internet.</div>";
+    if(resumo) resumo.innerHTML = "";
     return;
   }
-
   var idxs = getHoursForDay(state.selectedDay);
-  var levels = state.marine.hourly.sea_level_height_msl;
-  var times = state.marine.hourly.time;
-
-  if(idxs.length === 0){
-    eventsWrap.innerHTML = "<div class='note'>Sem dados de nível do mar para este dia.</div>";
-    return;
+  if(!idxs.length){ eventsWrap.innerHTML = "<div class='note'>Sem dados de nível do mar para este dia.</div>"; return; }
+  /* tamanho real do desenho (nítido em qualquer tela) */
+  var dpr = Math.min(window.devicePixelRatio || 1, 2.5), cssW = canvas.clientWidth || 340, cssH = 200;
+  canvas.style.height = cssH + "px";
+  if(canvas.width !== Math.round(cssW * dpr)){ canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr); }
+  var ctx = canvas.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  var W = cssW, H = cssH, padL = 34, padR = 10, padT = 26, padB = 26;
+  var ini = new Date(state.marine.hourly.time[idxs[0]]).getTime(), fim = ini + 24 * 3600000;
+  var pts = [], mn = Infinity, mx = -Infinity;
+  for(var t = ini; t <= fim; t += 600000){ var v = nivelEm(t); if(v === null) continue; pts.push([t, v]); if(v < mn) mn = v; if(v > mx) mx = v; }
+  if(!pts.length){ eventsWrap.innerHTML = "<div class='note'>Sem dados de nível do mar para este dia.</div>"; return; }
+  var marg = Math.max(0.08, (mx - mn) * 0.18); mn -= marg; mx += marg;
+  var X = function(t){ return padL + (t - ini) / (fim - ini) * (W - padL - padR); };
+  var Y = function(v){ return padT + (mx - v) / (mx - mn) * (H - padT - padB); };
+  ctx.clearRect(0, 0, W, H);
+  /* noite (antes do nascer e depois do pôr do sol) */
+  try{
+    var dy = state.weather.daily, di = dy.time.indexOf(fmtDateISO(new Date(ini)));
+    if(di >= 0){
+      var nas = new Date(dy.sunrise[di]).getTime(), por = new Date(dy.sunset[di]).getTime();
+      ctx.fillStyle = "rgba(0,0,0,.22)";
+      ctx.fillRect(X(ini), padT - 6, X(nas) - X(ini), H - padT - padB + 6);
+      ctx.fillRect(X(por), padT - 6, X(fim) - X(por), H - padT - padB + 6);
+    }
+  }catch(e){}
+  /* faixas boas para tatuí e corrupto */
+  var lim = limiteOndaIsca();
+  for(var k = 0; k < idxs.length; k++){
+    var bc = null; try{ bc = computeBaitCondition(idxs[k]); }catch(e){}
+    var tt = new Date(state.marine.hourly.time[idxs[k]]).getTime(), hh = new Date(tt).getHours();
+    if(bc && bc.level === "good" && hh >= 6 && hh <= 18){ ctx.fillStyle = "rgba(233,185,73,.16)"; ctx.fillRect(X(tt - 1800000), padT - 6, X(tt + 1800000) - X(tt - 1800000), H - padT - padB + 6); }
   }
-
-  var dayLevels = idxs.map(function(i){ return safeIdx(levels, i); }).filter(function(v){ return v !== null && v !== undefined; });
-  if(dayLevels.length === 0){
-    eventsWrap.innerHTML = "<div class='note'>Sem dados de nível do mar para este dia.</div>";
-    return;
-  }
-  var minL = Math.min.apply(null, dayLevels);
-  var maxL = Math.max.apply(null, dayLevels);
-  var rangeL = (maxL - minL) || 0.1;
-
-  ctx.strokeStyle = "#1D3943";
-  ctx.lineWidth = 1;
-  for(var gy = 0; gy <= 3; gy++){
-    var gyy = (h/3)*gy;
-    ctx.beginPath(); ctx.moveTo(0,gyy); ctx.lineTo(w,gyy); ctx.stroke();
-  }
-
-  ctx.strokeStyle = "#43C5B0";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  for(var p = 0; p < idxs.length; p++){
-    var lv = safeIdx(levels, idxs[p]);
-    if(lv === null || lv === undefined) continue;
-    var x = (p / (idxs.length - 1 || 1)) * (w - 20) + 10;
-    var y = h - 15 - (((lv - minL) / rangeL) * (h - 30));
-    if(p === 0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-  }
-  ctx.stroke();
-
-  var allEvents = computeTideExtremes();
-  var dayIsoSet = {};
-  idxs.forEach(function(i){ dayIsoSet[times[i]] = true; });
-  var dayEvents = allEvents.filter(function(ev){ return dayIsoSet[ev.time]; });
-
-  dayEvents.forEach(function(ev){
-    var posInDay = idxs.indexOf(ev.idx);
-    if(posInDay === -1) return;
-    var x = (posInDay / (idxs.length - 1 || 1)) * (w - 20) + 10;
-    var y = h - 15 - (((ev.level - minL) / rangeL) * (h - 30));
-    ctx.fillStyle = ev.type === "alta" ? "#43C5B0" : "#8199A1";
-    ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fill();
+  /* linhas de referência: nível médio e escala */
+  ctx.font = "600 10px Inter, Roboto, sans-serif"; ctx.textAlign = "right"; ctx.fillStyle = "rgba(200,225,230,.55)";
+  [mx - marg, 0, mn + marg].forEach(function(v){
+    if(v < mn || v > mx) return;
+    ctx.strokeStyle = v === 0 ? "rgba(200,225,230,.28)" : "rgba(200,225,230,.08)"; ctx.setLineDash(v === 0 ? [4, 4] : []);
+    ctx.beginPath(); ctx.moveTo(padL, Y(v)); ctx.lineTo(W - padR, Y(v)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillText(fmtNivel(v).replace(" m", ""), padL - 4, Y(v) + 3);
   });
-
-  if(dayEvents.length === 0){
-    eventsWrap.innerHTML = "<div class='note'>Nenhuma preamar/baixamar clara identificada neste período.</div>";
-  }else{
-    dayEvents.sort(function(a,b){ return new Date(a.time) - new Date(b.time); });
-    eventsWrap.innerHTML = dayEvents.map(function(ev){
-      var d = new Date(ev.time);
-      var label = ev.type === "alta" ? "PREAMAR" : "BAIXAMAR";
-      return "<div class='kv'><div class='k'>" + label + " · " + pad2(d.getHours()) + ":00</div><div class='v'>" + n1(ev.level) + " m</div></div>";
-    }).join("");
+  /* horas embaixo */
+  ctx.textAlign = "center";
+  for(var hcol = 0; hcol <= 24; hcol += 3){ var xx = X(ini + hcol * 3600000); ctx.fillStyle = "rgba(200,225,230,.5)"; ctx.fillText(pad2(hcol % 24) + "h", Math.min(W - 14, Math.max(padL + 6, xx)), H - 8); ctx.strokeStyle = "rgba(200,225,230,.06)"; ctx.beginPath(); ctx.moveTo(xx, padT - 6); ctx.lineTo(xx, H - padB); ctx.stroke(); }
+  /* área e curva */
+  var gr = ctx.createLinearGradient(0, padT, 0, H - padB); gr.addColorStop(0, "rgba(67,197,176,.42)"); gr.addColorStop(1, "rgba(67,197,176,.02)");
+  ctx.beginPath(); ctx.moveTo(X(pts[0][0]), H - padB);
+  pts.forEach(function(p){ ctx.lineTo(X(p[0]), Y(p[1])); });
+  ctx.lineTo(X(pts[pts.length - 1][0]), H - padB); ctx.closePath(); ctx.fillStyle = gr; ctx.fill();
+  ctx.beginPath(); pts.forEach(function(p, i){ if(i) ctx.lineTo(X(p[0]), Y(p[1])); else ctx.moveTo(X(p[0]), Y(p[1])); });
+  ctx.strokeStyle = "#43C5B0"; ctx.lineWidth = 2.6; ctx.stroke();
+  /* preamar e baixamar com hora */
+  var ev = computeTideExtremes().filter(function(e){ return e.t >= ini && e.t <= fim; });
+  ctx.font = "700 10.5px Inter, Roboto, sans-serif";
+  ev.forEach(function(e){
+    var x = X(e.t), y = Y(e.level), alta = e.type === "alta";
+    ctx.fillStyle = alta ? "#43C5B0" : "#e9b949"; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#0b222b"; ctx.lineWidth = 2; ctx.stroke();
+    var tx = hmDe(e.t), tw = ctx.measureText(tx).width + 10, bx = Math.min(W - padR - tw, Math.max(padL, x - tw / 2)), by = alta ? y - 22 : y + 8;
+    ctx.fillStyle = alta ? "rgba(67,197,176,.92)" : "rgba(233,185,73,.95)";
+    ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(bx, by, tw, 15, 7); else ctx.rect(bx, by, tw, 15); ctx.fill();
+    ctx.fillStyle = "#06181f"; ctx.textAlign = "center"; ctx.fillText(tx, bx + tw / 2, by + 11);
+  });
+  /* agora e horário escolhido */
+  var agora = Date.now();
+  if(agora > ini && agora < fim){ ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(X(agora), padT - 6); ctx.lineTo(X(agora), H - padB); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.font = "700 9px Inter, sans-serif"; ctx.fillText("agora", X(agora), padT - 10); }
+  var hiSel = currentHourIndexGlobal(), tSel = hiSel !== null ? new Date(state.weather.hourly.time[hiSel]).getTime() + (state.selectedMin || 0) * 60000 : null;
+  if(tSel !== null && tSel >= ini && tSel <= fim){
+    var vs = nivelEm(tSel), xs = X(tSel);
+    ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(xs, padT - 6); ctx.lineTo(xs, H - padB); ctx.stroke();
+    if(vs !== null){ ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(xs, Y(vs), 5.5, 0, 7); ctx.fill(); ctx.fillStyle = "#43C5B0"; ctx.beginPath(); ctx.arc(xs, Y(vs), 3, 0, 7); ctx.fill(); }
   }
+  canvas._tide = { ini: ini, fim: fim, X0: padL, X1: W - padR };
+  /* resumo do dia, em palavras */
+  var rd = resumoDoDia(state.selectedDay);
+  if(resumo){
+    var ch = function(cls, rot, v, sub){ return "<div class='tr-ch " + cls + "'><small>" + rot + "</small><b>" + v + "</b>" + (sub ? "<em>" + sub + "</em>" : "") + "</div>"; };
+    resumo.innerHTML = ch("baixa", "Maré mais baixa", rd.baixa ? hmDe(rd.baixa.t) : "--", rd.baixa ? fmtNivel(rd.baixa.level) : "") +
+      ch("alta", "Maré mais alta", rd.alta ? hmDe(rd.alta.t) : "--", rd.alta ? fmtNivel(rd.alta.level) : "") +
+      ch("onda", "Menor onda", rd.menorOnda ? mBR(rd.menorOnda.v) : "--", rd.menorOnda ? "às " + hmDe(rd.menorOnda.t) : "") +
+      ch("agora", "No horário escolhido", tSel !== null ? fmtNivel(nivelEm(tSel)) : "--", tSel !== null ? faseTxt(tSel) : "");
+  }
+  /* lista das marés do dia */
+  eventsWrap.innerHTML = ev.length ? "<div class='tr-lista'>" + ev.map(function(e){
+    return "<div class='tr-ev " + e.type + "'><i></i><span>" + (e.type === "alta" ? "Preamar (maré cheia)" : "Baixamar (maré seca)") + "</span><b>" + hmDe(e.t) + "</b><em>" + fmtNivel(e.level) + "</em></div>";
+  }).join("") + "</div>" : "<div class='note'>Nenhuma preamar ou baixamar clara neste dia.</div>";
 }
+/* tocar no gráfico escolhe o horário */
+(function(){
+  var cv = document.getElementById("tideCurveCanvas"); if(!cv) return;
+  cv.addEventListener("click", function(e){
+    var g = cv._tide; if(!g) return;
+    var r = cv.getBoundingClientRect(), x = e.clientX - r.left, f = (x - g.X0) / (g.X1 - g.X0);
+    if(f < 0 || f > 1) return;
+    var passo = Math.round(f * (24 * 3 - 1));
+    var idxs = getHoursForDay(state.selectedDay); if(!idxs.length) return;
+    passo = Math.min(passo, idxs.length * 3 - 1);
+    state.selectedHour = Math.floor(passo / 3); state.selectedMin = (passo % 3) * 20;
+    buildTimeSlider(); renderSelectedHour();
+  });
+})();
 
 /* ---------- ALERTA TATUÍ / CORRUPTO ---------- */
+/* ondas máximas para pegar tatuí e corrupto (padrão 0,3 m; dá para mudar nos Ajustes) */
+function mBR(v){ if(v === null || v === undefined || isNaN(v)) return "--"; return String(Math.round(v * 100) / 100).replace(".", ",") + " m"; }
+function limiteOndaIsca(){ var v = parseFloat(safeGet("cf_isca_onda", 0.3)); return isFinite(v) && v > 0 ? v : 0.3; }
 function nearestTideEventDistanceHours(targetTime, type){
   try{
     var events = computeTideExtremes().filter(function(ev){ return ev.type === type; });
@@ -1022,7 +1155,7 @@ function nearestTideEventDistanceHours(targetTime, type){
     var t = new Date(targetTime).getTime();
     var best = null;
     events.forEach(function(ev){
-      var diffH = Math.abs(new Date(ev.time).getTime() - t) / 3600000;
+      var diffH = Math.abs((ev.t || new Date(ev.time).getTime()) - t) / 3600000;
       if(best === null || diffH < best) best = diffH;
     });
     return best;
@@ -1050,13 +1183,14 @@ function computeBaitCondition(hiParam){
   if(chuvaForte){
     return { level:"bad", icon:"", title:"Condição ruim para tatuí e corrupto", sub:"Chuva forte prevista - mar sujo e areia instável.", time: targetTime };
   }
-  if(wave <= 0.6){
-    return { level:"good", icon:"", title: nearLowTide ? "Ótimo para tatuí e corrupto" : "Bom para tatuí e corrupto", sub: nearLowTide ? "Mar calmo e próximo da baixamar - areia bem exposta." : "Mar calmo - boa condição para cavar na arrebentação.", time: targetTime };
+  var lim = limiteOndaIsca(), limTxt = mBR(lim);
+  if(wave <= lim){
+    return { level:"good", icon:"", title: nearLowTide ? "Ótimo para tatuí e corrupto" : "Bom para tatuí e corrupto", sub: (nearLowTide ? "Ondas de " + mBR(wave) + " (até " + limTxt + ") e perto da maré baixa: areia bem exposta." : "Ondas de " + mBR(wave) + " (até " + limTxt + "): mar bom para cavar."), time: targetTime };
   }
-  if(wave <= 1.0){
-    return { level: nearLowTide ? "good" : "mid", icon:"", title:"Condição razoável para tatuí e corrupto", sub: nearLowTide ? "Mar moderado, mas maré baixa ajuda a expor a areia." : "Mar um pouco agitado, ainda dá para tentar.", time: targetTime };
+  if(wave <= lim + 0.15){
+    return { level:"mid", icon:"", title:"Quase bom para tatuí e corrupto", sub:"Ondas de " + mBR(wave) + ", um pouco acima de " + limTxt + "." + (nearLowTide ? " A maré baixa ajuda." : ""), time: targetTime };
   }
-  return { level:"bad", icon:"", title:"Mar agitado - difícil achar tatuí e corrupto", sub:"Ondas altas dificultam localizar e cavar na arrebentação.", time: targetTime };
+  return { level:"bad", icon:"", title:"Mar agitado para tatuí e corrupto", sub:"Ondas de " + mBR(wave) + " (o bom é até " + limTxt + ").", time: targetTime };
 }
 
 function dotClassFromLabel(label){

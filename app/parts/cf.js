@@ -1435,13 +1435,13 @@ function renderNos(){
    Regra: vale a versão alterada por último (empate: id do aparelho). Apagar = marca "apagado".
    ===================================================================== */
 var Sync = CF.Sync = {
-  on: false, estado: { bt: "", wifi: "" }, vistos: {}, sess: {}, tentando: {}, log: [], recebidosAgora: 0,
+  on: false, estado: { bt: "", wifi: "" }, vistos: {}, sess: {}, tentando: {}, falhas: {}, log: [], recebidosAgora: 0, inicio: 0, ultReinicio: 0, ultVisto: 0,
   start: function(){
     if(!APP || !APP.syncLigar){ this.estado = { bt: "navegador", wifi: "navegador" }; this.ui(); return; }
     if(!cfg.dono) return;
     var r = {};
     try{ r = JSON.parse(APP.syncLigar(grupoHex(), cfg.dev, cfg.dono)); }catch(e){ r = { bt: "err", wifi: "err" }; }
-    this.estado = r; this.on = true;
+    this.estado = r; this.on = true; this.inicio = Date.now();
     this.addLog("Procurando o outro celular (Bluetooth: " + this.txt(r.bt) + ", Wi-Fi: " + this.txt(r.wifi) + ")");
     var self = this;
     if(!this.timer) this.timer = setInterval(function(){ self.tick(); }, 3000);
@@ -1460,12 +1460,17 @@ var Sync = CF.Sync = {
     if(this.estado.bt && this.estado.bt !== "ok" && this.estado.bt !== "navegador" && APP.syncBt && now - (this.btTry || 0) > 8000){
       this.btTry = now; var b = ""; try{ b = APP.syncBt(); }catch(e){} if(b !== this.estado.bt){ this.estado.bt = b; this.ui(); if(b === "ok") this.addLog("Bluetooth ligado"); }
     }
-    for(var c in this.sess){ var s = this.sess[c]; if(now - s.last > 60000){ this.addLog("Conexão parada, fechando"); try{ APP.syncFechar(c); }catch(e){} delete this.sess[c]; } }
+    for(var c in this.sess){ var s = this.sess[c]; if(now - s.last > 60000){ this.addLog("Conexão parada, fechando"); try{ APP.syncFechar(c); }catch(e){} if(s.outro && !s.fimRec) this.falhas[s.outro] = (this.falhas[s.outro] || 0) + 1; delete this.sess[c]; } }
+    /* nada achado há mais de 3 min: reinicia Bluetooth e Wi-Fi (no máximo a cada 10 min) */
+    if(this.on && APP && APP.syncLigar && !this.pertoId() && !Object.keys(this.sess).length && now - Math.max(this.ultVisto, this.inicio) > 180000 && now - this.ultReinicio > 600000){
+      this.ultReinicio = now; this.addLog("Não achei ninguém há 3 minutos: reiniciando a busca"); this.restart(); return;
+    }
     for(var id in this.vistos){
       var v = this.vistos[id];
       if(now - v.t > 25000) continue;
       if(this.ativa(id) || this.conectando(id)) continue;
-      if(this.tentando[id] && now - this.tentando[id] < 20000) continue;
+      /* espera entre tentativas cresce a cada falha: 20 s, 40 s, 80 s, até 2 min */
+      if(this.tentando[id] && now - this.tentando[id] < Math.min(120000, 20000 * Math.pow(2, this.falhas[id] || 0))) continue;
       var ult = cfg.lastSync[id] || 0;
       if(!(lastChange > ult || now - ult > 5*60000)) continue;
       /* quem tem o id menor chama; se em 8 s nada aconteceu, qualquer um chama */
@@ -1474,21 +1479,28 @@ var Sync = CF.Sync = {
     this.ui();
   },
   conectando: function(id){ for(var c in this.sess){ if(this.sess[c].outro === id && !this.sess[c].ok && Date.now() - this.sess[c].criado < 20000) return true; } return false; },
-  conectar: function(id, via){ this.tentando[id] = Date.now(); try{ APP.syncConectar(id, via || ""); }catch(e){} },
+  conectar: function(id, via){
+    var v = this.vistos[id], f = this.falhas[id] || 0, now = Date.now();
+    /* tentativa anterior não deu certo: conta falha */
+    if(this.tentando[id] && !this.ativa(id)) f = this.falhas[id] = f + 1;
+    /* Bluetooth falhou 2 vezes e o Wi-Fi também vê o outro: tenta pelo Wi-Fi (e vice-versa) */
+    if(v && f >= 2){ var wOk = now - (v.wifiT || 0) < 30000, bOk = now - (v.btT || 0) < 30000; if(f % 2 === 0 && wOk) via = "wifi"; else if(bOk) via = "bt"; }
+    this.tentando[id] = now; try{ APP.syncConectar(id, via || ""); }catch(e){}
+  },
   agora: function(){
     var p = this.pertoId();
     if(!APP){ toast("A sincronização funciona no app instalado no celular."); return; }
     if(!p){ toast("Ainda não achei o outro celular. Deixem os dois com o app aberto, perto um do outro."); this.restart(); return; }
     if(this.ativa(p)){ toast("Já estão conectados."); return; }
-    cfg.lastSync[p] = 0; delete this.tentando[p]; this.vistos[p].desde = 0; this.tick();
+    cfg.lastSync[p] = 0; delete this.tentando[p]; this.falhas[p] = 0; this.vistos[p].desde = 0; this.tick();
     toast("Conectando com " + this.peerName(p) + "...");
   },
   /* --- eventos vindos do Android --- */
   _visto: function(outro, via, info){
     var v = this.vistos[outro], now = Date.now();
     if(!v || now - v.t > 30000){ v = this.vistos[outro] = { desde: now, via: via }; this.addLog(this.peerName(outro) + " está perto (" + (via === "wifi" ? "Wi-Fi " + info : "Bluetooth") + ")"); }
-    v.t = now; if(via === "wifi" || !v.via || now - (v.wifiT || 0) > 20000) v.via = via;
-    if(via === "wifi") v.wifiT = now;
+    v.t = now; this.ultVisto = now; if(via === "wifi" || !v.via || now - (v.wifiT || 0) > 20000) v.via = via;
+    if(via === "wifi") v.wifiT = now; else v.btT = now;
     this.ui();
   },
   _conectou: function(con, papel, outro, via){
@@ -1498,7 +1510,7 @@ var Sync = CF.Sync = {
   },
   _fechou: function(con, outro){
     var s = this.sess[con];
-    if(s){ if(!s.fimRec && s.ok) this.addLog("Conexão com " + this.peerName(s.outro) + " caiu — tenta de novo sozinho"); delete this.sess[con]; if(s.outro) delete this.tentando[s.outro]; }
+    if(s){ if(!s.fimRec && s.ok) this.addLog("Conexão com " + this.peerName(s.outro) + " caiu — tenta de novo sozinho"); delete this.sess[con]; if(s.outro && !s.fimRec){ this.falhas[s.outro] = (this.falhas[s.outro] || 0) + 1; } else if(s.outro) delete this.tentando[s.outro]; }
     this.ui();
   },
   _erro: function(tipo, cod){ if(tipo === "anuncio" && cod !== -1) this.addLog("Este celular não conseguiu anunciar por Bluetooth (" + cod + "); ainda procura o outro."); },
@@ -1587,7 +1599,7 @@ var Sync = CF.Sync = {
   check: function(s){
     if(!(s.fimEnv && s.fimRec) || s.feito) return;
     s.feito = true;
-    cfg.lastSync[s.outro] = Date.now(); saveCfg();
+    cfg.lastSync[s.outro] = Date.now(); saveCfg(); this.falhas[s.outro] = 0; delete this.tentando[s.outro];
     var nome = this.peerName(s.outro);
     this.addLog("Tudo igual com " + nome + (s.rec ? " · chegaram " + s.rec + " novidade(s)" : "") + (s.env ? " · enviados " + s.env : ""));
     if(s.rec){
@@ -1642,6 +1654,7 @@ var Sync = CF.Sync = {
       pill.querySelector("span").textContent = at ? "trocando..." : p ? nome + " perto" : (APP ? "sozinho" : "offline");
     }
     if(screen === "ajustes") this.uiAjustes();
+    if(CF.syncSheetUi) CF.syncSheetUi();
   },
   uiAjustes: function(){
     var p = this.pertoId(), at = this.ativa(), big = $("syncBig"); if(!big) return;
@@ -2370,11 +2383,11 @@ function migrateOldPins(){
 function injectHeader(){
   var h = $("header"); if(!h) return;
   var d = document.createElement("div"); d.className = "hdr-actions";
-  d.innerHTML = "<div class='sync-pill' id='syncPill' title='Celular do outro'><i></i>" + I("users") + "<span>...</span></div><button class='hdr-btn' id='btnNos' aria-label='Nós dois'>" + I("heart") + "</button><button class='hdr-btn' id='btnAjustes' aria-label='Ajustes'>" + I("gear") + "</button>";
+  d.innerHTML = "<button class='hdr-btn hdr-atu' id='btnAtualizar' aria-label='Atualizar clima e mar'>" + I("sync") + "</button><div class='sync-pill' id='syncPill' title='Celular do outro'><i></i>" + I("users") + "<span>...</span></div><button class='hdr-btn' id='btnNos' aria-label='Nós dois'>" + I("heart") + "</button><button class='hdr-btn' id='btnAjustes' aria-label='Ajustes'>" + I("gear") + "</button>";
   h.appendChild(d);
   $("btnAjustes").addEventListener("click", function(){ go(screen === "ajustes" ? "home" : "ajustes"); });
   $("btnNos").addEventListener("click", function(){ go(screen === "nos" ? "home" : "nos"); });
-  $("syncPill").addEventListener("click", function(){ go("ajustes"); });
+  $("syncPill").addEventListener("click", function(){ if(CF.abrirConexao) CF.abrirConexao(); else go("ajustes"); });
   var hp = $("heroPlace"); if(hp) hp.addEventListener("click", openPlace);
 }
 function wire(){
@@ -2476,7 +2489,7 @@ function wire(){
     closeSheet("sheetMapFilter"); MapC.render(); MapC.fit();
   });
   $("mfClear").addEventListener("click", function(){ MapC.f = { tipo: "todos", pessoa: "", ano: "", esp: "", fav: false, spots: true, cluster: true }; closeSheet("sheetMapFilter"); MapC.render(); MapC.fit(); });
-  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5();
+  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6();
   $("diaryView").addEventListener("click", function(e){ var b = e.target.closest("[data-dv]"); if(b){ diaryView = b.getAttribute("data-dv"); renderDiary(); } });
   $("diaryFish").addEventListener("click", function(e){ var b = e.target.closest("[data-fp]"); if(b){ diaryPeixe = b.getAttribute("data-fp"); renderDiary(); } });
   /* botão "abrir pescaria" na foto aberta */
