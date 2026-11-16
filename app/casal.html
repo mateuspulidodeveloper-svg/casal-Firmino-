@@ -611,7 +611,33 @@ function buildMarineUrl(){
 
 function comRetentativa(url){ return fetchWithTimeout(url, 20000).catch(function(){ return new Promise(function(r){ setTimeout(r, 1500); }).then(function(){ return fetchWithTimeout(url, 25000); }); }); }
 function loadWeather(){ return comRetentativa(buildWeatherUrl()); }
-function loadMarine(){ return comRetentativa(buildMarineUrl()); }
+/* ondas do "mar aberto" (modelo ECMWF, grade de 25 km): é o número que Nautide e outros apps mostram.
+   O modelo padrão (perto da costa) dá ondas menores; fica guardado como wave_height_costa. */
+function ondasMarAberto(){ return safeGet("cf_ondas_mar", true) !== false; }
+function buildOndasUrl(){
+  return "https://marine-api.open-meteo.com/v1/marine?latitude=" + LAT + "&longitude=" + LON +
+    "&hourly=wave_height,wave_direction,wave_period&models=ecmwf_wam025&timezone=auto&forecast_days=7";
+}
+function loadMarine(){
+  var base = comRetentativa(buildMarineUrl());
+  if(!ondasMarAberto()) return base;
+  var mar = fetchWithTimeout(buildOndasUrl(), 20000).catch(function(){ return null; });
+  return Promise.all([base, mar]).then(function(r){
+    var d = r[0], o = r[1];
+    try{
+      if(o && o.hourly && o.hourly.time && d.hourly){
+        var ix = {}; o.hourly.time.forEach(function(t, i){ ix[t] = i; });
+        ["wave_height", "wave_direction", "wave_period"].forEach(function(k){
+          var src = o.hourly[k]; if(!src || !d.hourly[k]) return;
+          d.hourly[k + "_costa"] = d.hourly[k].slice();
+          d.hourly[k] = d.hourly.time.map(function(t, i){ var j = ix[t]; var v = j !== undefined ? src[j] : null; return v === null || v === undefined ? d.hourly[k][i] : v; });
+        });
+        d.ondasMar = true;
+      }
+    }catch(e){}
+    return d;
+  });
+}
 function quandoTxt(ts){ var d = new Date(ts), hoje = fmtDateISO(d) === fmtDateISO(new Date()); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + (hoje ? "" : " de " + pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1)); }
 
 function loadAll(showLoadingUi){
