@@ -1060,3 +1060,16 @@ html.economia *,html.economia *::before,html.economia *::after{animation-duratio
 .tr-ev.fora{opacity:.55}
 .tr-ev span small{font-size:10px;color:var(--muted);margin-left:4px}
 .tide-legenda .lg-cor{background:transparent;border:2px solid #e9b949}
+.tide-coef{margin:0 0 10px}
+.tc-top{display:flex;align-items:baseline;gap:8px;font-size:11px;color:var(--muted)}
+.tc-top b{font-size:20px}
+.tc-top em{font-style:normal;font-size:11.5px;color:var(--text)}
+.tc-top .ajuda{margin-left:auto;align-self:center}
+.tc-bars{display:flex;gap:6px;height:84px;margin-top:6px}
+.tc-b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;background:none;border:0;padding:0;color:var(--muted);position:relative;border-radius:8px}
+.tc-b i{display:block;width:62%;border-radius:4px 4px 2px 2px;min-height:6px;opacity:.85}
+.tc-b b{font-size:10px;color:var(--text);margin-top:3px}
+.tc-b small{font-size:9px;text-transform:uppercase}
+.tc-b.on{background:rgba(255,255,255,.06)}
+.tc-b.on i{opacity:1;box-shadow:0 0 0 2px rgba(255,255,255,.5)}
+.tc-b i{transition:height .4s ease}

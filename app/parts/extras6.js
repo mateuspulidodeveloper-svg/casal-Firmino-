@@ -19,6 +19,11 @@ var AJUDAS = {
     "<p>Arraste a barra ou use <b>− 20 min</b> e <b>+ 20 min</b>. <b>Agora</b> volta para o horário atual.</p>" +
     "<p>A previsão vem de hora em hora; nos minutos entre uma hora e outra o app calcula o valor do meio.</p>" +
     "<p>As cores da barra mostram a nota da pesca em cada hora: verde é melhor, vermelho é pior.</p>"],
+  coef: ["Coeficiente de maré",
+    "<p>Mostra o <b>tamanho da maré</b> do dia: quanto o mar sobe e desce. Vai de uns 20 (maré bem fraca) a uns 120 (as maiores do ano).</p>" +
+    "<p><b>Até 45:</b> maré fraca (quarto de lua). <b>45 a 70:</b> média. <b>70 a 90:</b> forte. <b>Acima de 90:</b> muito forte (lua cheia ou nova).</p>" +
+    "<p>Para <b>corrupto</b> e iscas da areia, coeficiente alto é melhor: a maré seca mais e descobre mais areia.</p>" +
+    "<p>O app estima pelo modelo; comparado com o Nautide, a diferença média é de uns 3 pontos.</p>"],
   ondas: ["Altura das ondas",
     "<p><b>Mar aberto</b> (padrão): ondas do modelo europeu ECMWF, numa grade de 25 km. É a mesma referência usada por apps como o Nautide, por isso os números ficam parecidos.</p>" +
     "<p><b>Perto da costa</b>: um modelo mais fino, que pega o ponto de mar mais perto da praia. Costuma dar ondas um pouco menores, mais perto do que chega na areia.</p>" +

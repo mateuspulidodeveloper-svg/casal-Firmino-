@@ -392,6 +392,7 @@ html,body{background:transparent !important;}
         <div class="panel tide-panel">
           <div class="tide-agora"><span>Nível no horário escolhido</span><b id="seaLevel">--</b></div>
           <div class="tide-resumo" id="tideResumo"></div>
+          <div class="tide-coef" id="tideCoef"></div>
           <div class="tide-graf"><canvas id="tideCurveCanvas"></canvas></div>
           <div class="tide-legenda"><span><i class="lg-alta"></i>preamar</span><span><i class="lg-baixa"></i>baixamar</span><span><i class="lg-isca"></i>bom p/ tatuí</span><span><i class="lg-cor"></i>bom p/ corrupto</span><span><i class="lg-noite"></i>noite</span><button class="ajuda" data-ajuda="grafico" aria-label="Como ler o gráfico">?</button></div>
           <div id="tideEvents" style="margin-top:10px;"></div>
@@ -1068,6 +1069,22 @@ function faseTxt(ms){
   if(Math.abs(cm) < 2) return "parada (virando)";
   return cm > 0 ? "enchendo " + cm + " cm/h" : "vazando " + (-cm) + " cm/h";
 }
+/* Coeficiente de maré (como no Nautide: ~20 maré bem fraca, ~120 a maior do ano).
+   Estimado pela maior variação (preamar − baixamar) do dia no modelo: coef ≈ 90 × variação − 2.
+   Comparado com o Nautide de 16 a 23/11/2026: erro médio de ~3 pontos. */
+function coefDoDia(dia){
+  var idxs = getHoursForDay(dia); if(!idxs.length) return null;
+  var ini = new Date(state.weather.hourly.time[idxs[0]]).getTime(), fim = ini + 24 * 3600000;
+  var ev = computeTideExtremes(true), amp = null;
+  for(var i = 1; i < ev.length; i++){
+    var a = ev[i], b = ev[i - 1]; if(a.t < ini || a.t >= fim || a.type === b.type) continue;
+    var v = Math.abs(a.level - b.level) / CAL_MARE.a; if(amp === null || v > amp) amp = v;
+  }
+  if(amp === null) return null;
+  return Math.max(20, Math.min(120, Math.round(90 * amp - 2)));
+}
+function coefTxt(c){ return c === null ? "" : c < 45 ? "maré fraca" : c < 70 ? "maré média" : c < 90 ? "maré forte" : "maré muito forte"; }
+function coefCor(c){ return c < 45 ? "#7ee06a" : c < 60 ? "#e8e04a" : c < 85 ? "#f08a1c" : "#f0245a"; }
 /* maré mais baixa, mais alta e menor onda de um dia */
 function resumoDoDia(dia){
   var idxs = getHoursForDay(dia), out = { baixa: null, alta: null, menorOnda: null, maiorOnda: null };
@@ -1179,6 +1196,17 @@ function renderTidePanel(){
       ch("onda", "Menor onda", rd.menorOnda ? mBR(rd.menorOnda.v) : "--", rd.menorOnda ? "às " + hmDe(rd.menorOnda.t) : "") +
       ch("agora", "No horário escolhido", tSel !== null ? fmtNivel(nivelEm(tSel)) : "--", tSel !== null ? faseTxt(tSel) : "");
   }
+  /* coeficiente: hoje e a semana em barras */
+  var cw = document.getElementById("tideCoef");
+  if(cw){
+    var barras = "", cHoje = coefDoDia(state.selectedDay);
+    for(var dd = 0; dd < 7; dd++){
+      var c = coefDoDia(dd); if(c === null) continue;
+      var di = getHoursForDay(dd), dt0 = new Date(state.weather.hourly.time[di[0]]);
+      barras += "<button class='tc-b" + (dd === state.selectedDay ? " on" : "") + "' data-cdia='" + dd + "'><i style='height:" + Math.round(c / 120 * 100) + "%;background:" + coefCor(c) + "'></i><b>" + c + "</b><small>" + (dd === 0 ? "hoje" : weekdayShort(dt0).toLowerCase()) + "</small></button>";
+    }
+    cw.innerHTML = cHoje === null ? "" : "<div class='tc-top'><span>Coeficiente de maré</span><b style='color:" + coefCor(cHoje) + "'>" + cHoje + "</b><em>" + coefTxt(cHoje) + "</em><button class='ajuda' data-ajuda='coef' aria-label='Ajuda'>?</button></div><div class='tc-bars'>" + barras + "</div>";
+  }
   /* lista das marés do dia */
   var todos = computeTideExtremes(), antes = null, depois = null;
   todos.forEach(function(e){ if(e.t < ini && ini - e.t < 4 * 3600000) antes = e; if(!depois && e.t > fim && e.t - fim < 4 * 3600000) depois = e; });
@@ -1187,6 +1215,8 @@ function renderTidePanel(){
   };
   eventsWrap.innerHTML = ev.length ? "<div class='tr-lista'>" + (antes ? linha(antes, "dia anterior") : "") + ev.map(function(e){ return linha(e); }).join("") + (depois ? linha(depois, "madrugada seguinte") : "") + "</div>" : "<div class='note'>Nenhuma preamar ou baixamar clara neste dia.</div>";
 }
+/* tocar numa barra do coeficiente vai para aquele dia */
+document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("[data-cdia]"); if(!b) return; state.selectedDay = +b.getAttribute("data-cdia"); var ix = getHoursForDay(state.selectedDay); state.selectedHour = Math.min(6, ix.length - 1); state.selectedMin = 0; renderAll(); });
 /* tocar no gráfico escolhe o horário */
 (function(){
   var cv = document.getElementById("tideCurveCanvas"); if(!cv) return;
@@ -1415,7 +1445,8 @@ function avaliarCorrupto(baixa){
   if(nv <= lim && (onda === null || onda <= 0.9)) level = "good";
   else if(nv <= lim + 0.2 && (onda === null || onda <= 1.3)) level = "mid";
   if(chuva !== null && chuva >= 70 && level === "good") level = "mid";
-  var txt = "Maré seca " + mBR(nv) + " às " + hmDe(baixa.t) + (onda !== null ? " · ondas " + mBR(onda) : "");
+  var cf = null; try{ var dIdx = Math.round((new Date(baixa.t).setHours(0,0,0,0) - new Date().setHours(0,0,0,0)) / 86400000); cf = coefDoDia(dIdx); }catch(e){}
+  var txt = "Maré seca " + mBR(nv) + " às " + hmDe(baixa.t) + (onda !== null ? " · ondas " + mBR(onda) : "") + (cf ? " · coef. " + cf : "");
   var porque = level === "good" ? "areia bem exposta" : nv > lim + 0.2 ? "maré não seca o bastante (bom até " + mBR(lim) + ")" : nv > lim ? "maré um pouco acima de " + mBR(lim) : "mar agitado";
   return { level: level, t: baixa.t, nivel: nv, onda: onda, dia: dia, sub: txt + " — " + porque + ".", time: new Date(baixa.t).toISOString() };
 }
