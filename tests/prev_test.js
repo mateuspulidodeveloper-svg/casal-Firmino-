@@ -44,6 +44,7 @@ function serie(url) {
   const p = await ctx.newPage();
   const errs = [];
   p.on("pageerror", (e) => errs.push(e.message));
+  const inicio = Date.now();
   await p.goto("http://127.0.0.1:" + srv.address().port + "/");
   await p.waitForFunction(() => window.CFPrev && CFPrev.mares().length > 4, null, { timeout: 15000 });
   await p.waitForTimeout(800);
@@ -134,6 +135,8 @@ function serie(url) {
   await p.click("#btnAtualizar");
   await p.waitForFunction(() => /atualizados às/.test(document.getElementById("cfToast").textContent), null, { timeout: 8000 });
   check(true, "atualizar no cabeçalho: " + (await p.textContent("#cfToast")).trim());
+  await p.waitForTimeout(Math.max(0, 13000 - (Date.now() - inicio)));
+  check(/^Atualizado às/.test(await p.textContent("#statusText")), "status continua certo depois de 12 s: " + (await p.textContent("#statusText")));
   online = false;
   await p.click("#btnAtualizar");
   await p.waitForFunction(() => /Sem internet/.test(document.getElementById("cfToast").textContent), null, { timeout: 15000 });
