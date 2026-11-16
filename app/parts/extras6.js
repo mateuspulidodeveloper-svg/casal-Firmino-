@@ -146,3 +146,36 @@ function wireExtras6(){
   if(bn && !$("btnConexao")){ var c = document.createElement("button"); c.className = "btn sm btn-outline"; c.id = "btnConexao"; c.innerHTML = I("bt") + "CONEXÃO"; bn.parentNode.appendChild(c); c.addEventListener("click", CF.abrirConexao); }
   setInterval(syncSheetUi, 2000);
 }
+
+/* ---------------- v3.1: personagens falam quando tocados ---------------- */
+function falasDe(quem){
+  var f = [], agora = Date.now(), outro = quem === "Stefani" ? "Fernando" : "Stefani";
+  try{
+    var prox = (CFPrev.mares() || []).filter(function(m){ return m.t > agora; })[0];
+    if(prox) f.push((prox.tipo === "baixa" ? "Maré baixa" : "Maré cheia") + " às " + hm(new Date(prox.t)) + ".");
+  }catch(e){}
+  try{
+    var r = CFPrev.isca();
+    if(r && r.agora && r.agora.level === "good") f.push("Mar bom para tatuí agora!");
+    else if(r && r.prox && r.prox.time){ var d = new Date(r.prox.time), hoje = isoDate(d) === isoDate(new Date()); f.push("Tatuí bom " + (hoje ? "hoje" : brDate(isoDate(d)).slice(0, 5)) + " às " + hm(d) + "."); }
+  }catch(e){}
+  try{ if(pescaAberta()) f.push("Bora, o peixe tá vindo!"); }catch(e){}
+  f.push(quem === "Stefani" ? "Bora pescar, " + outro + "?" : "Separei a isca. Vamos?");
+  f.push(quem === "Stefani" ? "Hoje o recorde é meu!" : "Paciência que o peixe vem.");
+  return f;
+}
+var falaN = 0;
+function mostrarFala(g){
+  if(window.CF_ECONOMIA) return;
+  var quem = g.getAttribute("data-quem"), f = falasDe(quem), t = f[falaN++ % f.length];
+  var old = document.querySelector(".cf-fala"); if(old) old.remove();
+  var b = g.getBoundingClientRect(), el = document.createElement("div");
+  el.className = "cf-fala " + (quem === "Stefani" ? "ste" : "fer"); el.textContent = t;
+  document.body.appendChild(el);
+  var w = el.offsetWidth, x = Math.max(8, Math.min(window.innerWidth - w - 8, b.left + b.width / 2 - w / 2));
+  el.style.left = x + "px"; el.style.top = Math.max(8, b.top - el.offsetHeight - 6) + "px";
+  el.style.setProperty("--seta", (b.left + b.width / 2 - x) + "px");
+  setTimeout(function(){ el.classList.add("sai"); }, 2600);
+  setTimeout(function(){ el.remove(); }, 3000);
+}
+document.addEventListener("click", function(e){ var g = e.target.closest && e.target.closest(".cf-pessoa"); if(g) mostrarFala(g); });
