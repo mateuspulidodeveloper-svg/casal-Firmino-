@@ -380,7 +380,7 @@ html,body{background:transparent !important;}
           <div class="tide-graf"><canvas id="tideCurveCanvas"></canvas></div>
           <div class="tide-legenda"><span><i class="lg-alta"></i>preamar</span><span><i class="lg-baixa"></i>baixamar</span><span><i class="lg-isca"></i>bom p/ tatuí</span><span><i class="lg-noite"></i>noite</span><button class="ajuda" data-ajuda="grafico" aria-label="Como ler o gráfico">?</button></div>
           <div id="tideEvents" style="margin-top:10px;"></div>
-          <div class="note">Calculada pelo modelo oceânico (Open-Meteo). Use como referência; para navegar, confira a tábua da Marinha.</div>
+          <div class="note">Modelo oceânico (Open-Meteo) ajustado com a tábua da Marinha: erro médio de uns 10 cm e 20 a 30 min. Para navegar, use a tábua oficial.</div>
         </div>
 
       <div id="detailsPanel">
@@ -963,7 +963,8 @@ function renderSelectedHour(){
 function computeTideExtremes(){
   try{
     if(!state.marine || !state.marine.hourly || !state.marine.hourly.sea_level_height_msl) return [];
-    if(state._extremos && state._extremos.src === state.marine) return state._extremos.l;
+    var tab = mareTabua();
+    if(state._extremos && state._extremos.src === state.marine && state._extremos.tab === tab) return state._extremos.l;
     var times = state.marine.hourly.time;
     var levels = state.marine.hourly.sea_level_height_msl;
     var events = [];
@@ -987,12 +988,23 @@ function computeTideExtremes(){
       if(u && Math.abs(ev.level - u.level) < 0.04){ limpo.pop(); return; }
       limpo.push(ev);
     });
-    state._extremos = { src: state.marine, l: limpo };
+    if(tab) limpo = limpo.map(function(e){ var d = (e.type === "alta" ? CAL_MARE.alta : CAL_MARE.baixa) * 60000; return { idx: e.idx, time: e.time, t: e.t + d, level: CAL_MARE.a * e.level + CAL_MARE.b, type: e.type }; });
+    state._extremos = { src: state.marine, l: limpo, tab: tab };
     return limpo;
   }catch(e){ return []; }
 }
 /* nível do mar num instante (interpola a curva horária de forma suave) */
+/* Calibração com a tábua oficial da Marinha (Porto de São Sebastião, nov/2025, 83 marés):
+   altura da tábua ≈ 0,85 × modelo + 0,60 m (erro médio 9 cm) e o modelo adianta
+   a baixamar em ~35 min e a preamar em ~12 min. Ligado por padrão; dá para desligar nos Ajustes. */
+var CAL_MARE = { a: 0.85, b: 0.60, alta: 12, baixa: 35, curva: 24, medio: 0.64 };
+function mareTabua(){ return safeGet("cf_mare_tabua", true) !== false; }
 function nivelEm(ms){
+  var v = nivelBruto(mareTabua() ? ms - CAL_MARE.curva * 60000 : ms);
+  if(v === null || v === undefined || !mareTabua()) return v;
+  return CAL_MARE.a * v + CAL_MARE.b;
+}
+function nivelBruto(ms){
   try{
     var m = state.marine.hourly, t0 = new Date(m.time[0]).getTime(), f = (ms - t0) / 3600000, i = Math.floor(f), k = f - i;
     var L = m.sea_level_height_msl, g = function(j){ var v = L[Math.max(0, Math.min(L.length - 1, j))]; return v === null || v === undefined ? null : v; };
@@ -1004,7 +1016,7 @@ function nivelEm(ms){
   }catch(e){ return null; }
 }
 function hmDe(ms){ var d = new Date(ms); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
-function fmtNivel(v){ if(v === null || v === undefined || isNaN(v)) return "--"; return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2).replace(".", ",") + " m"; }
+function fmtNivel(v){ if(v === null || v === undefined || isNaN(v)) return "--"; if(mareTabua()) return (v < 0 ? "−" : "") + Math.abs(v).toFixed(2).replace(".", ",") + " m"; return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2).replace(".", ",") + " m"; }
 /* subindo ou descendo, e quanto por hora */
 function faseTxt(ms){
   var a = nivelEm(ms - 900000), b = nivelEm(ms + 900000);
@@ -1075,9 +1087,10 @@ function renderTidePanel(){
   }
   /* linhas de referência: nível médio e escala */
   ctx.font = "600 10px Inter, Roboto, sans-serif"; ctx.textAlign = "right"; ctx.fillStyle = "rgba(200,225,230,.55)";
-  [mx - marg, 0, mn + marg].forEach(function(v){
+  var ref = mareTabua() ? CAL_MARE.medio : 0;
+  [mx - marg, ref, mn + marg].forEach(function(v){
     if(v < mn || v > mx) return;
-    ctx.strokeStyle = v === 0 ? "rgba(200,225,230,.28)" : "rgba(200,225,230,.08)"; ctx.setLineDash(v === 0 ? [4, 4] : []);
+    ctx.strokeStyle = v === ref ? "rgba(200,225,230,.28)" : "rgba(200,225,230,.08)"; ctx.setLineDash(v === ref ? [4, 4] : []);
     ctx.beginPath(); ctx.moveTo(padL, Y(v)); ctx.lineTo(W - padR, Y(v)); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillText(fmtNivel(v).replace(" m", ""), padL - 4, Y(v) + 3);
   });
