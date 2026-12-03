@@ -80,7 +80,8 @@ function serie(url) {
   check(difHl <= 8, "topo mostra a maré mais baixa do dia: " + hl + " (" + (await p.textContent("#heroLowSub")) + "), certo seria " + p2(dB.getHours()) + ":" + p2(dB.getMinutes()));
   let mo = null; for (let i = 0; i < 24; i++) { const t = hoje.getTime() + i * H, v = +onda(t).toFixed(2); if (!mo || v < mo.v) mo = { v, t }; }
   const moH = p2(new Date(mo.t).getHours()) + ":00";
-  check((await p.textContent("#heroWaveSub")).indexOf("às " + moH) >= 0, "menor onda do dia: " + (await p.textContent("#heroWaveSub")) + " (certo: " + moH + ")");
+  check((await p.textContent("#tideResumo")).indexOf("às " + moH) >= 0, "menor onda do dia no resumo da maré (certo: " + moH + ")");
+  check(/m$/.test((await p.textContent("#heroMare")).trim()) && /subindo|descendo|parada|corrupto/.test(await p.textContent("#heroMareSub")), "topo mostra a maré: " + (await p.textContent("#heroMare")) + " · " + (await p.textContent("#heroMareSub")));
 
   /* horário de 20 em 20 minutos */
   await p.evaluate(() => { document.querySelector("#tsAgora").click(); });

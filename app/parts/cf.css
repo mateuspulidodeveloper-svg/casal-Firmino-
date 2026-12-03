@@ -1073,3 +1073,6 @@ html.economia *,html.economia *::before,html.economia *::after{animation-duratio
 .tc-b.on{background:rgba(255,255,255,.06)}
 .tc-b.on i{opacity:1;box-shadow:0 0 0 2px rgba(255,255,255,.5)}
 .tc-b i{transition:height .4s ease}
+.hero-item.mare-agora{border-radius:12px;padding:5px 2px;border:1px solid transparent;transition:background .3s,border-color .3s}
+.hero-item.mare-agora.boa{background:rgba(67,197,176,.12);border-color:rgba(67,197,176,.35)}
+.hero-item.mare-agora.boa .sub{color:var(--accent);font-weight:700}

@@ -281,7 +281,7 @@ html,body{background:transparent !important;}
       </div>
       <div class="hero-grid">
         <div class="hero-item"><div class="lbl">Vento</div><div class="val" id="heroWind">--</div></div>
-        <div class="hero-item"><div class="lbl">Ondas</div><div class="val" id="heroWave">--</div><div class="sub" id="heroWaveSub"></div></div>
+        <div class="hero-item mare-agora" id="heroMareBox"><div class="lbl">Maré</div><div class="val" id="heroMare">--</div><div class="sub" id="heroMareSub"></div></div>
         <div class="hero-item mare"><div class="lbl">Maré baixa</div><div class="val" id="heroLow">--</div><div class="sub" id="heroLowSub"></div></div>
         <div class="hero-item"><div class="lbl">Chuva</div><div class="val" id="heroRain">--</div></div>
       </div>
@@ -825,11 +825,11 @@ function updateTimeSliderVisual(idxs){
   document.getElementById("tsThumb").style.left = pct + "%";
   setText("tsHour", pad2(d.getHours()) + ":" + pad2(state.selectedMin || 0));
   var temp = valorEm(state.weather.hourly.temperature_2m, hi);
-  var wave = state.marine && state.marine.hourly ? valorEm(state.marine.hourly.wave_height, hi) : null;
+  var mareMeta = null; try{ mareMeta = nivelEm(d.getTime() + (state.selectedMin || 0) * 60000); }catch(e){}
   var rain = valorEm(state.weather.hourly.precipitation_probability, hi);
   var fs = computeFishingScore(hi);
   var meta = n0(temp) + "°";
-  if(wave !== null) meta += " · " + n1(wave) + "m";
+  if(mareMeta !== null && mareMeta !== undefined) meta += " · maré " + fmtNivel(mareMeta);
   if(rain !== null) meta += " · " + n0(rain) + "%";
   setText("tsMeta", meta);
   var badge = document.getElementById("tsBadge");
@@ -937,14 +937,20 @@ function renderSelectedHour(){
     if(rainProb !== null && rainProb !== undefined) rainProb = Math.round(rainProb);
     setText("heroDesc", (rainProb !== null && rainProb >= 50) ? "Chance de chuva" : "Tempo estável");
     setText("heroWind", n0(valorEm(w.wind_speed_10m, hi)) + " km/h");
-    setText("heroWave", m ? (n1(valorEm(m.wave_height, hi)) + " m") : "--");
+    /* maré no horário escolhido: altura, subindo/descendo e se dá corrupto */
+    try{
+      var tM = new Date(state.weather.hourly.time[hi]).getTime() + (state.selectedMin || 0) * 60000;
+      var nvM = nivelEm(tM), fM = faseTxt(tM), cM = corruptoEm(tM);
+      setText("heroMare", nvM === null || nvM === undefined ? "--" : fmtNivel(nvM));
+      setText("heroMareSub", cM && cM.level === "good" ? "boa p/ corrupto" : (fM.indexOf("enchendo") === 0 ? "▲ subindo" : fM.indexOf("vazando") === 0 ? "▼ descendo" : fM ? "parada" : ""));
+      var bxM = document.getElementById("heroMareBox"); if(bxM) bxM.classList.toggle("boa", !!(cM && cM.level === "good"));
+    }catch(e){ setText("heroMare", "--"); }
     setText("heroRain", (rainProb !== null ? rainProb+"%" : "--"));
     /* maré mais baixa e menor onda do dia escolhido */
     try{
       var rd = resumoDoDia(state.selectedDay);
       setText("heroLow", rd.baixa ? hmDe(rd.baixa.t) : "--");
       setText("heroLowSub", rd.baixa ? fmtNivel(rd.baixa.level) + (rd.baixa.fora === "madrugada" ? " (madrugada)" : rd.baixa.fora ? " (ontem)" : "") : "");
-      setText("heroWaveSub", rd.menorOnda ? "menor " + mBR(rd.menorOnda.v) + " às " + hmDe(rd.menorOnda.t) : "");
     }catch(e){}
 
     setText("atTemp", n1(valorEm(w.temperature_2m, hi)) + " °C");
