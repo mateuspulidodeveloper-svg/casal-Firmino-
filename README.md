@@ -11,6 +11,8 @@ App de pescaria e diário do casal **Stefani A. Firmino & Fernando Firmino** (Sk
 - **Diário** — linha do tempo por mês, busca, filtros e "Neste dia, em outros anos".
 - **Nós** — contador de dias juntos, placar do casal (quem pescou mais), recordes, peixes mais pescados, melhores pontos e a maré/lua que mais deu peixe para vocês.
 - **Sincronizar os dois celulares** — quando os celulares estão perto (**Bluetooth**) ou na mesma rede **Wi-Fi** (inclusive roteador de um dos celulares), os registros e fotos de um aparecem no outro sozinhos, sem internet. Basta um registrar. Edições e exclusões também viajam. Opção para continuar sincronizando com o app fechado.
+- **Novidades da versão 3.7**
+  - No quadro principal, "Ondas" virou **Maré**: altura no horário escolhido e se está subindo ou descendo; fica destacado com "boa p/ corrupto" quando a maré está boa para iscas da areia. A barra de horário também mostra a maré no lugar da onda. As ondas continuam na agenda e em Detalhes.
 - **Novidades da versão 3.6**
   - **Coeficiente de maré** (como no Nautide) no painel da maré, com barras dos 7 dias (toque para ir ao dia) e explicação. Estimado pela variação do dia: coef ≈ 90 × variação − 2; comparado com o Nautide de 16 a 23/11, diferença média de ~3 pontos. Aparece também na avaliação do corrupto.
 - **Novidades da versão 3.5**
