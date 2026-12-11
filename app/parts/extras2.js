@@ -109,8 +109,10 @@ function vivoUI(){
   try{ vivoMudou(ab); }catch(e){}
   var card = $("vivoCard");
   if(home){
-    if(!card){ card = document.createElement("div"); card.id = "vivoCard"; var hc = $("hojeCard"); if(hc) home.insertBefore(card, hc); else home.insertBefore(card, home.firstChild); }
-    else { var hc2 = $("hojeCard"); if(hc2 && card.nextSibling !== hc2) home.insertBefore(card, hc2); }
+    /* pescaria em andamento: fica no topo, antes da previsão */
+    var topo = home.querySelector(".panel-hero");
+    if(!card){ card = document.createElement("div"); card.id = "vivoCard"; home.insertBefore(card, topo || home.firstChild); }
+    else if(topo && card.nextSibling !== topo) home.insertBefore(card, topo);
     card.innerHTML = ab ? vivoCardHtml(ab) : "";
     if(ab) bgFill(card, "data-fid");
   }

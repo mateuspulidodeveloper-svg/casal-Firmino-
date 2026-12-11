@@ -2171,12 +2171,12 @@ html.economia *,html.economia *::before,html.economia *::after{animation-duratio
     </div>
 
     <div class="tabbar" id="tabbar">
-      <button class="tabbtn active" data-tab="tabAgora">Agenda</button>
+      <button class="tabbtn active" data-tab="tabDetalhes">Mar e clima</button>
+      <button class="tabbtn" data-tab="tabAgora">Agenda</button>
       <button class="tabbtn" data-tab="tabPeixes">Peixes</button>
-      <button class="tabbtn" data-tab="tabDetalhes">Detalhes</button>
     </div>
 
-    <div class="section tab-panel active" id="tabAgora" style="padding-top:2px;">
+    <div class="section tab-panel" id="tabAgora" style="padding-top:2px;">
       <div class="agenda-card">
         <div class="agenda-head">
           <div>
@@ -2252,7 +2252,7 @@ html.economia *,html.economia *::before,html.economia *::after{animation-duratio
       <div class="sp-note">Estimativa a partir do modelo de clima e maré — use como guia, não como garantia, e sempre observe o mar antes de pescar.</div>
     </div>
 
-    <div class="section tab-panel" id="tabDetalhes" style="padding-top:6px;">
+    <div class="section tab-panel active" id="tabDetalhes" style="padding-top:6px;">
         <div class="section-title tide-tit">Maré do dia <button class="ajuda" data-ajuda="mare" aria-label="Ajuda sobre a maré">?</button></div>
         <div class="panel tide-panel">
           <div class="tide-agora"><span>Nível no horário escolhido</span><b id="seaLevel">--</b></div>
@@ -7651,7 +7651,8 @@ function wirePeixes(){
 function renderHoje(){
   var home = $("screen-home"); if(!home) return;
   var card = $("hojeCard");
-  if(!card){ card = document.createElement("div"); card.id = "hojeCard"; var hero = home.querySelector(".panel-hero"); home.insertBefore(card, hero); }
+  /* o cartão do dia (saudação, desafio, peixes da estação) fica depois da previsão do mar e do clima */
+  if(!card){ card = document.createElement("div"); card.id = "hojeCard"; home.appendChild(card); }
   var h = new Date().getHours(), oi = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
   var regsL = listRegs(), col = colecaoPids(), nCol = Object.keys(col).length, metas = listMetas().filter(function(m){ return !m.feita; });
   var o = "";
@@ -8239,8 +8240,10 @@ function vivoUI(){
   try{ vivoMudou(ab); }catch(e){}
   var card = $("vivoCard");
   if(home){
-    if(!card){ card = document.createElement("div"); card.id = "vivoCard"; var hc = $("hojeCard"); if(hc) home.insertBefore(card, hc); else home.insertBefore(card, home.firstChild); }
-    else { var hc2 = $("hojeCard"); if(hc2 && card.nextSibling !== hc2) home.insertBefore(card, hc2); }
+    /* pescaria em andamento: fica no topo, antes da previsão */
+    var topo = home.querySelector(".panel-hero");
+    if(!card){ card = document.createElement("div"); card.id = "vivoCard"; home.insertBefore(card, topo || home.firstChild); }
+    else if(topo && card.nextSibling !== topo) home.insertBefore(card, topo);
     card.innerHTML = ab ? vivoCardHtml(ab) : "";
     if(ab) bgFill(card, "data-fid");
   }
