@@ -49,6 +49,11 @@ h1 em,h2 em{font-style:italic;color:#f2c45a}
 .btn svg{width:24px;height:24px;flex:0 0 auto}
 .btn small{display:block;font-size:12px;font-weight:600;opacity:.75}
 .info{margin-top:14px;font-size:13px;color:rgba(228,240,242,.55)}
+.inapp{margin-top:18px;max-width:560px;text-align:left;background:rgba(233,185,73,.1);border:1px solid rgba(233,185,73,.4);border-radius:16px;padding:16px 18px;font-size:15px;color:var(--suave)}
+.inapp[hidden]{display:none}
+.inapp>b{display:block;color:#f4d58e;font-size:17px;margin-bottom:6px}
+.inapp .btn{margin-top:12px;font-size:15px;padding:12px 18px}
+@media (max-width:860px){.inapp{margin-left:auto;margin-right:auto}}
 .celulares{position:relative;height:620px}
 .cel{position:absolute;width:250px;border-radius:38px;padding:9px;background:linear-gradient(145deg,#2b3a40,#0c1418);box-shadow:0 40px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08)}
 .cel img{display:block;width:100%;border-radius:30px}
@@ -123,6 +128,11 @@ footer .mp img{width:46px}
         </a>
       </div>
       <div class="info" id="apkInfo">Arquivo APK, direto do repositório oficial no GitHub.</div>
+      <div class="inapp" id="inApp" hidden>
+        <b>Para baixar, abra no navegador do celular</b>
+        <span>O navegador do Instagram/WhatsApp não deixa baixar apps. Toque em <b>⋮</b> (ou <b>…</b>) no canto da tela e escolha <b>Abrir no navegador</b> (Chrome). Ou copie o link e cole no Chrome:</span>
+        <button class="btn vidro" id="copiaLink" type="button">Copiar o link do site</button>
+      </div>
     </div>
     <div class="celulares">
       <div class="cel a"><img src="site/img/home.jpg" alt="Tela de mar e clima do app" loading="eager"></div>
@@ -201,13 +211,28 @@ footer .mp img{width:46px}
 
 <script>
 /* botão de download: usa o APK que está no próprio site (download/CasalFirmino.apk, descrito em download/versao.json).
-   Se um dia houver uma release mais nova no GitHub com um .apk, usa a release. */
+   Se houver uma release mais nova no GitHub com um .apk, usa a release.
+   O clique força o download (busca o arquivo e entrega como "CasalFirmino.apk") para o navegador não tentar abrir. */
 (function(){
-  var REPO = "mateuspulidodeveloper-svg/casal-Firmino-";
+  var REPO = "mateuspulidodeveloper-svg/casal-Firmino-", BRANCH = "ccr-325aabe0-gutm6s";
+  var RAW = "https://raw.githubusercontent.com/" + REPO + "/" + BRANCH + "/docs/download/";
   var btn = document.getElementById("btnApk"), txt = document.getElementById("apkTxt"), sub = document.getElementById("apkSub"), info = document.getElementById("apkInfo");
+  var alvo = null; /* { url, plano B, versao, tam } */
+  /* navegador interno de app (Instagram, Facebook, WhatsApp, TikTok...) não deixa baixar */
+  var ua = navigator.userAgent || "", interno = /Instagram|FBAN|FBAV|FB_IAB|WhatsApp|Line\/|TikTok|musical_ly|; wv\)/i.test(ua);
+  if(interno){
+    document.getElementById("inApp").hidden = false;
+    document.getElementById("copiaLink").onclick = function(){
+      var u = location.href.split("#")[0], b = this;
+      var ok = function(){ b.textContent = "Link copiado! Cole no Chrome"; };
+      if(navigator.clipboard) navigator.clipboard.writeText(u).then(ok, function(){ prompt("Copie o link:", u); });
+      else prompt("Copie o link:", u);
+    };
+  }
   function mb(n){ return (n / 1048576).toFixed(1).replace(".", ",") + " MB"; }
-  function mostra(href, versao, tam, data){
-    btn.href = href; btn.removeAttribute("target"); btn.setAttribute("download", "CasalFirmino.apk");
+  function mostra(url, reserva, versao, tam, data){
+    alvo = { url: url, reserva: reserva, versao: versao, tam: tam };
+    btn.href = reserva || url; btn.removeAttribute("target"); btn.setAttribute("download", "CasalFirmino.apk");
     txt.textContent = "Baixar o app";
     sub.textContent = "Android · v" + versao + " · " + mb(tam);
     info.textContent = "Versão " + versao + (data ? ", de " + data.toLocaleDateString("pt-BR") : "") + ". Arquivo direto do repositório oficial.";
@@ -217,14 +242,54 @@ footer .mp img{width:46px}
     btn.href = "app/"; btn.target = "_blank"; btn.removeAttribute("download");
     info.innerHTML = 'O arquivo para Android sai em breve. Avisamos no Instagram <a href="https://www.instagram.com/mateus_pulido/" target="_blank" rel="noopener">@mateus_pulido</a>.';
   }
+  /* entrega o arquivo como download de verdade */
+  function salvar(blob){
+    var u = URL.createObjectURL(new Blob([blob], { type: "application/vnd.android.package-archive" }));
+    var a = document.createElement("a"); a.href = u; a.download = "CasalFirmino.apk"; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); }, 60000);
+  }
+  function baixar(url){
+    return fetch(url).then(function(r){
+      if(!r.ok) throw new Error("http " + r.status);
+      var total = +r.headers.get("content-length") || (alvo && alvo.tam) || 0;
+      if(!r.body || !r.body.getReader) return r.blob();
+      var leitor = r.body.getReader(), partes = [], lido = 0;
+      return (function passo(){
+        return leitor.read().then(function(x){
+          if(x.done) return new Blob(partes);
+          partes.push(x.value); lido += x.value.length;
+          if(total) sub.textContent = "Baixando… " + Math.min(99, Math.round(lido / total * 100)) + "%";
+          return passo();
+        });
+      })();
+    });
+  }
+  btn.addEventListener("click", function(e){
+    if(!alvo) return; /* sem versão: segue para a versão no navegador */
+    e.preventDefault();
+    if(btn.classList.contains("ocupado")) return;
+    btn.classList.add("ocupado"); sub.textContent = "Baixando…";
+    baixar(alvo.url)
+      .catch(function(){ return alvo.reserva ? baixar(alvo.reserva) : Promise.reject(); })
+      .then(function(blob){
+        salvar(blob);
+        sub.textContent = "Pronto! Abra o arquivo baixado para instalar";
+      })
+      .catch(function(){
+        /* último recurso: abre o endereço "raw" do GitHub, que sempre vem como download */
+        location.href = alvo.reserva || alvo.url;
+        sub.textContent = "Android · v" + alvo.versao + " · " + mb(alvo.tam);
+      })
+      .then(function(){ btn.classList.remove("ocupado"); });
+  });
   var num = function(v){ return String(v || "").replace(/^v/i, "").split(".").map(function(x){ return +x || 0; }); };
   var maior = function(a, b){ a = num(a); b = num(b); for(var i = 0; i < 3; i++){ if((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0); } return false; };
   var local = fetch("download/versao.json", { cache: "no-cache" }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
   var rel = fetch("https://api.github.com/repos/" + REPO + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
   Promise.all([local, rel]).then(function(r){
     var v = r[0], R = r[1], apk = R && (R.assets || []).filter(function(a){ return /\.apk$/i.test(a.name); })[0];
-    if(apk && (!v || maior(R.tag_name, v.versao))){ mostra(apk.browser_download_url, String(R.tag_name).replace(/^v/i, ""), apk.size, new Date(R.published_at)); return; }
-    if(v){ mostra("download/" + v.arquivo + "?v=" + v.versao, v.versao, v.tamanho, new Date(v.data + "T12:00:00")); return; }
+    if(apk && (!v || maior(R.tag_name, v.versao))){ mostra(apk.browser_download_url, null, String(R.tag_name).replace(/^v/i, ""), apk.size, new Date(R.published_at)); return; }
+    if(v){ mostra("download/" + v.arquivo + "?v=" + v.versao, RAW + v.arquivo, v.versao, v.tamanho, new Date(v.data + "T12:00:00")); return; }
     semVersao();
   });
 })();
