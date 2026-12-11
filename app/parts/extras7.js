@@ -106,3 +106,5 @@ function wireExtras7(){
   if(sb){ renderSobre(); sb.addEventListener("click", function(e){ var b = e.target.closest("[data-sb]"); if(!b) return; var a = b.getAttribute("data-sb"); if(a === "casal") abrirLink(IG_CASAL.url); else if(a === "dev") abrirLink(IG_DEV.url); else indicarApp(); }); }
   agendarPromo();
 }
+/* só para testes automáticos das exportações */
+CF._exp = { prepararDia: prepararDia, paginasDoDia: paginasDoDia, pgLivroCapa: pgLivroCapa, pgLivroFim: pgLivroFim, creditosProntos: creditosProntos, slidesRetro: slidesRetro, dadosAno: dadosAno, fontesProntas: fontesProntas };

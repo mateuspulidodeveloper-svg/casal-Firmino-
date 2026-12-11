@@ -315,7 +315,7 @@ function dadosAno(ano){
 function slidesRetro(D){
   var F = { w: 1080, h: 1920 }, fns = [], s = F.w / 1240;
   var fundo = function(c, W, H, a, b){ var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, a || "#124554"); g.addColorStop(1, b || "#050f14"); c.fillStyle = g; c.fillRect(0, 0, W, H); };
-  var marca = function(c, W, H){ txt(c, "CASAL", W / 2, 140, { tam: 26, fam: "'CF Cinzel', Georgia, serif", peso: 600, cor: "#bfe6df", al: "center", esp: 10 }); txt(c, "Firmino", W / 2, 205, { tam: 56, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: "#e9b949", al: "center" }); };
+  var marca = function(c, W, H){ creditos(c, W / 2, H - 330, 1.2, "escuro"); txt(c, "CASAL", W / 2, 140, { tam: 26, fam: "'CF Cinzel', Georgia, serif", peso: 600, cor: "#bfe6df", al: "center", esp: 10 }); txt(c, "Firmino", W / 2, 205, { tam: 56, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: "#e9b949", al: "center" }); };
   var grande = function(c, W, y, v, cor){ txt(c, String(v), W / 2, y, { tam: 210, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: cor || "#f4d58e", al: "center" }); };
   var linha = function(c, W, y, t, tam, cor){ txt(c, t, W / 2, y, { tam: tam || 46, peso: 700, cor: cor || "#ffffff", al: "center", max: W - 120 }); };
   fns.push(function(c, W, H, ctx){ fundo(c, W, H, "#1b3a5c", "#06131b"); marca(c, W, H); txt(c, (modoCasal() ? "Nosso " : "Meu ") + D.ano, W / 2, 620, { tam: 120, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: "#fff", al: "center" }); linha(c, W, 720, "no mar de Ubatuba", 48, "#bfe6df"); if(ctx.casal) imgContain(c, ctx.casal, 90, 820, W - 180, 760); linha(c, W, 1760, "toque para ver", 32, "rgba(255,255,255,.55)"); });
@@ -337,7 +337,7 @@ function abrirRetro(ano){
   var D = dadosAno(ano);
   if(!D.L.length){ toast("Ainda não há pescarias em " + ano + "."); return; }
   toast("Montando a retrospectiva...");
-  var ctx = { esp: {}, pais: [] }, jobs = [fontesProntas()];
+  var ctx = { esp: {}, pais: [] }, jobs = [fontesProntas(), creditosProntos()];
   Object.keys(D.esp).concat(D.novas).concat(D.maior && pidDe(D.maior.c) ? [pidDe(D.maior.c)] : []).forEach(function(p){ if(CFPeixes.porId[p] && !ctx.esp[p]){ ctx.esp[p] = null; jobs.push(imgEspecie(p).then(function(im){ ctx.esp[p] = im; })); } });
   jobs.push(Promise.all(D.pais.map(imgFoto)).then(function(l){ ctx.pais = l.filter(Boolean); }));
   jobs.push(svgImg(LOGO_CF.replace("<svg ", "<svg width='512' height='512' ")).then(function(im){ ctx.casal = im; }));
