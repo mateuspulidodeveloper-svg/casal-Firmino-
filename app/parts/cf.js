@@ -93,6 +93,8 @@ function avatar(nome, style){
 function grupoHex(){ return hash8("casal-firmino:" + String(cfg.codigo || "").trim().toUpperCase()); }
 CF.dupla = dupla; CF.modoCasal = modoCasal;
 
+/* limites do mapa: região de Ubatuba */
+var UBA_LIMITE = typeof L !== "undefined" ? L.latLngBounds([-23.68, -45.36], [-23.22, -44.66]) : null;
 var TIPOS = { pesca: { nome: "Pescaria", ic: "rod", hex: "#43C5B0" } };
 var MODOS = [["praia","Praia"],["costao","Costão"],["barco","Barco"],["pier","Píer"],["rio","Rio / canal"],["pesqueiro","Pesqueiro"],["caiaque","Caiaque"]];
 var CLIMA = [["sol","Sol","sun"],["nublado","Nublado","cloud"],["chuva","Chuva","rain"],["vento","Vento forte","wind"],["calmo","Mar calmo","wave"],["agitado","Mar agitado","wave"],["limpa","Água limpa","drop"],["turva","Água turva","drop"],["frio","Frio","thermo"],["calor","Calor","thermo"]];
@@ -554,7 +556,9 @@ var MapC = {
     if(typeof L === "undefined") return false;
     var el = $("cfMap"); if(!el || !el.offsetWidth) return false;
     var pl = window.CFPrev ? CFPrev.place() : { lat: -23.433, lon: -45.083 };
-    this.map = L.map("cfMap", { zoomControl: false, attributionControl: true }).setView([pl.lat, pl.lon], 12);
+    /* o mapa fica preso na região de Ubatuba (de Tabatinga/Caraguá até Camburi/Picinguaba e a Ilha Anchieta) */
+    if(!UBA_LIMITE.contains([pl.lat, pl.lon])) pl = { lat: -23.433, lon: -45.083 };
+    this.map = L.map("cfMap", { zoomControl: false, attributionControl: true, maxBounds: UBA_LIMITE, maxBoundsViscosity: 1, minZoom: 10, worldCopyJump: false }).setView([pl.lat, pl.lon], 12);
     this.base = addBase(this.map, cfg.camada || "mapa");
     this.layer = L.layerGroup().addTo(this.map);
     var self = this;
@@ -1967,7 +1971,8 @@ function makeCard(r){
   var ctx = cv.getContext("2d"), capa = capaFoto(r), n = totalPeixes(r);
   return Promise.all([
     capa ? fotoGet(capa).then(function(f){ return dataImg(f ? f.data : null); }) : Promise.resolve(null),
-    svgImg(LOGO_CF.replace("<svg ", "<svg width='512' height='512' "))
+    svgImg(LOGO_CF.replace("<svg ", "<svg width='512' height='512' ")),
+    creditosProntos()
   ]).then(function(im){
     var foto = im[0], casal = im[1], g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, "#0e3a46"); g.addColorStop(1, "#07141b");
@@ -2000,7 +2005,9 @@ function makeCard(r){
     if((r.capturas || []).length > 4){ ctx.fillStyle = "#9bb3ba"; ctx.font = "600 30px sans-serif"; ctx.fillText("+ " + ((r.capturas.length) - 4) + " espécies", 100, y); }
     if(r.nota) for(var i=0;i<5;i++) estrela(ctx, 84 + i * 56, H - 150, 24, i < r.nota);
     if(foto && casal) ctx.drawImage(casal, W - 190, H - 190, 130, 130);
-    ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.font = "700 30px sans-serif"; ctx.fillText("Casal Firmino · @firminocasal", 60, H - 60);
+    ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.font = "700 30px sans-serif"; ctx.fillText("Casal Firmino · Siga @firminocasal", 60, H - 78);
+    if(CRED.mp) ctx.drawImage(CRED.mp, 60, H - 56, 40, 35);
+    ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.font = "600 22px sans-serif"; ctx.fillText("App por Mateus Pulido · @mateus_pulido", 110, H - 30);
     return cv.toDataURL("image/jpeg", 0.86);
   });
 }
