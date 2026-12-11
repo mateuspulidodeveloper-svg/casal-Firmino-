@@ -354,7 +354,7 @@ function prepararDia(r, sel){
   var mom = (r.fotos || []).filter(function(f){ return escolhidas.indexOf(f) >= 0; });
   jobs.push(Promise.all(mom.slice(0, 9).map(function(id){ return imgFoto(id).then(function(im){ return im ? { im: im, video: ehVideo(id) } : null; }); })).then(function(l){ ctx.momImgs = l.filter(Boolean); }));
   if(hasLL(r)) jobs.push(mapaImg(r.lat, r.lon, 1080, 560, r.trilha).then(function(cv){ ctx.mapa = cv; }));
-  jobs.push(svgImg(CFChar.casal("pescando", look("Stefani"), look("Fernando"), "", false).replace("<svg ", "<svg width='820' height='540' ")).then(function(im){ ctx.casal = im; }));
+  jobs.push(svgImg(LOGO_CF.replace("<svg ", "<svg width='512' height='512' ")).then(function(im){ ctx.casal = im; }));
   return Promise.all(jobs).then(function(){ return ctx; });
 }
 /* lista de páginas do dia: funções que desenham num canvas */

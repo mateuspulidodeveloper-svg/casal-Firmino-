@@ -45,8 +45,8 @@ function abrirPromo(){
       "<h2><span>Casal</span> Firmino</h2>" +
       "<p>" + TEXTO_CASAL + "</p>" +
       "<button class='pr-ig' data-pr='casal'>" + igIcone() + "<span><b>Seguir @" + IG_CASAL.user + "</b><small>pescarias, dicas e o mar de Ubatuba</small></span></button>" +
-      "<div class='pr-dev'>" + logoMP() + "<div><b>Novidades e atualizações do app</b><small>Desenvolvido por Mateus Pulido</small></div><button data-pr='dev'>@" + IG_DEV.user + "</button></div>" +
       "<div class='pr-pe'><button data-pr='jasigo'>Já sigo</button><button data-pr='depois'>Agora não</button></div>" +
+      "<div class='pr-mini'>" + logoMP("mp-fixo") + "<span>Novidades do app:</span><button data-pr='dev'>@" + IG_DEV.user + "</button></div>" +
       "</div>";
     document.body.appendChild(o);
     o.addEventListener("click", function(e){
@@ -65,24 +65,20 @@ function abrirPromo(){
 }
 function fecharPromo(){ var o = $("cfPromo"); if(o) o.classList.remove("show"); }
 CF.abrirPromo = abrirPromo;
-/* aparece de vez em quando: a partir da 2ª vez que abre o app, no máximo a cada 3 dias,
-   depois de uns 45 s de uso e nunca no meio de uma pescaria ou com outra janela aberta.
-   Quem toca em "Já sigo" ou segue pelo botão só vê de novo daqui a 45 dias. */
+/* aparece toda vez que o app abre, logo depois da splash (pedido do autor).
+   Espera se houver outra janela aberta (boas-vindas, formulário, foto...). */
 function agendarPromo(){
   if(window.__semTour || window.__semPromo) return;
-  var p = promoEstado(), agora = Date.now();
-  p.n = (p.n || 0) + 1; promoSalvar(p);
-  var pausa = Math.max(p.segue || 0, p.clicou || 0) ? 45 * 86400000 : 3 * 86400000;
-  if(p.n < 2 || agora - (p.ult || 0) < 3 * 86400000 || agora - Math.max(p.segue || 0, p.clicou || 0) < pausa) return;
+  var p = promoEstado(); p.n = (p.n || 0) + 1; promoSalvar(p);
   var tentativas = 0;
   var tenta = function(){
     tentativas++;
     var ocupado = false;
-    try{ ocupado = !!document.querySelector(".cfs.show, #cfConfirm.show, #cfWelcome.show, #cfCelebra.show, #cfPhotoView.show") || !!pescaAberta() || document.hidden; }catch(e){}
-    if(ocupado){ if(tentativas < 12) setTimeout(tenta, 30000); return; }
+    try{ ocupado = !!document.querySelector("#cfSplash, .cfs.show, #cfConfirm.show, #cfWelcome.show, #cfCelebra.show, #cfPhotoView.show, #cfTour.on") || document.hidden; }catch(e){}
+    if(ocupado){ if(tentativas < 120) setTimeout(tenta, 1500); return; }
     abrirPromo();
   };
-  setTimeout(tenta, 45000);
+  setTimeout(tenta, 3400);
 }
 
 /* ---------------- cartão "Sobre o Casal Firmino" (Ajustes) ---------------- */
