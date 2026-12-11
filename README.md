@@ -11,6 +11,9 @@ App de pescaria e diário do casal **Stefani A. Firmino & Fernando Firmino** (Sk
 - **Diário** — linha do tempo por mês, busca, filtros e "Neste dia, em outros anos".
 - **Nós** — contador de dias juntos, placar do casal (quem pescou mais), recordes, peixes mais pescados, melhores pontos e a maré/lua que mais deu peixe para vocês.
 - **Sincronizar os dois celulares** — quando os celulares estão perto (**Bluetooth**) ou na mesma rede **Wi-Fi** (inclusive roteador de um dos celulares), os registros e fotos de um aparecem no outro sozinhos, sem internet. Basta um registrar. Edições e exclusões também viajam. Opção para continuar sincronizando com o app fechado.
+- **Novidades da versão 4.5**
+  - PDFs com o **logotipo escrito** "CASAL Firmino" (Cinzel + Playfair dourado, com fio e ponto dourados) no lugar do ícone do app: capa do livro, última página do dia e página final do livro. Créditos sem repetir o logotipo.
+  - Dois pop-ups ao abrir o app: primeiro o do **Casal Firmino** (em destaque); ao fechar, aparece o do **desenvolvedor** com o logotipo MP animado, "Mantenha o app em dia" e botão dourado "Seguir @mateus_pulido" para atualizações e novidades.
 - **Novidades da versão 4.4**
   - Mapa travado na região de Ubatuba (de Tabatinga a Picinguaba, com a Ilha Anchieta): não sai da região nem afasta além da cidade.
   - Pop-up do Instagram no meio da tela.

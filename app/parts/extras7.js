@@ -46,7 +46,6 @@ function abrirPromo(){
       "<p>" + TEXTO_CASAL + "</p>" +
       "<button class='pr-ig' data-pr='casal'>" + igIcone() + "<span><b>Seguir @" + IG_CASAL.user + "</b><small>pescarias, dicas e o mar de Ubatuba</small></span></button>" +
       "<div class='pr-pe'><button data-pr='jasigo'>Já sigo</button><button data-pr='depois'>Agora não</button></div>" +
-      "<div class='pr-mini'>" + logoMP("mp-fixo") + "<span>Novidades do app:</span><button data-pr='dev'>@" + IG_DEV.user + "</button></div>" +
       "</div>";
     document.body.appendChild(o);
     o.addEventListener("click", function(e){
@@ -63,7 +62,35 @@ function abrirPromo(){
   requestAnimationFrame(function(){ o.classList.add("show"); });
   haptic(12);
 }
-function fecharPromo(){ var o = $("cfPromo"); if(o) o.classList.remove("show"); }
+/* fechar o do casal abre, logo em seguida, o do desenvolvedor (novidades e atualizações) */
+function fecharPromo(){ var o = $("cfPromo"); if(!o || !o.classList.contains("show")) return; o.classList.remove("show"); setTimeout(abrirPromoDev, 450); }
+function abrirPromoDev(){
+  var o = $("cfPromoDev");
+  if(!o){
+    o = document.createElement("div"); o.id = "cfPromoDev"; o.className = "cf-promo";
+    o.innerHTML = "<div class='pr-card pd-card' role='dialog' aria-label='Novidades do app'>" +
+      "<button class='pr-x' data-pd='fechar' aria-label='Fechar'>" + I("close") + "</button>" +
+      "<div class='pd-logo'>" + logoMP() + "</div>" +
+      "<small class='pr-kick'>Novidades e atualizações</small>" +
+      "<h2 class='pd-tit'>Mantenha o app em dia</h2>" +
+      "<p>Sou o Mateus Pulido, quem desenvolve o Casal Firmino. É no meu Instagram que aviso quando sai versão nova, com novas funções e correções. Siga para não perder nenhuma atualização.</p>" +
+      "<button class='pr-ig pd-ig' data-pd='dev'>" + igIcone() + "<span><b>Seguir @" + IG_DEV.user + "</b><small>atualizações e novidades do app</small></span></button>" +
+      "<div class='pr-pe'><button data-pd='fechar'>Fechar</button></div>" +
+      "</div>";
+    document.body.appendChild(o);
+    o.addEventListener("click", function(e){
+      var b = e.target.closest("[data-pd]");
+      if(!b){ if(e.target === o) fecharPromoDev(); return; }
+      if(b.getAttribute("data-pd") === "dev") abrirLink(IG_DEV.url);
+      fecharPromoDev();
+    });
+  }
+  /* reinicia a animação do logotipo a cada vez */
+  var lg = o.querySelector(".pd-logo"); if(lg) lg.innerHTML = logoMP();
+  requestAnimationFrame(function(){ o.classList.add("show"); });
+}
+function fecharPromoDev(){ var o = $("cfPromoDev"); if(o) o.classList.remove("show"); }
+CF.abrirPromoDev = abrirPromoDev;
 CF.abrirPromo = abrirPromo;
 /* aparece toda vez que o app abre, logo depois da splash (pedido do autor).
    Espera se houver outra janela aberta (boas-vindas, formulário, foto...). */

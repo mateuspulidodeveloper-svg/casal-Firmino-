@@ -366,6 +366,10 @@ function fakeBridge(meu) {
   check(await A.isVisible("#cfPromo .pr-ig"), "pop-up do Instagram aparece com o casal em destaque");
   await A.click("#cfPromo .pr-ig"); await A.waitForTimeout(300);
   check(await A.evaluate(() => window.__links[0] === "https://www.instagram.com/firminocasal/" && !document.getElementById("cfPromo").classList.contains("show")), "botão abre o Instagram do casal e fecha o pop-up");
+  await A.waitForTimeout(700);
+  check(await A.isVisible("#cfPromoDev.show .pd-ig"), "depois do pop-up do casal, aparece o do desenvolvedor (atualizações)");
+  await A.click("#cfPromoDev .pd-ig"); await A.waitForTimeout(300);
+  check(await A.evaluate(() => window.__links[1] === "https://www.instagram.com/mateus_pulido/" && !document.getElementById("cfPromoDev").classList.contains("show")), "botão abre o Instagram do desenvolvedor e fecha");
   check(await A.evaluate(() => /firminocasal/.test(document.querySelector("#header .couple-names").textContent)), "cabeçalho menciona @firminocasal");
   /* caixa de iscas: A guarda 2 dúzias de camarão, B recebe */
   await A.click("#cfNav [data-go='peixes']"); await A.waitForTimeout(300);

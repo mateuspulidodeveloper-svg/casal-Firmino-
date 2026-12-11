@@ -94,16 +94,37 @@ function creditosProntos(){
   ]).then(function(l){ CRED.cf = l[0]; CRED.mp = l[1]; });
   return CRED.p;
 }
+/* logotipo escrito "CASAL Firmino" (como no topo do app), centralizado em cx; y = linha de base de "Firmino" */
+function logotipo(c, cx, y, tam, tema){
+  var claro = tema === "claro";
+  c.save(); c.textAlign = "center"; c.textBaseline = "alphabetic";
+  c.font = "600 " + Math.round(tam * .3) + "px 'CF Cinzel', Georgia, serif";
+  var esp = tam * .16, t = "CASAL", larg = 0, i;
+  for(i = 0; i < t.length; i++) larg += c.measureText(t[i]).width + (i < t.length - 1 ? esp : 0);
+  var x = cx - larg / 2; c.textAlign = "left"; c.fillStyle = claro ? MEM.mar : "#9fd8ce";
+  for(i = 0; i < t.length; i++){ c.fillText(t[i], x, y - tam * .92); x += c.measureText(t[i]).width + esp; }
+  c.font = "italic 700 " + Math.round(tam) + "px 'CF Playfair', Georgia, serif";
+  var w = c.measureText("Firmino").width, g = c.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0);
+  if(claro){ g.addColorStop(0, "#c9963a"); g.addColorStop(.45, "#a8741f"); g.addColorStop(1, "#c9963a"); }
+  else { g.addColorStop(0, "#f8e6b8"); g.addColorStop(.4, "#e9b949"); g.addColorStop(.55, "#fff4d2"); g.addColorStop(1, "#d4943a"); }
+  c.textAlign = "center"; c.fillStyle = g; c.fillText("Firmino", cx, y);
+  /* fio dourado com um pontinho, embaixo */
+  var ly = y + tam * .28, lw = tam * .9;
+  var gl = c.createLinearGradient(cx - lw, 0, cx + lw, 0); gl.addColorStop(0, "rgba(201,150,58,0)"); gl.addColorStop(.5, claro ? "#c9963a" : "#e9b949"); gl.addColorStop(1, "rgba(201,150,58,0)");
+  c.strokeStyle = gl; c.lineWidth = Math.max(1, tam * .02); c.beginPath(); c.moveTo(cx - lw, ly); c.lineTo(cx + lw, ly); c.stroke();
+  c.fillStyle = claro ? "#c9963a" : "#e9b949"; c.beginPath(); c.arc(cx, ly, tam * .035, 0, 7); c.fill();
+  c.restore();
+}
+/* créditos (o logotipo escrito já vai na página): "Siga @firminocasal no Instagram"; embaixo, menor, logotipo MP + "App por Mateus Pulido · @mateus_pulido" */
 function creditos(c, cx, y, s, tema){
   var claro = tema === "claro", corS = claro ? MEM.suave : "rgba(220,235,238,.78)", corIg = claro ? "#b02a6f" : "#f4a0c0", corT = claro ? MEM.tinta : "#ffffff";
   c.save(); c.textBaseline = "middle"; c.textAlign = "left";
-  var lg = 66 * s, f1 = "800 " + Math.round(34 * s) + "px Inter, Roboto, Arial, sans-serif", f1b = "600 " + Math.round(26 * s) + "px Inter, Roboto, Arial, sans-serif";
+  var y1 = y, f1 = "800 " + Math.round(30 * s) + "px Inter, Roboto, Arial, sans-serif", f1b = "600 " + Math.round(24 * s) + "px Inter, Roboto, Arial, sans-serif";
   c.font = f1; var a = "Siga @firminocasal", wa = c.measureText(a).width; c.font = f1b; var b = " no Instagram", wb = c.measureText(b).width;
-  var x = cx - (lg + 18 * s + wa + wb) / 2;
-  if(CRED.cf){ c.save(); rrect(c, x, y - lg / 2, lg, lg, 16 * s); c.clip(); c.drawImage(CRED.cf, x, y - lg / 2, lg, lg); c.restore(); }
-  c.font = f1; c.fillStyle = corIg; c.fillText(a, x + lg + 18 * s, y);
-  c.font = f1b; c.fillStyle = corT; c.globalAlpha = .8; c.fillText(b, x + lg + 18 * s + wa, y); c.globalAlpha = 1;
-  var y2 = y + 66 * s, mw = 52 * s, mh = mw * 404 / 459, f2 = "600 " + Math.round(22 * s) + "px Inter, Roboto, Arial, sans-serif";
+  var x = cx - (wa + wb) / 2;
+  c.font = f1; c.fillStyle = corIg; c.fillText(a, x, y1);
+  c.font = f1b; c.fillStyle = corT; c.globalAlpha = .75; c.fillText(b, x + wa, y1); c.globalAlpha = 1;
+  var y2 = y1 + 52 * s, mw = 46 * s, mh = mw * 404 / 459, f2 = "600 " + Math.round(20 * s) + "px Inter, Roboto, Arial, sans-serif";
   c.font = f2; var t2 = "App por Mateus Pulido · @mateus_pulido", w2 = c.measureText(t2).width, x2 = cx - (mw + 12 * s + w2) / 2;
   if(CRED.mp) c.drawImage(CRED.mp, x2, y2 - mh / 2, mw, mh);
   c.fillStyle = corS; c.fillText(t2, x2 + mw + 12 * s, y2);
@@ -197,7 +218,6 @@ function pgCapa(c, W, H, r, ctx){
   c.fillStyle = g; c.fillRect(0, 0, W, H);
   var gt = c.createLinearGradient(0, 0, 0, H * .2); gt.addColorStop(0, "rgba(4,14,18,.55)"); gt.addColorStop(1, "rgba(4,14,18,0)"); c.fillStyle = gt; c.fillRect(0, 0, W, H * .2);
   txt(c, "CASAL", 80 * s, 120 * s, { tam: 26 * s, fam: "'CF Cinzel', Georgia, serif", peso: 600, cor: "#cfeae4", esp: 12 });
-  if(CRED.cf){ var lgc = 118 * s, lx = W - 80 * s - lgc; c.save(); rrect(c, lx, 70 * s, lgc, lgc, 28 * s); c.clip(); c.drawImage(CRED.cf, lx, 70 * s, lgc, lgc); c.restore(); }
   var gg = c.createLinearGradient(80 * s, 0, 420 * s, 0); gg.addColorStop(0, "#f8e6b8"); gg.addColorStop(.4, "#e9b949"); gg.addColorStop(1, "#f4d58e");
   txt(c, "Firmino", 76 * s, 200 * s, { tam: 84 * s, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: gg });
   /* montada de baixo para cima: pessoas, data, título e o selo */
@@ -359,9 +379,9 @@ function pgFinal(c, W, H, r, ctx, pag){
     y += 270 * s;
   }
   /* os dois personagens, como assinatura */
-  if(ctx.casal){ var lgf = 200 * s, ly = Math.min(y + 20 * s, H - 600 * s); c.save(); rrect(c, W / 2 - lgf / 2, ly, lgf, lgf, 46 * s); c.clip(); c.drawImage(ctx.casal, W / 2 - lgf / 2, ly, lgf, lgf); c.restore(); }
-  creditos(c, W / 2, H - 250 * s, s, "claro");
-  txt(c, dupla().length ? "Uma memória de " + dupla().join(" & ") : "Uma memória de pescaria", W / 2, H - 330 * s, { tam: 34 * s, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: MEM.ouro, al: "center" });
+  logotipo(c, W / 2, Math.min(y + 150 * s, H - 520 * s), 110 * s, "claro");
+  creditos(c, W / 2, H - 210 * s, s, "claro");
+  txt(c, dupla().length ? "Uma memória de " + dupla().join(" & ") : "Uma memória de pescaria", W / 2, H - 290 * s, { tam: 34 * s, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: MEM.ouro, al: "center" });
   rodape(c, W, H, "", pag);
 }
 
@@ -509,11 +529,8 @@ function pgLivroCapa(c, W, H, p, capas){
   var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#164a58"); g.addColorStop(1, "#06171e"); c.fillStyle = g; c.fillRect(0, 0, W, H);
   var n = Math.min(4, capas.length), gap = 16 * s, m = 80 * s, cw = (W - 2 * m - gap) / 2, chh = H * .2;
   capas.slice(0, 4).forEach(function(im, i){ imgCover(c, im, m + (i % 2) * (cw + gap), H * .36 + Math.floor(i / 2) * (chh + gap), n === 1 ? W - 2 * m : cw, chh, 22 * s); });
-  if(CRED.cf){ var lgc = 104 * s; c.save(); rrect(c, W / 2 - lgc / 2, 40 * s, lgc, lgc, 26 * s); c.clip(); c.drawImage(CRED.cf, W / 2 - lgc / 2, 40 * s, lgc, lgc); c.restore(); }
-  txt(c, "CASAL", W / 2, 190 * s, { tam: 30 * s, fam: "'CF Cinzel', Georgia, serif", peso: 600, cor: "#cfeae4", al: "center", esp: 14 });
-  var gg = c.createLinearGradient(W * .3, 0, W * .7, 0); gg.addColorStop(0, "#f8e6b8"); gg.addColorStop(.5, "#e9b949"); gg.addColorStop(1, "#f4d58e");
-  txt(c, "Firmino", W / 2, 300 * s, { tam: 120 * s, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: gg, al: "center" });
-  txt(c, "NOSSO LIVRO DE PESCA", W / 2, 400 * s, { tam: 26 * s, peso: 800, cor: "#f4d58e", al: "center", esp: 6 });
+  logotipo(c, W / 2, 300 * s, 120 * s, "escuro");
+  txt(c, "NOSSO LIVRO DE PESCA", W / 2, 420 * s, { tam: 26 * s, peso: 800, cor: "#f4d58e", al: "center", esp: 6 });
   txt(c, p.nome, W / 2, H - 260 * s, { tam: 72 * s, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: "#fff", al: "center" });
   txt(c, p.lista.length + (p.lista.length === 1 ? " pescaria" : " pescarias") + " · Ubatuba", W / 2, H - 196 * s, { tam: 30 * s, cor: "#d6e9e6", al: "center" });
   txt(c, dupla().join(" & ") || "Casal Firmino", W / 2, H - 110 * s, { tam: 34 * s, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: "#f4d58e", al: "center" });
@@ -551,13 +568,10 @@ function pgLivroNumeros(c, W, H, p, pag){
 function pgLivroFim(c, W, H, pag){
   var s = W / 1240;
   papel(c, W, H);
-  var lg = 260 * s, y = H * .24;
-  if(CRED.cf){ c.save(); rrect(c, W / 2 - lg / 2, y, lg, lg, 60 * s); c.clip(); c.drawImage(CRED.cf, W / 2 - lg / 2, y, lg, lg); c.restore(); }
-  y += lg + 90 * s;
-  txt(c, "CASAL", W / 2, y, { tam: 30 * s, fam: "'CF Cinzel', Georgia, serif", peso: 600, cor: MEM.mar, al: "center", esp: 14 });
-  txt(c, "Firmino", W / 2, y + 110 * s, { tam: 110 * s, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: MEM.ouro, al: "center" });
-  txt(c, "Livro feito no app Casal Firmino, gratuito para quem ama pescar em Ubatuba.", W / 2, y + 190 * s, { tam: 28 * s, cor: MEM.suave, al: "center", max: W - 200 * s });
-  creditos(c, W / 2, y + 330 * s, s * 1.15, "claro");
+  var y = H * .36;
+  logotipo(c, W / 2, y, 150 * s, "claro");
+  txt(c, "Livro feito no app Casal Firmino, gratuito para quem ama pescar em Ubatuba.", W / 2, y + 120 * s, { tam: 28 * s, cor: MEM.suave, al: "center", max: W - 200 * s });
+  creditos(c, W / 2, y + 260 * s, s * 1.15, "claro");
   rodape(c, W, H, "", pag);
 }
 function gerarLivro(destino){
