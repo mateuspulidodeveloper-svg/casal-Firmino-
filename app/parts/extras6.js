@@ -132,7 +132,7 @@ function montarConexao(){
 function syncSheetUi(){
   var sh = $("sheetConexao"); if(!sh || !sh.classList.contains("show")) return;
   var p = Sync.pertoId(), at = Sync.ativa(), d = diagAgora();
-  var outro = cfg.dono === "Stefani" ? "Fernando" : cfg.dono === "Fernando" ? "Stefani" : "o outro celular";
+  var outro = nomePar() || "o outro celular";
   var st = $("cxStatus"); st.className = "cx-status" + (at ? " ativo" : p ? " perto" : "");
   $("cxTit").textContent = !APP ? "Funciona no app instalado" : at ? "Trocando com " + Sync.peerName(at.outro) + "..." : p ? Sync.peerName(p) + " está por perto" : "Procurando " + outro + "...";
   var sub = !APP ? "Instale o app nos dois celulares." : at ? "Enviados " + (at.env || 0) + " · recebidos " + (at.rec || 0) : p ? "Vão trocar sozinhos se houver novidade." : "Deixem os dois com o app aberto e perto.";

@@ -139,7 +139,7 @@ function combinarVolta(){
       var r = copiaReg(regs[ab.id] || ab); r.volta = t;
       salvarVivo(r).then(function(){
         agendarAvisos(true);
-        var txt = "Oi! Estamos pescando" + (r.local ? " em " + r.local : "") + "." + (linkMapa(r) ? "\nOnde estamos: " + linkMapa(r) : "") + "\nCombinamos voltar até as " + hmTxt(t) + ". Se não der notícia, liga pra gente.\n" + (cfg.dono ? cfg.dono : "Stefani e Fernando") + " (Casal Firmino)";
+        var txt = "Oi! " + (modoCasal() ? "Estamos" : "Estou") + " pescando" + (r.local ? " em " + r.local : "") + "." + (linkMapa(r) ? "\nOnde estamos: " + linkMapa(r) : "") + "\nCombinamos voltar até as " + hmTxt(t) + ". Se não der notícia, liga pra gente.\n" + (cfg.dono ? cfg.dono : "Stefani e Fernando") + " (Casal Firmino)";
         ask("Volta às " + hmTxt(t) + ". Mandar onde vocês estão para alguém pelo WhatsApp?", function(){ mandarWhats(txt); }, { yes: "MANDAR", no: "AGORA NÃO" });
       });
     };

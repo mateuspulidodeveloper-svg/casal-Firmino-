@@ -61,7 +61,10 @@ var cfg = (function(){
   try{ c = JSON.parse(localStorage.getItem(CFG_KEY) || "null"); }catch(e){}
   c = c || {};
   if(!c.dev) c.dev = rnd8();
-  if(!c.codigo) c.codigo = "FIRMINO";
+  /* quem já usava (o casal, com dono escolhido) continua em casal e com o mesmo código */
+  if(c.dono && !c.modo){ c.modo = "casal"; if(!c.par) c.par = c.dono === "Stefani" ? "Fernando" : c.dono === "Fernando" ? "Stefani" : ""; }
+  /* código de pareamento próprio de cada instalação (antes era "FIRMINO" para todos) */
+  if(!c.codigo) c.codigo = novoCodigo();
   if(!c.familia) c.familia = [];
   if(!c.lastSync) c.lastSync = {};
   if(!c.peers) c.peers = {};
@@ -69,10 +72,16 @@ var cfg = (function(){
 })();
 function saveCfg(){ try{ localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }catch(e){} }
 saveCfg();
-var CASAL = [
-  { nome: "Stefani", completo: "Stefani A. Firmino", cls: "ste", ini: "S" },
-  { nome: "Fernando", completo: "Fernando Firmino", cls: "fer", ini: "F" }
-];
+/* quem usa o app: sozinho(a) ou em casal / dupla de pesca */
+function novoCodigo(){ var a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = ""; for(var i = 0; i < 6; i++) s += a.charAt(Math.floor(Math.random() * a.length)); return s; }
+function modoCasal(){ return cfg.modo !== "solo"; }
+function nomeEu(){ return cfg.dono || ""; }
+function nomePar(){ return modoCasal() ? (cfg.par || "") : ""; }
+function dupla(){ return [nomeEu(), nomePar()].filter(Boolean); }
+function ehDupla(n){ return !!n && dupla().indexOf(n) >= 0; }
+var CASAL = [];
+function montarCasal(){ CASAL.length = 0; dupla().forEach(function(n, i){ CASAL.push({ nome: n, completo: n, cls: i ? "fer" : "ste", ini: n.charAt(0).toUpperCase() }); }); }
+montarCasal();
 function look(nome){ var r = regs["perfil-" + nome]; return r && !r.apagado && r.look ? r.look : null; }
 function avatar(nome, style){
   var mp = window.CFIscas ? miniPessoa(nome) : null;
@@ -82,6 +91,7 @@ function avatar(nome, style){
   return "<span class='av " + (c ? c.cls : "") + "'" + (style ? " style='" + style + "'" : "") + ">" + esc((nome || "?").charAt(0).toUpperCase()) + "</span>";
 }
 function grupoHex(){ return hash8("casal-firmino:" + String(cfg.codigo || "").trim().toUpperCase()); }
+CF.dupla = dupla; CF.modoCasal = modoCasal;
 
 var TIPOS = { pesca: { nome: "Pescaria", ic: "rod", hex: "#43C5B0" } };
 var MODOS = [["praia","Praia"],["costao","Costão"],["barco","Barco"],["pier","Píer"],["rio","Rio / canal"],["pesqueiro","Pesqueiro"],["caiaque","Caiaque"]];
@@ -845,11 +855,11 @@ function recCard(r){
     Object.keys(esp).slice(0, 3).forEach(function(k){ tags += "<span class='tag c'>" + I("fish") + esp[k] + " " + esc(k) + "</span>"; });
   }
   if(r.categoria) tags += "<span class='tag'>" + I("tag") + esc(r.categoria) + "</span>";
-  var outros = (r.pessoas || []).filter(function(p){ return p !== "Stefani" && p !== "Fernando"; });
+  var outros = (r.pessoas || []).filter(function(p){ return !ehDupla(p); });
   if(r.aberta) tags = "<span class='tag vivo'><i></i>ao vivo</span>" + tags;
   if(outros.length) tags += "<span class='tag p'>" + I("users") + esc(outros.slice(0,2).join(", ")) + (outros.length > 2 ? " +" + (outros.length-2) : "") + "</span>";
   if(r.nota) tags += "<span class='tag s'>" + I("star", "fill") + r.nota + "</span>";
-  var who = (r.pessoas || []).filter(function(p){ return p === "Stefani" || p === "Fernando"; }).map(function(p){ return avatar(p); }).join("");
+  var who = (r.pessoas || []).filter(function(p){ return ehDupla(p); }).map(function(p){ return avatar(p); }).join("");
   var dur = fmtDur(minutos(r.hora, r.horaFim));
   return "<div class='rec' style='--c:" + t.hex + "' data-rec='" + r.id + "'>" +
     "<div class='thumb' data-th='" + (capaFoto(r) || "") + "'>" + (p1 && !capaFoto(r) ? CFPeixes.desenho(p1) : I(t.ic)) + "</div>" +
@@ -917,7 +927,7 @@ function valoresUsados(fn){
   return Object.keys(c).sort(function(a,b){ return c[b] - c[a]; }).slice(0, 20);
 }
 function pessoasTodas(){
-  var o = ["Stefani", "Fernando"];
+  var o = dupla();
   Object.keys(regs).forEach(function(k){ var r = regs[k]; if(r && r.tipo === "pessoa" && !r.apagado && r.nome && o.indexOf(r.nome) < 0) o.push(r.nome); });
   (cfg.familia || []).forEach(function(n){ if(o.indexOf(n) < 0 && !(regs["pessoa-" + slugPessoa(n)] || {}).apagado) o.push(n); });
   return o;
@@ -950,7 +960,7 @@ function openForm(r, preset){
 function novoReg(preset){
   var now = new Date();
   var r = { id: newId("r"), tipo: "pesca", titulo: "", data: isoDate(now), hora: hm(now), horaFim: "", lat: null, lon: null, local: "",
-    pessoas: ["Stefani", "Fernando"], modo: "praia", capturas: [], iscas: "", equip: "", clima: [], categoria: "", nota: 0, fotos: [], obs: "",
+    pessoas: dupla(), modo: "praia", capturas: [], iscas: "", equip: "", clima: [], categoria: "", nota: 0, fotos: [], obs: "",
     gasto: null, fav: false, cond: null, criado: Date.now(), autor: cfg.dono || "", _novo: true };
   if(preset) for(var k in preset) r[k] = preset[k];
   return r;
@@ -1293,7 +1303,7 @@ function shareText(r){
   if(r.pessoas && r.pessoas.length) s += "\nCom: " + r.pessoas.join(", ");
   if(r.obs) s += "\n\n" + r.obs;
   if(hasLL(r)) s += "\n\nhttps://www.openstreetmap.org/?mlat=" + r.lat.toFixed(5) + "&mlon=" + r.lon.toFixed(5) + "#map=16/" + r.lat.toFixed(5) + "/" + r.lon.toFixed(5);
-  return s + "\n\nCasal Firmino · Stefani & Fernando\nInstagram: @firminocasal";
+  return s + "\n\nCasal Firmino · app de pesca de Ubatuba\nInstagram: @firminocasal";
 }
 function wireView(){
   $("vBody").addEventListener("click", function(e){
@@ -1325,14 +1335,17 @@ function wireView(){
 function renderNos(){
   var list = listRegs(), pescas = list.filter(function(r){ return r.tipo === "pesca"; });
   var h = "";
-  if(cfg.juntosDesde){
+  var emDupla = modoCasal() && dupla().length === 2, nA = dupla()[0] || "", nB = dupla()[1] || "";
+  if(!emDupla){}
+  else if(cfg.juntosDesde){
     var d0 = new Date(cfg.juntosDesde + "T00:00:00"), dias = Math.floor((Date.now() - d0.getTime()) / 86400000);
     var anos = Math.floor(dias / 365.25);
     h += "<div class='cf-card love'><div class='ln'>" + I("heart") + " Juntos há</div><div class='lc'>" + dias.toLocaleString("pt-BR") + " dias</div><div class='scene'>" + CFChar.casal("juntos", look("Stefani"), look("Fernando")) + "</div><div class='ls'>" + (anos ? anos + (anos > 1 ? " anos" : " ano") + " de história · " : "") + "desde " + brDate(cfg.juntosDesde) + "</div></div>";
   }else{
     h += "<div class='cf-card love' id='nosSetDate' style='cursor:pointer;'><div class='ln'>" + I("heart") + " Contador do casal</div><div class='scene'>" + CFChar.casal("juntos", look("Stefani"), look("Fernando")) + "</div><div class='ls' style='margin-top:6px;'>Toque aqui para colocar a data em que vocês ficaram juntos.</div></div>";
   }
-  var totalPx = 0, porPessoa = { Stefani: 0, Fernando: 0 }, esp = {}, maiorPeso = null, maiorTam = null, soltos = 0, mins = 0, gasto = 0, mural = [];
+  var totalPx = 0, porPessoa = {}, esp = {}, maiorPeso = null, maiorTam = null, soltos = 0, mins = 0, gasto = 0, mural = [];
+  dupla().forEach(function(n){ porPessoa[n] = 0; });
   list.forEach(function(r){ if(r.gasto) gasto += r.gasto; });
   pescas.forEach(function(r){
     mins += minutos(r.hora, r.horaFim);
@@ -1356,11 +1369,11 @@ function renderNos(){
     "<div class='kpi'><b>" + Object.keys(esp).length + "</b><small>Espécies</small></div>" +
     "<div class='kpi'><b>" + (mins ? Math.round(mins / 60) + "h" : soltos) + "</b><small>" + (mins ? "Pescando" : "Devolvidos") + "</small></div></div>" +
     (gasto ? "<div class='note' style='font-style:normal;text-align:center;'>Gastos anotados: " + money(gasto) + (totalPx ? " · " + money(gasto / totalPx) + " por peixe" : "") + "</div>" : "") + "</div>";
-  var st = porPessoa.Stefani, fe = porPessoa.Fernando, tt = st + fe;
+  var st = porPessoa[nA] || 0, fe = porPessoa[nB] || 0, tt = st + fe;
   var big = "width:34px;height:34px;font-size:15px;margin:0 auto 4px auto;";
-  h += "<div class='cf-card'><h3>Placar do casal</h3><div class='versus'><div class='vs-side'><div class='vs-char'>" + CFChar.um("Stefani", st >= fe && st ? "peixe" : "pesca", look("Stefani")) + "</div><b style='color:var(--ste)'>" + st + "</b><small>Stefani</small></div><div class='vs-mid'>VS</div><div class='vs-side'><div class='vs-char'>" + CFChar.um("Fernando", fe >= st && fe ? "peixe" : "pesca", look("Fernando")) + "</div><b style='color:var(--fer)'>" + fe + "</b><small>Fernando</small></div></div>" +
+  if(emDupla) h += "<div class='cf-card'><h3>Placar da dupla</h3><div class='versus'><div class='vs-side'><div class='vs-char'>" + CFChar.um(nA, st >= fe && st ? "peixe" : "pesca") + "</div><b style='color:var(--ste)'>" + st + "</b><small>" + esc(nA) + "</small></div><div class='vs-mid'>VS</div><div class='vs-side'><div class='vs-char'>" + CFChar.um(nB, fe >= st && fe ? "peixe" : "pesca") + "</div><b style='color:var(--fer)'>" + fe + "</b><small>" + esc(nB) + "</small></div></div>" +
     "<div class='vs-bar'><i style='width:" + (tt ? st/tt*100 : 50) + "%;background:var(--ste)'></i><i style='width:" + (tt ? fe/tt*100 : 50) + "%;background:var(--fer)'></i></div>" +
-    "<div class='note' style='text-align:center;font-style:normal;'>" + (tt === 0 ? "Marque \"quem pegou\" em cada peixe para o placar contar." : st === fe ? "Empate! Ninguém paga o almoço hoje." : (st > fe ? "Stefani" : "Fernando") + " está na frente por " + Math.abs(st - fe) + " peixe" + (Math.abs(st-fe) > 1 ? "s" : "") + ".") + "</div></div>";
+    "<div class='note' style='text-align:center;font-style:normal;'>" + (tt === 0 ? "Marque \"quem pegou\" em cada peixe para o placar contar." : st === fe ? "Empate! Ninguém paga o almoço hoje." : esc(st > fe ? nA : nB) + " está na frente por " + Math.abs(st - fe) + " peixe" + (Math.abs(st-fe) > 1 ? "s" : "") + ".") + "</div></div>";
   if(mural.length){
     h += "<div class='cf-card'><h3>" + I("camera", "i-xs") + " Mural das capturas</h3><div class='mural'>" + mural.slice(0, 12).map(function(m, i){ return "<div data-mu='" + i + "' data-mid='" + m.id + "'><span>" + esc(m.c.esp) + (m.c.peso ? " · " + fmtNum(m.c.peso, 1) + " kg" : "") + "</span></div>"; }).join("") + "</div>" +
       (mural.length > 12 ? "<div class='note' style='text-align:center;font-style:normal;'>+" + (mural.length - 12) + " fotos de peixes no diário</div>" : "") + "</div>";
@@ -1403,11 +1416,11 @@ function renderNos(){
   var anos2 = {}; list.forEach(function(r){ var a = (r.data || "").slice(0,4); if(!a) return; anos2[a] = anos2[a] || { n: 0, px: 0 }; anos2[a].n++; anos2[a].px += totalPeixes(r); });
   var ak = Object.keys(anos2).sort().reverse();
   if(ak.length) h += "<div class='cf-card'><h3>Por ano</h3>" + ak.map(function(a){ return "<div class='rank'><div class='rn' style='width:auto;padding:0 8px;border-radius:9px;'>" + a + "</div><div class='rx'>" + anos2[a].n + " registros</div><div class='rv'>" + anos2[a].px + " " + I("fish", "i-xs") + "</div></div>"; }).join("") + "</div>";
-  if(!list.length) h += "<div class='empty-big'><b>A história começa agora</b>Registrem as pescarias para ver os números de vocês aqui.</div>";
-  h += "<div class='cf-card retro-card'><div><b>Retrospectiva " + new Date().getFullYear() + "</b><small>O ano de vocês no mar, tela por tela, para ver e mandar no WhatsApp.</small></div><button class='btn sm' id='btnRetro'>" + I("gift") + "VER</button></div>";
+  if(!list.length) h += "<div class='empty-big'><b>A história começa agora</b>" + (emDupla ? "Registrem as pescarias para ver os números de vocês aqui." : "Registre as pescarias para ver os seus números aqui.") + "</div>";
+  h += "<div class='cf-card retro-card'><div><b>Retrospectiva " + new Date().getFullYear() + "</b><small>" + (emDupla ? "O ano de vocês" : "O seu ano") + " no mar, tela por tela, para ver e mandar no WhatsApp.</small></div><button class='btn sm' id='btnRetro'>" + I("gift") + "VER</button></div>";
   h += painelGastos();
   var rc = listRecados().slice(0, 6);
-  h += "<div class='cf-card'><h3>" + I("msg") + "Bilhetes</h3>" + (rc.length ? rc.map(function(r){ return "<div class='bl'><b>" + esc(r.de) + "</b> para " + esc(r.para) + " · <small>" + quandoTxt(r.t) + "</small><p>“" + esc(r.txt) + "”</p></div>"; }).join("") : "<div class='note' style='font-style:normal'>Nenhum bilhete ainda.</div>") + "<button class='btn sm btn-outline' id='btnBilhete' style='margin-top:8px'>" + I("msg") + "DEIXAR UM BILHETE</button></div>";
+  if(emDupla) h += "<div class='cf-card'><h3>" + I("msg") + "Bilhetes</h3>" + (rc.length ? rc.map(function(r){ return "<div class='bl'><b>" + esc(r.de) + "</b> para " + esc(r.para) + " · <small>" + quandoTxt(r.t) + "</small><p>“" + esc(r.txt) + "”</p></div>"; }).join("") : "<div class='note' style='font-style:normal'>Nenhum bilhete ainda.</div>") + "<button class='btn sm btn-outline' id='btnBilhete' style='margin-top:8px'>" + I("msg") + "DEIXAR UM BILHETE</button></div>";
   $("nosBody").innerHTML = h;
   var br = $("btnRetro"); if(br) br.onclick = function(){ abrirRetro(); };
   var bb = $("btnBilhete"); if(bb) bb.onclick = function(){ escreverRecado(); };
@@ -1438,7 +1451,7 @@ var Sync = CF.Sync = {
   on: false, estado: { bt: "", wifi: "" }, vistos: {}, sess: {}, tentando: {}, falhas: {}, log: [], recebidosAgora: 0, inicio: 0, ultReinicio: 0, ultVisto: 0,
   start: function(){
     if(!APP || !APP.syncLigar){ this.estado = { bt: "navegador", wifi: "navegador" }; this.ui(); return; }
-    if(!cfg.dono) return;
+    if(!cfg.dono || !modoCasal()){ if(this.on && APP.syncDesligar) try{ APP.syncDesligar(); }catch(e){} this.on = false; this.estado = { bt: "solo", wifi: "solo" }; this.ui(); return; }
     var r = {};
     try{ r = JSON.parse(APP.syncLigar(grupoHex(), cfg.dev, cfg.dono)); }catch(e){ r = { bt: "err", wifi: "err" }; }
     this.estado = r; this.on = true; this.inicio = Date.now();
@@ -1450,7 +1463,7 @@ var Sync = CF.Sync = {
   restart: function(){ if(APP && APP.syncDesligar) try{ APP.syncDesligar(); }catch(e){} this.sess = {}; this.start(); },
   txt: function(s){ s = s || ""; if(s === "ok") return "ligado"; if(s === "err:perm") return "falta permissão"; if(s === "err:off") return "desligado"; if(s === "err:local") return "ligue a Localização"; if(s === "err:sem") return "sem Bluetooth"; if(s === "navegador") return "só no app"; return s.replace("err:", "erro "); },
   addLog: function(t){ var d = new Date(); this.log.unshift(hm(d) + " · " + t); this.log = this.log.slice(0, 30); var el = $("syncLog"); if(el) el.innerHTML = this.log.map(esc).join("<br>"); },
-  peerName: function(id){ return (cfg.peers[id] && cfg.peers[id].nome) || (cfg.dono === "Stefani" ? "Fernando" : cfg.dono === "Fernando" ? "Stefani" : "o outro celular"); },
+  peerName: function(id){ return (cfg.peers[id] && cfg.peers[id].nome) || nomePar() || "o outro celular"; },
   pertoId: function(){ var now = Date.now(), best = null; for(var k in this.vistos) if(now - this.vistos[k].t < 25000) best = k; return best; },
   pertoNome: function(){ var p = this.pertoId(); return p ? this.peerName(p) : ""; },
   ativa: function(outro){ for(var c in this.sess){ var s = this.sess[c]; if(s.ok && !s.feito && (!outro || s.outro === outro)) return s; } return null; },
@@ -1660,7 +1673,7 @@ var Sync = CF.Sync = {
     var p = this.pertoId(), at = this.ativa(), big = $("syncBig"); if(!big) return;
     big.classList.toggle("perto", !!p);
     var ic = big.querySelector(".sb-ic"); ic.className = "sb-ic char"; ic.innerHTML = CFChar.casal(p ? "tchau" : "esperando", look("Stefani"), look("Fernando"));
-    var outroNome = cfg.dono === "Stefani" ? "Fernando" : cfg.dono === "Fernando" ? "Stefani" : "o outro celular";
+    var outroNome = nomePar() || "o outro celular";
     $("syncTitle").textContent = !APP ? "Disponível no app do celular" : at ? "Trocando registros com " + this.peerName(at.outro) + "..." : p ? this.peerName(p) + " está por perto" : "Procurando " + outroNome + "...";
     $("syncSub").innerHTML = !APP ? "Instale o app nos dois celulares." : I("bt", "i-xs") + " " + esc(this.txt(this.estado.bt)) + " &nbsp; " + I("wifi", "i-xs") + " " + esc(this.txt(this.estado.wifi));
     var ult = 0, quem = "";
@@ -1676,18 +1689,63 @@ function updateBadge(){ var b = $("navBadge"); if(!b) return; b.textContent = un
 /* =====================================================================
    AJUSTES
    ===================================================================== */
-function ownerHtml(){ return CASAL.map(function(c){ return "<button data-own='" + c.nome + "' class='" + (cfg.dono === c.nome ? "on" : "") + "'><span class='av " + c.cls + "'>" + c.ini + "</span>" + c.completo + "</button>"; }).join(""); }
-function setOwner(n){
-  var mudou = cfg.dono !== n;
-  cfg.dono = n; saveCfg();
+/* formulário de quem pesca (boas-vindas e Ajustes): sozinho(a) ou em casal / dupla */
+var PFM = { w: null, a: null };
+function perfilHtml(k){
+  var modo = PFM[k] || (cfg.dono ? (modoCasal() ? "casal" : "solo") : "solo");
+  PFM[k] = modo;
+  var bt = function(m, ic, t, sub){ return "<button class='pfm" + (modo === m ? " on" : "") + "' data-pmodo='" + m + "'>" + I(ic) + "<b>" + t + "</b><small>" + sub + "</small></button>"; };
+  var h = "<div class='pf-modos'>" + bt("solo", "user", "Sozinho(a)", "Diário e previsão só seus") + bt("casal", "users", "Em casal ou dupla", "Os dois celulares trocam as pescarias") + "</div>";
+  h += "<div class='field'><label>Seu nome</label><input type='text' id='pfEu_" + k + "' maxlength='30' value='" + esc(cfg.dono || "") + "' placeholder='Como você quer ser chamado(a)'></div>";
+  if(modo === "casal"){
+    h += "<div class='field'><label>Nome de quem pesca com você</label><input type='text' id='pfPar_" + k + "' maxlength='30' value='" + esc(cfg.par || "") + "' placeholder='Ex: Ana'></div>";
+    h += "<div class='field'><label>Código da dupla</label><input type='text' id='pfCod_" + k + "' maxlength='12' value='" + esc(cfg.codigo || "") + "' style='text-transform:uppercase;letter-spacing:2px;font-weight:800'><small class='pf-dica'>Use o mesmo código nos dois celulares. Se o outro já instalou o app, digite aqui o código que aparece nele.</small></div>";
+  }
+  h += "<button class='btn" + (k === "a" ? " sm" : "") + "' data-pok='" + k + "'>" + (k === "w" ? "COMEÇAR" : I("check") + "SALVAR") + "</button>";
+  return h;
+}
+function renderPerfilForm(k){
+  var el = $(k === "w" ? "welcomeOwner" : "ownerPick"); if(!el) return;
+  /* guarda o que já foi digitado antes de redesenhar */
+  var eu = $("pfEu_" + k), pa = $("pfPar_" + k), co = $("pfCod_" + k), keep = { eu: eu && eu.value, par: pa && pa.value, cod: co && co.value };
+  el.innerHTML = perfilHtml(k);
+  if(keep.eu !== undefined && keep.eu !== null && $("pfEu_" + k)) $("pfEu_" + k).value = keep.eu;
+  if(keep.par && $("pfPar_" + k)) $("pfPar_" + k).value = keep.par;
+  if(keep.cod && $("pfCod_" + k)) $("pfCod_" + k).value = keep.cod;
+}
+function salvarPerfil(k){
+  var limpa = function(v){ return String(v || "").trim().replace(/\s+/g, " ").slice(0, 30); };
+  var modo = PFM[k] || "solo", eu = limpa(($("pfEu_" + k) || {}).value), par = modo === "casal" ? limpa(($("pfPar_" + k) || {}).value) : "";
+  var cod = modo === "casal" ? String(($("pfCod_" + k) || {}).value || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "") : cfg.codigo;
+  if(!eu){ toast("Escreva o seu nome."); return; }
+  if(modo === "casal" && !par){ toast("Escreva o nome de quem pesca com você."); return; }
+  if(modo === "casal" && par.toLowerCase() === eu.toLowerCase()){ toast("Os dois nomes precisam ser diferentes."); return; }
+  if(modo === "casal" && cod.length < 4){ toast("O código da dupla precisa ter pelo menos 4 letras ou números."); return; }
+  var novo = !cfg.dono, mudouSync = cfg.modo !== modo || cfg.codigo !== cod || cfg.dono !== eu;
+  cfg.modo = modo; cfg.dono = eu; cfg.par = par; cfg.codigo = cod || cfg.codigo; saveCfg();
+  montarCasal(); aplicarModoUI();
   $("cfWelcome").classList.remove("show");
-  if(mudou){ Sync.restart(); toast("Este celular é de " + n + "."); }
-  if(!cfg.tourVisto && !window.__semTour) setTimeout(tour, 700);
+  if(mudouSync) Sync.restart();
+  haptic(20);
+  toast(novo ? "Bem-vindo(a), " + eu + "!" : "Perfil salvo.");
+  if(novo && !cfg.tourVisto && !window.__semTour) setTimeout(tour, 700);
   if(screen === "home") renderHoje();
+  if(screen === "nos") renderNos();
   renderAjustes();
 }
+/* mostra ou esconde o que só faz sentido em casal / dupla */
+function aplicarModoUI(){
+  var c = modoCasal() && !!cfg.dono;
+  var mostra = function(id, v){ var e = $(id); if(e) e.style.display = v ? "" : "none"; };
+  mostra("syncPill", c); mostra("cardSync", c); mostra("rowJuntos", c);
+  var bn = $("btnNos"); if(bn){ bn.innerHTML = I(c ? "heart" : "trophy"); bn.setAttribute("aria-label", c ? "Nós dois" : "Meus números"); }
+  var h1 = $("nosH1"), sb = $("nosSub");
+  if(h1) h1.textContent = c ? "Nós dois" : "Meus números";
+  if(sb) sb.textContent = c ? "Os números da nossa história no mar." : "A sua história no mar, em números.";
+}
+CF.aplicarModoUI = aplicarModoUI;
 function renderAjustes(){
-  $("ownerPick").innerHTML = ownerHtml();
+  PFM.a = null; renderPerfilForm("a"); aplicarModoUI();
   if($("pfCards")) $("pfCards").innerHTML = CASAL.map(function(c){ var ste = c.nome === "Stefani"; return "<button class='pf-card' " + (ste ? "data-pf='Stefani'" : "disabled") + ">" + CFChar.um(c.nome, "tchau", look(c.nome)) + c.nome + "<small>" + (ste ? I("palette", "i-xs") + "mudar o cabelo" : "visual da foto") + "</small></button>"; }).join("");
   Offline.ui();
   renderPessoasLista();
@@ -1702,12 +1760,17 @@ function renderAjustes(){
   var el = $("syncLog"); if(el) el.innerHTML = Sync.log.map(esc).join("<br>");
 }
 function wireAjustes(){
-  $("ownerPick").addEventListener("click", function(e){ var b = e.target.closest("[data-own]"); if(b) setOwner(b.getAttribute("data-own")); });
-  $("welcomeOwner").innerHTML = ownerHtml();
-  $("welcomeOwner").addEventListener("click", function(e){ var b = e.target.closest("[data-own]"); if(b) setOwner(b.getAttribute("data-own")); });
+  ["w", "a"].forEach(function(k){
+    var el = $(k === "w" ? "welcomeOwner" : "ownerPick"); if(!el) return;
+    el.addEventListener("click", function(e){
+      var m = e.target.closest("[data-pmodo]"); if(m){ PFM[k] = m.getAttribute("data-pmodo"); renderPerfilForm(k); haptic(8); return; }
+      if(e.target.closest("[data-pok]")) salvarPerfil(k);
+    });
+  });
+  renderPerfilForm("w");
   $("juntosDesde").addEventListener("change", function(){ cfg.juntosDesde = this.value; saveCfg(); toast("Data guardada."); });
   $("coupleCode").addEventListener("click", function(){
-    ask("Código do casal (o mesmo nos dois celulares). Mude só se outro casal usar o app perto de vocês:", function(v){ v = (v || "").trim().toUpperCase(); if(!v) return; cfg.codigo = v; saveCfg(); Sync.restart(); renderAjustes(); }, { input: true, value: cfg.codigo, yes: "SALVAR" });
+    ask("Código da dupla: tem que ser o mesmo nos dois celulares. Para parear, digite aqui o código que aparece no outro celular:", function(v){ v = (v || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, ""); if(v.length < 4){ if(v) toast("Use pelo menos 4 letras ou números."); return; } cfg.codigo = v; saveCfg(); Sync.restart(); renderAjustes(); }, { input: true, value: cfg.codigo, yes: "SALVAR" });
   });
   $("btnSyncNow").addEventListener("click", function(){ Sync.agora(); });
   $("btnTour").addEventListener("click", function(){ tour(); });
@@ -1877,7 +1940,7 @@ function celebrar(r, novosPx){
   var quem = Object.keys(c).sort(function(a, b){ return c[b] - c[a]; })[0];
   $("ceArte").innerHTML = CFChar.casal("comemorando", look("Stefani"), look("Fernando"));
   $("ceTxt").textContent = n + (n > 1 ? " peixes" : " peixe") + " no diário!";
-  $("ceSub").textContent = quem ? (quem === "Stefani" || quem === "Fernando" ? quem + " foi quem mais pescou hoje." : "Boa pescaria!") : "Boa pescaria!";
+  $("ceSub").textContent = quem && modoCasal() && ehDupla(quem) ? quem + " foi quem mais pescou hoje." : "Boa pescaria!";
   $("cfCelebra").classList.add("show");
   haptic(60);
   clearTimeout(celebrar.t); celebrar.t = setTimeout(function(){ $("cfCelebra").classList.remove("show"); }, 2600);
@@ -2252,7 +2315,7 @@ function renderMetaForm(){
   else if(m.k === "tamanho") h += "<div class='field'><label>Mais de quantos cm?</label><input type='number' id='mtTam' step='1' min='1' value='" + m.tam + "' inputmode='numeric'></div>";
   else h += "<div class='field'><label>Quantos?</label><div class='stepper'><button data-mtn='-1'>" + I("minus") + "</button><input type='number' id='mtN' min='1' value='" + m.n + "' inputmode='numeric'><button data-mtn='1'>" + I("plus") + "</button></div></div>";
   h += "<div class='field'><label>Prazo</label>" + chs("periodo", PERIODOS) + "</div>";
-  h += "<div class='field'><label>De quem</label>" + chs("quem", [["casal","Do casal"],["Stefani","Stefani"],["Fernando","Fernando"]]) + "</div>";
+  h += "<div class='field'><label>De quem</label>" + chs("quem", [["casal", modoCasal() ? "Da dupla" : "Minhas"]].concat(modoCasal() ? dupla().map(function(n){ return [n, n]; }) : [])) + "</div>";
   h += "<div class='meta' style='margin:6px 0 0 0;'><div class='mi'>" + I("target") + "</div><div class='mb'><div class='mt'>" + esc(metaTitulo(lerMetaForm())) + "</div><div class='ms'>Prévia da meta</div></div></div>";
   $("mtBody").innerHTML = h;
 }
@@ -2374,7 +2437,7 @@ function migrateOldPins(){
   var old = null; try{ old = JSON.parse(localStorage.getItem("casal_firmino_pins") || "null"); }catch(e){}
   if(!old || !old.length || localStorage.getItem("cf_pins_migrados")) return Promise.resolve();
   var list = old.map(function(p){ return { id: "rold" + p.id, tipo: "pesca", titulo: p.local || "Pescaria", data: p.data, hora: p.hora, lat: p.lat, lon: p.lon, local: p.local || "",
-    pessoas: ["Stefani","Fernando"], modo: "praia", capturas: p.capturas ? [{ esp: p.capturas, qtd: 1, fotos: [] }] : [], iscas: "", nota: 0, fotos: [], obs: p.observacao || "", cond: null,
+    pessoas: dupla(), modo: "praia", capturas: p.capturas ? [{ esp: p.capturas, qtd: 1, fotos: [] }] : [], iscas: "", nota: 0, fotos: [], obs: p.observacao || "", cond: null,
     ts: new Date(p.data + "T" + (p.hora || "12:00") + ":00").getTime(), criado: p.criadoEm, alterado: p.criadoEm || 1, dev: cfg.dev, autor: "" }; });
   try{ localStorage.setItem("cf_pins_migrados", "1"); }catch(e){}
   return dbPutRegs(list);
@@ -2509,6 +2572,7 @@ function start(){
   }).then(function(){
     try{ migrarFamilia(); }catch(e){}
     $("welcomeArt").innerHTML = CFChar.casal("juntos", look("Stefani"), look("Fernando"));
+    aplicarModoUI();
     if(!cfg.dono) $("cfWelcome").classList.add("show");
     else if(!cfg.tourVisto && !window.__semTour) setTimeout(tour, 1500);
     /* primeira vez com internet: guarda o mapa de Ubatuba para usar sem sinal */

@@ -6,13 +6,12 @@
    ===================================================================== */
 
 /* ---------------- o dia e a paisagem ---------------- */
-/* Stefani gosta de registrar o ambiente: no celular dela a seção vem logo depois dos peixes */
+/* a seção do dia e da paisagem vem logo depois das fotos */
 function ordemPaisagem(){
   var box = $("fPaisBox"), fotos = $("fFotosTit"); if(!box || !fotos) return;
-  box.classList.toggle("destaque", cfg.dono === "Stefani");
+  box.classList.remove("destaque");
   var corpo = fotos.parentNode;
-  if(cfg.dono === "Stefani"){ if(box.nextElementSibling !== fotos) corpo.insertBefore(box, fotos); }
-  else { var depois = $("fFotoInput"); if(depois && depois.nextSibling !== box) corpo.insertBefore(box, depois.nextSibling); }
+  { var depois = $("fFotoInput"); if(depois && depois.nextSibling !== box) corpo.insertBefore(box, depois.nextSibling); }
 }
 function renderPaisagemForm(){
   if(!F) return;
