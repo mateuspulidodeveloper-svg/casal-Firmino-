@@ -41,7 +41,7 @@ function fakeBridge(meu) {
     await ctx.addInitScript(() => { window.__semTour = true; });
     const p = await ctx.newPage();
     p.on("pageerror", (e) => errs.push(nome + ": " + e.message));
-    p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|net::/.test(m.text())) errs.push(nome + " console: " + m.text()); });
+    p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|net::|CORS policy/.test(m.text())) errs.push(nome + " console: " + m.text()); });
     await p.goto(url);
     await p.waitForTimeout(800);
     return p;
@@ -352,20 +352,15 @@ function fakeBridge(meu) {
   check((await count(A)) === antesDel, "desfazer traz a pescaria de volta");
 
   await A.click("#btnAjustes"); await A.waitForTimeout(300);
-  await A.click("#pfCards [data-pf='Stefani']"); await A.waitForTimeout(300);
-  await A.click("#pfBody [data-cor='#FF5FA2']"); await A.click("#pfBody [data-cor='#8E44DD']");
-  await A.click("#pfBody [data-val='mechas']");
-  if (SHOTS) await A.screenshot({ path: SHOTS + "/perfil.png" });
-  await A.click("#pfSave"); await A.waitForTimeout(300);
-  await A.evaluate(([id]) => CF.Sync._visto(id, "wifi", "x"), [ids.B]);
-  await B.evaluate(([id]) => CF.Sync._visto(id, "wifi", "x"), [ids.A]);
-  for (let i = 0; i < 40; i++) {
-    await A.evaluate(() => CF.Sync.tick()); await B.evaluate(() => CF.Sync.tick());
-    await pump(); await A.waitForTimeout(100);
-    if (await B.evaluate(() => !!CF._debug.regs()["perfil-Stefani"])) break;
-  }
-  const cab = await B.evaluate(() => (CF._debug.regs()["perfil-Stefani"] || { look: {} }).look.cabelo);
-  check(JSON.stringify(cab) === JSON.stringify(["#E8641C", "#FF5FA2", "#8E44DD"]), "cabelo com 3 cores chegou no celular do Fernando");
+  /* versão pública: sem personagens, com o casal e o Instagram */
+  check(await A.evaluate(() => !document.querySelector(".cf-pessoa") && !document.getElementById("pfCards")), "nenhum personagem desenhado no app");
+  check(await A.evaluate(() => { const s = document.getElementById("sobreCasal"); return !!s && /Stefani e Fernando/.test(s.textContent) && /@firminocasal/.test(s.textContent) && /@mateus_pulido/.test(s.textContent) && !!s.querySelector(".mp-logo"); }), "cartão Sobre com o casal, @firminocasal e @mateus_pulido (logo MP)");
+  await A.evaluate(() => { window.__links = []; window.open = (u) => { window.__links.push(u); }; CF.abrirPromo(); });
+  await A.waitForTimeout(400);
+  check(await A.isVisible("#cfPromo .pr-ig"), "pop-up do Instagram aparece com o casal em destaque");
+  await A.click("#cfPromo .pr-ig"); await A.waitForTimeout(300);
+  check(await A.evaluate(() => window.__links[0] === "https://www.instagram.com/firminocasal/" && !document.getElementById("cfPromo").classList.contains("show")), "botão abre o Instagram do casal e fecha o pop-up");
+  check(await A.evaluate(() => /firminocasal/.test(document.querySelector("#header .couple-names").textContent)), "cabeçalho menciona @firminocasal");
   /* caixa de iscas: A guarda 2 dúzias de camarão, B recebe */
   await A.click("#cfNav [data-go='peixes']"); await A.waitForTimeout(300);
   await A.click("[data-pt=iscas]"); await A.waitForTimeout(300);

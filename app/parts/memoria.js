@@ -84,7 +84,7 @@ function tituloSecao(c, s, x, y, W){
   c.strokeStyle = MEM.ouro; c.globalAlpha = .35; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y + 14); c.lineTo(x + 90 * W / 1240, y + 14); c.stroke(); c.globalAlpha = 1;
 }
 function rodape(c, W, H, s, pag){
-  txt(c, "Casal Firmino", W / 2, H - 46 * W / 1240, { tam: 22 * W / 1240, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: MEM.ouro, al: "center" });
+  txt(c, "Casal Firmino · @firminocasal", W / 2, H - 46 * W / 1240, { tam: 22 * W / 1240, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: MEM.ouro, al: "center" });
   if(s) txt(c, s, 70 * W / 1240, H - 46 * W / 1240, { tam: 17 * W / 1240, cor: MEM.suave });
   if(pag) txt(c, pag, W - 70 * W / 1240, H - 46 * W / 1240, { tam: 17 * W / 1240, cor: MEM.suave, al: "right" });
 }

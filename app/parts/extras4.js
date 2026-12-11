@@ -33,7 +33,7 @@ function renderModos(){
     sw("noite", "Tela vermelha à noite", "Não ofusca a vista no escuro, como as lanternas de pesca.") +
     sw("telaLigada", "Tela sempre ligada na pescaria", "Enquanto a pescaria estiver em andamento.") +
     sw("trilha", "Gravar o caminho", "Guarda o trajeto da pescaria em andamento (com o app aberto).") +
-    sw("economia", "Modo economia", "Para o fundo animado e os personagens para poupar bateria.") +
+    sw("economia", "Modo economia", "Para o fundo animado e as animações para poupar bateria.") +
     sw("backupAuto", "Cópia de segurança toda semana", "Salva sozinha na pasta Downloads." + (cfg.ultimoBackup ? " Última: " + brDate(isoDate(new Date(cfg.ultimoBackup))) + "." : ""));
 }
 

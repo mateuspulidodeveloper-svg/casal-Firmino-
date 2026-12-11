@@ -1293,7 +1293,7 @@ function shareText(r){
   if(r.pessoas && r.pessoas.length) s += "\nCom: " + r.pessoas.join(", ");
   if(r.obs) s += "\n\n" + r.obs;
   if(hasLL(r)) s += "\n\nhttps://www.openstreetmap.org/?mlat=" + r.lat.toFixed(5) + "&mlon=" + r.lon.toFixed(5) + "#map=16/" + r.lat.toFixed(5) + "/" + r.lon.toFixed(5);
-  return s + "\n\nCasal Firmino · Stefani & Fernando";
+  return s + "\n\nCasal Firmino · Stefani & Fernando\nInstagram: @firminocasal";
 }
 function wireView(){
   $("vBody").addEventListener("click", function(e){
@@ -1688,7 +1688,7 @@ function setOwner(n){
 }
 function renderAjustes(){
   $("ownerPick").innerHTML = ownerHtml();
-  $("pfCards").innerHTML = CASAL.map(function(c){ var ste = c.nome === "Stefani"; return "<button class='pf-card' " + (ste ? "data-pf='Stefani'" : "disabled") + ">" + CFChar.um(c.nome, "tchau", look(c.nome)) + c.nome + "<small>" + (ste ? I("palette", "i-xs") + "mudar o cabelo" : "visual da foto") + "</small></button>"; }).join("");
+  if($("pfCards")) $("pfCards").innerHTML = CASAL.map(function(c){ var ste = c.nome === "Stefani"; return "<button class='pf-card' " + (ste ? "data-pf='Stefani'" : "disabled") + ">" + CFChar.um(c.nome, "tchau", look(c.nome)) + c.nome + "<small>" + (ste ? I("palette", "i-xs") + "mudar o cabelo" : "visual da foto") + "</small></button>"; }).join("");
   Offline.ui();
   renderPessoasLista();
   $("juntosDesde").value = cfg.juntosDesde || "";
@@ -1737,7 +1737,7 @@ function wireAjustes(){
     if(cfg.fundo && APP.bateriaLivre && !APP.bateriaLivre()) ask("Para funcionar com a tela apagada, permita que o app ignore a economia de bateria.", function(){ APP.ajuste("bateria"); }, { yes: "ABRIR AJUSTE" });
   });
   $("btnPlace").addEventListener("click", openPlace);
-  $("pfCards").addEventListener("click", function(e){ var b = e.target.closest("[data-pf]"); if(b) openPerfil(b.getAttribute("data-pf")); });
+  if($("pfCards")) $("pfCards").addEventListener("click", function(e){ var b = e.target.closest("[data-pf]"); if(b) openPerfil(b.getAttribute("data-pf")); });
   $("btnOffline").addEventListener("click", function(){ Offline.ubatuba(true); });
   $("btnBackup").addEventListener("click", backup);
   $("btnRestore").addEventListener("click", function(){ $("restoreInput").click(); });
@@ -1937,7 +1937,7 @@ function makeCard(r){
     if((r.capturas || []).length > 4){ ctx.fillStyle = "#9bb3ba"; ctx.font = "600 30px sans-serif"; ctx.fillText("+ " + ((r.capturas.length) - 4) + " espécies", 100, y); }
     if(r.nota) for(var i=0;i<5;i++) estrela(ctx, 84 + i * 56, H - 150, 24, i < r.nota);
     if(foto && casal) ctx.drawImage(casal, W - 470, H - 340, 450, 296);
-    ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.font = "700 30px sans-serif"; ctx.fillText("Casal Firmino · Ubatuba", 60, H - 60);
+    ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.font = "700 30px sans-serif"; ctx.fillText("Casal Firmino · @firminocasal", 60, H - 60);
     return cv.toDataURL("image/jpeg", 0.86);
   });
 }
@@ -2489,7 +2489,7 @@ function wire(){
     closeSheet("sheetMapFilter"); MapC.render(); MapC.fit();
   });
   $("mfClear").addEventListener("click", function(){ MapC.f = { tipo: "todos", pessoa: "", ano: "", esp: "", fav: false, spots: true, cluster: true }; closeSheet("sheetMapFilter"); MapC.render(); MapC.fit(); });
-  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6();
+  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6(); wireExtras7();
   $("diaryView").addEventListener("click", function(e){ var b = e.target.closest("[data-dv]"); if(b){ diaryView = b.getAttribute("data-dv"); renderDiary(); } });
   $("diaryFish").addEventListener("click", function(e){ var b = e.target.closest("[data-fp]"); if(b){ diaryPeixe = b.getAttribute("data-fp"); renderDiary(); } });
   /* botão "abrir pescaria" na foto aberta */

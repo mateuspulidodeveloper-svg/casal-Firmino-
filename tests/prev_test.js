@@ -73,7 +73,11 @@ function serie(url) {
   check(piorCm <= 2, "altura da maré com erro máximo de " + piorCm.toFixed(1) + " cm");
 
   /* maré mais baixa do dia no topo */
-  const baixaHoje = verd.filter((v) => v.tipo === "baixa" && v.t < hoje.getTime() + 24 * H).sort((a, b) => a.nivel - b.nivel)[0];
+  /* maré mais baixa do dia: vale de 3 h antes da meia-noite até 3 h depois do fim do dia (como no app) */
+  const perto = [];
+  for (let t = hoje.getTime() - 3 * H; t < hoje.getTime() + 27 * H; t += 60000) { const a = nivel(t - 60000), b = nivel(t), c = nivel(t + 60000); if (b < a && b <= c) perto.push({ t, tipo: "baixa", nivel: b }); }
+  const dentro = perto.filter((v) => v.t >= hoje.getTime() && v.t < hoje.getTime() + 24 * H), fora = perto.filter((v) => !(v.t >= hoje.getTime() && v.t < hoje.getTime() + 24 * H));
+  const baixaHoje = dentro.concat(fora).sort((a, b) => a.nivel - b.nivel)[0];
   const hl = await p.textContent("#heroLow");
   const p2 = (n) => String(n).padStart(2, "0"), dB = new Date(baixaHoje.t);
   const difHl = Math.abs((+hl.slice(0, 2) * 60 + +hl.slice(3, 5)) - (dB.getHours() * 60 + dB.getMinutes()));

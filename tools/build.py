@@ -9,7 +9,7 @@ O .swb é um zip; os arquivos project, data/file, data/view, data/resource, data
 vão criptografados (AES-128-CBC, chave e IV "sketchwaresecure"), como o Sketchware grava.
 Uso: python3 tools/build.py
 """
-import io, json, os, subprocess, sys, zipfile
+import io, json, os, re, subprocess, sys, zipfile
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 APP = os.path.join(RAIZ, "app")
@@ -55,16 +55,37 @@ def montar_html():
         "/*LEAFLET_CSS*/": ler(APP, "vendor", "leaflet.css"),
         "/*LEAFLET_JS*/": ler(APP, "vendor", "leaflet.js"),
         "/*CF_CSS*/": ler(APP, "parts", "cf.css"),
+        "<!--CF_SPLASH-->": splash(),
         "<!--CF_SCREENS-->": ler(APP, "parts", "screens.html"),
         "<!--CF_SHEETS-->": ler(APP, "parts", "sheets.html"),
         "/*CF_EXPOSE*/": ler(APP, "parts", "expose.js"),
         "/*CF_FONTS*/": fontes(),
-        "<!--CF_SCRIPT-->": fotos_peixes() + fotos_peixes("iscas_fotos", "CFIscas") + "<script>\n" + ler(APP, "parts", "peixes.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "peixes_mais.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "iscas.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "personagens.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "cf.js").replace("/*CF_EXTRAS*/", ler(APP, "parts", "extras.js") + "\n" + ler(APP, "parts", "extras2.js") + "\n" + ler(APP, "parts", "extras3.js") + "\n" + ler(APP, "parts", "memoria.js") + "\n" + ler(APP, "parts", "extras4.js") + "\n" + ler(APP, "parts", "extras5.js") + "\n" + ler(APP, "parts", "extras6.js")) + "\n</script>",
+        "<!--CF_SCRIPT-->": fotos_peixes() + fotos_peixes("iscas_fotos", "CFIscas") + "<script>\n" + ler(APP, "parts", "peixes.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "peixes_mais.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "iscas.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "personagens.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "cf.js").replace("/*CF_EXTRAS*/", ler(APP, "parts", "extras.js") + "\n" + ler(APP, "parts", "extras2.js") + "\n" + ler(APP, "parts", "extras3.js") + "\n" + ler(APP, "parts", "memoria.js") + "\n" + ler(APP, "parts", "extras4.js") + "\n" + ler(APP, "parts", "extras5.js") + "\n" + ler(APP, "parts", "extras6.js") + "\n" + ler(APP, "parts", "extras7.js").replace('"__CF_LOGO_SVG__"', json.dumps(svg_limpo("logo.svg"))).replace('"__CF_MP_SVG__"', json.dumps(svg_limpo("mp.svg")))) + "\n</script>",
     }
     for k, v in trocas.items():
         assert html.count(k) == 1, k
         html = html.replace(k, v.replace("</script", "<\\/script") if k == "/*LEAFLET_JS*/" else v)
     return html
+
+
+def svg_limpo(nome):
+    """svg em uma linha, sem comentários (para embutir no HTML/JS)"""
+    s = ler(APP, "parts", nome)
+    s = re.sub(r"<!--.*?-->", "", s, flags=re.S)
+    return re.sub(r">\s+<", "><", s).strip()
+
+
+def splash():
+    """tela de abertura: logo do app, nome e o logotipo MP (só CSS: some sozinha mesmo se o JS travar)"""
+    logo = svg_limpo("logo.svg").replace('id="', 'id="sp').replace("url(#", "url(#sp")
+    mp = svg_limpo("mp.svg").replace('id="', 'id="spm').replace("url(#", "url(#spm").replace("<svg ", "<svg class='mp-logo' ", 1)
+    return ('<div id="cfSplash" aria-hidden="true"><div class="sp-fundo"></div>'
+            '<div class="sp-centro"><div class="sp-logo">' + logo + '</div>'
+            '<div class="sp-nome"><span class="sp-casal">Casal</span><span class="sp-firmino">Firmino</span></div>'
+            '<div class="sp-sub">Maré, vento e peixes de Ubatuba</div></div>'
+            '<div class="sp-mp"><small>feito por</small>' + mp + '</div></div>'
+            '<script>(function(){var s=document.getElementById("cfSplash");if(window.__semTour||window.__semSplash){s.parentNode.removeChild(s);return;}'
+            'setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s);},5200);})();</script>')
 
 
 def java_str(s):
