@@ -78,14 +78,15 @@ def svg_limpo(nome):
 def splash():
     """tela de abertura: logo do app, nome e o logotipo MP (só CSS: some sozinha mesmo se o JS travar)"""
     logo = svg_limpo("logo.svg").replace('id="', 'id="sp').replace("url(#", "url(#sp")
-    mp = svg_limpo("mp.svg").replace('id="', 'id="spm').replace("url(#", "url(#spm").replace("<svg ", "<svg class='mp-logo' ", 1)
-    return ('<div id="cfSplash" aria-hidden="true"><div class="sp-fundo"></div>'
+    mp = svg_limpo("mp.svg").replace('id="', 'id="spm').replace("url(#", "url(#spm").replace("<svg ", "<svg class='mp-logo mp-fixo' ", 1)
+    return ('<div id="cfSplash" aria-hidden="true">'
             '<div class="sp-centro"><div class="sp-logo">' + logo + '</div>'
             '<div class="sp-nome"><span class="sp-casal">Casal</span><span class="sp-firmino">Firmino</span></div>'
-            '<div class="sp-sub">Maré, vento e peixes de Ubatuba</div></div>'
-            '<div class="sp-mp"><small>feito por</small>' + mp + '</div></div>'
+            '<i class="sp-linha"></i><div class="sp-sub">Maré · Vento · Pesca</div></div>'
+            '<div class="sp-carrega"><i></i></div>'
+            '<div class="sp-mp"><small>por</small>' + mp + '</div></div>'
             '<script>(function(){var s=document.getElementById("cfSplash");if(window.__semTour||window.__semSplash){s.parentNode.removeChild(s);return;}'
-            'setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s);},5200);})();</script>')
+            'setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s);},4200);})();</script>')
 
 
 def java_str(s):

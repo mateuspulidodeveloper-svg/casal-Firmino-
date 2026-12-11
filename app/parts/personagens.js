@@ -103,7 +103,7 @@ function cabeca(nome, v, a){
 
 var CFChar = {
   PADRAO: PADRAO, PALETA_CABELO: [], PELES: [], OLHOS: [], ROUPAS: [], vis: vis,
-  um: um, cabeca: cabeca, casal: function(c, vs, vf, cls, a){ return cena(c, cls, a); },
+  um: um, cabeca: cabeca, casal: function(){ return ""; }, /* sem paisagem (pedido do autor) */
   peixe: function(x, y, len, ang, cor){ return peixe(x, y, len, cor || TEAL, ang); }
 };
 window.CFChar = CFChar;

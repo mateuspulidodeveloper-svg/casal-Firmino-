@@ -11,6 +11,11 @@ App de pescaria e diário do casal **Stefani A. Firmino & Fernando Firmino** (Sk
 - **Diário** — linha do tempo por mês, busca, filtros e "Neste dia, em outros anos".
 - **Nós** — contador de dias juntos, placar do casal (quem pescou mais), recordes, peixes mais pescados, melhores pontos e a maré/lua que mais deu peixe para vocês.
 - **Sincronizar os dois celulares** — quando os celulares estão perto (**Bluetooth**) ou na mesma rede **Wi-Fi** (inclusive roteador de um dos celulares), os registros e fotos de um aparecem no outro sozinhos, sem internet. Basta um registrar. Edições e exclusões também viajam. Opção para continuar sincronizando com o app fechado.
+- **Novidades da versão 4.2**
+  - Sem a paisagem (praia com varas) em todo o app: na boas-vindas, comemoração, cartão, PDF e retrospectiva entra o logo do app.
+  - Quadro principal com 6 números: Vento, Maré, Maré baixa, Chuva, **Pressão** (hPa, subindo/caindo/estável comparando 3 h antes e depois) e **Água** (temperatura do mar).
+  - Splash mais profissional: fundo liso, logo com entrada suave, nome, linha dourada, "Maré · Vento · Pesca" e barra de carregamento; a marca MP fica pequena e discreta no rodapé ("por MP").
+  - Pop-up do Instagram aparece **toda vez que o app abre**, logo depois da splash (espera se houver outra janela). @firminocasal em destaque; @mateus_pulido só numa linha pequena no rodapé. Nos Ajustes o cartão Sobre continua grande.
 - **Novidades da versão 4.1 (perfil neutro)**
   - Boas-vindas pergunta "Como você vai pescar?": **Sozinho(a)** ou **Em casal ou dupla**, com o nome da pessoa (e de quem pesca junto). Pode mudar depois em Ajustes > Quem pesca.
   - Cada instalação tem o próprio **código da dupla** (6 letras/números, aleatório). Antes todos usavam "FIRMINO", e celulares de desconhecidos poderiam trocar dados entre si. Para parear, digita-se o mesmo código nos dois celulares.

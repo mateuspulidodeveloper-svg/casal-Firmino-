@@ -53,7 +53,7 @@ a,button{font-family:inherit;}
 .hero-temp{font-size:44px;font-weight:800;line-height:1;}
 .hero-loc{font-size:12px;color:var(--muted);margin-top:4px;}
 .hero-desc{font-size:12px;color:var(--accent);margin-top:2px;font-weight:600;}
-.hero-grid{display:grid;grid-template-columns:1fr 1fr 1.15fr 1fr;gap:6px;margin-top:12px;}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 6px;margin-top:12px;}
 .hero-item{text-align:center;}
 .hero-item .lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;}
 .hero-item .val{font-size:15px;font-weight:700;margin-top:2px;}
@@ -285,6 +285,8 @@ html,body{background:transparent !important;}
         <div class="hero-item mare-agora" id="heroMareBox"><div class="lbl">Maré</div><div class="val" id="heroMare">--</div><div class="sub" id="heroMareSub"></div></div>
         <div class="hero-item mare"><div class="lbl">Maré baixa</div><div class="val" id="heroLow">--</div><div class="sub" id="heroLowSub"></div></div>
         <div class="hero-item"><div class="lbl">Chuva</div><div class="val" id="heroRain">--</div></div>
+        <div class="hero-item"><div class="lbl">Pressão</div><div class="val" id="heroPress">--</div><div class="sub" id="heroPressSub"></div></div>
+        <div class="hero-item"><div class="lbl">Água</div><div class="val" id="heroAgua">--</div></div>
       </div>
     </div>
 
@@ -947,6 +949,11 @@ function renderSelectedHour(){
       var bxM = document.getElementById("heroMareBox"); if(bxM) bxM.classList.toggle("boa", !!(cM && cM.level === "good"));
     }catch(e){ setText("heroMare", "--"); }
     setText("heroRain", (rainProb !== null ? rainProb+"%" : "--"));
+    /* pressão ao nível do mar e para onde vai (compara 3 h antes e 3 h depois) */
+    var pr = valorEm(w.pressure_msl, hi), prA = safeIdx(w.pressure_msl, Math.max(0, hi - 3)), prD = safeIdx(w.pressure_msl, hi + 3);
+    setText("heroPress", pr === null || pr === undefined ? "--" : Math.round(pr) + " hPa");
+    setText("heroPressSub", prA !== null && prD !== null && prA !== undefined && prD !== undefined ? (prD - prA >= 1 ? "▲ subindo" : prA - prD >= 1 ? "▼ caindo" : "estável") : "");
+    setText("heroAgua", m && m.sea_surface_temperature ? n0(valorEm(m.sea_surface_temperature, hi)) + " °C" : "--");
     /* maré mais baixa e menor onda do dia escolhido */
     try{
       var rd = resumoDoDia(state.selectedDay);

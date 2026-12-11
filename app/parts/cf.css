@@ -1078,30 +1078,33 @@ html.economia *,html.economia *::before,html.economia *::after{animation-duratio
 .hero-item.mare-agora.boa .sub{color:var(--accent);font-weight:700}
 
 /* ===== v4.0: splash, logotipo MP, divulgação do Instagram, sobre ===== */
-#cfSplash{position:fixed;inset:0;z-index:20000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;
-  animation:spSai .5s ease 3.7s forwards;cursor:pointer}
-#cfSplash.sai{animation:spSai .4s ease forwards}
+#cfSplash{position:fixed;inset:0;z-index:20000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;
+  background:radial-gradient(130% 90% at 50% 40%,#0e3440 0%,#08222b 55%,#041218 100%);animation:spSai .45s ease 2.6s forwards}
+#cfSplash.sai{animation:spSai .35s ease forwards}
 @keyframes spSai{to{opacity:0;visibility:hidden}}
-#cfSplash .sp-fundo{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 38%,#145f70 0%,#0a3240 55%,#051a22 100%)}
-#cfSplash .sp-fundo::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-6%;height:40%;background:
-  radial-gradient(70% 60% at 50% 100%,rgba(67,197,176,.2),rgba(67,197,176,0) 100%);animation:spMar 6s ease-in-out infinite alternate}
-@keyframes spMar{to{transform:translateY(-10px)}}
-#cfSplash .sp-centro{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:-6vh}
-#cfSplash .sp-logo{width:132px;height:132px;border-radius:30px;box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.06);
-  animation:spLogo .9s cubic-bezier(.2,1.3,.4,1) .05s both, spBoia 3.2s ease-in-out 1s infinite}
+#cfSplash .sp-centro{display:flex;flex-direction:column;align-items:center;margin-top:-4vh}
+#cfSplash .sp-logo{width:96px;height:96px;border-radius:24px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.06);animation:spLogo .7s cubic-bezier(.2,.8,.2,1) both}
 #cfSplash .sp-logo svg{width:100%;height:100%;display:block}
-@keyframes spLogo{0%{opacity:0;transform:scale(.6) translateY(18px)}100%{opacity:1;transform:none}}
-@keyframes spBoia{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-#cfSplash .sp-nome{display:flex;flex-direction:column;align-items:center;margin-top:22px;line-height:1}
-#cfSplash .sp-casal{font-family:"CF Cinzel",Georgia,serif;font-weight:600;font-size:13px;letter-spacing:9px;color:#9fd8ce;text-transform:uppercase;margin-left:9px;animation:spSobe .7s ease .45s both}
-#cfSplash .sp-firmino{font-family:"CF Playfair",Georgia,serif;font-style:italic;font-weight:700;font-size:48px;padding:0 6px;
-  background:linear-gradient(100deg,#f8e6b8 0%,#e9b949 32%,#fff4d2 50%,#d4943a 68%,#f4d58e 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
-  animation:spSobe .8s cubic-bezier(.2,.8,.2,1) .6s both, cfBrilho 3s ease-in-out 1.2s infinite}
-#cfSplash .sp-sub{margin-top:10px;font-size:12.5px;color:rgba(200,225,230,.7);letter-spacing:.3px;animation:spSobe .7s ease .85s both}
-@keyframes spSobe{0%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:none}}
-#cfSplash .sp-mp{position:absolute;bottom:max(34px,6vh);display:flex;flex-direction:column;align-items:center;gap:4px;animation:spSobe .6s ease 1s both}
-#cfSplash .sp-mp small{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:rgba(200,225,230,.55)}
-#cfSplash .sp-mp .mp-logo{width:104px;height:auto}
+@keyframes spLogo{0%{opacity:0;transform:scale(.92)}100%{opacity:1;transform:none}}
+#cfSplash .sp-nome{display:flex;flex-direction:column;align-items:center;margin-top:24px;line-height:1}
+#cfSplash .sp-casal{font-family:"CF Cinzel",Georgia,serif;font-weight:600;font-size:11px;letter-spacing:10px;color:#9fd8ce;text-transform:uppercase;margin-left:10px;animation:spSobe .6s ease .25s both}
+#cfSplash .sp-firmino{font-family:"CF Playfair",Georgia,serif;font-style:italic;font-weight:700;font-size:42px;padding:2px 6px 0;
+  background:linear-gradient(100deg,#f8e6b8 0%,#e9b949 35%,#fff4d2 50%,#d4943a 65%,#f4d58e 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:spSobe .7s ease .35s both, cfBrilho 2.6s ease-in-out .9s 1}
+#cfSplash .sp-linha{display:block;width:44px;height:1px;margin:16px 0 12px;background:linear-gradient(90deg,transparent,#e9b949,transparent);transform:scaleX(0);animation:spLinha .7s ease .6s forwards}
+@keyframes spLinha{to{transform:scaleX(1)}}
+#cfSplash .sp-sub{font-size:10.5px;letter-spacing:3.5px;text-transform:uppercase;color:rgba(200,225,230,.6);animation:spSobe .6s ease .75s both}
+@keyframes spSobe{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
+#cfSplash .sp-carrega{position:absolute;bottom:max(96px,13vh);width:96px;height:2px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden}
+#cfSplash .sp-carrega i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#43C5B0,#e9b949);transform-origin:left;transform:scaleX(0);animation:spCarrega 2.2s cubic-bezier(.4,0,.2,1) .2s forwards}
+@keyframes spCarrega{to{transform:scaleX(1)}}
+/* marca do desenvolvedor: pequena e discreta */
+#cfSplash .sp-mp{position:absolute;bottom:max(26px,4vh);display:flex;align-items:center;gap:6px;opacity:0;animation:spMp .6s ease 1s forwards}
+@keyframes spMp{to{opacity:.5}}
+#cfSplash .sp-mp small{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(200,225,230,.8)}
+#cfSplash .sp-mp .mp-logo{width:30px;height:auto}
+.mp-logo.mp-fixo .mp-cheio{opacity:1;animation:none;filter:none}
+.mp-logo.mp-fixo .mp-contorno,.mp-logo.mp-fixo .mp-luz,.mp-logo.mp-fixo .mp-onda{display:none}
 /* logotipo MP: o contorno se desenha, o dourado preenche, passa um brilho e a onda balança */
 .mp-logo{overflow:visible}
 .mp-logo .mp-contorno,.mp-logo .mp-onda{stroke-dasharray:1;stroke-dashoffset:1}
@@ -1177,3 +1180,15 @@ html.economia *,html.economia *::before,html.economia *::after{animation-duratio
 .welcome .pf-form{padding:0 4px}
 .welcome{overflow-y:auto;justify-content:safe center}
 .welcome .wart{flex:0 0 auto}
+
+/* v4.2: sem paisagem; quadro com 6 números; logo no lugar das cenas */
+.scene:empty{display:none}
+.welcome .wart{width:88px;height:88px;border-radius:22px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.4);margin-bottom:14px}
+.welcome .wart svg{width:100%;height:100%;display:block}
+#ceArte .ce-logo{width:110px;height:110px;border-radius:26px;display:block;margin:0 auto 10px}
+.hero-item .val{font-size:15px}
+/* pop-up: o desenvolvedor aparece pequeno, só um rodapé */
+.pr-mini{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;font-size:11px;color:var(--muted)}
+.pr-mini .mp-logo{width:20px;height:auto;opacity:.75}
+.pr-mini button{background:none;border:0;padding:2px;color:#c9b27a;font-weight:700;font-size:11px;text-decoration:underline;text-underline-offset:2px}
+.hero-grid .hero-item{padding:5px 2px;border:1px solid transparent;border-radius:12px}

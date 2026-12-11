@@ -340,7 +340,7 @@ function abrirRetro(ano){
   var ctx = { esp: {}, pais: [] }, jobs = [fontesProntas()];
   Object.keys(D.esp).concat(D.novas).concat(D.maior && pidDe(D.maior.c) ? [pidDe(D.maior.c)] : []).forEach(function(p){ if(CFPeixes.porId[p] && !ctx.esp[p]){ ctx.esp[p] = null; jobs.push(imgEspecie(p).then(function(im){ ctx.esp[p] = im; })); } });
   jobs.push(Promise.all(D.pais.map(imgFoto)).then(function(l){ ctx.pais = l.filter(Boolean); }));
-  jobs.push(svgImg(CFChar.casal("comemorando", look("Stefani"), look("Fernando"), "", false).replace("<svg ", "<svg width='820' height='540' ")).then(function(im){ ctx.casal = im; }));
+  jobs.push(svgImg(LOGO_CF.replace("<svg ", "<svg width='512' height='512' ")).then(function(im){ ctx.casal = im; }));
   if(dupla()[0]) jobs.push(imgPessoa(dupla()[0]).then(function(im){ ctx.ste = im; }));
   if(dupla()[1]) jobs.push(imgPessoa(dupla()[1]).then(function(im){ ctx.fer = im; }));
   Promise.all(jobs).then(function(){

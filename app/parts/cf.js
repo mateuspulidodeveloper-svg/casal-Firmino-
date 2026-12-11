@@ -1672,7 +1672,7 @@ var Sync = CF.Sync = {
   uiAjustes: function(){
     var p = this.pertoId(), at = this.ativa(), big = $("syncBig"); if(!big) return;
     big.classList.toggle("perto", !!p);
-    var ic = big.querySelector(".sb-ic"); ic.className = "sb-ic char"; ic.innerHTML = CFChar.casal(p ? "tchau" : "esperando", look("Stefani"), look("Fernando"));
+    var ic = big.querySelector(".sb-ic"); ic.className = "sb-ic"; ic.innerHTML = I(p ? "users" : "sync");
     var outroNome = nomePar() || "o outro celular";
     $("syncTitle").textContent = !APP ? "Disponível no app do celular" : at ? "Trocando registros com " + this.peerName(at.outro) + "..." : p ? this.peerName(p) + " está por perto" : "Procurando " + outroNome + "...";
     $("syncSub").innerHTML = !APP ? "Instale o app nos dois celulares." : I("bt", "i-xs") + " " + esc(this.txt(this.estado.bt)) + " &nbsp; " + I("wifi", "i-xs") + " " + esc(this.txt(this.estado.wifi));
@@ -1918,7 +1918,7 @@ function wirePerfil(){
   $("pfSave").addEventListener("click", function(){
     var p = { id: "perfil-" + PF.nome, tipo: "perfil", nome: PF.nome, look: PF.look, ts: Date.now() };
     PF = null;
-    saveLocal(p).then(function(){ closeSheet("sheetPerfil"); toast("Visual salvo."); $("welcomeArt").innerHTML = CFChar.casal("juntos", look("Stefani"), look("Fernando")); renderAjustes(); Sync.uiAjustes(); });
+    saveLocal(p).then(function(){ closeSheet("sheetPerfil"); toast("Visual salvo."); $("welcomeArt").innerHTML = logoCasal("w-logo"); renderAjustes(); Sync.uiAjustes(); });
   });
 }
 
@@ -1938,7 +1938,7 @@ function celebrar(r, novosPx){
   }
   (r.capturas || []).forEach(function(x){ if(x.quem) c[x.quem] = (c[x.quem] || 0) + (+x.qtd || 0); });
   var quem = Object.keys(c).sort(function(a, b){ return c[b] - c[a]; })[0];
-  $("ceArte").innerHTML = CFChar.casal("comemorando", look("Stefani"), look("Fernando"));
+  $("ceArte").innerHTML = logoCasal("ce-logo");
   $("ceTxt").textContent = n + (n > 1 ? " peixes" : " peixe") + " no diário!";
   $("ceSub").textContent = quem && modoCasal() && ehDupla(quem) ? quem + " foi quem mais pescou hoje." : "Boa pescaria!";
   $("cfCelebra").classList.add("show");
@@ -1967,7 +1967,7 @@ function makeCard(r){
   var ctx = cv.getContext("2d"), capa = capaFoto(r), n = totalPeixes(r);
   return Promise.all([
     capa ? fotoGet(capa).then(function(f){ return dataImg(f ? f.data : null); }) : Promise.resolve(null),
-    svgImg(CFChar.casal(n ? "comemorando" : "pescando", look("Stefani"), look("Fernando")))
+    svgImg(LOGO_CF.replace("<svg ", "<svg width='512' height='512' "))
   ]).then(function(im){
     var foto = im[0], casal = im[1], g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, "#0e3a46"); g.addColorStop(1, "#07141b");
@@ -1980,7 +1980,7 @@ function makeCard(r){
       var g2 = ctx.createLinearGradient(0, 0, 0, FH); g2.addColorStop(0, "#5fb8c9"); g2.addColorStop(0.6, "#1d6f86"); g2.addColorStop(1, "#0e3a46");
       ctx.fillStyle = g2; ctx.fillRect(0, 0, W, FH);
       ctx.fillStyle = "rgba(255,255,255,.12)"; for(var wv=0; wv<4; wv++){ ctx.beginPath(); for(var x=0;x<=W;x+=20) ctx.lineTo(x, 520 + wv*55 + Math.sin(x/60 + wv) * 10); ctx.lineTo(W, FH); ctx.lineTo(0, FH); ctx.fill(); }
-      if(casal) ctx.drawImage(casal, 160, 70, 760, 500);
+      if(casal) ctx.drawImage(casal, 340, 120, 400, 400);
     }
     var gf = ctx.createLinearGradient(0, FH - 260, 0, FH); gf.addColorStop(0, "rgba(7,20,27,0)"); gf.addColorStop(1, "rgba(7,20,27,1)");
     ctx.fillStyle = gf; ctx.fillRect(0, FH - 260, W, 260);
@@ -1999,7 +1999,7 @@ function makeCard(r){
     });
     if((r.capturas || []).length > 4){ ctx.fillStyle = "#9bb3ba"; ctx.font = "600 30px sans-serif"; ctx.fillText("+ " + ((r.capturas.length) - 4) + " espécies", 100, y); }
     if(r.nota) for(var i=0;i<5;i++) estrela(ctx, 84 + i * 56, H - 150, 24, i < r.nota);
-    if(foto && casal) ctx.drawImage(casal, W - 470, H - 340, 450, 296);
+    if(foto && casal) ctx.drawImage(casal, W - 190, H - 190, 130, 130);
     ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.font = "700 30px sans-serif"; ctx.fillText("Casal Firmino · @firminocasal", 60, H - 60);
     return cv.toDataURL("image/jpeg", 0.86);
   });
@@ -2335,7 +2335,7 @@ function checkMetas(){
     if(metaProg(m).feito){
       var c = JSON.parse(JSON.stringify(m)); c.feita = Date.now();
       saveLocal(c);
-      $("ceArte").innerHTML = CFChar.casal("comemorando", look("Stefani"), look("Fernando"));
+      $("ceArte").innerHTML = logoCasal("ce-logo");
       $("ceTxt").textContent = "Meta cumprida!"; $("ceSub").textContent = metaTitulo(m);
       $("cfCelebra").classList.add("show"); haptic(80);
       clearTimeout(celebrar.t); celebrar.t = setTimeout(function(){ $("cfCelebra").classList.remove("show"); }, 3000);
@@ -2571,7 +2571,7 @@ function start(){
     return migrateOldPins();
   }).then(function(){
     try{ migrarFamilia(); }catch(e){}
-    $("welcomeArt").innerHTML = CFChar.casal("juntos", look("Stefani"), look("Fernando"));
+    $("welcomeArt").innerHTML = logoCasal("w-logo");
     aplicarModoUI();
     if(!cfg.dono) $("cfWelcome").classList.add("show");
     else if(!cfg.tourVisto && !window.__semTour) setTimeout(tour, 1500);
