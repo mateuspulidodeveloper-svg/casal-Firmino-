@@ -397,6 +397,19 @@ java.util.ArrayList<android.net.Uri> uris = salvarTodas(new org.json.JSONObject(
 return uris.isEmpty() ? "err:sem permissão" : "ok:" + uris.size();
 } catch (Exception e) { return "err:" + e.getMessage(); }
 }
+/* abre um link (Instagram do casal / do desenvolvedor): no app do Instagram se tiver, senão no navegador */
+@android.webkit.JavascriptInterface
+public void abrirLink(final String url) {
+if (url == null || !(url.startsWith("https://") || url.startsWith("http://"))) return;
+runOnUiThread(new Runnable() { public void run() {
+android.content.Intent it = new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url));
+it.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+if (url.contains("instagram.com/")) {
+try { android.content.Intent ig = new android.content.Intent(it); ig.setPackage("com.instagram.android"); startActivity(ig); return; } catch (Exception e) { }
+}
+try { startActivity(it); } catch (Exception e) { js("window.CF&&CF.toast&&CF.toast('Nenhum navegador para abrir o link.')"); }
+} });
+}
 /* abre o local no app de mapas / GPS do celular */
 @android.webkit.JavascriptInterface
 public void abrirMapa(final double lat, final double lon, final String nome) {

@@ -1,0 +1,112 @@
+/* =====================================================================
+   v4.0 — versão pública: Casal Firmino + Instagram
+   - links do Instagram (casal em destaque, desenvolvedor para novidades)
+   - pop-up de divulgação de tempos em tempos
+   - cartão "Sobre o Casal Firmino" nos Ajustes, menção no cabeçalho
+   - splash: tocar para pular
+   ===================================================================== */
+var IG_CASAL = { user: "firminocasal", url: "https://www.instagram.com/firminocasal/" };
+var IG_DEV = { user: "mateus_pulido", url: "https://www.instagram.com/mateus_pulido/" };
+var LOGO_CF = "__CF_LOGO_SVG__", LOGO_MP = "__CF_MP_SVG__";
+var nLogo = 0;
+/* cada cópia do desenho com ids próprios (senão os degradês se misturam) */
+function copiaSvg(svgTxt, cls){ var k = "c" + (++nLogo) + "_"; return svgTxt.replace(/id="(\w+)"/g, 'id="' + k + '$1"').replace(/url\(#(\w+)\)/g, "url(#" + k + "$1)").replace("<svg ", "<svg class='" + (cls || "") + "' "); }
+function logoCasal(cls){ return copiaSvg(LOGO_CF, cls); }
+function logoMP(cls){ return copiaSvg(LOGO_MP, "mp-logo " + (cls || "")); }
+
+function abrirLink(url){
+  haptic(10);
+  if(APP && APP.abrirLink){ try{ APP.abrirLink(url); return; }catch(e){} }
+  try{ window.open(url, "_blank", "noopener"); }catch(e){ location.href = url; }
+}
+function igIcone(){ return "<svg class='i ig-i' viewBox='0 0 24 24'><rect x='3' y='3' width='18' height='18' rx='5' fill='none' stroke='currentColor' stroke-width='2'/><circle cx='12' cy='12' r='4.2' fill='none' stroke='currentColor' stroke-width='2'/><circle cx='17.4' cy='6.6' r='1.3' fill='currentColor' stroke='none'/></svg>"; }
+
+var TEXTO_CASAL = "Stefani e Fernando Firmino são um casal de pescadores de Ubatuba. Foi a paixão dos dois pelo mar, pelas marés e pelas pescarias juntos que deu origem a este app. Ele é gratuito, feito para quem também ama pescar.";
+
+/* ---------------- splash: some sozinha (CSS); tocar pula ---------------- */
+(function(){
+  var s = document.getElementById("cfSplash"); if(!s) return;
+  var tirar = function(){ if(!s.parentNode) return; s.classList.add("sai"); setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s); }, 450); };
+  s.addEventListener("click", tirar);
+  setTimeout(tirar, 4200);
+})();
+
+/* ---------------- pop-up de divulgação ---------------- */
+function promoEstado(){ try{ return JSON.parse(localStorage.getItem("cf_promo") || "{}") || {}; }catch(e){ return {}; } }
+function promoSalvar(p){ try{ localStorage.setItem("cf_promo", JSON.stringify(p)); }catch(e){} }
+function abrirPromo(){
+  var o = $("cfPromo");
+  if(!o){
+    o = document.createElement("div"); o.id = "cfPromo";
+    o.innerHTML = "<div class='pr-card' role='dialog' aria-label='Instagram do Casal Firmino'>" +
+      "<button class='pr-x' data-pr='fechar' aria-label='Fechar'>" + I("close") + "</button>" +
+      "<div class='pr-logo'>" + logoCasal() + "</div>" +
+      "<small class='pr-kick'>Um app feito por amor à pesca</small>" +
+      "<h2><span>Casal</span> Firmino</h2>" +
+      "<p>" + TEXTO_CASAL + "</p>" +
+      "<button class='pr-ig' data-pr='casal'>" + igIcone() + "<span><b>Seguir @" + IG_CASAL.user + "</b><small>pescarias, dicas e o mar de Ubatuba</small></span></button>" +
+      "<div class='pr-dev'>" + logoMP() + "<div><b>Novidades e atualizações do app</b><small>Desenvolvido por Mateus Pulido</small></div><button data-pr='dev'>@" + IG_DEV.user + "</button></div>" +
+      "<div class='pr-pe'><button data-pr='jasigo'>Já sigo</button><button data-pr='depois'>Agora não</button></div>" +
+      "</div>";
+    document.body.appendChild(o);
+    o.addEventListener("click", function(e){
+      var b = e.target.closest("[data-pr]"), p = promoEstado();
+      if(!b){ if(e.target === o) fecharPromo(); return; }
+      var a = b.getAttribute("data-pr");
+      if(a === "casal"){ p.clicou = Date.now(); promoSalvar(p); abrirLink(IG_CASAL.url); fecharPromo(); }
+      else if(a === "dev"){ abrirLink(IG_DEV.url); }
+      else if(a === "jasigo"){ p.segue = Date.now(); promoSalvar(p); fecharPromo(); toast("Valeu! Boas pescarias."); }
+      else fecharPromo();
+    });
+  }
+  var p = promoEstado(); p.ult = Date.now(); p.vezes = (p.vezes || 0) + 1; promoSalvar(p);
+  requestAnimationFrame(function(){ o.classList.add("show"); });
+  haptic(12);
+}
+function fecharPromo(){ var o = $("cfPromo"); if(o) o.classList.remove("show"); }
+CF.abrirPromo = abrirPromo;
+/* aparece de vez em quando: a partir da 2ª vez que abre o app, no máximo a cada 3 dias,
+   depois de uns 45 s de uso e nunca no meio de uma pescaria ou com outra janela aberta.
+   Quem toca em "Já sigo" ou segue pelo botão só vê de novo daqui a 45 dias. */
+function agendarPromo(){
+  if(window.__semTour || window.__semPromo) return;
+  var p = promoEstado(), agora = Date.now();
+  p.n = (p.n || 0) + 1; promoSalvar(p);
+  var pausa = Math.max(p.segue || 0, p.clicou || 0) ? 45 * 86400000 : 3 * 86400000;
+  if(p.n < 2 || agora - (p.ult || 0) < 3 * 86400000 || agora - Math.max(p.segue || 0, p.clicou || 0) < pausa) return;
+  var tentativas = 0;
+  var tenta = function(){
+    tentativas++;
+    var ocupado = false;
+    try{ ocupado = !!document.querySelector(".cfs.show, #cfConfirm.show, #cfWelcome.show, #cfCelebra.show, #cfPhotoView.show") || !!pescaAberta() || document.hidden; }catch(e){}
+    if(ocupado){ if(tentativas < 12) setTimeout(tenta, 30000); return; }
+    abrirPromo();
+  };
+  setTimeout(tenta, 45000);
+}
+
+/* ---------------- cartão "Sobre o Casal Firmino" (Ajustes) ---------------- */
+function renderSobre(){
+  var el = $("sobreCasal"); if(!el) return;
+  el.innerHTML = "<div class='sb-topo'>" + logoCasal("sb-logo") + "<div><small>Sobre o app</small><h3><span>Casal</span> Firmino</h3></div></div>" +
+    "<p class='sb-txt'>" + TEXTO_CASAL + "</p>" +
+    "<button class='pr-ig' data-sb='casal'>" + igIcone() + "<span><b>@" + IG_CASAL.user + "</b><small>Siga o casal no Instagram</small></span></button>" +
+    "<div class='pr-dev sb-dev'>" + logoMP() + "<div><b>Desenvolvido por Mateus Pulido</b><small>Novidades e atualizações do app</small></div><button data-sb='dev'>@" + IG_DEV.user + "</button></div>" +
+    "<button class='btn btn-outline sm sb-ind' data-sb='indicar'>" + I("chat") + "INDICAR O APP PARA UM AMIGO</button>";
+}
+function indicarApp(){
+  var t = "Conheci o app *Casal Firmino*: maré, ondas, vento e os melhores horários para pescar e pegar isca em Ubatuba. É de graça!\n\nSiga o casal que inspirou o app: instagram.com/" + IG_CASAL.user + "\nNovidades do app: instagram.com/" + IG_DEV.user;
+  if(APP && APP.whatsTexto){ try{ var r = APP.whatsTexto(t); if(r && r.indexOf("ok") === 0) return; }catch(e){} }
+  if(APP && APP.shareText){ try{ APP.shareText(t); return; }catch(e){} }
+  if(navigator.share){ navigator.share({ text: t }).catch(function(){}); return; }
+  try{ navigator.clipboard.writeText(t); toast("Texto copiado. Cole no WhatsApp."); }catch(e){ toast(t); }
+}
+
+function wireExtras7(){
+  /* menção ao casal no cabeçalho: toque abre o Instagram deles */
+  var cn = document.querySelector("#header .couple-names");
+  if(cn && !cn.querySelector(".ig-i")){ cn.insertAdjacentHTML("beforeend", " <span class='cn-ig'>" + igIcone() + "@" + IG_CASAL.user + "</span>"); cn.setAttribute("role", "button"); cn.addEventListener("click", abrirPromo); }
+  var sb = $("sobreCasal");
+  if(sb){ renderSobre(); sb.addEventListener("click", function(e){ var b = e.target.closest("[data-sb]"); if(!b) return; var a = b.getAttribute("data-sb"); if(a === "casal") abrirLink(IG_CASAL.url); else if(a === "dev") abrirLink(IG_DEV.url); else indicarApp(); }); }
+  agendarPromo();
+}
