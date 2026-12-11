@@ -19,7 +19,7 @@ function montarPdf(paginas, wPt, hPt, titulo){
   var kids = paginas.map(function(_, i){ return (4 + i * 3) + " 0 R"; }).join(" ");
   xref[1] = off; add("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
   xref[2] = off; add("2 0 obj\n<< /Type /Pages /Kids [" + kids + "] /Count " + paginas.length + " >>\nendobj\n");
-  xref[3] = off; add("3 0 obj\n<< /Title " + hexUtf16(titulo || "Casal Firmino") + " /Author " + hexUtf16("Stefani & Fernando Firmino") + " /Creator (Casal Firmino) >>\nendobj\n");
+  xref[3] = off; add("3 0 obj\n<< /Title " + hexUtf16(titulo || "Casal Firmino") + " /Author " + hexUtf16(dupla().join(" & ") || "Casal Firmino") + " /Creator (Casal Firmino) >>\nendobj\n");
   var W = wPt.toFixed(2), H = hPt.toFixed(2);
   paginas.forEach(function(pg, i){
     var o = 4 + i * 3, c = o + 1, im = o + 2, cont = "q " + W + " 0 0 " + H + " 0 0 cm /Im0 Do Q";
@@ -106,7 +106,7 @@ function imgEspecie(pid){ var s = window.CFPeixesFotos && CFPeixesFotos[pid]; re
 function imgPessoa(nome){
   var fid = fotoPessoa(nome);
   if(fid) return imgFoto(fid);
-  if(nome === "Stefani" || nome === "Fernando") return svgImg(CFChar.cabeca(nome, look(nome), false).replace("<svg ", "<svg width='280' height='280' "));
+  if(ehDupla(nome)) return svgImg(CFChar.cabeca(nome, look(nome), false).replace("<svg ", "<svg width='280' height='280' "));
   return Promise.resolve(null);
 }
 function avatarCirculo(c, im, x, y, r, nome){
@@ -333,7 +333,7 @@ function pgFinal(c, W, H, r, ctx, pag){
   }
   /* os dois personagens, como assinatura */
   if(ctx.casal) imgContain(c, ctx.casal, W / 2 - 300 * s, Math.min(y + 20 * s, H - 600 * s), 600 * s, 400 * s);
-  txt(c, "Uma memória de Stefani & Fernando", W / 2, H - 130 * s, { tam: 34 * s, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: MEM.ouro, al: "center" });
+  txt(c, dupla().length ? "Uma memória de " + dupla().join(" & ") : "Uma memória de pescaria", W / 2, H - 130 * s, { tam: 34 * s, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: MEM.ouro, al: "center" });
   rodape(c, W, H, "", pag);
 }
 
@@ -487,7 +487,7 @@ function pgLivroCapa(c, W, H, p, capas){
   txt(c, "NOSSO LIVRO DE PESCA", W / 2, 400 * s, { tam: 26 * s, peso: 800, cor: "#f4d58e", al: "center", esp: 6 });
   txt(c, p.nome, W / 2, H - 260 * s, { tam: 72 * s, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: "#fff", al: "center" });
   txt(c, p.lista.length + (p.lista.length === 1 ? " pescaria" : " pescarias") + " · Ubatuba", W / 2, H - 196 * s, { tam: 30 * s, cor: "#d6e9e6", al: "center" });
-  txt(c, "Stefani & Fernando", W / 2, H - 110 * s, { tam: 34 * s, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: "#f4d58e", al: "center" });
+  txt(c, dupla().join(" & ") || "Casal Firmino", W / 2, H - 110 * s, { tam: 34 * s, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: "#f4d58e", al: "center" });
 }
 function pgLivroIndice(c, W, H, p, pagina, pag){
   var s = W / 1240, m = 80 * s, y = 130 * s;

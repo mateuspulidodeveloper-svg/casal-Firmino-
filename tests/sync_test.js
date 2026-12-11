@@ -53,9 +53,15 @@ function fakeBridge(meu) {
 
   // boas-vindas: escolher o dono do celular
   check(await A.isVisible("#cfWelcome"), "tela de boas-vindas aparece");
-  await A.click("#welcomeOwner [data-own='Stefani']");
-  await B.click("#welcomeOwner [data-own='Fernando']");
-  check(!(await A.isVisible("#cfWelcome")), "boas-vindas some depois de escolher");
+  check(await A.evaluate(() => !/Stefani|Fernando/.test(document.getElementById("cfWelcome").textContent)), "boas-vindas neutra (sem nomes do casal)");
+  const perfil = async (X, eu, par) => {
+    await X.click("#welcomeOwner [data-pmodo='casal']");
+    await X.fill("#pfEu_w", eu); await X.fill("#pfPar_w", par); await X.fill("#pfCod_w", "TESTE1");
+    await X.click("#welcomeOwner [data-pok]");
+  };
+  await perfil(A, "Stefani", "Fernando");
+  await perfil(B, "Fernando", "Stefani");
+  check(!(await A.isVisible("#cfWelcome")), "boas-vindas some depois de preencher o perfil (casal, com código da dupla)");
 
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR42mP8z8DwnwEJMDIwMDAwAAAeAgP/0Q3qkAAAAABJRU5ErkJggg==", "base64");
   // Stefani registra uma pescaria pelo formulário
@@ -384,6 +390,12 @@ function fakeBridge(meu) {
   }
   check(await B.evaluate(() => { const r = CF._debug.regs(); return r.bteste && r.bteste.tipo === "recado" && r.pteste2 && r.pteste2.tipo === "plano" && r.eteste && r.eteste.tipo === "equip"; }), "bilhete, pescaria planejada e equipamento chegaram no outro celular");
   check(await B.evaluate(() => CFPeixes.lista.length === 68 && !!CFPeixes.porId.porquinho && !!CFPeixes.achar("cangulo")), "coleção com 68 espécies (porquinho, voador...) e busca por apelido caiçara");
+  /* modo sozinho: sem sincronização nem placar da dupla */
+  await A.evaluate(() => CF.go("ajustes")); await A.waitForTimeout(300);
+  await A.click("#ownerPick [data-pmodo='solo']"); await A.click("#ownerPick [data-pok]"); await A.waitForTimeout(300);
+  check(await A.evaluate(() => getComputedStyle(document.getElementById("syncPill")).display === "none" && getComputedStyle(document.getElementById("cardSync")).display === "none" && document.getElementById("btnNos").getAttribute("aria-label") === "Meus números"), "modo sozinho esconde a sincronização e troca 'Nós dois' por 'Meus números'");
+  await A.evaluate(() => CF.go("nos")); await A.waitForTimeout(400);
+  check(await A.evaluate(() => !/Placar da dupla|Contador do casal/.test(document.getElementById("screen-nos").textContent) && JSON.stringify(CF.dupla()) === '["Stefani"]'), "modo sozinho: sem placar nem contador, só a própria pessoa");
   check(errs.length === 0, "sem erros de JavaScript" + (errs.length ? ":\n  " + errs.join("\n  ") : ""));
   await browser.close(); srv.close();
   process.exit(ok ? 0 : 1);

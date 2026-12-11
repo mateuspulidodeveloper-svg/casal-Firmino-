@@ -69,22 +69,22 @@
 
   <!-- NÓS (estatísticas) -->
   <div class="screen" id="screen-nos">
-    <div class="cf-head"><div class="cf-h1">Nós dois</div><div class="cf-sub">Os números da nossa história no mar.</div></div>
+    <div class="cf-head"><div class="cf-h1" id="nosH1">Nós dois</div><div class="cf-sub" id="nosSub">Os números da nossa história no mar.</div></div>
     <div id="nosBody"></div>
   </div>
 
   <!-- AJUSTES -->
   <div class="screen" id="screen-ajustes">
-    <div class="cf-head"><div class="cf-h1">Ajustes</div><div class="cf-sub">Celulares do casal, sincronização e cópia de segurança.</div></div>
+    <div class="cf-head"><div class="cf-h1">Ajustes</div><div class="cf-sub">Seu perfil, sincronização e cópia de segurança.</div></div>
 
     <div class="cf-card">
-      <h3>Este celular é de</h3>
-      <div class="owner" id="ownerPick"></div>
+      <h3>Quem pesca</h3>
+      <div class="pf-form" id="ownerPick"></div>
     </div>
 
     <div class="cf-card sobre" id="sobreCasal"></div>
 
-    <div class="cf-card">
+    <div class="cf-card" id="cardSync">
       <h3>Sincronizar os dois celulares</h3>
       <div class="sync-big" id="syncBig"><div class="sb-ic"><svg class="i"><use href="#i-sync"/></svg></div><div><div class="sb-t" id="syncTitle">--</div><div class="sb-s" id="syncSub">--</div></div></div>
       <div class="note" style="font-style:normal;font-size:11px;">Quando os dois celulares estiverem perto (Bluetooth) ou na mesma rede Wi-Fi, os registros feitos em um aparecem no outro sozinhos — não precisa de internet. Basta um de vocês registrar.</div>
@@ -93,7 +93,7 @@
         <button class="btn sm btn-outline" id="btnSyncIp">PELO IP</button>
       </div>
       <div class="set-row" style="margin-top:6px;"><div>Continuar com o app fechado<small>Mantém a troca funcionando em segundo plano (mostra um aviso fixo discreto).</small></div><label class="switch"><input type="checkbox" id="swFundo"><i></i></label></div>
-      <div class="set-row"><div>Código do casal<small>Tem que ser igual nos dois celulares.</small></div><div class="sv" id="coupleCode">--</div></div>
+      <div class="set-row"><div>Código da dupla<small>Tem que ser igual nos dois celulares. Toque para trocar.</small></div><div class="sv" id="coupleCode">--</div></div>
       <div class="set-row"><div>Última troca<small id="lastSyncSub">--</small></div><div class="sv" id="lastSync">nunca</div></div>
       <div class="set-row"><div>Diagnóstico<small>Bluetooth, Wi-Fi, permissões.</small></div><button class="btn btn-ghost sm" id="btnDiag" style="width:auto;padding:8px 12px;">VER</button></div>
       <div class="diag" id="diagBox"></div>
@@ -125,8 +125,8 @@
     </div>
 
     <div class="cf-card">
-      <h3>Nossa história</h3>
-      <div class="set-row"><div>Juntos desde<small>Para o contador de dias juntos.</small></div><input type="date" id="juntosDesde" style="background:var(--bg2);border:1px solid var(--bg4);border-radius:10px;color:var(--text);padding:8px;"></div>
+      <h3>Datas e local</h3>
+      <div class="set-row" id="rowJuntos"><div>Juntos desde<small>Para o contador de dias juntos.</small></div><input type="date" id="juntosDesde" style="background:var(--bg2);border:1px solid var(--bg4);border-radius:10px;color:var(--text);padding:8px;"></div>
       <div class="set-row"><div>Local da previsão<small id="placeSub">Maré, vento e peixes calculados para este ponto.</small></div><button class="btn btn-ghost sm" id="btnPlace" style="width:auto;padding:8px 12px;">TROCAR</button></div>
     </div>
 

@@ -11,6 +11,11 @@ App de pescaria e diário do casal **Stefani A. Firmino & Fernando Firmino** (Sk
 - **Diário** — linha do tempo por mês, busca, filtros e "Neste dia, em outros anos".
 - **Nós** — contador de dias juntos, placar do casal (quem pescou mais), recordes, peixes mais pescados, melhores pontos e a maré/lua que mais deu peixe para vocês.
 - **Sincronizar os dois celulares** — quando os celulares estão perto (**Bluetooth**) ou na mesma rede **Wi-Fi** (inclusive roteador de um dos celulares), os registros e fotos de um aparecem no outro sozinhos, sem internet. Basta um registrar. Edições e exclusões também viajam. Opção para continuar sincronizando com o app fechado.
+- **Novidades da versão 4.1 (perfil neutro)**
+  - Boas-vindas pergunta "Como você vai pescar?": **Sozinho(a)** ou **Em casal ou dupla**, com o nome da pessoa (e de quem pesca junto). Pode mudar depois em Ajustes > Quem pesca.
+  - Cada instalação tem o próprio **código da dupla** (6 letras/números, aleatório). Antes todos usavam "FIRMINO", e celulares de desconhecidos poderiam trocar dados entre si. Para parear, digita-se o mesmo código nos dois celulares.
+  - Sozinho(a): sem sincronização, sem placar, contador ou bilhetes; "Nós dois" vira "Meus números" (ícone de troféu) e os textos falam com uma pessoa só.
+  - Placar, desafio da semana, retrospectiva, PDF e "quem pegou" usam os nomes escolhidos. Quem já usava o app (Stefani e Fernando) continua em casal, com o mesmo código.
 - **Novidades da versão 4.0 (versão pública)**
   - Sem personagens: no lugar deles, ilustrações do mar (duas varas na praia, boias, peixe saltando, sol e lua); avatares viram a inicial do nome. O cartão "Personagens do casal" saiu dos Ajustes.
   - **Splash** de abertura: logo do Casal Firmino, nome e "feito por" com o logotipo **MP** (vetorizado do original, dourado, sem fundo): o contorno se desenha, o dourado preenche, passa um brilho e uma onda balança. Some sozinha em ~4 s (só CSS, não trava) e tocar pula.

@@ -53,7 +53,7 @@ function msPlano(p){ return new Date(p.data + "T" + (p.hora || "06:00") + ":00")
 var PL = null;
 function openPlano(p){
   var amanha = new Date(Date.now() + 86400000);
-  PL = p ? copiaReg(p) : { id: newId("p"), tipo: "plano", data: isoDate(amanha), hora: "06:00", local: "", pessoas: ["Stefani", "Fernando"], obs: "", ts: Date.now(), autor: cfg.dono || "" };
+  PL = p ? copiaReg(p) : { id: newId("p"), tipo: "plano", data: isoDate(amanha), hora: "06:00", local: "", pessoas: dupla(), obs: "", ts: Date.now(), autor: cfg.dono || "" };
   $("plData").value = PL.data; $("plHora").value = PL.hora || ""; $("plLocal").value = PL.local || ""; $("plObs").value = PL.obs || "";
   $("dlPlLocais").innerHTML = knownPlaces().map(function(g){ return "<option value='" + esc(g.nome) + "'>"; }).join("");
   renderPlanoPes();
@@ -139,12 +139,12 @@ function renderFormEquips(){
 }
 
 /* ---------------- 13 recadinhos ---------------- */
-function outroDoCasal(){ return cfg.dono === "Stefani" ? "Fernando" : cfg.dono === "Fernando" ? "Stefani" : ""; }
+function outroDoCasal(){ return nomePar(); }
 function listRecados(){ return Object.keys(regs).map(function(k){ return regs[k]; }).filter(function(r){ return r.tipo === "recado" && !r.apagado; }).sort(function(a, b){ return b.t - a.t; }); }
 function recadosNovos(){ return listRecados().filter(function(r){ return r.para === cfg.dono && !r.lido; }); }
 function escreverRecado(){
-  var para = outroDoCasal(); if(!para){ toast("Escolha de quem é este celular nos Ajustes."); return; }
-  ask("Bilhete para " + para + " (aparece no celular " + (para === "Stefani" ? "dela" : "dele") + " quando sincronizar):", function(v){
+  var para = outroDoCasal(); if(!para){ toast("Bilhetes são para quem pesca em dupla: escolha \"Em casal / dupla\" nos Ajustes."); return; }
+  ask("Bilhete para " + para + " (aparece no outro celular quando sincronizar):", function(v){
     v = (v || "").trim(); if(!v) return;
     saveLocal({ id: newId("b"), tipo: "recado", de: cfg.dono, para: para, txt: v, t: Date.now(), lido: false, ts: Date.now() }).then(function(){ haptic(20); toast("Bilhete guardado. Vai para " + para + " na próxima troca entre os celulares."); });
   }, { input: true, yes: "DEIXAR", placeholder: "Ex: amanhã cedo tem robalo, bora?" });
@@ -177,7 +177,7 @@ function semana(){
 function desafioAtual(){
   var s = semana(), d = DESAFIOS[(s.num + s.ini.getFullYear()) % DESAFIOS.length];
   var L = listRegs().filter(function(r){ var t = new Date((r.data || "2000-01-01") + "T12:00:00"); return t >= s.ini && t < s.fim; });
-  var v = Math.min(d.n, d.f(L)), placar = { Stefani: 0, Fernando: 0 };
+  var v = Math.min(d.n, d.f(L)), placar = {}; dupla().forEach(function(n){ placar[n] = 0; });
   L.forEach(function(r){ (r.capturas || []).forEach(function(c){ if(placar[c.quem] !== undefined) placar[c.quem] += (+c.qtd || 1); }); });
   return { d: d, v: v, feito: v >= d.n, placar: placar, dias: Math.ceil((s.fim - Date.now()) / 86400000), chave: s.chave };
 }
@@ -265,14 +265,14 @@ function hojeExtrasHtml(){
   }
   /* desafio da semana */
   var a = desafioAtual();
-  o += "<div class='desafio" + (a.feito ? " ok" : "") + "'><div class='ds-t'>" + I("target") + "<div><small>DESAFIO DA SEMANA · " + (a.dias > 1 ? "faltam " + a.dias + " dias" : "último dia") + "</small><b>" + esc(a.d.t) + "</b></div><span>" + a.v + "/" + a.d.n + "</span></div><div class='bar'><i style='width:" + Math.round(a.v / a.d.n * 100) + "%'></i></div><div class='ds-p'><span>" + avatar("Stefani", "width:18px;height:18px") + "Stefani <b>" + a.placar.Stefani + "</b></span><em>peixes na semana</em><span><b>" + a.placar.Fernando + "</b> Fernando" + avatar("Fernando", "width:18px;height:18px") + "</span></div></div>";
+  o += "<div class='desafio" + (a.feito ? " ok" : "") + "'><div class='ds-t'>" + I("target") + "<div><small>DESAFIO DA SEMANA · " + (a.dias > 1 ? "faltam " + a.dias + " dias" : "último dia") + "</small><b>" + esc(a.d.t) + "</b></div><span>" + a.v + "/" + a.d.n + "</span></div><div class='bar'><i style='width:" + Math.round(a.v / a.d.n * 100) + "%'></i></div>" + (function(){ var dd = dupla(), P = a.placar; if(dd.length < 2) return "<div class='ds-p'><span>" + avatar(dd[0] || "?", "width:18px;height:18px") + esc(dd[0] || "Você") + " <b>" + (P[dd[0]] || 0) + "</b></span><em>peixes na semana</em><span></span></div>"; return "<div class='ds-p'><span>" + avatar(dd[0], "width:18px;height:18px") + esc(dd[0]) + " <b>" + P[dd[0]] + "</b></span><em>peixes na semana</em><span><b>" + P[dd[1]] + "</b> " + esc(dd[1]) + avatar(dd[1], "width:18px;height:18px") + "</span></div>"; })() + "</div>";
   /* lembrança de hoje */
   var lb = lembrancasDe(new Date())[0];
   if(lb){ var an = new Date().getFullYear() - +lb.data.slice(0, 4); o += "<div class='hoje-row' data-hrec='" + lb.id + "'><div class='hr-i' style='width:30px;color:#f4d58e'>" + I("gift") + "</div><div class='hr-t'><b>Neste dia, há " + an + (an > 1 ? " anos" : " ano") + "</b><span>" + esc(lb.titulo || "Pescaria") + (lb.local ? " em " + esc(lb.local) : "") + "</span></div>" + I("right", "i-xs") + "</div>"; }
   /* linha que precisa trocar */
   listEquips().filter(linhaVencida).slice(0, 1).forEach(function(q){ o += "<div class='hoje-row' data-hx='equip'><div class='hr-i' style='width:30px;color:#E0B85C'>" + I("tool") + "</div><div class='hr-t'><b>Trocar a linha</b><span>" + esc(q.nome) + "</span></div>" + I("right", "i-xs") + "</div>"; });
   o += estacaoHtml();
-  o += "<div class='hoje-mini'><button data-hx='levar'>" + I("list") + "O que levar</button><button data-hx='planejar'>" + I("calendar") + "Planejar</button><button data-hx='recado'>" + I("msg") + "Bilhete</button></div>";
+  o += "<div class='hoje-mini'><button data-hx='levar'>" + I("list") + "O que levar</button><button data-hx='planejar'>" + I("calendar") + "Planejar</button>" + (nomePar() ? "<button data-hx='recado'>" + I("msg") + "Bilhete</button>" : "<button data-hx='numeros'>" + I("trophy") + "Meus números</button>") + "</div>";
   return o;
 }
 function wireHojeExtras(){
@@ -285,6 +285,7 @@ function wireHojeExtras(){
     else if(a === "plano") openPlano(regs[id]);
     else if(a === "comecarpl") comecarDoPlano(regs[id]);
     else if(a === "recado" || a === "responder") escreverRecado();
+    else if(a === "numeros") go("nos");
     else if(a === "lido"){ var r = regs[id]; if(r){ var x = copiaReg(r); x.lido = true; x.ts = Date.now(); saveLocal(x).then(function(){ toast("Guardado com carinho."); }); } }
     else if(a === "equip"){ pxTab = "equip"; go("peixes"); }
   }, true);
@@ -317,14 +318,15 @@ function slidesRetro(D){
   var marca = function(c, W, H){ txt(c, "CASAL", W / 2, 140, { tam: 26, fam: "'CF Cinzel', Georgia, serif", peso: 600, cor: "#bfe6df", al: "center", esp: 10 }); txt(c, "Firmino", W / 2, 205, { tam: 56, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: "#e9b949", al: "center" }); };
   var grande = function(c, W, y, v, cor){ txt(c, String(v), W / 2, y, { tam: 210, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: cor || "#f4d58e", al: "center" }); };
   var linha = function(c, W, y, t, tam, cor){ txt(c, t, W / 2, y, { tam: tam || 46, peso: 700, cor: cor || "#ffffff", al: "center", max: W - 120 }); };
-  fns.push(function(c, W, H, ctx){ fundo(c, W, H, "#1b3a5c", "#06131b"); marca(c, W, H); txt(c, "Nosso " + D.ano, W / 2, 620, { tam: 120, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: "#fff", al: "center" }); linha(c, W, 720, "no mar de Ubatuba", 48, "#bfe6df"); if(ctx.casal) imgContain(c, ctx.casal, 90, 820, W - 180, 760); linha(c, W, 1760, "toque para ver", 32, "rgba(255,255,255,.55)"); });
-  fns.push(function(c, W, H){ fundo(c, W, H); marca(c, W, H); grande(c, W, 640, D.L.length); linha(c, W, 730, D.L.length === 1 ? "pescaria juntos" : "pescarias juntos", 54); grande(c, W, 1100, D.px, "#43C5B0"); linha(c, W, 1190, "peixes", 54); linha(c, W, 1420, D.nEsp + " espécies · " + D.horas + " horas no mar", 44, "#f4d58e"); });
+  fns.push(function(c, W, H, ctx){ fundo(c, W, H, "#1b3a5c", "#06131b"); marca(c, W, H); txt(c, (modoCasal() ? "Nosso " : "Meu ") + D.ano, W / 2, 620, { tam: 120, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: "#fff", al: "center" }); linha(c, W, 720, "no mar de Ubatuba", 48, "#bfe6df"); if(ctx.casal) imgContain(c, ctx.casal, 90, 820, W - 180, 760); linha(c, W, 1760, "toque para ver", 32, "rgba(255,255,255,.55)"); });
+  fns.push(function(c, W, H){ fundo(c, W, H); marca(c, W, H); grande(c, W, 640, D.L.length); linha(c, W, 730, (D.L.length === 1 ? "pescaria" : "pescarias") + (modoCasal() ? " juntos" : ""), 54); grande(c, W, 1100, D.px, "#43C5B0"); linha(c, W, 1190, "peixes", 54); linha(c, W, 1420, D.nEsp + " espécies · " + D.horas + " horas no mar", 44, "#f4d58e"); });
   if(D.mesTop !== undefined) fns.push(function(c, W, H){ fundo(c, W, H, "#4a2f5c", "#0b0f1d"); marca(c, W, H); linha(c, W, 560, "O mês mais pescado", 48, "#d9c4ec"); txt(c, MESES[+D.mesTop], W / 2, 800, { tam: 140, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: "#fff", al: "center" }); linha(c, W, 900, D.mesN + (D.mesN === 1 ? " pescaria" : " pescarias"), 48, "#f4d58e"); });
   if(D.espTop) fns.push(function(c, W, H, ctx){ fundo(c, W, H, "#0f4c4f", "#05161a"); marca(c, W, H); linha(c, W, 520, "O peixe do ano", 48, "#bfe6df"); if(ctx.esp[D.espTop]) imgContain(c, ctx.esp[D.espTop], 80, 600, W - 160, 520); txt(c, CFPeixes.porId[D.espTop] ? CFPeixes.porId[D.espTop].nome : D.espTop, W / 2, 1300, { tam: 110, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: "#fff", al: "center" }); linha(c, W, 1400, D.esp[D.espTop] + " pescados", 48, "#f4d58e"); });
   if(D.maior) fns.push(function(c, W, H, ctx){ var p = pidDe(D.maior.c); fundo(c, W, H, "#5c3b12", "#140b03"); marca(c, W, H); linha(c, W, 520, "O mais pesado", 48, "#f4d58e"); if(p && ctx.esp[p]) imgContain(c, ctx.esp[p], 80, 600, W - 160, 520); txt(c, fmtNum(D.maior.c.peso, 2) + " kg", W / 2, 1320, { tam: 150, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: "#fff", al: "center" }); linha(c, W, 1420, nomePeixe(D.maior.c) + (D.maior.c.quem ? " · " + quemTxt(D.maior.c.quem) : "") + " · " + brDate(D.maior.r.data), 42, "#f1e3c4"); });
-  if(D.lugTop) fns.push(function(c, W, H){ fundo(c, W, H, "#123f2e", "#04120c"); marca(c, W, H); linha(c, W, 620, "O lugar de vocês", 48, "#bfe6df"); var y = txtLinhas(c, D.lugTop, W / 2, 820, W - 160, 130, { tam: 110, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: "#fff", al: "center" }, 3); linha(c, W, y + 20, D.lugN + (D.lugN === 1 ? " pescaria lá" : " pescarias lá"), 48, "#f4d58e"); });
+  if(D.lugTop) fns.push(function(c, W, H){ fundo(c, W, H, "#123f2e", "#04120c"); marca(c, W, H); linha(c, W, 620, modoCasal() ? "O lugar de vocês" : "O seu lugar", 48, "#bfe6df"); var y = txtLinhas(c, D.lugTop, W / 2, 820, W - 160, 130, { tam: 110, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: "#fff", al: "center" }, 3); linha(c, W, y + 20, D.lugN + (D.lugN === 1 ? " pescaria lá" : " pescarias lá"), 48, "#f4d58e"); });
   var qs = Object.keys(D.quem);
-  if(qs.length) fns.push(function(c, W, H, ctx){ fundo(c, W, H, "#5c1f33", "#12060b"); marca(c, W, H); linha(c, W, 520, "Quem pescou mais", 48, "#f3c6d3"); var st = D.quem.Stefani || 0, fe = D.quem.Fernando || 0; if(ctx.ste) imgContain(c, ctx.ste, 80, 640, 440, 440); if(ctx.fer) imgContain(c, ctx.fer, W - 520, 640, 440, 440); txt(c, st, 300, 1220, { tam: 130, peso: 900, cor: "#ff9ab5", al: "center" }); txt(c, fe, W - 300, 1220, { tam: 130, peso: 900, cor: "#f4d58e", al: "center" }); txt(c, "Stefani", 300, 1290, { tam: 44, peso: 700, cor: "#fff", al: "center" }); txt(c, "Fernando", W - 300, 1290, { tam: 44, peso: 700, cor: "#fff", al: "center" }); linha(c, W, 1480, st === fe ? "Empate! Que casal." : (st > fe ? "Stefani" : "Fernando") + " levou o ano", 52, "#fff"); });
+  var dd = dupla(), n1 = dd[0] || "", n2 = dd[1] || "";
+  if(qs.length && dd.length === 2) fns.push(function(c, W, H, ctx){ fundo(c, W, H, "#5c1f33", "#12060b"); marca(c, W, H); linha(c, W, 520, "Quem pescou mais", 48, "#f3c6d3"); var st = D.quem[n1] || 0, fe = D.quem[n2] || 0; if(ctx.ste) imgContain(c, ctx.ste, 80, 640, 440, 440); if(ctx.fer) imgContain(c, ctx.fer, W - 520, 640, 440, 440); txt(c, st, 300, 1220, { tam: 130, peso: 900, cor: "#ff9ab5", al: "center" }); txt(c, fe, W - 300, 1220, { tam: 130, peso: 900, cor: "#f4d58e", al: "center" }); txt(c, n1, 300, 1290, { tam: 44, peso: 700, cor: "#fff", al: "center" }); txt(c, n2, W - 300, 1290, { tam: 44, peso: 700, cor: "#fff", al: "center" }); linha(c, W, 1480, st === fe ? "Empate! Que dupla." : (st > fe ? n1 : n2) + " levou o ano", 52, "#fff"); });
   if(D.pais.length) fns.push(function(c, W, H, ctx){ fundo(c, W, H, "#1b3a5c", "#06131b"); marca(c, W, H); linha(c, W, 360, "As paisagens do ano", 48, "#bfe6df"); var ims = ctx.pais, g = 20, w = (W - 120 - g) / 2, h = 560; ims.slice(0, 4).forEach(function(im, i){ imgCover(c, im, 60 + (i % 2) * (w + g), 440 + Math.floor(i / 2) * (h + g), ims.length === 1 ? W - 120 : w, ims.length <= 2 ? h * 2 + g : h, 28); }); });
   if(D.novas.length) fns.push(function(c, W, H, ctx){ fundo(c, W, H, "#0f4c4f", "#05161a"); marca(c, W, H); linha(c, W, 420, D.novas.length + (D.novas.length === 1 ? " espécie nova na coleção" : " espécies novas na coleção"), 48, "#f4d58e"); D.novas.slice(0, 8).forEach(function(p, i){ var x = 80 + (i % 2) * 470, y = 520 + Math.floor(i / 2) * 330; if(ctx.esp[p]) imgContain(c, ctx.esp[p], x, y, 440, 220); txt(c, CFPeixes.porId[p].nome, x + 220, y + 270, { tam: 38, peso: 700, cor: "#fff", al: "center" }); }); });
   fns.push(function(c, W, H, ctx){ fundo(c, W, H, "#1b3a5c", "#06131b"); marca(c, W, H); txt(c, "Que venha", W / 2, 700, { tam: 70, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: "#bfe6df", al: "center" }); txt(c, String(D.ano + 1), W / 2, 900, { tam: 210, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: "#e9b949", al: "center" }); linha(c, W, 1060, "Stefani & Fernando", 50, "#fff"); if(ctx.casal) imgContain(c, ctx.casal, 140, 1150, W - 280, 600); });
@@ -339,8 +341,8 @@ function abrirRetro(ano){
   Object.keys(D.esp).concat(D.novas).concat(D.maior && pidDe(D.maior.c) ? [pidDe(D.maior.c)] : []).forEach(function(p){ if(CFPeixes.porId[p] && !ctx.esp[p]){ ctx.esp[p] = null; jobs.push(imgEspecie(p).then(function(im){ ctx.esp[p] = im; })); } });
   jobs.push(Promise.all(D.pais.map(imgFoto)).then(function(l){ ctx.pais = l.filter(Boolean); }));
   jobs.push(svgImg(CFChar.casal("comemorando", look("Stefani"), look("Fernando"), "", false).replace("<svg ", "<svg width='820' height='540' ")).then(function(im){ ctx.casal = im; }));
-  jobs.push(imgPessoa("Stefani").then(function(im){ ctx.ste = im; }));
-  jobs.push(imgPessoa("Fernando").then(function(im){ ctx.fer = im; }));
+  if(dupla()[0]) jobs.push(imgPessoa(dupla()[0]).then(function(im){ ctx.ste = im; }));
+  if(dupla()[1]) jobs.push(imgPessoa(dupla()[1]).then(function(im){ ctx.fer = im; }));
   Promise.all(jobs).then(function(){
     RET.slides = slidesRetro(D).map(function(f){ var cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1920; try{ f(cv.getContext("2d"), 1080, 1920, ctx); }catch(e){} return cv.toDataURL("image/jpeg", 0.86); });
     RET.i = 0; RET.ano = ano; mostrarRetro();

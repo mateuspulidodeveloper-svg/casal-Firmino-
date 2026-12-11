@@ -23,7 +23,7 @@ function comecarPescaria(){
   if(ab){ go("home"); toast("Já tem uma pescaria em andamento."); return; }
   var r = novoReg(); delete r._novo;
   r.aberta = true; r.inicio = Date.now(); r.notas = [];
-  r.pessoas = cfg.dono ? ["Stefani", "Fernando"] : ["Stefani", "Fernando"];
+  r.pessoas = dupla();
   try{ r.cond = CFPrev.conditions(Date.now()); }catch(e){}
   r.ts = r.inicio;
   salvarVivo(r).then(function(){ haptic(30); toast("Pescaria começou! Vá somando peixes, fotos e anotações."); go("home"); });
@@ -176,7 +176,7 @@ function migrarFamilia(){
 }
 var PS = null, psCb = null;
 function openPessoa(nome, cb){
-  var r = nome ? pessoaReg(nome) : null, casal = nome === "Stefani" || nome === "Fernando";
+  var r = nome ? pessoaReg(nome) : null, casal = ehDupla(nome);
   PS = r ? copiaReg(r) : { id: null, tipo: "pessoa", nome: nome || "", apelido: "", fotos: [] };
   PS._casal = casal; PS._novo = !r && !casal; psCb = cb || null;
   renderPessoa();
@@ -203,7 +203,7 @@ function salvarPessoa(){
   if(!PS) return;
   var nome = ($("psNome").value || "").trim().replace(/\s+/g, " "), ap = ($("psApelido").value || "").trim();
   if(!nome){ toast("Escreva o nome."); return; }
-  if(PS._novo && (pessoaReg(nome) || nome === "Stefani" || nome === "Fernando")){ toast("Já tem alguém com esse nome."); return; }
+  if(PS._novo && (pessoaReg(nome) || ehDupla(nome))){ toast("Já tem alguém com esse nome."); return; }
   var r = { id: "pessoa-" + slugPessoa(nome), tipo: "pessoa", nome: nome, apelido: ap, fotos: (PS.fotos || []).slice(0, 1), ts: PS.ts || Date.now(), autor: PS.autor || cfg.dono || "" };
   var cb = psCb; PS = null; psCb = null;
   saveLocal(r).then(function(){ closeSheet("sheetPessoa"); toast("Cadastro salvo."); if(cb) cb(nome); if(screen === "ajustes") renderAjustes(); });
@@ -213,7 +213,7 @@ function renderPessoasLista(){
   var todos = pessoasTodas();
   el.innerHTML = todos.map(function(n){
     var ap = apelidoDe(n);
-    return "<button class='ps-row' data-psn='" + esc(n) + "'>" + avatar(n, "width:42px;height:42px;font-size:16px;") + "<span><b>" + esc(n) + "</b><small>" + (ap ? esc(ap) : n === "Stefani" || n === "Fernando" ? "toque para colocar apelido e foto" : "sem apelido") + "</small></span>" + I("right", "i-xs") + "</button>";
+    return "<button class='ps-row' data-psn='" + esc(n) + "'>" + avatar(n, "width:42px;height:42px;font-size:16px;") + "<span><b>" + esc(n) + "</b><small>" + (ap ? esc(ap) : ehDupla(n) ? "toque para colocar apelido e foto" : "sem apelido") + "</small></span>" + I("right", "i-xs") + "</button>";
   }).join("") + "<button class='ps-row add' id='psNova'>" + I("plus") + "<span><b>Cadastrar pessoa</b><small>amigos, filhos, parentes que pescam com vocês</small></span></button>";
 }
 function wirePessoas(){
