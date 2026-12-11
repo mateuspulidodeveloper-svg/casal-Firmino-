@@ -177,6 +177,11 @@ def main():
     html = montar_html()
     with open(os.path.join(DIST, "casal-firmino.html"), "w", encoding="utf-8") as f:
         f.write(html)
+    # versão web no site (GitHub Pages): docs/app/index.html
+    web = os.path.join(os.path.dirname(DIST), "docs", "app")
+    os.makedirs(web, exist_ok=True)
+    with open(os.path.join(web, "index.html"), "w", encoding="utf-8") as f:
+        f.write(html)
     java = montar_java(html)
     with open(os.path.join(DIST, "CasalFirmino_onCreate.java"), "w", encoding="utf-8") as f:
         f.write(java)
