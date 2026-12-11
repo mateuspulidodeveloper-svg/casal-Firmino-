@@ -2376,7 +2376,8 @@ function wirePeixes(){
 function renderHoje(){
   var home = $("screen-home"); if(!home) return;
   var card = $("hojeCard");
-  if(!card){ card = document.createElement("div"); card.id = "hojeCard"; var hero = home.querySelector(".panel-hero"); home.insertBefore(card, hero); }
+  /* o cartão do dia (saudação, desafio, peixes da estação) fica depois da previsão do mar e do clima */
+  if(!card){ card = document.createElement("div"); card.id = "hojeCard"; home.appendChild(card); }
   var h = new Date().getHours(), oi = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
   var regsL = listRegs(), col = colecaoPids(), nCol = Object.keys(col).length, metas = listMetas().filter(function(m){ return !m.feita; });
   var o = "";

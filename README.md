@@ -11,6 +11,9 @@ App de pescaria e diário do casal **Stefani A. Firmino & Fernando Firmino** (Sk
 - **Diário** — linha do tempo por mês, busca, filtros e "Neste dia, em outros anos".
 - **Nós** — contador de dias juntos, placar do casal (quem pescou mais), recordes, peixes mais pescados, melhores pontos e a maré/lua que mais deu peixe para vocês.
 - **Sincronizar os dois celulares** — quando os celulares estão perto (**Bluetooth**) ou na mesma rede **Wi-Fi** (inclusive roteador de um dos celulares), os registros e fotos de um aparecem no outro sozinhos, sem internet. Basta um registrar. Edições e exclusões também viajam. Opção para continuar sincronizando com o app fechado.
+- **Novidades da versão 4.3**
+  - Tela inicial começa pelo mar e clima: quadro com os 6 números, dias, horário e as abas. A aba **Mar e clima** (antiga Detalhes, com a maré) é a primeira e já abre selecionada; depois Agenda e Peixes.
+  - O cartão do dia (saudação, desafio, peixes da estação, Registrar / Começar agora) foi para o fim da tela. A pescaria em andamento continua no topo.
 - **Novidades da versão 4.2**
   - Sem a paisagem (praia com varas) em todo o app: na boas-vindas, comemoração, cartão, PDF e retrospectiva entra o logo do app.
   - Quadro principal com 6 números: Vento, Maré, Maré baixa, Chuva, **Pressão** (hPa, subindo/caindo/estável comparando 3 h antes e depois) e **Água** (temperatura do mar).
