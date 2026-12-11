@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="lgMar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#145f70"/><stop offset=".62" stop-color="#0a3240"/><stop offset="1" stop-color="#051a22"/></linearGradient>
+    <radialGradient id="lgLuz" cx=".5" cy=".36" r=".42"><stop offset="0" stop-color="#ffd27a" stop-opacity=".42"/><stop offset=".55" stop-color="#ffb84d" stop-opacity=".1"/><stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></radialGradient>
+    <linearGradient id="lgOuro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".35" stop-color="#f2c45a"/><stop offset=".75" stop-color="#d4952c"/><stop offset="1" stop-color="#a86d1c"/></linearGradient>
+    <linearGradient id="lgPeixe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ff0e2"/><stop offset=".5" stop-color="#43C5B0"/><stop offset="1" stop-color="#1f8f80"/></linearGradient>
+    <clipPath id="lgClip"><rect width="512" height="512" rx="116"/></clipPath>
+  </defs>
+  <g clip-path="url(#lgClip)">
+    <rect width="512" height="512" fill="url(#lgMar)"/>
+    <rect width="512" height="512" fill="url(#lgLuz)"/>
+    <path class="lg-linha" d="M256 0 V86" stroke="#e8f6f4" stroke-width="5" stroke-linecap="round" opacity=".85"/>
+    <g class="lg-anzol">
+      <circle cx="256" cy="106" r="20" fill="none" stroke="url(#lgOuro)" stroke-width="13"/>
+      <path d="M256 126 V312 C256 392 204 420 166 402 C138 389 130 360 135 330" fill="none" stroke="url(#lgOuro)" stroke-width="28" stroke-linecap="round"/>
+      <path d="M121.5 336 L137 262 L149.5 334 Z" fill="url(#lgOuro)"/><path d="M141 300 L160 322 L146 324 Z" fill="#c9892a"/>
+      <path d="M247 150 V300" stroke="#fff7d6" stroke-width="6" stroke-linecap="round" opacity=".55"/>
+    </g>
+    <g class="lg-peixe" transform="translate(338 318)">
+      <path d="M-62 0 C-40 -32 12 -36 44 -6 L74 -30 L66 0 L74 30 L44 6 C12 36 -40 32 -62 0 Z" fill="url(#lgPeixe)"/>
+      <path d="M-14 -24 Q6 -44 26 -18" fill="#2aa896"/>
+      <circle cx="-38" cy="-5" r="6" fill="#06222a"/><circle cx="-36" cy="-7" r="2" fill="#fff"/>
+      <path d="M-22 -16 Q-14 0 -22 16" stroke="#0d5c52" stroke-width="3" fill="none" opacity=".6"/>
+    </g>
+    <g class="lg-ondas">
+      <path d="M0 418 C60 398 110 398 170 418 S280 438 340 418 S450 398 512 418 V512 H0 Z" fill="#1d8e9e" opacity=".55"/>
+      <path d="M0 444 C70 424 120 424 190 444 S300 464 370 444 S470 424 512 440 V512 H0 Z" fill="#126b7c"/>
+      <path d="M0 474 C60 460 120 460 180 474 S300 490 360 474 S460 460 512 472 V512 H0 Z" fill="#0b4c5b"/>
+    </g>
+  </g>
+</svg>

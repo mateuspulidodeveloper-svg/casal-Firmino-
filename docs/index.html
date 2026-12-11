@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Casal Firmino · O app de pesca de Ubatuba</title>
+<meta name="description" content="App gratuito de maré, clima e pesca de Ubatuba: maré com horário e coeficiente, ondas, vento, pressão, água, tatuí e corrupto, 68 peixes e diário de pescarias.">
+<meta name="theme-color" content="#0a2c37">
+<meta property="og:title" content="Casal Firmino · O app de pesca de Ubatuba">
+<meta property="og:description" content="Maré, clima e as melhores horas para pescar e pegar isca em Ubatuba. Grátis para Android.">
+<meta property="og:image" content="https://mateuspulidodeveloper-svg.github.io/casal-Firmino-/site/og.jpg">
+<meta property="og:url" content="https://mateuspulidodeveloper-svg.github.io/casal-Firmino-/">
+<meta property="og:type" content="website">
+<link rel="icon" href="site/icon512.png">
+<link rel="apple-touch-icon" href="site/icon512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+<style>
+:root{--mar:#43C5B0;--ouro:#e9b949;--fundo:#05151b;--texto:#f2f7f7;--suave:rgba(228,240,242,.75)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,Roboto,Arial,sans-serif;color:var(--texto);background:var(--fundo);line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.wm{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1}
+.wm .c{font-family:Cinzel,serif;font-weight:600;font-size:.3em;letter-spacing:.55em;color:#9fd8ce;margin-left:.05em}
+.wm .f{font-family:"Playfair Display",serif;font-style:italic;font-weight:700;padding-right:.08em;background:linear-gradient(100deg,#f8e6b8 0%,#e9b949 38%,#fff4d2 52%,#d4943a 70%,#f4d58e 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* topo */
+header{position:sticky;top:0;z-index:10;background:rgba(5,21,27,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+header .wm{font-size:30px;text-decoration:none}
+header nav{display:flex;gap:6px}
+header nav a{font-size:14px;font-weight:700;text-decoration:none;padding:8px 12px;border-radius:10px;color:var(--suave)}
+header nav a.dl{background:var(--mar);color:#06211d}
+@media (max-width:640px){header nav a:not(.dl){display:none}}
+/* hero */
+.hero{position:relative;overflow:hidden;background:radial-gradient(110% 80% at 75% 20%,#14505f 0%,#0a2c37 50%,#05151b 100%)}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding-top:70px;padding-bottom:90px}
+.kick{display:inline-block;font-size:13px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:#06211d;background:var(--mar);padding:7px 14px;border-radius:30px}
+h1{font-family:"Playfair Display",serif;font-weight:700;font-size:clamp(38px,6vw,64px);line-height:1.05;margin:18px 0 16px}
+h1 em,h2 em{font-style:italic;color:#f2c45a}
+.hero p{font-size:clamp(17px,2.2vw,20px);color:var(--suave);max-width:560px}
+.botoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:12px;text-decoration:none;font-weight:800;font-size:17px;padding:16px 24px;border-radius:16px;border:0;cursor:pointer;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.ouro{background:linear-gradient(135deg,#f8e6b8,#e9b949 50%,#d4943a);color:#1d1503;box-shadow:0 14px 34px rgba(233,185,73,.3)}
+.btn.vidro{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);color:#fff}
+.btn svg{width:24px;height:24px;flex:0 0 auto}
+.btn small{display:block;font-size:12px;font-weight:600;opacity:.75}
+.info{margin-top:14px;font-size:13px;color:rgba(228,240,242,.55)}
+.celulares{position:relative;height:620px}
+.cel{position:absolute;width:250px;border-radius:38px;padding:9px;background:linear-gradient(145deg,#2b3a40,#0c1418);box-shadow:0 40px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08)}
+.cel img{display:block;width:100%;border-radius:30px}
+.cel.a{left:4%;top:40px;transform:rotate(-6deg)}
+.cel.b{right:4%;top:0;transform:rotate(5deg);z-index:2}
+@media (max-width:860px){.hero .wrap{grid-template-columns:1fr;text-align:center}.hero p{margin:0 auto}.botoes{justify-content:center}.celulares{height:470px;max-width:440px;margin:0 auto;width:100%}.cel{width:200px}}
+.ondas{position:absolute;left:0;right:0;bottom:-2px;height:120px;pointer-events:none}
+/* seções */
+section{padding:80px 0}
+h2{font-family:"Playfair Display",serif;font-weight:700;font-size:clamp(30px,4.5vw,46px);line-height:1.1;margin:10px 0 14px}
+.k2{font-size:13px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--mar)}
+.lead{color:var(--suave);font-size:18px;max-width:680px}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:36px}
+.card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:22px;padding:24px}
+.card svg{width:34px;height:34px;color:var(--mar)}
+.card b{display:block;font-size:19px;margin:12px 0 6px}
+.card span{color:var(--suave);font-size:15px}
+.telas{display:flex;gap:18px;overflow-x:auto;padding:30px 4px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.telas figure{flex:0 0 220px;scroll-snap-align:center;text-align:center}
+.telas img{width:100%;border-radius:26px;border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 40px rgba(0,0,0,.4)}
+.telas figcaption{margin-top:10px;font-weight:700;font-size:15px}
+/* instalar */
+.claro{background:linear-gradient(160deg,#f7f1e5,#ece2cf);color:#16323b}
+.claro .lead,.claro .passo span{color:#4b6166}
+.claro .k2{color:#2a8c80}
+.claro h2 em{color:#b8862f}
+.passos{counter-reset:p;display:grid;gap:14px;margin-top:30px;max-width:760px}
+.passo{display:flex;gap:16px;align-items:flex-start;background:rgba(255,255,255,.7);border-radius:18px;padding:18px 20px;box-shadow:0 8px 24px rgba(22,50,59,.07)}
+.passo::before{counter-increment:p;content:counter(p);flex:0 0 38px;height:38px;border-radius:50%;background:#2a8c80;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.passo b{display:block;font-size:17px}
+.aviso{margin-top:20px;font-size:14px;color:#5f7479;max-width:760px}
+/* casal */
+.casal{background:radial-gradient(100% 90% at 20% 30%,#14505f 0%,#0a2c37 55%,#05151b 100%);text-align:center}
+.casal .logo{width:130px;height:130px;border-radius:32px;overflow:hidden;margin:0 auto 26px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.casal .logo img{width:100%;height:100%;display:block}
+.casal .lead{margin:0 auto}
+.igs{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:30px}
+.ig{background:linear-gradient(45deg,#f09433,#dc2743 50%,#bc1888);color:#fff;box-shadow:0 14px 34px rgba(204,35,102,.35)}
+/* perguntas */
+details{border-bottom:1px solid rgba(255,255,255,.1);padding:18px 0}
+summary{cursor:pointer;font-weight:700;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--mar);font-size:24px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{color:var(--suave);margin-top:10px}
+footer{padding:40px 0 50px;text-align:center;color:rgba(228,240,242,.55);font-size:14px;border-top:1px solid rgba(255,255,255,.06)}
+footer .mp{display:inline-flex;align-items:center;gap:10px;margin-top:12px;text-decoration:none}
+footer .mp img{width:46px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a href="#" class="wm" aria-label="Casal Firmino"><span class="c">CASAL</span><span class="f">Firmino</span></a>
+    <nav><a href="#funcoes">Funções</a><a href="#instalar">Como instalar</a><a href="#casal">O casal</a><a href="#baixar" class="dl">Baixar</a></nav>
+  </div>
+</header>
+
+<div class="hero" id="baixar">
+  <div class="wrap">
+    <div>
+      <span class="kick">Grátis · Android</span>
+      <h1>O app de pesca<br>de <em>Ubatuba</em></h1>
+      <p>Maré com horário e coeficiente, ondas, vento, chuva, pressão e temperatura da água, as melhores horas para pescar e para pegar tatuí e corrupto, 68 peixes e o seu diário de pescarias.</p>
+      <div class="botoes">
+        <a class="btn ouro" id="btnApk" href="#instalar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
+          <span><span id="apkTxt">Baixar o app</span><small id="apkSub">procurando a versão mais nova…</small></span>
+        </a>
+        <a class="btn vidro" href="app/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8"/></svg>
+          <span>Experimentar no navegador<small>sem instalar nada</small></span>
+        </a>
+      </div>
+      <div class="info" id="apkInfo">Arquivo APK, direto do repositório oficial no GitHub.</div>
+    </div>
+    <div class="celulares">
+      <div class="cel a"><img src="site/img/home.jpg" alt="Tela de mar e clima do app" loading="eager"></div>
+      <div class="cel b"><img src="site/img/mare.jpg" alt="Tela da maré do dia com o coeficiente" loading="eager"></div>
+    </div>
+  </div>
+  <svg class="ondas" viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 50 C240 20 480 80 720 50 S1200 20 1440 50 V120 H0Z" fill="#43C5B0" opacity=".08"/><path d="M0 85 C260 55 520 115 780 85 S1240 55 1440 90 V120 H0Z" fill="#05151b"/></svg>
+</div>
+
+<section id="funcoes">
+  <div class="wrap">
+    <span class="k2">Funções</span>
+    <h2>Tudo o que você olha <em>antes de sair para pescar</em></h2>
+    <p class="lead">Feito para o mar de Ubatuba: a previsão, a maré e o mapa são da cidade.</p>
+    <div class="grade">
+      <div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 14c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M12 3v6M9 6l3 3 3-3"/></svg><b>Maré e clima</b><span>Maré alta e baixa com horário, gráfico do dia, coeficiente da semana, ondas, vento, pressão e água.</span></div>
+      <div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v9a4 4 0 1 1-4-4"/><circle cx="12" cy="3" r="1"/></svg><b>Tatuí e corrupto</b><span>A maré mais seca e o mar mais calmo da semana para pegar isca na areia, com lembretes.</span></div>
+      <div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c3-5 9-6 13-2l4-3v10l-4-3c-4 4-10 3-13-2z"/></svg><b>68 peixes de Ubatuba</b><span>Fotos, onde dá, época, isca certa, regras e uma coleção para completar.</span></div>
+      <div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg><b>Diário de pescarias</b><span>Fotos, mapa, PDF da pescaria e retrospectiva do ano. Sozinho ou em dupla, trocando tudo entre os celulares.</span></div>
+    </div>
+    <div class="telas">
+      <figure><img src="site/img/home.jpg" alt="" loading="lazy"><figcaption>Mar e clima</figcaption></figure>
+      <figure><img src="site/img/mare.jpg" alt="" loading="lazy"><figcaption>Maré e coeficiente</figcaption></figure>
+      <figure><img src="site/img/agenda.jpg" alt="" loading="lazy"><figcaption>Agenda de pesca e iscas</figcaption></figure>
+      <figure><img src="site/img/peixes.jpg" alt="" loading="lazy"><figcaption>Peixes de Ubatuba</figcaption></figure>
+      <figure><img src="site/img/boasvindas.jpg" alt="" loading="lazy"><figcaption>Sozinho ou em dupla</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="claro" id="instalar">
+  <div class="wrap">
+    <span class="k2">Como instalar</span>
+    <h2>Instale em <em>1 minuto</em></h2>
+    <p class="lead">O app ainda não está na Play Store: ele é instalado pelo arquivo APK, baixado daqui.</p>
+    <div class="passos">
+      <div class="passo"><div><b>Baixe o arquivo</b><span>Toque em <b style="display:inline">Baixar o app</b> no topo da página. O arquivo <i>CasalFirmino.apk</i> vai para a pasta Downloads.</span></div></div>
+      <div class="passo"><div><b>Abra o arquivo</b><span>Toque na notificação do download ou abra pela pasta Downloads.</span></div></div>
+      <div class="passo"><div><b>Permita instalar</b><span>Se o Android pedir, toque em <i>Configurações</i> e ligue <i>Permitir desta fonte</i> para o navegador que você usou. Depois volte.</span></div></div>
+      <div class="passo"><div><b>Instale e abra</b><span>Toque em <i>Instalar</i>. Pronto: o Casal Firmino aparece na tela inicial.</span></div></div>
+    </div>
+    <p class="aviso">Para atualizar, é só baixar de novo e instalar por cima: as suas pescarias continuam no celular. Avisamos as versões novas no Instagram <a href="https://www.instagram.com/mateus_pulido/" target="_blank" rel="noopener">@mateus_pulido</a>.</p>
+  </div>
+</section>
+
+<section class="casal" id="casal">
+  <div class="wrap">
+    <div class="logo"><img src="site/logo.svg" alt="Logo do Casal Firmino"></div>
+    <span class="k2">A história</span>
+    <h2>Feito por amor <em>à pesca</em></h2>
+    <p class="lead">Stefani e Fernando Firmino são um casal de pescadores de Ubatuba. Foi a paixão dos dois pelo mar, pelas marés e pelas pescarias juntos que deu origem a este app. Ele é gratuito, feito para quem também ama pescar.</p>
+    <div class="igs">
+      <a class="btn ig" href="https://www.instagram.com/firminocasal/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg><span>Seguir @firminocasal<small>pescarias, dicas e o mar de Ubatuba</small></span></a>
+      <a class="btn ouro" href="https://www.instagram.com/mateus_pulido/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg><span>Seguir @mateus_pulido<small>novidades e atualizações do app</small></span></a>
+    </div>
+  </div>
+</section>
+
+<section id="perguntas">
+  <div class="wrap" style="max-width:820px">
+    <span class="k2">Dúvidas</span>
+    <h2>Perguntas <em>frequentes</em></h2>
+    <details><summary>O app é grátis?</summary><p>Sim, totalmente gratuito.</p></details>
+    <details><summary>Funciona no iPhone?</summary><p>O app instalável é para Android. No iPhone (ou no computador), use a versão <a href="app/">no navegador</a>: tem a previsão, a maré, os peixes e o diário. A troca de pescarias entre celulares por Bluetooth funciona só no app Android.</p></details>
+    <details><summary>Precisa de internet?</summary><p>Para atualizar a previsão do tempo e a maré, sim. O diário, os peixes, os mapas já vistos e a última previsão baixada funcionam sem sinal.</p></details>
+    <details><summary>A previsão é confiável?</summary><p>A maré é calculada por um modelo oceânico ajustado para Ubatuba na escala da tábua da Marinha, com erro médio de uns 5 cm. Use como referência; para navegar, confira a tábua oficial da Marinha.</p></details>
+    <details><summary>O Android disse que o arquivo pode ser perigoso. É seguro?</summary><p>Esse aviso aparece para qualquer app instalado fora da Play Store. Baixe sempre por esta página, que leva ao repositório oficial do app.</p></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wm" style="font-size:40px;align-items:center"><span class="c">CASAL</span><span class="f">Firmino</span></div>
+  <div style="margin-top:14px">O app de pesca de Ubatuba · <a href="https://www.instagram.com/firminocasal/" target="_blank" rel="noopener">@firminocasal</a></div>
+  <a class="mp" href="https://www.instagram.com/mateus_pulido/" target="_blank" rel="noopener"><img src="site/mp.svg" alt="MP"> App por Mateus Pulido · @mateus_pulido</a>
+</footer>
+
+<script>
+/* botão de download: pega o APK da versão mais nova publicada em "Releases" do repositório */
+(function(){
+  var REPO = "mateuspulidodeveloper-svg/casal-Firmino-";
+  var btn = document.getElementById("btnApk"), txt = document.getElementById("apkTxt"), sub = document.getElementById("apkSub"), info = document.getElementById("apkInfo");
+  function semVersao(){
+    txt.textContent = "Baixar o app"; sub.textContent = "em breve · use a versão no navegador";
+    btn.href = "app/"; btn.target = "_blank";
+    info.innerHTML = 'O arquivo para Android sai em breve. Avisamos no Instagram <a href="https://www.instagram.com/mateus_pulido/" target="_blank" rel="noopener">@mateus_pulido</a>.';
+  }
+  fetch("https://api.github.com/repos/" + REPO + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(rel){
+      var apk = rel && (rel.assets || []).filter(function(a){ return /\.apk$/i.test(a.name); })[0];
+      if(!apk){ semVersao(); return; }
+      btn.href = apk.browser_download_url; btn.removeAttribute("target");
+      txt.textContent = "Baixar o app";
+      var mb = (apk.size / 1048576).toFixed(1).replace(".", ",");
+      sub.textContent = "Android · " + (rel.tag_name || "") + " · " + mb + " MB";
+      var d = new Date(rel.published_at);
+      info.textContent = "Versão " + (rel.name || rel.tag_name) + ", publicada em " + d.toLocaleDateString("pt-BR") + ". Arquivo direto do repositório oficial.";
+    })
+    .catch(semVersao);
+})();
+</script>
+</body>
+</html>
