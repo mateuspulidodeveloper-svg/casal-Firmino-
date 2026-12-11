@@ -200,28 +200,33 @@ footer .mp img{width:46px}
 </footer>
 
 <script>
-/* botão de download: pega o APK da versão mais nova publicada em "Releases" do repositório */
+/* botão de download: usa o APK que está no próprio site (download/CasalFirmino.apk, descrito em download/versao.json).
+   Se um dia houver uma release mais nova no GitHub com um .apk, usa a release. */
 (function(){
   var REPO = "mateuspulidodeveloper-svg/casal-Firmino-";
   var btn = document.getElementById("btnApk"), txt = document.getElementById("apkTxt"), sub = document.getElementById("apkSub"), info = document.getElementById("apkInfo");
+  function mb(n){ return (n / 1048576).toFixed(1).replace(".", ",") + " MB"; }
+  function mostra(href, versao, tam, data){
+    btn.href = href; btn.removeAttribute("target"); btn.setAttribute("download", "CasalFirmino.apk");
+    txt.textContent = "Baixar o app";
+    sub.textContent = "Android · v" + versao + " · " + mb(tam);
+    info.textContent = "Versão " + versao + (data ? ", de " + data.toLocaleDateString("pt-BR") : "") + ". Arquivo direto do repositório oficial.";
+  }
   function semVersao(){
     txt.textContent = "Baixar o app"; sub.textContent = "em breve · use a versão no navegador";
-    btn.href = "app/"; btn.target = "_blank";
+    btn.href = "app/"; btn.target = "_blank"; btn.removeAttribute("download");
     info.innerHTML = 'O arquivo para Android sai em breve. Avisamos no Instagram <a href="https://www.instagram.com/mateus_pulido/" target="_blank" rel="noopener">@mateus_pulido</a>.';
   }
-  fetch("https://api.github.com/repos/" + REPO + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
-    .then(function(r){ return r.ok ? r.json() : null; })
-    .then(function(rel){
-      var apk = rel && (rel.assets || []).filter(function(a){ return /\.apk$/i.test(a.name); })[0];
-      if(!apk){ semVersao(); return; }
-      btn.href = apk.browser_download_url; btn.removeAttribute("target");
-      txt.textContent = "Baixar o app";
-      var mb = (apk.size / 1048576).toFixed(1).replace(".", ",");
-      sub.textContent = "Android · " + (rel.tag_name || "") + " · " + mb + " MB";
-      var d = new Date(rel.published_at);
-      info.textContent = "Versão " + (rel.name || rel.tag_name) + ", publicada em " + d.toLocaleDateString("pt-BR") + ". Arquivo direto do repositório oficial.";
-    })
-    .catch(semVersao);
+  var num = function(v){ return String(v || "").replace(/^v/i, "").split(".").map(function(x){ return +x || 0; }); };
+  var maior = function(a, b){ a = num(a); b = num(b); for(var i = 0; i < 3; i++){ if((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0); } return false; };
+  var local = fetch("download/versao.json", { cache: "no-cache" }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+  var rel = fetch("https://api.github.com/repos/" + REPO + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+  Promise.all([local, rel]).then(function(r){
+    var v = r[0], R = r[1], apk = R && (R.assets || []).filter(function(a){ return /\.apk$/i.test(a.name); })[0];
+    if(apk && (!v || maior(R.tag_name, v.versao))){ mostra(apk.browser_download_url, String(R.tag_name).replace(/^v/i, ""), apk.size, new Date(R.published_at)); return; }
+    if(v){ mostra("download/" + v.arquivo + "?v=" + v.versao, v.versao, v.tamanho, new Date(v.data + "T12:00:00")); return; }
+    semVersao();
+  });
 })();
 </script>
 </body>

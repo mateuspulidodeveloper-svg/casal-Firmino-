@@ -137,8 +137,8 @@ App de pescaria e diário do casal **Stefani A. Firmino & Fernando Firmino** (Sk
 O site fica em `docs/` (página em `docs/index.html`, imagens em `docs/site/`, versão web do app em `docs/app/`, gerada pelo `tools/build.py`).
 
 1. **Ligar o site:** no GitHub, *Settings → Pages → Build and deployment → Deploy from a branch*, escolha o branch do app e a pasta **/docs**. O endereço fica `https://mateuspulidodeveloper-svg.github.io/casal-Firmino-/`.
-2. **Publicar uma versão do APK:** exporte o APK assinado no Sketchware Pro; no GitHub, *Releases → Draft a new release*, crie uma tag (ex.: `v4.5.0`), anexe o arquivo `.apk` (ex.: `CasalFirmino.apk`) e clique em *Publish release*.
-3. O botão **Baixar o app** do site pega sozinho o APK da release mais nova (mostra versão, tamanho e data). Enquanto não houver release, ele leva para a versão no navegador.
+2. **Publicar uma versão do APK:** troque `docs/download/CasalFirmino.apk` pelo APK novo e atualize `docs/download/versao.json` (versão, tamanho em bytes, data e SHA-256). O APK precisa ser exportado e assinado **do mesmo jeito** que o anterior, senão não instala por cima. (Também dá para publicar como *Release* no GitHub com um `.apk` anexado: se a release for mais nova, o site usa ela.)
+3. O botão **Baixar o app** do site mostra a versão, o tamanho e a data, e baixa direto do repositório.
 
 ## Como instalar no Sketchware Pro
 
