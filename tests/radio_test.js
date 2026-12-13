@@ -48,43 +48,30 @@ const OUT = path.join(__dirname, "..", "docs", "telas") + "/";
   await p.$eval("#swRadio", (e) => e.scrollIntoView({ block: "center" })); await p.screenshot({ path: OUT + "v46_radio_ajuste.png" });
   await p.evaluate(() => { const s = document.getElementById("swRadio"); s.checked = false; s.dispatchEvent(new Event("change", { bubbles: true })); }); await p.waitForTimeout(300);
   ok(!(await p.isVisible("#cfRadioFab")), "desligar nos Ajustes esconde o botão");
-  /* app instalado: a rádio vai para o serviço nativo (toca com o app em segundo plano) */
+  /* app instalado: o som sai da página e o serviço fica de "vigia" (app acordado + notificação) */
   const c3 = await b.newContext({ ...devices["Pixel 7"] });
-  await c3.route(/openstreetmap|arcgis|open-meteo|cast2/, (r) => r.abort());
+  await c3.route(/openstreetmap|arcgis|open-meteo/, (r) => r.abort());
+  await c3.route(/cast2\.hoost\.com\.br/, (r) => r.fulfill({ status: 200, contentType: "audio/wav", body: WAV }));
   await c3.addInitScript(() => {
     window.__semSplash = 1; window.__semPromo = 1;
     localStorage.setItem("cf_cfg", JSON.stringify({ dono: "Ana", modo: "solo", tourVisto: true, dicaVista: true }));
-    window.__chamadas = []; window.__estadoNativo = "tocando";
-    window.CFApp = { radioTocar: (u, t) => { __chamadas.push(["tocar", u, t]); setTimeout(() => CF.radioNativo("carregando"), 50); setTimeout(() => CF.radioNativo("tocando"), 150); return "ok"; },
-      radioParar: () => { __chamadas.push(["parar"]); setTimeout(() => CF.radioNativo("parado"), 50); }, radioVolume: (v) => __chamadas.push(["volume", v]), radioEstado: () => window.__estadoNativo, vibrar: () => {} };
+    window.__chamadas = []; window.__vigiaResp = "ok";
+    window.CFApp = { radioVigiar: (t) => { __chamadas.push(["vigiar", t]); return window.__vigiaResp; },
+      radioParar: () => { __chamadas.push(["parar"]); }, radioEstado: () => "parado", vibrar: () => {} };
   });
   const n = await c3.newPage(); n.on("pageerror", (e) => errs.push("nativo: " + e.message));
-  await n.goto("http://127.0.0.1:" + srv.address().port + "/"); await n.waitForTimeout(1500);
-  ok(await n.evaluate(() => CF.radio.estado === "tocando"), "app reaberto com a rádio tocando no serviço: o botão já mostra 'ao vivo'");
-  await n.evaluate(() => { CF.radioPausar(); }); await n.waitForTimeout(200);
-  await n.tap("#cfRadioFab"); await n.waitForTimeout(400); await n.tap("#rdPlay"); await n.waitForTimeout(400);
-  const ch = await n.evaluate(() => window.__chamadas);
-  ok(ch.some((x) => x[0] === "tocar" && x[1] === "https://cast2.hoost.com.br:8490/stream" && /103\.1/.test(x[2])) && await n.evaluate(() => CF.radio.estado === "tocando" && !CF.radio.audio), "play no app instalado usa o serviço nativo (link e nome certos, sem tocar pelo navegador)");
+  await n.goto("http://127.0.0.1:" + srv.address().port + "/"); await n.waitForTimeout(1200);
+  await n.tap("#cfRadioFab"); await n.waitForTimeout(400); await n.tap("#rdPlay");
+  await n.waitForFunction(() => CF.radio.estado === "tocando", null, { timeout: 10000 }).catch(() => {});
+  ok(await n.evaluate(() => CF.radio.estado === "tocando" && !CF.radio.audio.paused && CF.radio.vigiaOk && __chamadas.some((x) => x[0] === "vigiar" && /103\.1/.test(x[1]))), "app instalado: toca pela página e liga o serviço vigia (app acordado + notificação)");
+  ok(/minimizado/.test(await n.textContent("#rdNota")), "player avisa que continua tocando minimizado");
+  await n.evaluate(() => CF.radioVigia("parado")); await n.waitForTimeout(300);
+  ok(await n.evaluate(() => CF.radio.estado === "parado" && CF.radio.audio.paused && !CF.radio.vigiaOk), "Parar na notificação para a rádio no app");
+  await n.evaluate(() => { window.__vigiaResp = "err:servico fora do manifesto"; }); await n.tap("#rdPlay");
+  await n.waitForFunction(() => CF.radio.estado === "tocando", null, { timeout: 10000 }).catch(() => {});
+  ok(await n.evaluate(() => CF.radio.estado === "tocando" && !CF.radio.vigiaOk) && /manifesto/.test(await n.textContent("#rdNota")), "sem serviço: toca mesmo assim e mostra o motivo (" + await n.textContent("#rdNota") + ")");
   await n.tap("#rdPlay"); await n.waitForTimeout(300);
-  ok(await n.evaluate(() => window.__chamadas.some((x) => x[0] === "parar") && CF.radio.estado === "parado"), "pausar no app instalado para o serviço");
-  /* serviço nativo travado em "conectando": depois de 15 s toca direto na página e mostra o erro */
-  const c4 = await b.newContext({ ...devices["Pixel 7"] });
-  await c4.route(/openstreetmap|arcgis|open-meteo/, (r) => r.abort());
-  await c4.route(/cast2\.hoost\.com\.br/, (r) => r.fulfill({ status: 200, contentType: "audio/wav", body: WAV }));
-  await c4.addInitScript(() => {
-    window.__semSplash = 1; window.__semPromo = 1;
-    localStorage.setItem("cf_cfg", JSON.stringify({ dono: "Ana", modo: "solo", tourVisto: true, dicaVista: true }));
-    window.__chamadas = [];
-    window.CFApp = { radioTocar: () => { __chamadas.push(["tocar"]); setTimeout(() => CF.radioNativo("carregando"), 50); return "ok"; },
-      radioParar: () => { __chamadas.push(["parar"]); setTimeout(() => CF.radioNativo("parado"), 50); }, radioErro: () => "player 1/-1004",
-      radioVolume: () => {}, radioEstado: () => "parado", vibrar: () => {} };
-  });
-  const t = await c4.newPage(); t.on("pageerror", (e) => errs.push("travado: " + e.message));
-  await t.goto("http://127.0.0.1:" + srv.address().port + "/"); await t.waitForTimeout(1200);
-  await t.tap("#cfRadioFab"); await t.waitForTimeout(400); await t.tap("#rdPlay");
-  await t.waitForFunction(() => CF.radio.estado === "tocando", null, { timeout: 25000 }).catch(() => {});
-  ok(await t.evaluate(() => CF.radio.estado === "tocando" && CF.radio.modoWeb && CF.radio.audio && !CF.radio.audio.paused && /1004/.test(CF.radio.erroNativo) && __chamadas.some((x) => x[0] === "parar")),
-    "serviço travado: depois de 15 s toca direto no app e guarda o erro (" + await t.evaluate(() => CF.radio.erroNativo) + ")");
+  ok(await n.evaluate(() => CF.radio.estado === "parado"), "pausar no app instalado");
   console.log("erros:", errs.join(" | ") || "nenhum");
   await b.close(); srv.close();
 })();

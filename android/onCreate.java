@@ -434,6 +434,26 @@ if (cn == null) return "err:servico";
 return "ok";
 } catch (Throwable e) { return "err:" + e.getMessage(); }
 }
+/* modo vigia: a página toca o som e o serviço mantém o app vivo com a notificação (Pausar/Parar) */
+@android.webkit.JavascriptInterface
+public String radioVigiar(final String titulo) {
+try {
+if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+runOnUiThread(new Runnable() { public void run() { try { requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 2116); } catch (Throwable e) { } } });
+}
+if (cfClasse("CfRadio") == null) return "err:sem CfRadio";
+cfChamar("CfRadio", "ouvir", new Class<?>[]{Runnable.class}, new Object[]{new Runnable() { public void run() {
+try { Object e = cfChamar("CfRadio", "estado", new Class<?>[]{}, new Object[]{});
+js("window.CF&&CF.radioVigia&&CF.radioVigia(" + jsStr(e == null ? "" : e.toString()) + ")"); } catch (Throwable t) { }
+} }});
+android.content.Intent i = radioIntent("cf.radio.VIGIAR");
+i.putExtra("titulo", titulo == null ? "Rádio ao vivo" : titulo);
+android.content.ComponentName cn = android.os.Build.VERSION.SDK_INT >= 26 ? startForegroundService(i) : startService(i);
+if (cn == null) return "err:servico fora do manifesto";
+if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) return "ok:sem notificacao";
+return "ok";
+} catch (Throwable e) { return "err:" + e.getClass().getSimpleName() + " " + e.getMessage(); }
+}
 @android.webkit.JavascriptInterface
 public void radioPausar() { try { startService(radioIntent("cf.radio.PAUSAR")); } catch (Throwable e) { } }
 @android.webkit.JavascriptInterface

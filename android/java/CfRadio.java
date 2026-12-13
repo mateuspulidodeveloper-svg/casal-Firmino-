@@ -8,7 +8,7 @@ public class CfRadio extends android.app.Service implements android.media.MediaP
         android.media.MediaPlayer.OnErrorListener, android.media.MediaPlayer.OnCompletionListener,
         android.media.AudioManager.OnAudioFocusChangeListener {
 
-    static final String TOCAR = "cf.radio.TOCAR", PAUSAR = "cf.radio.PAUSAR", PARAR = "cf.radio.PARAR", VOLUME = "cf.radio.VOLUME";
+    static final String TOCAR = "cf.radio.TOCAR", PAUSAR = "cf.radio.PAUSAR", PARAR = "cf.radio.PARAR", VOLUME = "cf.radio.VOLUME", VIGIAR = "cf.radio.VIGIAR";
     static final int NOTIF = 4610;
     /* parado | carregando | tocando | reconectando | pausado */
     static volatile String estado = "parado";
@@ -27,6 +27,10 @@ public class CfRadio extends android.app.Service implements android.media.MediaP
     android.media.session.MediaSession sessao;
     android.os.Handler h;
     boolean quer = false, focoPerdidoTemp = false;
+    /* modo vigia: o som sai da página (WebView); o serviço só mantém o app acordado em segundo plano
+       e mostra a notificação com os controles */
+    static volatile boolean vigia = false;
+    android.os.PowerManager.WakeLock acordado;
     int tentativas = 0;
     Runnable religar, demorou;
 
@@ -52,12 +56,28 @@ public class CfRadio extends android.app.Service implements android.media.MediaP
         String acao = it == null ? null : it.getAction();
         if (it != null && it.getStringExtra("url") != null) url = it.getStringExtra("url");
         if (it != null && it.getStringExtra("titulo") != null) titulo = it.getStringExtra("titulo");
+        if (VIGIAR.equals(acao)) { vigiar(); return START_NOT_STICKY; }
+        if (vigia && (PAUSAR.equals(acao) || PARAR.equals(acao) || TOCAR.equals(acao))) { parar(); return START_NOT_STICKY; }
         if (TOCAR.equals(acao) || acao == null) tocar();
         else if (PAUSAR.equals(acao)) pausar();
         else if (PARAR.equals(acao)) parar();
         else if (VOLUME.equals(acao)) { volume = it.getFloatExtra("v", volume); if (mp != null) try { mp.setVolume(volume, volume); } catch (Throwable e) { } }
         return START_NOT_STICKY;
     }
+
+    void vigiar() {
+        vigia = true; quer = false; cancelaReligar(); cancelaDemorou(); liberarPlayer();
+        erro = "";
+        estado = "tocando";
+        primeiroPlano();
+        segurarWifi(true);
+        try {
+            if (acordado == null) { acordado = ((android.os.PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "cf:radio"); acordado.setReferenceCounted(false); }
+            if (!acordado.isHeld()) acordado.acquire(6L * 60 * 60 * 1000);
+        } catch (Throwable e) { }
+        mudar("tocando");
+    }
+    void soltarAcordado() { try { if (acordado != null && acordado.isHeld()) acordado.release(); } catch (Throwable e) { } }
 
     /* ---------- tocar / pausar / parar ---------- */
     void tocar() {
@@ -97,6 +117,7 @@ public class CfRadio extends android.app.Service implements android.media.MediaP
         try { if (android.os.Build.VERSION.SDK_INT >= 24) stopForeground(android.app.Service.STOP_FOREGROUND_DETACH); else stopForeground(false); } catch (Throwable e) { }
     }
     void parar() {
+        vigia = false; soltarAcordado();
         quer = false; cancelaReligar(); cancelaDemorou();
         liberarPlayer(); segurarWifi(false); soltarFoco();
         mudar("parado");
@@ -229,6 +250,7 @@ public class CfRadio extends android.app.Service implements android.media.MediaP
     }
 
     @Override public void onDestroy() {
+        vigia = false; soltarAcordado();
         quer = false; cancelaReligar(); cancelaDemorou(); liberarPlayer(); segurarWifi(false); soltarFoco();
         try { if (sessao != null) { sessao.setActive(false); sessao.release(); } } catch (Throwable e) { }
         if (!"parado".equals(estado)) { estado = "parado"; try { if (ouvinte != null) ouvinte.run(); } catch (Throwable t) { } }
