@@ -2235,6 +2235,26 @@ html.economia *,html.economia *::before,html.economia *::after{animation-duratio
 .lg-ja{font-style:normal;color:#F07A6E;font-weight:700}
 .lg-aviso{margin:14px 0 6px;font-size:11.5px;color:var(--muted);line-height:1.5}
 
+/* v4.9: termos de uso */
+#termosBody{font-size:15px;line-height:1.6}
+.tm-resumo{margin-top:12px;padding:14px;border-radius:16px;background:rgba(67,197,176,.08);border:1px solid rgba(67,197,176,.3)}
+.tm-rt{display:block;font-size:13px;letter-spacing:.5px;text-transform:uppercase;color:#43C5B0;margin-bottom:6px}
+.tm-ri{display:flex;gap:11px;align-items:flex-start;margin-top:10px;font-size:15px;line-height:1.45}
+.tm-ri>.i{flex:0 0 22px;width:22px;height:22px;color:#43C5B0;margin-top:2px}.tm-ri b{display:block;font-size:16px}
+.tm-sec{margin-top:16px}
+.tm-sec h3{display:flex;align-items:center;gap:10px;font-size:17px;margin:0 0 4px}
+.tm-sec h3 span{flex:0 0 28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(224,184,92,.15);color:#E0B85C;font-size:13px}
+.tm-sec p{margin:6px 0 0;color:var(--text);opacity:.9}
+.tm-pe{position:sticky;bottom:0;padding:16px 0 6px;margin-top:14px;background:linear-gradient(180deg,rgba(11,34,43,0),var(--bg1,#0b222b) 30%)}
+.tm-pe .btn{width:100%}
+.tm-aceite{margin:12px 2px 0;font-size:13px;line-height:1.5;color:var(--muted);text-align:center}
+.tm-aceite button{background:none;border:0;padding:0;color:#43C5B0;font:inherit;font-weight:700;text-decoration:underline}
+.sb-links{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.sb-links button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px;border-radius:12px;border:1px solid var(--bg4);background:rgba(255,255,255,.04);color:var(--text);font:600 14px/1.2 inherit;font-family:inherit}
+.sb-links .i{color:#43C5B0}
+.sb-grat{margin:10px 0 0;text-align:center;font-size:12px;color:var(--muted)}
+#sheetTermos{z-index:4301}
+
 </style>
 </head>
 <body>
@@ -4578,6 +4598,12 @@ window.CFPrev = {
   <button class="v-close" data-close><svg class="i"><use href="#i-close"/></svg></button>
   <div class="px-hero isca-hero" id="iscaHero"></div>
   <div class="sheet-body" id="iscaBody"></div>
+</div>
+
+<!-- termos de uso e privacidade -->
+<div class="cfs tall" id="sheetTermos">
+  <button class="v-close" data-close><svg class="i"><use href="#i-close"/></svg></button>
+  <div class="sheet-body" id="termosBody"></div>
 </div>
 
 <!-- pesca legal em Ubatuba -->
@@ -7108,6 +7134,7 @@ function perfilHtml(k){
     h += "<div class='field'><label>Código da dupla</label><input type='text' id='pfCod_" + k + "' maxlength='12' value='" + esc(cfg.codigo || "") + "' style='text-transform:uppercase;letter-spacing:2px;font-weight:800'><small class='pf-dica'>Use o mesmo código nos dois celulares. Se o outro já instalou o app, digite aqui o código que aparece nele.</small></div>";
   }
   h += "<button class='btn" + (k === "a" ? " sm" : "") + "' data-pok='" + k + "'>" + (k === "w" ? "COMEÇAR" : I("check") + "SALVAR") + "</button>";
+  if(k === "w") h += "<p class='tm-aceite'>App gratuito, feito para ajudar quem pesca. Ao tocar em Começar, você concorda com os <button type='button' data-termos='1'>Termos de uso e privacidade</button>. Seus dados ficam só no seu celular.</p>";
   return h;
 }
 function renderPerfilForm(k){
@@ -7962,7 +7989,7 @@ function wire(){
     closeSheet("sheetMapFilter"); MapC.render(); MapC.fit();
   });
   $("mfClear").addEventListener("click", function(){ MapC.f = { tipo: "todos", pessoa: "", ano: "", esp: "", fav: false, spots: true, cluster: true }; closeSheet("sheetMapFilter"); MapC.render(); MapC.fit(); });
-  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6(); wireExtras7(); wireExtras8(); wireLegal();
+  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6(); wireExtras7(); wireExtras8(); wireLegal(); wireTermos();
   $("diaryView").addEventListener("click", function(e){ var b = e.target.closest("[data-dv]"); if(b){ diaryView = b.getAttribute("data-dv"); renderDiary(); } });
   $("diaryFish").addEventListener("click", function(e){ var b = e.target.closest("[data-fp]"); if(b){ diaryPeixe = b.getAttribute("data-fp"); renderDiary(); } });
   /* botão "abrir pescaria" na foto aberta */
@@ -10293,7 +10320,9 @@ function renderSobre(){
     "<p class='sb-txt'>" + TEXTO_CASAL + "</p>" +
     "<button class='pr-ig' data-sb='casal'>" + igIcone() + "<span><b>@" + IG_CASAL.user + "</b><small>Siga o casal no Instagram</small></span></button>" +
     "<div class='pr-dev sb-dev'>" + logoMP() + "<div><b>Desenvolvido por Mateus Pulido</b><small>Novidades e atualizações do app</small></div><button data-sb='dev'>@" + IG_DEV.user + "</button></div>" +
-    "<button class='btn btn-outline sm sb-ind' data-sb='indicar'>" + I("chat") + "INDICAR O APP PARA UM AMIGO</button>";
+    "<button class='btn btn-outline sm sb-ind' data-sb='indicar'>" + I("chat") + "INDICAR O APP PARA UM AMIGO</button>" +
+    "<div class='sb-links'><button data-termos='1'>" + I("info") + "Termos de uso e privacidade</button><button data-legal='1'>" + I("check") + "Pesca legal em Ubatuba</button></div>" +
+    "<p class='sb-grat'>Gratuito · seus dados ficam só no seu celular</p>";
 }
 function indicarApp(){
   var t = "Conheci o app *Casal Firmino*: maré, ondas, vento e os melhores horários para pescar e pegar isca em Ubatuba. É de graça!\n\nSiga o casal que inspirou o app: instagram.com/" + IG_CASAL.user + "\nNovidades do app: instagram.com/" + IG_DEV.user;
@@ -10600,6 +10629,89 @@ function wireLegal(){
 }
 CF.openPeixe = openPeixe; CF.openIsca = openIsca;
 CF.legal = { peixes: LEGAL_PEIXES, iscas: LEGAL_ISCAS, bloco: legalBloco, abrir: legalAbrir, emDefeso: legalEmDefeso };
+
+/* =====================================================================
+   v4.9 — Termos de uso e privacidade
+   Texto em linguagem simples (pensado também para quem tem mais idade):
+   app gratuito, feito para ajudar, confira sempre as regras oficiais,
+   os dados ficam só no celular. Aparece:
+   - nas boas-vindas ("Ao tocar em Começar, você concorda...");
+   - uma vez para quem já usava o app (quando a versão dos termos muda);
+   - em Ajustes > Sobre o app, a qualquer hora;
+   - no site (docs/termos.html, gerado pelo build com este mesmo texto).
+   ===================================================================== */
+var TERMOS_VERSAO = "1", TERMOS_DATA = "13 de dezembro de 2026";
+var TERMOS_RESUMO = [
+  ["gift", "O app é gratuito.", "Você não paga nada para baixar nem para usar."],
+  ["info", "Ele é uma ajuda.", "Previsões e regras podem mudar. Confira sempre as fontes oficiais."],
+  ["phone", "Seus dados ficam no seu celular.", "Não temos servidor e não recebemos suas pescarias, fotos ou seu nome."],
+  ["check", "Pesque dentro da lei e com segurança.", "As decisões no mar são de quem pesca."]
+];
+var TERMOS = [
+  ["Quem faz o app",
+   "O Pesca CF (Casal Firmino) é um aplicativo independente, desenvolvido por Mateus Pulido em homenagem a Stefani A. Firmino e Fernando Firmino, pescadores de Ubatuba.",
+   "Não é um aplicativo do governo, da Marinha, da Prefeitura nem de órgão de fiscalização."],
+  ["É gratuito",
+   "O app é gratuito: não tem cobrança, assinatura nem compras dentro dele.",
+   "Ele pode mostrar indicações de parceiros e apoiadores da região, sempre identificadas. Isso não muda a gratuidade para quem usa."],
+  ["Para que serve",
+   "Reunir informações de apoio para quem pesca em Ubatuba: maré, ondas, vento, chuva, melhores horários, peixes, iscas e um resumo das regras de pesca.",
+   "As previsões são estimativas feitas por modelos de computador e podem errar. Para navegar e para decisões de segurança, use a tábua de marés e os avisos da Marinha do Brasil, observe o mar e o céu e desista se o tempo piorar."],
+  ["Regras de pesca",
+   "O app traz um resumo da legislação para orientar, com a data em que foi conferido. As normas mudam e podem ter mudado depois dessa data.",
+   "Vale sempre o texto oficial (Ministério da Pesca e Aquicultura, Ministério do Meio Ambiente, IBAMA, Fundação Florestal e Prefeitura de Ubatuba). Antes de pescar e antes de levar um peixe, confira a regra atual e se você precisa de licença."],
+  ["Sua segurança",
+   "Em costão, píer ou barco, use colete salva-vidas, avise alguém para onde vai e evite pescar sozinho com o mar agitado.",
+   "O app não substitui a atenção e o bom senso de quem está no local."],
+  ["Seus dados ficam no seu celular",
+   "Não pedimos cadastro, e-mail nem senha. O nome que você digita fica só no aparelho.",
+   "Pescarias, fotos, áudios, locais, caixa de iscas e ajustes ficam guardados no próprio celular. Nós não temos servidor e não recebemos essas informações.",
+   "No modo em casal ou dupla, as pescarias passam direto de um celular para o outro (Bluetooth ou Wi-Fi), sem passar por nós.",
+   "Se você apagar o app ou limpar os dados dele, as informações são apagadas. Faça a cópia de segurança pelo próprio app (em Ajustes) se quiser guardar.",
+   "Nada é compartilhado sozinho: PDFs, cartões e mensagens só saem do celular quando você manda (por exemplo, pelo WhatsApp)."],
+  ["Internet e outros serviços",
+   "Para funcionar, o app busca informações em serviços públicos na internet: previsão do tempo e do mar (Open-Meteo), mapas (OpenStreetMap e Esri), fotos dos peixes (Wikimedia Commons) e a transmissão da rádio Costa Azul FM.",
+   "Nesses pedidos o celular informa o endereço de internet (IP) e o ponto do mapa consultado, como acontece ao abrir qualquer site. Esses serviços têm políticas próprias.",
+   "O app não envia seu nome, suas fotos nem suas pescarias para esses serviços."],
+  ["Permissões do celular",
+   "Localização: marcar o ponto da pescaria e mostrar a previsão do lugar. Câmera e fotos: guardar as fotos dos peixes. Microfone: gravar anotações de voz, só quando você aperta para gravar. Bluetooth e Wi-Fi: trocar as pescarias com a dupla. Notificações: lembretes, avisos e os controles da rádio.",
+   "Você pode negar qualquer permissão. Só a função que depende dela deixa de funcionar."],
+  ["Crianças",
+   "O app pode ser usado por toda a família. Crianças devem pescar sempre com um adulto por perto."],
+  ["Conteúdo de terceiros",
+   "As fotos dos peixes são de autores do Wikimedia Commons e aparecem com os créditos e as licenças de cada um. Os mapas mostram os créditos do OpenStreetMap e da Esri.",
+   "Nomes e marcas de terceiros (como Costa Azul FM, Instagram e WhatsApp) pertencem aos seus donos. A rádio é a transmissão original da emissora."],
+  ["Limites de responsabilidade",
+   "O app é oferecido de graça, do jeito que está. Fazemos o possível para mantê-lo correto e atualizado, mas não garantimos que ele esteja sempre sem erros ou disponível.",
+   "Nos limites permitidos pela lei brasileira, não respondemos por multas, perdas, acidentes ou danos que resultem de decisões tomadas com base nas informações do app."],
+  ["Uso correto",
+   "Não use o app para pesca ilegal nem para incomodar outras pessoas. Não copie nem venda o app ou o conteúdo dele como se fosse seu."],
+  ["Mudanças nestes termos",
+   "Estes termos podem ser atualizados. Quando mudarem, o app avisa e mostra a data da nova versão."],
+  ["Contato",
+   "Dúvidas, sugestões ou pedidos: Instagram @mateus_pulido. Estes termos seguem as leis do Brasil, incluindo o Código de Defesa do Consumidor e a Lei Geral de Proteção de Dados (LGPD)."]
+];
+function termosHtml(primeiraVez){
+  var h = "<div class='px-title'><div><h2>Termos de uso e privacidade</h2><i>Versão " + TERMOS_VERSAO + " · " + TERMOS_DATA + "</i></div></div>";
+  h += "<div class='tm-resumo'><b class='tm-rt'>O principal, em poucas palavras</b>" + TERMOS_RESUMO.map(function(r){ return "<div class='tm-ri'>" + I(r[0] === "gift" ? "heart" : r[0] === "phone" ? "lock" : r[0]) + "<div><b>" + esc(r[1]) + "</b>" + esc(r[2]) + "</div></div>"; }).join("") + "</div>";
+  h += TERMOS.map(function(s, i){ return "<div class='tm-sec'><h3><span>" + (i + 1) + "</span>" + esc(s[0]) + "</h3>" + s.slice(1).map(function(p){ return "<p>" + esc(p) + "</p>"; }).join("") + "</div>"; }).join("");
+  h += "<div class='tm-pe'>" + (primeiraVez ? "<button class='btn' data-termosok='1'>" + I("check") + "ENTENDI E CONCORDO</button>" : "<button class='btn btn-outline' data-termosok='1'>FECHAR</button>") + "</div>";
+  return h;
+}
+function termosAbrir(primeiraVez){ $("termosBody").innerHTML = termosHtml(primeiraVez); openSheet("sheetTermos"); var sb = $("sheetTermos").querySelector(".sheet-body"); if(sb) sb.scrollTop = 0; }
+function termosAceitar(){ try{ localStorage.setItem("cf_termos", TERMOS_VERSAO); }catch(e){} }
+function termosAceitos(){ try{ return localStorage.getItem("cf_termos") === TERMOS_VERSAO; }catch(e){ return true; } }
+function wireTermos(){
+  document.addEventListener("click", function(e){
+    if(e.target.closest("[data-termos]")){ e.preventDefault(); e.stopPropagation(); haptic(8); termosAbrir(false); return; }
+    if(e.target.closest("[data-termosok]")){ e.stopPropagation(); termosAceitar(); closeSheet("sheetTermos"); return; }
+    /* boas-vindas: tocar em Começar = concordar */
+    if(e.target.closest("[data-pok='w']")) termosAceitar();
+  }, true);
+  /* quem já usava o app vê os termos uma vez */
+  if(cfg && cfg.dono && !termosAceitos() && !window.__semTermos) setTimeout(function(){ if(!termosAceitos()) termosAbrir(true); }, 1500);
+}
+CF.termos = { abrir: termosAbrir, aceitos: termosAceitos, versao: TERMOS_VERSAO, data: TERMOS_DATA, resumo: TERMOS_RESUMO, secoes: TERMOS };
 
 function start(){
   try{ lastChange = +(localStorage.getItem("cf_lastChange") || 0); }catch(e){}

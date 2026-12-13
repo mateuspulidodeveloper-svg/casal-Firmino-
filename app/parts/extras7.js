@@ -115,7 +115,9 @@ function renderSobre(){
     "<p class='sb-txt'>" + TEXTO_CASAL + "</p>" +
     "<button class='pr-ig' data-sb='casal'>" + igIcone() + "<span><b>@" + IG_CASAL.user + "</b><small>Siga o casal no Instagram</small></span></button>" +
     "<div class='pr-dev sb-dev'>" + logoMP() + "<div><b>Desenvolvido por Mateus Pulido</b><small>Novidades e atualizações do app</small></div><button data-sb='dev'>@" + IG_DEV.user + "</button></div>" +
-    "<button class='btn btn-outline sm sb-ind' data-sb='indicar'>" + I("chat") + "INDICAR O APP PARA UM AMIGO</button>";
+    "<button class='btn btn-outline sm sb-ind' data-sb='indicar'>" + I("chat") + "INDICAR O APP PARA UM AMIGO</button>" +
+    "<div class='sb-links'><button data-termos='1'>" + I("info") + "Termos de uso e privacidade</button><button data-legal='1'>" + I("check") + "Pesca legal em Ubatuba</button></div>" +
+    "<p class='sb-grat'>Gratuito · seus dados ficam só no seu celular</p>";
 }
 function indicarApp(){
   var t = "Conheci o app *Casal Firmino*: maré, ondas, vento e os melhores horários para pescar e pegar isca em Ubatuba. É de graça!\n\nSiga o casal que inspirou o app: instagram.com/" + IG_CASAL.user + "\nNovidades do app: instagram.com/" + IG_DEV.user;

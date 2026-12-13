@@ -38,7 +38,7 @@ function fakeBridge(meu) {
   async function phone(nome) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: SHOTS ? 2 : 1, geolocation: { latitude: -23.45, longitude: -45.06 }, permissions: ["geolocation"] });
     await ctx.addInitScript(fakeBridge);
-    await ctx.addInitScript(() => { window.__semTour = true; });
+    await ctx.addInitScript(() => { window.__semTour = true; window.__semTermos = 1; });
     const p = await ctx.newPage();
     p.on("pageerror", (e) => errs.push(nome + ": " + e.message));
     p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|net::|CORS policy/.test(m.text())) errs.push(nome + " console: " + m.text()); });

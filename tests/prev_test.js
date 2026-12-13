@@ -37,7 +37,7 @@ function serie(url) {
   await ctx.addInitScript(() => {
     window.__semTour = true;
     if (!sessionStorage.getItem("tabua")) localStorage.setItem("cf_mare_tabua", "false");
-    localStorage.setItem("cf_cfg", JSON.stringify({ dono: "Stefani", tourVisto: true }));
+    window.__semTermos = 1; localStorage.setItem("cf_cfg", JSON.stringify({ dono: "Stefani", tourVisto: true }));
     window.CFApp = { syncLigar: () => JSON.stringify({ bt: "ok", wifi: "ok" }), syncDiag: () => JSON.stringify({ bt: true, perm: true, local: false, anuncia: true, wifiLigado: true, ips: "192.168.0.9" }), syncDesligar: () => {}, syncConectar: () => {}, syncBt: () => "ok", vibrar: () => {}, ajuste: (t) => { window.__ajuste = t; } };
   });
   let online = true;
