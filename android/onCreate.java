@@ -428,7 +428,9 @@ js("window.CF&&CF.radioNativo&&CF.radioNativo(" + jsStr(e == null ? "" : e.toStr
 } }});
 android.content.Intent i = radioIntent("cf.radio.TOCAR");
 i.putExtra("url", url); i.putExtra("titulo", titulo == null ? "Rádio ao vivo" : titulo);
-if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
+android.content.ComponentName cn = android.os.Build.VERSION.SDK_INT >= 26 ? startForegroundService(i) : startService(i);
+/* serviço não declarado no manifesto: a página toca sozinha */
+if (cn == null) return "err:servico";
 return "ok";
 } catch (Throwable e) { return "err:" + e.getMessage(); }
 }
@@ -438,6 +440,10 @@ public void radioPausar() { try { startService(radioIntent("cf.radio.PAUSAR")); 
 public void radioParar() { try { startService(radioIntent("cf.radio.PARAR")); } catch (Throwable e) { } }
 @android.webkit.JavascriptInterface
 public void radioVolume(final float v) { try { android.content.Intent i = radioIntent("cf.radio.VOLUME"); i.putExtra("v", v); startService(i); } catch (Throwable e) { } }
+@android.webkit.JavascriptInterface
+public String radioErro() {
+try { Object e = cfChamar("CfRadio", "erro", new Class<?>[]{}, new Object[]{}); return e == null ? "" : e.toString(); } catch (Throwable e) { return "sem serviço"; }
+}
 @android.webkit.JavascriptInterface
 public String radioEstado() {
 try { Object e = cfChamar("CfRadio", "estado", new Class<?>[]{}, new Object[]{}); return e == null ? "parado" : e.toString(); } catch (Throwable e) { return "parado"; }

@@ -9,7 +9,7 @@ var RADIO = {
   url: "https://cast2.hoost.com.br:8490/stream",
   site: "https://www.radiocostaazulfm.com/",
   nome: "Costa Azul FM 103.1",
-  audio: null, quer: false, estado: "parado", tentativas: 0, timer: null, aberto: false,
+  audio: null, modoWeb: false, erroNativo: "", vigia: null, quer: false, estado: "parado", tentativas: 0, timer: null, aberto: false,
   logo: "__CF_RADIO_LOGO__" /* logo da Costa Azul (ícone do projeto da rádio) */
 };
 function radioLigada(){ try{ return localStorage.getItem("cf_radio") !== "0"; }catch(e){ return true; } }
@@ -17,14 +17,32 @@ function radioIcone(){ return "<svg viewBox='0 0 24 24' fill='none' stroke='curr
 function radioEq(){ return "<span class='rd-eq'><i></i><i></i><i></i><i></i></span>"; }
 
 /* ---------- no app instalado: serviço nativo (CfRadio), que toca com o app em segundo plano ---------- */
-function radioNativa(){ return !!(APP && APP.radioTocar); }
+function radioNativa(){ return !!(APP && APP.radioTocar) && !RADIO.modoWeb; }
+/* se o serviço do Android não tocar em 15 s, toca direto na página (como na v4.6) e mostra o erro */
+function radioVigiar(){
+  clearTimeout(RADIO.vigia);
+  RADIO.vigia = setTimeout(function(){
+    if(!RADIO.quer || RADIO.estado === "tocando" || !radioNativa()) return;
+    var er = ""; try{ er = APP.radioErro ? APP.radioErro() : ""; }catch(e){}
+    radioModoWeb(er || "sem resposta");
+  }, 15000);
+}
+function radioModoWeb(motivo){
+  clearTimeout(RADIO.vigia);
+  RADIO.erroNativo = motivo; RADIO.modoWeb = true;
+  try{ APP.radioParar(); }catch(e){}
+  try{ toast("Rádio no modo simples (" + motivo + "). Ela pausa se você sair do app."); }catch(e){}
+  RADIO.quer = true; radioTocar();
+}
 /* o serviço avisa quando o estado muda */
 CF.radioNativo = function(e){
+  if(RADIO.modoWeb) return;
+  if(e === "tocando") clearTimeout(RADIO.vigia);
   if(e === "pausado" || e === "parado"){ RADIO.quer = false; radioEstado("parado"); return; }
   RADIO.quer = true; radioEstado(e === "tocando" ? "tocando" : e === "reconectando" ? "reconectando" : "carregando");
 };
 /* ao abrir o app de novo, a rádio pode estar tocando desde antes */
-function radioSincronizar(){ if(!radioNativa()) return; try{ CF.radioNativo(APP.radioEstado()); }catch(e){} }
+function radioSincronizar(){ if(!radioNativa() || RADIO.modoWeb) return; try{ CF.radioNativo(APP.radioEstado()); }catch(e){} }
 document.addEventListener("visibilitychange", function(){ if(!document.hidden) radioSincronizar(); });
 
 /* ---------- no navegador: elemento de áudio, com reconexão ---------- */
@@ -44,8 +62,9 @@ function radioTocar(){
   if(radioNativa()){
     RADIO.quer = true; radioEstado("carregando");
     var r = ""; try{ r = APP.radioTocar(RADIO.url, RADIO.nome); }catch(e){ r = "err"; }
-    if(String(r).indexOf("ok") === 0){ try{ APP.radioVolume(+(localStorage.getItem("cf_radio_vol") || 0.9)); }catch(e){} return; }
+    if(String(r).indexOf("ok") === 0){ try{ APP.radioVolume(+(localStorage.getItem("cf_radio_vol") || 0.9)); }catch(e){} radioVigiar(); return; }
     /* serviço indisponível: toca pelo navegador mesmo */
+    RADIO.modoWeb = true; RADIO.erroNativo = String(r);
   }
   var a = radioAudio();
   RADIO.quer = true; clearTimeout(RADIO.timer);
@@ -57,7 +76,7 @@ function radioTocar(){
   radioSessao();
 }
 function radioPausar(){
-  RADIO.quer = false; clearTimeout(RADIO.timer);
+  RADIO.quer = false; clearTimeout(RADIO.timer); clearTimeout(RADIO.vigia);
   if(radioNativa()){ try{ APP.radioParar(); }catch(e){} }
   if(RADIO.audio){ try{ RADIO.audio.pause(); RADIO.audio.removeAttribute("src"); RADIO.audio.load(); }catch(e){} }
   radioEstado("parado");
