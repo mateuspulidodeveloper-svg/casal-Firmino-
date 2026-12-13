@@ -1282,3 +1282,9 @@ html.economia *,html.economia *::before,html.economia *::after{animation-duratio
 .rd-logo img{width:100%;height:100%;display:block}
 .rd-nome span em{font-style:normal;color:#8cc8ff;font-weight:800}
 #cfRadioFab{width:62px;height:62px}
+
+/* v4.8: ícone (peixe com o nome) ao lado do nome no topo */
+#header .brand-linha{display:flex;align-items:center;gap:11px}
+#header .b-icone{flex:0 0 48px;width:48px;height:48px;border-radius:13px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.07);animation:brandIn .7s ease .05s both}
+#header .b-icone:empty{display:none}
+#header .b-icone svg{width:100%;height:100%;display:block}
