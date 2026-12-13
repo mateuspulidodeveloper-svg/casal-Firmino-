@@ -4,7 +4,7 @@ const ok = (c, t) => { console.log((c ? "OK   " : "FALHA") + " " + t); if (!c) p
 (async () => {
   const b = await chromium.launch(); const c = await b.newContext({ ...devices["Pixel 7"] });
   await c.route(/openstreetmap|arcgis|open-meteo|cast2|wiki/, (r) => r.abort());
-  await c.addInitScript(() => { window.__semPromo = 1; window.__semSplash = 1; localStorage.setItem("cf_cfg", JSON.stringify({ dono: "Ana", modo: "solo", tourVisto: true, dicaVista: true })); });
+  await c.addInitScript(() => { window.__semPromo = 1; window.__semSplash = 1; window.__semTermos = 1; localStorage.setItem("cf_cfg", JSON.stringify({ dono: "Ana", modo: "solo", tourVisto: true, dicaVista: true })); });
   const p = await c.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
   await p.goto("file://" + require("path").resolve(__dirname, "../docs/app/index.html")); await p.waitForTimeout(1800);
   const todos = await p.evaluate(() => { const r = []; Object.keys(CFPeixes.porId).forEach((id) => { CF.openPeixe(id); r.push([id, !!document.querySelector("#sheetPeixe .lg-bloco")]); }); return r; });

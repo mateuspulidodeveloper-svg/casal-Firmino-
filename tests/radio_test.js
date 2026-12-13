@@ -11,7 +11,7 @@ const OUT = path.join(__dirname, "..", "docs", "telas") + "/";
   let radioNoAr = true;
   await c.route(/cast2\.hoost\.com\.br/, (r) => radioNoAr ? r.fulfill({ status: 200, contentType: "audio/wav", body: WAV }) : r.abort());
   await c.route(/openstreetmap|arcgis|open-meteo/, (r) => r.abort());
-  await c.addInitScript(() => { window.__semSplash = 1; window.__semPromo = 1; localStorage.setItem("cf_cfg", JSON.stringify({ dono: "Ana", modo: "solo", tourVisto: true, dicaVista: true })); });
+  await c.addInitScript(() => { window.__semSplash = 1; window.__semPromo = 1; window.__semTermos = 1; localStorage.setItem("cf_cfg", JSON.stringify({ dono: "Ana", modo: "solo", tourVisto: true, dicaVista: true })); });
   const p = await c.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
   await p.goto("http://127.0.0.1:" + srv.address().port + "/"); await p.waitForTimeout(1500);
   const ok = (v, t) => console.log((v ? "OK   " : "FALHA") + " " + t);
@@ -53,8 +53,8 @@ const OUT = path.join(__dirname, "..", "docs", "telas") + "/";
   await c3.route(/openstreetmap|arcgis|open-meteo/, (r) => r.abort());
   await c3.route(/cast2\.hoost\.com\.br/, (r) => r.fulfill({ status: 200, contentType: "audio/wav", body: WAV }));
   await c3.addInitScript(() => {
-    window.__semSplash = 1; window.__semPromo = 1;
-    localStorage.setItem("cf_cfg", JSON.stringify({ dono: "Ana", modo: "solo", tourVisto: true, dicaVista: true }));
+    window.__semSplash = 1; window.__semPromo = 1; window.__semTermos = 1;
+    window.__semTermos = 1; localStorage.setItem("cf_cfg", JSON.stringify({ dono: "Ana", modo: "solo", tourVisto: true, dicaVista: true }));
     window.__chamadas = []; window.__vigiaResp = "ok";
     window.CFApp = { radioVigiar: (t) => { __chamadas.push(["vigiar", t]); return window.__vigiaResp; },
       radioParar: () => { __chamadas.push(["parar"]); }, radioEstado: () => "parado", vibrar: () => {} };

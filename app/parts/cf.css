@@ -1313,3 +1313,23 @@ html.economia *,html.economia *::before,html.economia *::after{animation-duratio
 .lg-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .lg-ja{font-style:normal;color:#F07A6E;font-weight:700}
 .lg-aviso{margin:14px 0 6px;font-size:11.5px;color:var(--muted);line-height:1.5}
+
+/* v4.9: termos de uso */
+#termosBody{font-size:15px;line-height:1.6}
+.tm-resumo{margin-top:12px;padding:14px;border-radius:16px;background:rgba(67,197,176,.08);border:1px solid rgba(67,197,176,.3)}
+.tm-rt{display:block;font-size:13px;letter-spacing:.5px;text-transform:uppercase;color:#43C5B0;margin-bottom:6px}
+.tm-ri{display:flex;gap:11px;align-items:flex-start;margin-top:10px;font-size:15px;line-height:1.45}
+.tm-ri>.i{flex:0 0 22px;width:22px;height:22px;color:#43C5B0;margin-top:2px}.tm-ri b{display:block;font-size:16px}
+.tm-sec{margin-top:16px}
+.tm-sec h3{display:flex;align-items:center;gap:10px;font-size:17px;margin:0 0 4px}
+.tm-sec h3 span{flex:0 0 28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(224,184,92,.15);color:#E0B85C;font-size:13px}
+.tm-sec p{margin:6px 0 0;color:var(--text);opacity:.9}
+.tm-pe{position:sticky;bottom:0;padding:16px 0 6px;margin-top:14px;background:linear-gradient(180deg,rgba(11,34,43,0),var(--bg1,#0b222b) 30%)}
+.tm-pe .btn{width:100%}
+.tm-aceite{margin:12px 2px 0;font-size:13px;line-height:1.5;color:var(--muted);text-align:center}
+.tm-aceite button{background:none;border:0;padding:0;color:#43C5B0;font:inherit;font-weight:700;text-decoration:underline}
+.sb-links{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.sb-links button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px;border-radius:12px;border:1px solid var(--bg4);background:rgba(255,255,255,.04);color:var(--text);font:600 14px/1.2 inherit;font-family:inherit}
+.sb-links .i{color:#43C5B0}
+.sb-grat{margin:10px 0 0;text-align:center;font-size:12px;color:var(--muted)}
+#sheetTermos{z-index:4301}

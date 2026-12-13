@@ -1706,6 +1706,7 @@ function perfilHtml(k){
     h += "<div class='field'><label>Código da dupla</label><input type='text' id='pfCod_" + k + "' maxlength='12' value='" + esc(cfg.codigo || "") + "' style='text-transform:uppercase;letter-spacing:2px;font-weight:800'><small class='pf-dica'>Use o mesmo código nos dois celulares. Se o outro já instalou o app, digite aqui o código que aparece nele.</small></div>";
   }
   h += "<button class='btn" + (k === "a" ? " sm" : "") + "' data-pok='" + k + "'>" + (k === "w" ? "COMEÇAR" : I("check") + "SALVAR") + "</button>";
+  if(k === "w") h += "<p class='tm-aceite'>App gratuito, feito para ajudar quem pesca. Ao tocar em Começar, você concorda com os <button type='button' data-termos='1'>Termos de uso e privacidade</button>. Seus dados ficam só no seu celular.</p>";
   return h;
 }
 function renderPerfilForm(k){
@@ -2560,7 +2561,7 @@ function wire(){
     closeSheet("sheetMapFilter"); MapC.render(); MapC.fit();
   });
   $("mfClear").addEventListener("click", function(){ MapC.f = { tipo: "todos", pessoa: "", ano: "", esp: "", fav: false, spots: true, cluster: true }; closeSheet("sheetMapFilter"); MapC.render(); MapC.fit(); });
-  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6(); wireExtras7(); wireExtras8(); wireLegal();
+  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6(); wireExtras7(); wireExtras8(); wireLegal(); wireTermos();
   $("diaryView").addEventListener("click", function(e){ var b = e.target.closest("[data-dv]"); if(b){ diaryView = b.getAttribute("data-dv"); renderDiary(); } });
   $("diaryFish").addEventListener("click", function(e){ var b = e.target.closest("[data-fp]"); if(b){ diaryPeixe = b.getAttribute("data-fp"); renderDiary(); } });
   /* botão "abrir pescaria" na foto aberta */
