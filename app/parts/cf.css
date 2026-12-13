@@ -1207,3 +1207,64 @@ html.economia *,html.economia *::before,html.economia *::after{animation-duratio
 .pd-tit{font-family:"CF Playfair",Georgia,serif;font-style:italic;font-weight:700;font-size:28px;margin:4px 0 8px;color:#f4d58e}
 .pd-ig{background:linear-gradient(135deg,#f8e6b8 0%,#e9b949 45%,#d4943a 100%);color:#1d1503;box-shadow:0 10px 24px rgba(233,185,73,.3);animation:none}
 .pd-ig small{opacity:.8}
+
+/* ===== v4.6 (teste): Rádio Costa Azul ===== */
+#cfRadioFab{position:fixed;z-index:2600;width:58px;height:58px;border-radius:50%;border:0;padding:0;color:#fff;cursor:pointer;touch-action:none;
+  background:radial-gradient(circle at 30% 25%,#5fb6ff 0%,#1f74d6 45%,#0b3d8c 100%);box-shadow:0 10px 26px rgba(11,61,140,.55),0 0 0 2px rgba(255,255,255,.18);
+  display:flex;align-items:center;justify-content:center;transition:transform .18s ease,box-shadow .2s;animation:rdEntra .5s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes rdEntra{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+#cfRadioFab:active{transform:scale(.94)}
+#cfRadioFab.rd-arrastando{transition:none;transform:scale(1.08);box-shadow:0 18px 40px rgba(0,0,0,.55)}
+#cfRadioFab .rd-ic{width:28px;height:28px;display:flex}
+#cfRadioFab .rd-ic svg{width:100%;height:100%}
+#cfRadioFab .rd-eq{display:none}
+#cfRadioFab .rd-anel{position:absolute;inset:-4px;border-radius:50%;border:2px solid #5fb6ff;opacity:0}
+#cfRadioFab .rd-tag{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:8.5px;font-weight:900;letter-spacing:1px;padding:2px 6px;border-radius:8px;background:#e53950;color:#fff;white-space:nowrap;opacity:0;transition:opacity .2s}
+#cfRadioFab.rd-tocando .rd-ic{display:none}
+#cfRadioFab.rd-tocando .rd-eq{display:flex}
+#cfRadioFab.rd-tocando .rd-tag{opacity:1}
+#cfRadioFab.rd-tocando .rd-anel{animation:rdPulso 1.8s ease-out infinite}
+#cfRadioFab.rd-carregando .rd-anel,#cfRadioFab.rd-reconectando .rd-anel{opacity:1;border-color:rgba(255,255,255,.25);border-top-color:#fff;animation:spin .9s linear infinite}
+@keyframes rdPulso{0%{transform:scale(.95);opacity:.8}100%{transform:scale(1.45);opacity:0}}
+.rd-eq{gap:3px;align-items:flex-end;height:22px}
+.rd-eq i{display:block;width:4px;border-radius:2px;background:#fff;animation:rdEq 1s ease-in-out infinite}
+.rd-eq i:nth-child(1){height:40%;animation-delay:-.2s}.rd-eq i:nth-child(2){height:90%;animation-delay:-.6s}
+.rd-eq i:nth-child(3){height:60%;animation-delay:-.4s}.rd-eq i:nth-child(4){height:80%;animation-delay:-.8s}
+@keyframes rdEq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.rd-eq i{transform-origin:bottom}
+/* cartão do player */
+#cfRadioCard{position:fixed;z-index:2601;width:min(340px,calc(100vw - 24px));border-radius:24px;overflow:hidden;color:#fff;
+  background:linear-gradient(170deg,#123a6b 0%,#0b2446 55%,#071a30 100%);border:1px solid rgba(95,182,255,.3);box-shadow:0 24px 60px rgba(0,0,0,.55);
+  opacity:0;transform:translateY(16px) scale(.96);pointer-events:none;transition:opacity .22s ease,transform .3s cubic-bezier(.2,1.2,.4,1)}
+#cfRadioCard.show{opacity:1;transform:none;pointer-events:auto}
+.rd-topo{display:flex;align-items:center;gap:12px;padding:16px 14px 6px 16px}
+.rd-logo{width:48px;height:48px;border-radius:14px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 25%,#5fb6ff,#1f74d6 55%,#0b3d8c);box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.rd-logo svg{width:28px;height:28px}
+.rd-nome{flex:1;min-width:0}
+.rd-nome small{display:block;font-size:9.5px;letter-spacing:2px;text-transform:uppercase;color:#8cc8ff;font-weight:800}
+.rd-nome b{display:block;font-size:21px;line-height:1.15}
+.rd-nome b em{font-style:normal;color:#5fb6ff}
+.rd-nome span{display:block;font-size:11.5px;color:rgba(220,235,255,.7)}
+.rd-x{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;display:flex;align-items:center;justify-content:center;padding:0}
+.rd-x .i{width:18px;height:18px}
+.rd-meio{position:relative;height:112px;display:flex;align-items:center;justify-content:center;margin:4px 0}
+.rd-ondas{position:absolute;inset:14px 18px;display:flex;align-items:center;justify-content:space-between}
+.rd-ondas i{width:4px;height:18%;border-radius:3px;background:rgba(140,200,255,.25);transition:height .3s}
+#cfRadioCard.rd-tocando .rd-ondas i{background:linear-gradient(180deg,#8cc8ff,#1f74d6);animation:rdEq 1.1s ease-in-out infinite;height:70%}
+#cfRadioCard.rd-tocando .rd-ondas i:nth-child(3n){animation-duration:.8s;height:90%}
+#cfRadioCard.rd-tocando .rd-ondas i:nth-child(4n+1){animation-duration:1.4s;height:50%}
+#cfRadioCard.rd-tocando .rd-ondas i:nth-child(odd){animation-delay:-.5s}
+.rd-play{position:relative;z-index:1;width:76px;height:76px;border-radius:50%;border:0;padding:0;color:#0b3d8c;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.45),0 0 0 8px rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.rd-play:active{transform:scale(.93)}
+.rd-play svg{width:34px;height:34px}
+.rd-status{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:700;color:rgba(220,235,255,.85)}
+.rd-ponto{width:8px;height:8px;border-radius:50%;background:rgba(220,235,255,.4)}
+#cfRadioCard.rd-tocando .rd-ponto{background:#e53950;animation:rdPisca 1.2s ease-in-out infinite}
+#cfRadioCard.rd-carregando .rd-ponto,#cfRadioCard.rd-reconectando .rd-ponto,#cfRadioCard.rd-offline .rd-ponto,#cfRadioCard.rd-fora .rd-ponto{background:#e9b949;animation:rdPisca .7s ease-in-out infinite}
+@keyframes rdPisca{50%{opacity:.25}}
+.rd-vol{display:flex;align-items:center;gap:10px;padding:12px 18px 4px}
+.rd-vol svg{width:20px;height:20px;flex:0 0 auto;color:#8cc8ff}
+.rd-vol input{flex:1;accent-color:#5fb6ff;height:24px}
+.rd-pe{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px 14px;font-size:10.5px;color:rgba(220,235,255,.55)}
+.rd-pe button{flex:0 0 auto;border:1px solid rgba(95,182,255,.45);background:transparent;color:#8cc8ff;border-radius:12px;padding:7px 10px;font-weight:800;font-size:11px}
+@media (prefers-reduced-motion:reduce){#cfRadioFab,#cfRadioFab *,#cfRadioCard *{animation:none!important}}
