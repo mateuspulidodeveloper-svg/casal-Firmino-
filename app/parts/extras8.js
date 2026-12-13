@@ -8,8 +8,9 @@
 var RADIO = {
   url: "https://cast2.hoost.com.br:8490/stream",
   site: "https://www.costaazulfm.com.br/",
-  nome: "Costa Azul FM",
-  audio: null, quer: false, estado: "parado", tentativas: 0, timer: null, aberto: false
+  nome: "Costa Azul FM 103.1",
+  audio: null, quer: false, estado: "parado", tentativas: 0, timer: null, aberto: false,
+  logo: "__CF_RADIO_LOGO__" /* logo da Costa Azul (ícone do projeto da rádio) */
 };
 function radioLigada(){ try{ return localStorage.getItem("cf_radio") !== "0"; }catch(e){ return true; } }
 function radioIcone(){ return "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='9' width='18' height='12' rx='3'/><path d='M7 9 17 4'/><circle cx='15.5' cy='15' r='2.6'/><path d='M6.5 13.5h3M6.5 16.5h3'/></svg>"; }
@@ -56,7 +57,7 @@ window.addEventListener("online", function(){ if(RADIO.quer && RADIO.estado !== 
 function radioSessao(){
   if(!("mediaSession" in navigator)) return;
   try{
-    navigator.mediaSession.metadata = new MediaMetadata({ title: RADIO.nome, artist: "Ao vivo · Ubatuba e região", album: "Casal Firmino" });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: RADIO.nome, artist: "Ao vivo · Ubatuba e região", album: "Casal Firmino", artwork: [{ src: RADIO.logo, sizes: "256x256", type: "image/png" }] });
     navigator.mediaSession.setActionHandler("play", radioTocar);
     navigator.mediaSession.setActionHandler("pause", radioPausar);
     navigator.mediaSession.setActionHandler("stop", radioPausar);
@@ -75,11 +76,11 @@ function radioEstado(e){
 function radioMontar(){
   if($("cfRadioFab")) return;
   var f = document.createElement("button"); f.id = "cfRadioFab"; f.type = "button"; f.setAttribute("aria-label", "Rádio Costa Azul ao vivo");
-  f.innerHTML = "<span class='rd-anel'></span><span class='rd-ic'>" + radioIcone() + "</span>" + radioEq() + "<span class='rd-tag'>AO VIVO</span>";
+  f.innerHTML = "<span class='rd-anel'></span><img class='rd-img' src='" + RADIO.logo + "' alt=''><span class='rd-selo'>" + radioEq() + "</span><span class='rd-tag'>AO VIVO</span>";
   document.body.appendChild(f);
   var c = document.createElement("div"); c.id = "cfRadioCard"; c.setAttribute("role", "dialog"); c.setAttribute("aria-label", "Rádio Costa Azul");
   var vol = 0.9; try{ vol = +(localStorage.getItem("cf_radio_vol") || 0.9); }catch(e){}
-  c.innerHTML = "<div class='rd-topo'><div class='rd-logo'>" + radioIcone() + "</div><div class='rd-nome'><small>Rádio · ao vivo</small><b>Costa Azul <em>FM</em></b><span>Ubatuba e região</span></div><button class='rd-x' id='rdFechar' aria-label='Minimizar'>" + I("down") + "</button></div>" +
+  c.innerHTML = "<div class='rd-topo'><div class='rd-logo'><img src='" + RADIO.logo + "' alt='Costa Azul FM 103.1'></div><div class='rd-nome'><small>Rádio · ao vivo</small><b>Costa Azul</b><span><em>FM 103.1</em> · Ubatuba e região</span></div><button class='rd-x' id='rdFechar' aria-label='Minimizar'>" + I("down") + "</button></div>" +
     "<div class='rd-meio'><div class='rd-ondas'>" + new Array(18).join("<i></i>") + "<i></i></div>" +
     "<button class='rd-play' id='rdPlay' aria-label='Tocar a rádio'></button></div>" +
     "<div class='rd-status'><span class='rd-ponto'></span><span id='rdStatus'>Toque para ouvir</span></div>" +
