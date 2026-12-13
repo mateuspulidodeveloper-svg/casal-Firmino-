@@ -82,6 +82,7 @@ function openIsca(id){
   $("iscaHero").innerHTML = "<div class='ish-f'>" + CFIscas.desenho(id) + "</div>";
   var lin = function(ic, t, v){ return v ? I(ic) + "<div><b>" + t + "</b>" + esc(v) + "</div>" : ""; };
   var h = "<div class='px-title'><div><h2>" + esc(x.nome) + "</h2><i>" + esc(x.sci) + "</i></div><span class='px-un " + (e.qtd > 0 ? "" : "no") + "'>" + I(e.qtd > 0 ? "check" : "box") + (e.qtd > 0 ? "Na caixa" : "Não tem") + "</span></div>";
+  h += legalBloco("isca", id);
   h += "<div class='sec-t'>" + I("box") + "Na caixa de iscas</div><div class='is-est'>" +
     "<div class='is-big'><button data-ism='1' aria-label='Menos'>" + I("minus") + "</button><div><b id='isQtd'>" + (Math.round(e.qtd * 10) / 10).toString().replace(".", ",") + "</b><small>" + esc(PLURAL[e.un] || e.un) + "</small></div><button data-isp='1' aria-label='Mais'>" + I("plus") + "</button></div>" +
     "<div class='is-un'>" + x.uns.map(function(u){ return "<button class='pchip " + (u === e.un ? "on" : "") + "' data-isu='" + u + "'>" + esc(u) + "</button>"; }).join("") + "</div>" +

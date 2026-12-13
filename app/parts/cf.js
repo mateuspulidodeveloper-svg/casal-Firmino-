@@ -2105,7 +2105,7 @@ function renderPeixes(){
   if(pxTab === "metas"){ renderMetas(); return; }
   $("pxEquip").style.display = pxTab === "equip" ? "block" : "none";
   $("pxMedalhas").style.display = pxTab === "bib" ? "block" : "none";
-  if(pxTab === "bib") $("pxMedalhas").innerHTML = medalhasHtml();
+  if(pxTab === "bib") $("pxMedalhas").innerHTML = "<button class='lg-banner' data-legal='1'>" + I("check") + "<div><b>Pesca legal em Ubatuba</b><small>Licença, tamanho mínimo, defesos e espécies proibidas</small></div>" + I("right") + "</button>" + medalhasHtml();
   if(pxTab === "iscas"){ renderIscas(); return; }
   if(pxTab === "equip"){ renderEquips(); return; }
   var ch = function(v, t){ return "<button class='chip " + (pxFiltro === v ? "on" : "") + "' data-pf='" + v + "'>" + t + "</button>"; };
@@ -2155,7 +2155,7 @@ function openPeixe(id){
   var lin = function(ic, t, v){ return v ? I(ic) + "<div><b>" + t + "</b>" + esc(v) + "</div>" : ""; };
   if(p.grupo) h += "<div class='px-grupo " + p.grupo + "'>" + I(p.grupo === "cuidado" ? "alert" : "heart") + "<div><b>" + CFPeixes.GRUPO[p.grupo] + "</b>" + esc(p.manejo || "") + "</div></div>";
   else if(p.manejo) h += "<div class='px-grupo'>" + I("info") + "<div><b>Como soltar</b>" + esc(p.manejo) + "</div></div>";
-  if(p.regra) h += "<div class='px-regra'>" + I("ruler") + "<div><b>Regras</b>" + esc(p.regra) + " <span>As regras mudam: confira a do ano antes de levar.</span></div></div>";
+  h += legalBloco("peixe", p.id);
   if(p.meses && p.meses.length < 12) h += "<div class='px-meses'>" + ["J","F","M","A","M","J","J","A","S","O","N","D"].map(function(l, k){ return "<i class='" + (p.meses.indexOf(k + 1) >= 0 ? "on" : "") + (new Date().getMonth() === k ? " hoje" : "") + "'>" + l + "</i>"; }).join("") + "<small>quando aparece mais</small></div>";
   h += "<div class='sec-t'>" + I("info") + "Conhecer</div><div class='px-info'>" + lin("fish", "Sobre", p.sobre) + lin("pin", "Onde em Ubatuba", p.onde) + lin("calendar", "Época", p.epoca) + lin("worm", "Isca", p.isca) + lin("ruler", "Tamanho comum", p.tam) + lin("sparkle", "Dica", p.dica) + "</div>";
   /* iscas do catálogo que pegam este peixe (com o que tem na caixa) */
@@ -2166,7 +2166,7 @@ function openPeixe(id){
   var par = (p.parecidos || []).filter(function(x){ return x !== p.id && CFPeixes.porId[x]; });
   if(p.difere) h += "<div class='sec-t'>" + I("search") + "Como diferenciar</div><div class='px-dif'>" + (par.length ? "<div class='px-dif-l'>" + par.map(function(x){ return "<button data-pxpar='" + x + "'>" + CFPeixes.desenho(x) + "<span>" + esc(CFPeixes.porId[x].nome) + "</span></button>"; }).join("") + "</div>" : "") + "<p>" + esc(p.difere) + "</p></div>";
   if(p.cozinha) h += "<div class='sec-t'>" + I("sparkle") + "Na cozinha</div><div class='px-coz'>" + esc(p.cozinha) + "</div>";
-  if(p.aviso && !p.regra) h += "<div class='px-aviso'>" + I("alert") + "<div>" + esc(p.aviso) + " As regras mudam: confira a regra atual antes de levar o peixe.</div></div>";
+  if(p.aviso && !/tamanho|defeso|amea|regra|protegid/i.test(p.aviso)) h += "<div class='px-aviso'>" + I("alert") + "<div>" + esc(p.aviso) + " </div></div>";
   h += "<div class='sec-t'>" + I("heart") + "Vocês e este peixe</div>";
   if(ok){
     var qk = Object.keys(st.quem).sort(function(a, b){ return st.quem[b] - st.quem[a]; });
@@ -2560,7 +2560,7 @@ function wire(){
     closeSheet("sheetMapFilter"); MapC.render(); MapC.fit();
   });
   $("mfClear").addEventListener("click", function(){ MapC.f = { tipo: "todos", pessoa: "", ano: "", esp: "", fav: false, spots: true, cluster: true }; closeSheet("sheetMapFilter"); MapC.render(); MapC.fit(); });
-  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6(); wireExtras7(); wireExtras8();
+  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6(); wireExtras7(); wireExtras8(); wireLegal();
   $("diaryView").addEventListener("click", function(e){ var b = e.target.closest("[data-dv]"); if(b){ diaryView = b.getAttribute("data-dv"); renderDiary(); } });
   $("diaryFish").addEventListener("click", function(e){ var b = e.target.closest("[data-fp]"); if(b){ diaryPeixe = b.getAttribute("data-fp"); renderDiary(); } });
   /* botão "abrir pescaria" na foto aberta */
