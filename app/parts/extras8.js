@@ -7,7 +7,7 @@
    ===================================================================== */
 var RADIO = {
   url: "https://cast2.hoost.com.br:8490/stream",
-  site: "https://www.costaazulfm.com.br/",
+  site: "https://www.radiocostaazulfm.com/",
   nome: "Costa Azul FM 103.1",
   audio: null, quer: false, estado: "parado", tentativas: 0, timer: null, aberto: false,
   logo: "__CF_RADIO_LOGO__" /* logo da Costa Azul (ícone do projeto da rádio) */
