@@ -67,6 +67,24 @@ const OUT = path.join(__dirname, "..", "docs", "telas") + "/";
   ok(ch.some((x) => x[0] === "tocar" && x[1] === "https://cast2.hoost.com.br:8490/stream" && /103\.1/.test(x[2])) && await n.evaluate(() => CF.radio.estado === "tocando" && !CF.radio.audio), "play no app instalado usa o serviço nativo (link e nome certos, sem tocar pelo navegador)");
   await n.tap("#rdPlay"); await n.waitForTimeout(300);
   ok(await n.evaluate(() => window.__chamadas.some((x) => x[0] === "parar") && CF.radio.estado === "parado"), "pausar no app instalado para o serviço");
+  /* serviço nativo travado em "conectando": depois de 15 s toca direto na página e mostra o erro */
+  const c4 = await b.newContext({ ...devices["Pixel 7"] });
+  await c4.route(/openstreetmap|arcgis|open-meteo/, (r) => r.abort());
+  await c4.route(/cast2\.hoost\.com\.br/, (r) => r.fulfill({ status: 200, contentType: "audio/wav", body: WAV }));
+  await c4.addInitScript(() => {
+    window.__semSplash = 1; window.__semPromo = 1;
+    localStorage.setItem("cf_cfg", JSON.stringify({ dono: "Ana", modo: "solo", tourVisto: true, dicaVista: true }));
+    window.__chamadas = [];
+    window.CFApp = { radioTocar: () => { __chamadas.push(["tocar"]); setTimeout(() => CF.radioNativo("carregando"), 50); return "ok"; },
+      radioParar: () => { __chamadas.push(["parar"]); setTimeout(() => CF.radioNativo("parado"), 50); }, radioErro: () => "player 1/-1004",
+      radioVolume: () => {}, radioEstado: () => "parado", vibrar: () => {} };
+  });
+  const t = await c4.newPage(); t.on("pageerror", (e) => errs.push("travado: " + e.message));
+  await t.goto("http://127.0.0.1:" + srv.address().port + "/"); await t.waitForTimeout(1200);
+  await t.tap("#cfRadioFab"); await t.waitForTimeout(400); await t.tap("#rdPlay");
+  await t.waitForFunction(() => CF.radio.estado === "tocando", null, { timeout: 25000 }).catch(() => {});
+  ok(await t.evaluate(() => CF.radio.estado === "tocando" && CF.radio.modoWeb && CF.radio.audio && !CF.radio.audio.paused && /1004/.test(CF.radio.erroNativo) && __chamadas.some((x) => x[0] === "parar")),
+    "serviço travado: depois de 15 s toca direto no app e guarda o erro (" + await t.evaluate(() => CF.radio.erroNativo) + ")");
   console.log("erros:", errs.join(" | ") || "nenhum");
   await b.close(); srv.close();
 })();

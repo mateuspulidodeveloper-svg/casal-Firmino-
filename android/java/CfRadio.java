@@ -15,8 +15,11 @@ public class CfRadio extends android.app.Service implements android.media.MediaP
     static String url = null, titulo = "Rádio ao vivo";
     static float volume = 1f;
     static Runnable ouvinte = null;
+    /* último erro (para o app mostrar e ajudar a corrigir) */
+    static volatile String erro = "";
 
     public static String estado() { return estado; }
+    public static String erro() { return erro; }
     public static void ouvir(Runnable r) { ouvinte = r; }
 
     android.media.MediaPlayer mp;
@@ -25,7 +28,7 @@ public class CfRadio extends android.app.Service implements android.media.MediaP
     android.os.Handler h;
     boolean quer = false, focoPerdidoTemp = false;
     int tentativas = 0;
-    Runnable religar;
+    Runnable religar, demorou;
 
     @Override public android.os.IBinder onBind(android.content.Intent it) { return null; }
 
@@ -73,20 +76,28 @@ public class CfRadio extends android.app.Service implements android.media.MediaP
             else mp.setAudioStreamType(android.media.AudioManager.STREAM_MUSIC);
             mp.setWakeMode(getApplicationContext(), android.os.PowerManager.PARTIAL_WAKE_LOCK);
             mp.setOnPreparedListener(this); mp.setOnErrorListener(this); mp.setOnCompletionListener(this);
-            mp.setDataSource(url);
+            /* alguns servidores de rádio só respondem a quem se identifica como player */
+            java.util.Map<String, String> cab = new java.util.HashMap<String, String>();
+            cab.put("User-Agent", "Mozilla/5.0 (Linux; Android) CasalFirmino/4.8 AppleWebKit/537.36 (KHTML, like Gecko) Chrome Mobile Safari/537.36");
+            cab.put("Icy-MetaData", "0");
+            mp.setDataSource(getApplicationContext(), android.net.Uri.parse(url), cab);
             mp.prepareAsync();
             segurarWifi(true);
-        } catch (Throwable e) { religar(); }
+            /* se a conexão travar sem dar erro, tenta de novo */
+            cancelaDemorou();
+            demorou = new Runnable() { public void run() { if (quer && !"tocando".equals(estado)) { erro = "tempo esgotado"; religar(); } } };
+            h.postDelayed(demorou, 20000);
+        } catch (Throwable e) { erro = e.getClass().getSimpleName() + ": " + e.getMessage(); religar(); }
     }
     void pausar() {
-        quer = false; cancelaReligar();
+        quer = false; cancelaReligar(); cancelaDemorou();
         liberarPlayer(); segurarWifi(false); soltarFoco();
         mudar("pausado");
         notificar(false);
         try { if (android.os.Build.VERSION.SDK_INT >= 24) stopForeground(android.app.Service.STOP_FOREGROUND_DETACH); else stopForeground(false); } catch (Throwable e) { }
     }
     void parar() {
-        quer = false; cancelaReligar();
+        quer = false; cancelaReligar(); cancelaDemorou();
         liberarPlayer(); segurarWifi(false); soltarFoco();
         mudar("parado");
         try { stopForeground(true); } catch (Throwable e) { }
@@ -94,16 +105,19 @@ public class CfRadio extends android.app.Service implements android.media.MediaP
         stopSelf();
     }
 
+    void cancelaDemorou() { if (demorou != null) h.removeCallbacks(demorou); demorou = null; }
     @Override public void onPrepared(android.media.MediaPlayer p) {
+        cancelaDemorou();
         if (!quer) { liberarPlayer(); return; }
-        if (!pedirFoco()) { pausar(); return; }
-        try { p.setVolume(volume, volume); p.start(); tentativas = 0; mudar("tocando"); notificar(true); } catch (Throwable e) { religar(); }
+        pedirFoco();
+        try { p.setVolume(volume, volume); p.start(); tentativas = 0; erro = ""; mudar("tocando"); notificar(true); } catch (Throwable e) { erro = e.getClass().getSimpleName(); religar(); }
     }
-    @Override public boolean onError(android.media.MediaPlayer p, int what, int extra) { religar(); return true; }
-    @Override public void onCompletion(android.media.MediaPlayer p) { religar(); }
+    @Override public boolean onError(android.media.MediaPlayer p, int what, int extra) { erro = "player " + what + "/" + extra; religar(); return true; }
+    @Override public void onCompletion(android.media.MediaPlayer p) { erro = "transmissão terminou"; religar(); }
 
     /* sinal caiu: tenta de novo em 2 s, 4 s, 8 s... até 30 s */
     void religar() {
+        cancelaDemorou();
         liberarPlayer();
         if (!quer) return;
         tentativas++;
@@ -174,6 +188,7 @@ public class CfRadio extends android.app.Service implements android.media.MediaP
             if (android.os.Build.VERSION.SDK_INT >= 29) startForeground(NOTIF, n, 2 /* tocar mídia */);
             else startForeground(NOTIF, n);
         } catch (Throwable e) {
+            erro = "notificação: " + e.getClass().getSimpleName();
             try { startForeground(NOTIF, montar(true)); } catch (Throwable e2) { }
         }
     }
@@ -214,7 +229,7 @@ public class CfRadio extends android.app.Service implements android.media.MediaP
     }
 
     @Override public void onDestroy() {
-        quer = false; cancelaReligar(); liberarPlayer(); segurarWifi(false); soltarFoco();
+        quer = false; cancelaReligar(); cancelaDemorou(); liberarPlayer(); segurarWifi(false); soltarFoco();
         try { if (sessao != null) { sessao.setActive(false); sessao.release(); } } catch (Throwable e) { }
         if (!"parado".equals(estado)) { estado = "parado"; try { if (ouvinte != null) ouvinte.run(); } catch (Throwable t) { } }
         super.onDestroy();
