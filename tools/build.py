@@ -155,6 +155,7 @@ def montar_swb(java):
         ("resources/sounds/.nomedia", b"", False),
         ("project", projeto.encode("utf-8"), True),
         ("data/files/java/CfServico.java", ler(RAIZ, "android", "java", "CfServico.java").encode(), False),
+        ("data/files/java/CfRadio.java", ler(RAIZ, "android", "java", "CfRadio.java").encode(), False),
         ("data/files/java/CfAviso.java", ler(RAIZ, "android", "java", "CfAviso.java").encode(), False),
         ("data/files/java/CfWidget.java", ler(RAIZ, "android", "java", "CfWidget.java").encode(), False),
         ("data/files/java/CfWidgetP.java", ler(RAIZ, "android", "java", "CfWidgetP.java").encode(), False),

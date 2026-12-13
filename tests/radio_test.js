@@ -48,6 +48,25 @@ const OUT = path.join(__dirname, "..", "docs", "telas") + "/";
   await p.$eval("#swRadio", (e) => e.scrollIntoView({ block: "center" })); await p.screenshot({ path: OUT + "v46_radio_ajuste.png" });
   await p.evaluate(() => { const s = document.getElementById("swRadio"); s.checked = false; s.dispatchEvent(new Event("change", { bubbles: true })); }); await p.waitForTimeout(300);
   ok(!(await p.isVisible("#cfRadioFab")), "desligar nos Ajustes esconde o botão");
+  /* app instalado: a rádio vai para o serviço nativo (toca com o app em segundo plano) */
+  const c3 = await b.newContext({ ...devices["Pixel 7"] });
+  await c3.route(/openstreetmap|arcgis|open-meteo|cast2/, (r) => r.abort());
+  await c3.addInitScript(() => {
+    window.__semSplash = 1; window.__semPromo = 1;
+    localStorage.setItem("cf_cfg", JSON.stringify({ dono: "Ana", modo: "solo", tourVisto: true, dicaVista: true }));
+    window.__chamadas = []; window.__estadoNativo = "tocando";
+    window.CFApp = { radioTocar: (u, t) => { __chamadas.push(["tocar", u, t]); setTimeout(() => CF.radioNativo("carregando"), 50); setTimeout(() => CF.radioNativo("tocando"), 150); return "ok"; },
+      radioParar: () => { __chamadas.push(["parar"]); setTimeout(() => CF.radioNativo("parado"), 50); }, radioVolume: (v) => __chamadas.push(["volume", v]), radioEstado: () => window.__estadoNativo, vibrar: () => {} };
+  });
+  const n = await c3.newPage(); n.on("pageerror", (e) => errs.push("nativo: " + e.message));
+  await n.goto("http://127.0.0.1:" + srv.address().port + "/"); await n.waitForTimeout(1500);
+  ok(await n.evaluate(() => CF.radio.estado === "tocando"), "app reaberto com a rádio tocando no serviço: o botão já mostra 'ao vivo'");
+  await n.evaluate(() => { CF.radioPausar(); }); await n.waitForTimeout(200);
+  await n.tap("#cfRadioFab"); await n.waitForTimeout(400); await n.tap("#rdPlay"); await n.waitForTimeout(400);
+  const ch = await n.evaluate(() => window.__chamadas);
+  ok(ch.some((x) => x[0] === "tocar" && x[1] === "https://cast2.hoost.com.br:8490/stream" && /103\.1/.test(x[2])) && await n.evaluate(() => CF.radio.estado === "tocando" && !CF.radio.audio), "play no app instalado usa o serviço nativo (link e nome certos, sem tocar pelo navegador)");
+  await n.tap("#rdPlay"); await n.waitForTimeout(300);
+  ok(await n.evaluate(() => window.__chamadas.some((x) => x[0] === "parar") && CF.radio.estado === "parado"), "pausar no app instalado para o serviço");
   console.log("erros:", errs.join(" | ") || "nenhum");
   await b.close(); srv.close();
 })();

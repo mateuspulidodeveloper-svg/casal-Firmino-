@@ -410,6 +410,38 @@ try { android.content.Intent ig = new android.content.Intent(it); ig.setPackage(
 try { startActivity(it); } catch (Exception e) { js("window.CF&&CF.toast&&CF.toast('Nenhum navegador para abrir o link.')"); }
 } });
 }
+/* rádio ao vivo num serviço nativo (CfRadio): toca com o app em segundo plano e a tela apagada */
+android.content.Intent radioIntent(String acao) {
+android.content.Intent i = new android.content.Intent();
+i.setClassName(getPackageName(), "com.casal.firmino.CfRadio");
+i.setAction(acao);
+return i;
+}
+@android.webkit.JavascriptInterface
+public String radioTocar(final String url, final String titulo) {
+try {
+if (url == null || !url.startsWith("http")) return "err:url";
+/* avisa a página quando o estado muda (tocando, reconectando...) */
+cfChamar("CfRadio", "ouvir", new Class<?>[]{Runnable.class}, new Object[]{new Runnable() { public void run() {
+try { Object e = cfChamar("CfRadio", "estado", new Class<?>[]{}, new Object[]{});
+js("window.CF&&CF.radioNativo&&CF.radioNativo(" + jsStr(e == null ? "" : e.toString()) + ")"); } catch (Throwable t) { }
+} }});
+android.content.Intent i = radioIntent("cf.radio.TOCAR");
+i.putExtra("url", url); i.putExtra("titulo", titulo == null ? "Rádio ao vivo" : titulo);
+if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
+return "ok";
+} catch (Throwable e) { return "err:" + e.getMessage(); }
+}
+@android.webkit.JavascriptInterface
+public void radioPausar() { try { startService(radioIntent("cf.radio.PAUSAR")); } catch (Throwable e) { } }
+@android.webkit.JavascriptInterface
+public void radioParar() { try { startService(radioIntent("cf.radio.PARAR")); } catch (Throwable e) { } }
+@android.webkit.JavascriptInterface
+public void radioVolume(final float v) { try { android.content.Intent i = radioIntent("cf.radio.VOLUME"); i.putExtra("v", v); startService(i); } catch (Throwable e) { } }
+@android.webkit.JavascriptInterface
+public String radioEstado() {
+try { Object e = cfChamar("CfRadio", "estado", new Class<?>[]{}, new Object[]{}); return e == null ? "parado" : e.toString(); } catch (Throwable e) { return "parado"; }
+}
 /* abre o local no app de mapas / GPS do celular */
 @android.webkit.JavascriptInterface
 public void abrirMapa(final double lat, final double lon, final String nome) {
