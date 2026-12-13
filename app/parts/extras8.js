@@ -16,7 +16,18 @@ function radioLigada(){ try{ return localStorage.getItem("cf_radio") !== "0"; }c
 function radioIcone(){ return "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='9' width='18' height='12' rx='3'/><path d='M7 9 17 4'/><circle cx='15.5' cy='15' r='2.6'/><path d='M6.5 13.5h3M6.5 16.5h3'/></svg>"; }
 function radioEq(){ return "<span class='rd-eq'><i></i><i></i><i></i><i></i></span>"; }
 
-/* ---------- tocar / pausar com reconexão ---------- */
+/* ---------- no app instalado: serviço nativo (CfRadio), que toca com o app em segundo plano ---------- */
+function radioNativa(){ return !!(APP && APP.radioTocar); }
+/* o serviço avisa quando o estado muda */
+CF.radioNativo = function(e){
+  if(e === "pausado" || e === "parado"){ RADIO.quer = false; radioEstado("parado"); return; }
+  RADIO.quer = true; radioEstado(e === "tocando" ? "tocando" : e === "reconectando" ? "reconectando" : "carregando");
+};
+/* ao abrir o app de novo, a rádio pode estar tocando desde antes */
+function radioSincronizar(){ if(!radioNativa()) return; try{ CF.radioNativo(APP.radioEstado()); }catch(e){} }
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) radioSincronizar(); });
+
+/* ---------- no navegador: elemento de áudio, com reconexão ---------- */
 function radioAudio(){
   if(RADIO.audio) return RADIO.audio;
   var a = new Audio(); a.preload = "none";
@@ -30,6 +41,12 @@ function radioAudio(){
   return a;
 }
 function radioTocar(){
+  if(radioNativa()){
+    RADIO.quer = true; radioEstado("carregando");
+    var r = ""; try{ r = APP.radioTocar(RADIO.url, RADIO.nome); }catch(e){ r = "err"; }
+    if(String(r).indexOf("ok") === 0){ try{ APP.radioVolume(+(localStorage.getItem("cf_radio_vol") || 0.9)); }catch(e){} return; }
+    /* serviço indisponível: toca pelo navegador mesmo */
+  }
   var a = radioAudio();
   RADIO.quer = true; clearTimeout(RADIO.timer);
   radioEstado("carregando");
@@ -41,6 +58,7 @@ function radioTocar(){
 }
 function radioPausar(){
   RADIO.quer = false; clearTimeout(RADIO.timer);
+  if(radioNativa()){ try{ APP.radioParar(); }catch(e){} }
   if(RADIO.audio){ try{ RADIO.audio.pause(); RADIO.audio.removeAttribute("src"); RADIO.audio.load(); }catch(e){} }
   radioEstado("parado");
 }
@@ -85,15 +103,16 @@ function radioMontar(){
     "<button class='rd-play' id='rdPlay' aria-label='Tocar a rádio'></button></div>" +
     "<div class='rd-status'><span class='rd-ponto'></span><span id='rdStatus'>Toque para ouvir</span></div>" +
     "<label class='rd-vol'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M4 9v6h4l5 4V5L8 9z'/><path d='M16 9a4 4 0 0 1 0 6'/></svg><input type='range' id='rdVol' min='0' max='1' step='0.05' value='" + vol + "' aria-label='Volume'></label>" +
-    "<div class='rd-pe'><button id='rdSite'>Site da rádio</button><span>Continua tocando enquanto você usa o app</span></div>";
+    "<div class='rd-pe'><button id='rdSite'>Site da rádio</button><span>Continua tocando com o app minimizado e a tela apagada</span></div>";
   document.body.appendChild(c);
   $("rdPlay").addEventListener("click", function(){ haptic(12); if(RADIO.quer) radioPausar(); else radioTocar(); });
   $("rdFechar").addEventListener("click", radioFechar);
-  $("rdVol").addEventListener("input", function(){ var v = +this.value; if(RADIO.audio) RADIO.audio.volume = v; try{ localStorage.setItem("cf_radio_vol", v); }catch(e){} });
+  $("rdVol").addEventListener("input", function(){ var v = +this.value; if(RADIO.audio) RADIO.audio.volume = v; if(radioNativa()){ try{ APP.radioVolume(v); }catch(e){} } try{ localStorage.setItem("cf_radio_vol", v); }catch(e){} });
   $("rdSite").addEventListener("click", function(){ abrirLink(RADIO.site); });
   document.addEventListener("click", function(e){ if(RADIO.aberto && !c.contains(e.target) && !f.contains(e.target)) radioFechar(); }, true);
   radioArrastar(f);
   radioEstado("parado");
+  radioSincronizar();
 }
 function radioAbrir(){
   var c = $("cfRadioCard"), f = $("cfRadioFab"); if(!c || !f) return;

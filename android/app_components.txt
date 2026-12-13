@@ -1,4 +1,5 @@
 <service android:name="com.casal.firmino.CfServico" android:exported="false" android:foregroundServiceType="connectedDevice|dataSync" />
+<service android:name="com.casal.firmino.CfRadio" android:exported="false" android:foregroundServiceType="mediaPlayback" />
 <receiver android:name="com.casal.firmino.CfAviso" android:exported="false">
     <intent-filter>
         <action android:name="android.intent.action.BOOT_COMPLETED" />
