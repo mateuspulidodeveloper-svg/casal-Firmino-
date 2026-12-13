@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Casal Firmino · O app de pesca de Ubatuba</title>
+<title>Pesca CF · O app de pesca de Ubatuba</title>
 <meta name="description" content="App gratuito de maré, clima e pesca de Ubatuba: maré com horário e coeficiente, ondas, vento, pressão, água, tatuí e corrupto, 68 peixes e diário de pescarias.">
 <meta name="theme-color" content="#0a2c37">
-<meta property="og:title" content="Casal Firmino · O app de pesca de Ubatuba">
+<meta property="og:title" content="Pesca CF · O app de pesca de Ubatuba">
 <meta property="og:description" content="Maré, clima e as melhores horas para pescar e pegar isca em Ubatuba. Grátis para Android.">
 <meta property="og:image" content="https://mateuspulidodeveloper-svg.github.io/casal-Firmino-/site/og.jpg">
 <meta property="og:url" content="https://mateuspulidodeveloper-svg.github.io/casal-Firmino-/">
@@ -106,7 +106,7 @@ footer .mp img{width:46px}
 <body>
 <header>
   <div class="wrap">
-    <a href="#" class="wm" aria-label="Casal Firmino"><span class="c">CASAL</span><span class="f">Firmino</span></a>
+    <a href="#" class="wm" aria-label="Pesca CF"><span class="c">PESCA</span><span class="f">CF</span></a>
     <nav><a href="#funcoes">Funções</a><a href="#instalar">Como instalar</a><a href="#casal">O casal</a><a href="#baixar" class="dl">Baixar</a></nav>
   </div>
 </header>
@@ -169,10 +169,10 @@ footer .mp img{width:46px}
     <h2>Instale em <em>1 minuto</em></h2>
     <p class="lead">O app ainda não está na Play Store: ele é instalado pelo arquivo APK, baixado daqui.</p>
     <div class="passos">
-      <div class="passo"><div><b>Baixe o arquivo</b><span>Toque em <b style="display:inline">Baixar o app</b> no topo da página. O arquivo <i>CasalFirmino.apk</i> vai para a pasta Downloads.</span></div></div>
+      <div class="passo"><div><b>Baixe o arquivo</b><span>Toque em <b style="display:inline">Baixar o app</b> no topo da página. O arquivo <i>PescaCF.apk</i> vai para a pasta Downloads.</span></div></div>
       <div class="passo"><div><b>Abra o arquivo</b><span>Toque na notificação do download ou abra pela pasta Downloads.</span></div></div>
       <div class="passo"><div><b>Permita instalar</b><span>Se o Android pedir, toque em <i>Configurações</i> e ligue <i>Permitir desta fonte</i> para o navegador que você usou. Depois volte.</span></div></div>
-      <div class="passo"><div><b>Instale e abra</b><span>Toque em <i>Instalar</i>. Pronto: o Casal Firmino aparece na tela inicial.</span></div></div>
+      <div class="passo"><div><b>Instale e abra</b><span>Toque em <i>Instalar</i>. Pronto: o <b style="display:inline">Pesca CF</b> aparece na tela inicial.</span></div></div>
     </div>
     <p class="aviso">Para atualizar, é só baixar de novo e instalar por cima: as suas pescarias continuam no celular. Avisamos as versões novas no Instagram <a href="https://www.instagram.com/mateus_pulido/" target="_blank" rel="noopener">@mateus_pulido</a>.</p>
   </div>
@@ -204,15 +204,15 @@ footer .mp img{width:46px}
 </section>
 
 <footer>
-  <div class="wm" style="font-size:40px;align-items:center"><span class="c">CASAL</span><span class="f">Firmino</span></div>
-  <div style="margin-top:14px">O app de pesca de Ubatuba · <a href="https://www.instagram.com/firminocasal/" target="_blank" rel="noopener">@firminocasal</a></div>
+  <div class="wm" style="font-size:40px;align-items:center"><span class="c">PESCA</span><span class="f">CF</span></div>
+  <div style="margin-top:14px">O app de pesca de Ubatuba, do Casal Firmino · <a href="https://www.instagram.com/firminocasal/" target="_blank" rel="noopener">@firminocasal</a></div>
   <a class="mp" href="https://www.instagram.com/mateus_pulido/" target="_blank" rel="noopener"><img src="site/mp.svg" alt="MP"> App por Mateus Pulido · @mateus_pulido</a>
 </footer>
 
 <script>
 /* botão de download: usa o APK que está no próprio site (download/CasalFirmino.apk, descrito em download/versao.json).
    Se houver uma release mais nova no GitHub com um .apk, usa a release.
-   O clique força o download (busca o arquivo e entrega como "CasalFirmino.apk") para o navegador não tentar abrir. */
+   O clique força o download (busca o arquivo e entrega como "PescaCF.apk") para o navegador não tentar abrir. */
 (function(){
   var REPO = "mateuspulidodeveloper-svg/casal-Firmino-", BRANCH = "ccr-325aabe0-gutm6s";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/" + BRANCH + "/docs/download/";
@@ -232,7 +232,7 @@ footer .mp img{width:46px}
   function mb(n){ return (n / 1048576).toFixed(1).replace(".", ",") + " MB"; }
   function mostra(url, reserva, versao, tam, data){
     alvo = { url: url, reserva: reserva, versao: versao, tam: tam };
-    btn.href = reserva || url; btn.removeAttribute("target"); btn.setAttribute("download", "CasalFirmino.apk");
+    btn.href = reserva || url; btn.removeAttribute("target"); btn.setAttribute("download", "PescaCF.apk");
     txt.textContent = "Baixar o app";
     sub.textContent = "Android · v" + versao + " · " + mb(tam);
     info.textContent = "Versão " + versao + (data ? ", de " + data.toLocaleDateString("pt-BR") : "") + ". Arquivo direto do repositório oficial.";
@@ -245,7 +245,7 @@ footer .mp img{width:46px}
   /* entrega o arquivo como download de verdade */
   function salvar(blob){
     var u = URL.createObjectURL(new Blob([blob], { type: "application/vnd.android.package-archive" }));
-    var a = document.createElement("a"); a.href = u; a.download = "CasalFirmino.apk"; document.body.appendChild(a); a.click();
+    var a = document.createElement("a"); a.href = u; a.download = "PescaCF.apk"; document.body.appendChild(a); a.click();
     setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); }, 60000);
   }
   function baixar(url){

@@ -6,13 +6,13 @@
         <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
     </intent-filter>
 </receiver>
-<receiver android:name="com.casal.firmino.CfWidget" android:exported="false" android:label="Casal Firmino: mar de hoje">
+<receiver android:name="com.casal.firmino.CfWidget" android:exported="false" android:label="Pesca CF: mar de hoje">
     <intent-filter>
         <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
     </intent-filter>
     <meta-data android:name="android.appwidget.provider" android:resource="@xml/cf_widget_info" />
 </receiver>
-<receiver android:name="com.casal.firmino.CfWidgetP" android:exported="false" android:label="Casal Firmino: maré e começar">
+<receiver android:name="com.casal.firmino.CfWidgetP" android:exported="false" android:label="Pesca CF: maré e começar">
     <intent-filter>
         <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
     </intent-filter>
