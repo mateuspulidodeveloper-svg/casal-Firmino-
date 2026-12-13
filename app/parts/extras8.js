@@ -9,48 +9,42 @@ var RADIO = {
   url: "https://cast2.hoost.com.br:8490/stream",
   site: "https://www.radiocostaazulfm.com/",
   nome: "Costa Azul FM 103.1",
-  audio: null, modoWeb: false, erroNativo: "", vigia: null, quer: false, estado: "parado", tentativas: 0, timer: null, aberto: false,
+  audio: null, vigiaOk: false, diag: "", quer: false, estado: "parado", tentativas: 0, timer: null, aberto: false,
   logo: "__CF_RADIO_LOGO__" /* logo da Costa Azul (ícone do projeto da rádio) */
 };
 function radioLigada(){ try{ return localStorage.getItem("cf_radio") !== "0"; }catch(e){ return true; } }
 function radioIcone(){ return "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='9' width='18' height='12' rx='3'/><path d='M7 9 17 4'/><circle cx='15.5' cy='15' r='2.6'/><path d='M6.5 13.5h3M6.5 16.5h3'/></svg>"; }
 function radioEq(){ return "<span class='rd-eq'><i></i><i></i><i></i><i></i></span>"; }
 
-/* ---------- no app instalado: serviço nativo (CfRadio), que toca com o app em segundo plano ---------- */
-function radioNativa(){ return !!(APP && APP.radioTocar) && !RADIO.modoWeb; }
-/* se o serviço do Android não tocar em 15 s, toca direto na página (como na v4.6) e mostra o erro */
-function radioVigiar(){
-  clearTimeout(RADIO.vigia);
-  RADIO.vigia = setTimeout(function(){
-    if(!RADIO.quer || RADIO.estado === "tocando" || !radioNativa()) return;
-    var er = ""; try{ er = APP.radioErro ? APP.radioErro() : ""; }catch(e){}
-    radioModoWeb(er || "sem resposta");
-  }, 15000);
+/* ---------- como toca ----------
+   O som sai sempre da página (o mesmo caminho que já funcionava no celular).
+   No app instalado, enquanto toca, o serviço CfRadio fica em "vigia": mantém o app acordado em segundo plano
+   (senão o Android congela o app e a rádio para) e mostra a notificação com Pausar/Parar. */
+function radioTemVigia(){ return !!(APP && APP.radioVigiar); }
+function radioLigarVigia(){
+  if(!radioTemVigia() || RADIO.vigiaOk) return;
+  var r = ""; try{ r = String(APP.radioVigiar(RADIO.nome)); }catch(e){ r = "err:" + (e && e.message || e); }
+  RADIO.vigiaOk = r.indexOf("ok") === 0;
+  RADIO.diag = r.indexOf("ok:sem notificacao") === 0 ? "Toca com o app minimizado. Libere as notificações do app para ver os controles."
+    : RADIO.vigiaOk ? "Continua tocando com o app minimizado e a tela apagada"
+    : "Só toca com o app aberto (" + r.replace(/^err:/, "") + ")";
+  radioNota();
 }
-function radioModoWeb(motivo){
-  clearTimeout(RADIO.vigia);
-  RADIO.erroNativo = motivo; RADIO.modoWeb = true;
-  try{ APP.radioParar(); }catch(e){}
-  try{ toast("Rádio no modo simples (" + motivo + "). Ela pausa se você sair do app."); }catch(e){}
-  RADIO.quer = true; radioTocar();
-}
-/* o serviço avisa quando o estado muda */
-CF.radioNativo = function(e){
-  if(RADIO.modoWeb) return;
-  if(e === "tocando") clearTimeout(RADIO.vigia);
-  if(e === "pausado" || e === "parado"){ RADIO.quer = false; radioEstado("parado"); return; }
-  RADIO.quer = true; radioEstado(e === "tocando" ? "tocando" : e === "reconectando" ? "reconectando" : "carregando");
+function radioDesligarVigia(){ if(RADIO.vigiaOk){ RADIO.vigiaOk = false; try{ APP.radioParar(); }catch(e){} } }
+/* Pausar/Parar na notificação */
+CF.radioVigia = function(e){
+  if(e === "parado" || e === "pausado"){ RADIO.vigiaOk = false; if(RADIO.quer) radioPausar(); }
 };
-/* ao abrir o app de novo, a rádio pode estar tocando desde antes */
-function radioSincronizar(){ if(!radioNativa() || RADIO.modoWeb) return; try{ CF.radioNativo(APP.radioEstado()); }catch(e){} }
-document.addEventListener("visibilitychange", function(){ if(!document.hidden) radioSincronizar(); });
+/* compatibilidade com a v4.7/4.8 (serviço tocando sozinho) */
+CF.radioNativo = function(e){ CF.radioVigia(e); };
+function radioNota(){ var n = $("rdNota"); if(n) n.textContent = RADIO.diag || (radioTemVigia() ? "Continua tocando com o app minimizado e a tela apagada" : "Rádio ao vivo de Ubatuba e região"); }
 
-/* ---------- no navegador: elemento de áudio, com reconexão ---------- */
+/* ---------- elemento de áudio, com reconexão ---------- */
 function radioAudio(){
   if(RADIO.audio) return RADIO.audio;
   var a = new Audio(); a.preload = "none";
   try{ a.volume = +(localStorage.getItem("cf_radio_vol") || 0.9); }catch(e){}
-  a.addEventListener("playing", function(){ RADIO.tentativas = 0; radioEstado("tocando"); });
+  a.addEventListener("playing", function(){ RADIO.tentativas = 0; radioEstado("tocando"); radioLigarVigia(); });
   a.addEventListener("waiting", function(){ if(RADIO.quer) radioEstado("carregando"); });
   a.addEventListener("pause", function(){ if(!RADIO.quer) radioEstado("parado"); });
   var caiu = function(){ if(RADIO.quer) radioReconectar(); };
@@ -59,13 +53,6 @@ function radioAudio(){
   return a;
 }
 function radioTocar(){
-  if(radioNativa()){
-    RADIO.quer = true; radioEstado("carregando");
-    var r = ""; try{ r = APP.radioTocar(RADIO.url, RADIO.nome); }catch(e){ r = "err"; }
-    if(String(r).indexOf("ok") === 0){ try{ APP.radioVolume(+(localStorage.getItem("cf_radio_vol") || 0.9)); }catch(e){} radioVigiar(); return; }
-    /* serviço indisponível: toca pelo navegador mesmo */
-    RADIO.modoWeb = true; RADIO.erroNativo = String(r);
-  }
   var a = radioAudio();
   RADIO.quer = true; clearTimeout(RADIO.timer);
   radioEstado("carregando");
@@ -76,8 +63,8 @@ function radioTocar(){
   radioSessao();
 }
 function radioPausar(){
-  RADIO.quer = false; clearTimeout(RADIO.timer); clearTimeout(RADIO.vigia);
-  if(radioNativa()){ try{ APP.radioParar(); }catch(e){} }
+  RADIO.quer = false; clearTimeout(RADIO.timer);
+  radioDesligarVigia();
   if(RADIO.audio){ try{ RADIO.audio.pause(); RADIO.audio.removeAttribute("src"); RADIO.audio.load(); }catch(e){} }
   radioEstado("parado");
 }
@@ -122,16 +109,18 @@ function radioMontar(){
     "<button class='rd-play' id='rdPlay' aria-label='Tocar a rádio'></button></div>" +
     "<div class='rd-status'><span class='rd-ponto'></span><span id='rdStatus'>Toque para ouvir</span></div>" +
     "<label class='rd-vol'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M4 9v6h4l5 4V5L8 9z'/><path d='M16 9a4 4 0 0 1 0 6'/></svg><input type='range' id='rdVol' min='0' max='1' step='0.05' value='" + vol + "' aria-label='Volume'></label>" +
-    "<div class='rd-pe'><button id='rdSite'>Site da rádio</button><span>Continua tocando com o app minimizado e a tela apagada</span></div>";
+    "<div class='rd-pe'><button id='rdSite'>Site da rádio</button><span id='rdNota'></span></div>";
   document.body.appendChild(c);
   $("rdPlay").addEventListener("click", function(){ haptic(12); if(RADIO.quer) radioPausar(); else radioTocar(); });
   $("rdFechar").addEventListener("click", radioFechar);
-  $("rdVol").addEventListener("input", function(){ var v = +this.value; if(RADIO.audio) RADIO.audio.volume = v; if(radioNativa()){ try{ APP.radioVolume(v); }catch(e){} } try{ localStorage.setItem("cf_radio_vol", v); }catch(e){} });
+  $("rdVol").addEventListener("input", function(){ var v = +this.value; if(RADIO.audio) RADIO.audio.volume = v; try{ localStorage.setItem("cf_radio_vol", v); }catch(e){} });
   $("rdSite").addEventListener("click", function(){ abrirLink(RADIO.site); });
   document.addEventListener("click", function(e){ if(RADIO.aberto && !c.contains(e.target) && !f.contains(e.target)) radioFechar(); }, true);
   radioArrastar(f);
   radioEstado("parado");
-  radioSincronizar();
+  radioNota();
+  /* se ficou uma notificação da versão anterior, limpa */
+  if(APP && APP.radioEstado && APP.radioParar){ try{ if(String(APP.radioEstado()) !== "parado") APP.radioParar(); }catch(e){} }
 }
 function radioAbrir(){
   var c = $("cfRadioCard"), f = $("cfRadioFab"); if(!c || !f) return;
