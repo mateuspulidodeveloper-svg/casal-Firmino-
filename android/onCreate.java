@@ -165,7 +165,8 @@ abstract void got(android.net.Uri uri);
 final String[] cfAcao = new String[]{ getIntent() != null ? getIntent().getStringExtra("cf_acao") : null };
 class CfPonte {
 void js(final String code) {
-binding.webview1.post(new Runnable() {
+/* fila principal do Android (e não a da WebView): chega mesmo com o app em segundo plano */
+new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() {
 public void run() {
 try { binding.webview1.evaluateJavascript(code, null); } catch (Throwable e) { }
 }
@@ -444,7 +445,8 @@ runOnUiThread(new Runnable() { public void run() { try { requestPermissions(new 
 if (cfClasse("CfRadio") == null) return "err:sem CfRadio";
 cfChamar("CfRadio", "ouvir", new Class<?>[]{Runnable.class}, new Object[]{new Runnable() { public void run() {
 try { Object e = cfChamar("CfRadio", "estado", new Class<?>[]{}, new Object[]{});
-js("window.CF&&CF.radioVigia&&CF.radioVigia(" + jsStr(e == null ? "" : e.toString()) + ")"); } catch (Throwable t) { }
+Object p = cfChamar("CfRadio", "pedido", new Class<?>[]{}, new Object[]{});
+js("window.CF&&CF.radioVigia&&CF.radioVigia(" + jsStr(e == null ? "" : e.toString()) + "," + jsStr(p == null ? "" : p.toString()) + ")"); } catch (Throwable t) { }
 } }});
 android.content.Intent i = radioIntent("cf.radio.VIGIAR");
 i.putExtra("titulo", titulo == null ? "Rádio ao vivo" : titulo);
@@ -550,6 +552,7 @@ java.io.File tmp = new java.io.File(getFilesDir(), "cf_widget.tmp");
 java.io.FileOutputStream fo = new java.io.FileOutputStream(tmp);
 fo.write(png); fo.close();
 tmp.renameTo(new java.io.File(getFilesDir(), "cf_widget.png"));
+try { cfChamar("CfWidgetR", "atualizar", new Class<?>[]{android.content.Context.class}, new Object[]{getApplicationContext()}); } catch (Throwable e) { }
 return String.valueOf(cfChamar("CfWidget", "atualizar", new Class<?>[]{android.content.Context.class}, new Object[]{getApplicationContext()}));
 } catch (Throwable e) { return "err:" + e.getMessage(); }
 }
@@ -601,6 +604,16 @@ return String.valueOf(cfChamar("CfWidgetP", "atualizar", new Class<?>[]{android.
 @android.webkit.JavascriptInterface
 public String widgetFixar() {
 try { return String.valueOf(cfChamar("CfWidget", "fixar", new Class<?>[]{android.content.Context.class}, new Object[]{getApplicationContext()})); } catch (Throwable e) { return "err:" + e.getMessage(); }
+}
+/* widget com a rádio */
+@android.webkit.JavascriptInterface
+public String widgetRadioFixar() {
+try { return String.valueOf(cfChamar("CfWidgetR", "fixar", new Class<?>[]{android.content.Context.class}, new Object[]{getApplicationContext()})); } catch (Throwable e) { return "err:" + e.getMessage(); }
+}
+/* o play do widget abriu o app: quando a rádio começa, volta para a tela inicial */
+@android.webkit.JavascriptInterface
+public void irParaFundo() {
+runOnUiThread(new Runnable() { public void run() { try { moveTaskToBack(true); } catch (Throwable e) { } } });
 }
 @android.webkit.JavascriptInterface
 public boolean bateriaLivre() {
@@ -1207,6 +1220,31 @@ return "{\"sdk\":" + android.os.Build.VERSION.SDK_INT + ",\"bt\":" + (ad != null
 }
 final CfPonte cfPonte = new CfPonte();
 binding.webview1.addJavascriptInterface(cfPonte, "CFApp");
+/* widget tocado com o app já aberto: recebe o pedido (cf_acao) sem reiniciar a tela.
+   Usa addOnNewIntentListener do AndroidX por reflexão; se não existir, os widgets reabrem a tela. */
+{
+boolean novoIntent = false;
+try {
+final Class<?> cons = Class.forName("androidx.core.util.Consumer");
+Object ouvinteIntent = java.lang.reflect.Proxy.newProxyInstance(cons.getClassLoader(), new Class<?>[]{cons}, new java.lang.reflect.InvocationHandler() {
+public Object invoke(Object eu, java.lang.reflect.Method m, Object[] a) {
+String n = m.getName();
+if ("accept".equals(n) && a != null && a.length == 1 && a[0] instanceof android.content.Intent) {
+String x = ((android.content.Intent) a[0]).getStringExtra("cf_acao");
+if (x != null) { cfAcao[0] = x; cfPonte.js("window.CF&&CF.acaoPendente&&setTimeout(CF.acaoPendente,300)"); }
+return null;
+}
+if ("hashCode".equals(n)) return System.identityHashCode(eu);
+if ("equals".equals(n)) return a != null && a.length == 1 && eu == a[0];
+if ("toString".equals(n)) return "cfNovoIntent";
+return null;
+}
+});
+MainActivity.this.getClass().getMethod("addOnNewIntentListener", cons).invoke(MainActivity.this, ouvinteIntent);
+novoIntent = true;
+} catch (Throwable e) { novoIntent = false; }
+try { getSharedPreferences("cf_widget", 0).edit().putBoolean("novoIntent", novoIntent).apply(); } catch (Throwable e) { }
+}
 
 /* com o serviço de fundo, a tela anterior pode continuar viva: ao abrir de novo ela para e esta assume */
 try {

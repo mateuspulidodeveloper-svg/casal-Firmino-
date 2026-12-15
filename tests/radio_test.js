@@ -57,7 +57,8 @@ const OUT = path.join(__dirname, "..", "docs", "telas") + "/";
     window.__semTermos = 1; localStorage.setItem("cf_cfg", JSON.stringify({ dono: "Ana", modo: "solo", tourVisto: true, dicaVista: true }));
     window.__chamadas = []; window.__vigiaResp = "ok";
     window.CFApp = { radioVigiar: (t) => { __chamadas.push(["vigiar", t]); return window.__vigiaResp; },
-      radioParar: () => { __chamadas.push(["parar"]); }, radioEstado: () => "parado", vibrar: () => {} };
+      radioParar: () => { __chamadas.push(["parar"]); }, radioEstado: () => window.__estNativo || "parado", vibrar: () => {},
+      irParaFundo: () => { __chamadas.push(["fundo"]); }, acaoPendente: () => { var x = window.__acao || ""; window.__acao = ""; return x; } };
   });
   const n = await c3.newPage(); n.on("pageerror", (e) => errs.push("nativo: " + e.message));
   await n.goto("http://127.0.0.1:" + srv.address().port + "/"); await n.waitForTimeout(1200);
@@ -72,6 +73,30 @@ const OUT = path.join(__dirname, "..", "docs", "telas") + "/";
   ok(await n.evaluate(() => CF.radio.estado === "tocando" && !CF.radio.vigiaOk) && /manifesto/.test(await n.textContent("#rdNota")), "sem serviço: toca mesmo assim e mostra o motivo (" + await n.textContent("#rdNota") + ")");
   await n.tap("#rdPlay"); await n.waitForTimeout(300);
   ok(await n.evaluate(() => CF.radio.estado === "parado"), "pausar no app instalado");
+  /* Pausar na notificação: o serviço avisa "pausado" com o pedido "pausar"; a notificação continua (não chama parar) */
+  await n.evaluate(() => { window.__vigiaResp = "ok"; __chamadas.length = 0; }); await n.tap("#rdPlay");
+  await n.waitForFunction(() => CF.radio.estado === "tocando" && CF.radio.vigiaOk, null, { timeout: 10000 }).catch(() => {});
+  await n.evaluate(() => CF.radioVigia("pausado", "pausar")); await n.waitForTimeout(300);
+  ok(await n.evaluate(() => CF.radio.estado === "parado" && CF.radio.audio.paused && !__chamadas.some((x) => x[0] === "parar")), "Pausar na notificação cala o som e deixa a notificação com Tocar");
+  /* Tocar na notificação/widget depois da pausa: o serviço pede "tocar" e a página volta a tocar */
+  await n.evaluate(() => CF.radioVigia("carregando", "tocar"));
+  await n.waitForFunction(() => CF.radio.estado === "tocando", null, { timeout: 10000 }).catch(() => {});
+  ok(await n.evaluate(() => CF.radio.estado === "tocando" && !CF.radio.audio.paused && CF.radio.vigiaOk), "Tocar na notificação volta a tocar sem abrir o app");
+  /* segunda garantia: se o aviso de pausa não chegar, a conferência de 2 em 2 s cala o som */
+  await n.evaluate(() => { window.__estNativo = "tocando"; }); await n.waitForTimeout(2300);
+  await n.evaluate(() => { window.__estNativo = "pausado"; }); await n.waitForTimeout(2500);
+  ok(await n.evaluate(() => CF.radio.estado === "parado" && CF.radio.audio.paused), "conferência: serviço pausado sem aviso também cala a página");
+  await n.evaluate(() => { window.__estNativo = "parado"; __chamadas.length = 0; });
+  /* play do widget: o app abre com cf_acao=radio, toca e volta sozinho para a tela inicial */
+  await n.evaluate(() => { window.__acao = "radio"; CF.acaoPendente(); });
+  await n.waitForFunction(() => __chamadas.some((x) => x[0] === "fundo"), null, { timeout: 10000 }).catch(() => {});
+  ok(await n.evaluate(() => CF.radio.estado === "tocando" && __chamadas.some((x) => x[0] === "vigiar") && __chamadas.some((x) => x[0] === "fundo")), "play do widget: toca e o app volta para a tela inicial");
+  /* sem permissão de notificação: não some da tela (a pessoa precisa responder o Android) */
+  await n.evaluate(() => CF.radioPausar()); await n.waitForTimeout(300);
+  await n.evaluate(() => { window.__vigiaResp = "ok:sem notificacao"; __chamadas.length = 0; window.__acao = "radio"; CF.acaoPendente(); });
+  await n.waitForFunction(() => CF.radio.estado === "tocando", null, { timeout: 10000 }).catch(() => {}); await n.waitForTimeout(1500);
+  ok(await n.evaluate(() => CF.radio.estado === "tocando" && !__chamadas.some((x) => x[0] === "fundo")), "play do widget sem permissão de notificação fica aberto");
+  await n.evaluate(() => CF.radioPausar()); await n.waitForTimeout(300);
   console.log("erros:", errs.join(" | ") || "nenhum");
   await b.close(); srv.close();
 })();
