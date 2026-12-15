@@ -193,6 +193,12 @@ function wireAvisos(){
     if(r !== "ok") toast("Segure num espaço vazio da tela inicial > Widgets > Casal Firmino.");
     atualizarWidget(true);
   });
+  $("wgRadio") && $("wgRadio").addEventListener("click", function(){
+    if(!APP || !APP.widgetRadioFixar){ toast("Na tela inicial do celular: segure num espaço vazio > Widgets > Pesca CF: rádio e mar."); return; }
+    var r = ""; try{ r = APP.widgetRadioFixar(); }catch(err){}
+    if(r !== "ok") toast("Segure num espaço vazio da tela inicial > Widgets > Pesca CF: rádio e mar.");
+    atualizarWidget(true);
+  });
 }
 
 /* ---------------- widget da tela inicial ---------------- */

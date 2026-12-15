@@ -24,17 +24,45 @@ function radioTemVigia(){ return !!(APP && APP.radioVigiar); }
 function radioLigarVigia(){
   if(!radioTemVigia() || RADIO.vigiaOk) return;
   var r = ""; try{ r = String(APP.radioVigiar(RADIO.nome)); }catch(e){ r = "err:" + (e && e.message || e); }
-  RADIO.vigiaOk = r.indexOf("ok") === 0;
+  RADIO.vigiaOk = r.indexOf("ok") === 0; RADIO.vigiaVisto = false;
+  RADIO.semNotif = r.indexOf("ok:sem notificacao") === 0;
   RADIO.diag = r.indexOf("ok:sem notificacao") === 0 ? "Toca com o app minimizado. Libere as notificações do app para ver os controles."
     : RADIO.vigiaOk ? "Continua tocando com o app minimizado e a tela apagada"
     : "Só toca com o app aberto (" + r.replace(/^err:/, "") + ")";
   radioNota();
 }
 function radioDesligarVigia(){ if(RADIO.vigiaOk){ RADIO.vigiaOk = false; try{ APP.radioParar(); }catch(e){} } }
-/* Pausar/Parar na notificação */
-CF.radioVigia = function(e){
-  if(e === "parado" || e === "pausado"){ RADIO.vigiaOk = false; if(RADIO.quer) radioPausar(); }
+/* Pausar/Parar/Tocar na notificação ou no widget: o serviço muda o estado e manda o pedido */
+CF.radioVigia = function(e, p){
+  if(p === "tocar" && (e === "carregando" || e === "tocando")){ if(!RADIO.quer){ RADIO.vigiaOk = false; radioTocar(); } return; }
+  if(e === "parado" || e === "pausado") radioPararPorFora();
 };
+/* parou por fora: só cala o som aqui (a notificação continua com "Tocar" se foi pausa) */
+function radioPararPorFora(){ RADIO.vigiaOk = false; RADIO.vigiaVisto = false; if(RADIO.quer) radioPausar(); }
+/* segunda garantia: confere o serviço de 2 em 2 s (se o aviso de pausa não chegou, cala mesmo assim) */
+function radioVigiaConferir(){
+  if(!RADIO.quer || !RADIO.vigiaOk || !APP || !APP.radioEstado) return;
+  var st = ""; try{ st = String(APP.radioEstado()); }catch(e){ return; }
+  if(st === "tocando") RADIO.vigiaVisto = true;
+  else if(RADIO.vigiaVisto && (st === "parado" || st === "pausado")) radioPararPorFora();
+}
+/* play do widget: o app abriu só para tocar; quando começar, volta para a tela inicial */
+function radioWidget(){
+  try{ localStorage.setItem("cf_radio", "1"); }catch(e){}
+  var sw = $("swRadio"); if(sw) sw.checked = true;
+  radioAplicar();
+  RADIO.doWidget = true; clearTimeout(RADIO.wTimer);
+  RADIO.wTimer = setTimeout(function(){ RADIO.doWidget = false; }, 30000);
+  if(RADIO.quer && RADIO.estado === "tocando"){ radioVoltarFundo(); return; }
+  if(!RADIO.quer) radioTocar();
+  radioAbrir();
+}
+function radioVoltarFundo(){
+  /* sem permissão de notificação, fica aberto para a pessoa responder o pedido do Android */
+  if(!RADIO.doWidget || !RADIO.vigiaOk || RADIO.semNotif) return;
+  RADIO.doWidget = false; clearTimeout(RADIO.wTimer);
+  setTimeout(function(){ radioFechar(); try{ if(APP && APP.irParaFundo) APP.irParaFundo(); }catch(e){} }, 900);
+}
 /* compatibilidade com a v4.7/4.8 (serviço tocando sozinho) */
 CF.radioNativo = function(e){ CF.radioVigia(e); };
 function radioNota(){ var n = $("rdNota"); if(n) n.textContent = RADIO.diag || (radioTemVigia() ? "Continua tocando com o app minimizado e a tela apagada" : "Rádio ao vivo de Ubatuba e região"); }
@@ -44,7 +72,7 @@ function radioAudio(){
   if(RADIO.audio) return RADIO.audio;
   var a = new Audio(); a.preload = "none";
   try{ a.volume = +(localStorage.getItem("cf_radio_vol") || 0.9); }catch(e){}
-  a.addEventListener("playing", function(){ RADIO.tentativas = 0; radioEstado("tocando"); radioLigarVigia(); });
+  a.addEventListener("playing", function(){ RADIO.tentativas = 0; radioEstado("tocando"); radioLigarVigia(); radioVoltarFundo(); });
   a.addEventListener("waiting", function(){ if(RADIO.quer) radioEstado("carregando"); });
   a.addEventListener("pause", function(){ if(!RADIO.quer) radioEstado("parado"); });
   var caiu = function(){ if(RADIO.quer) radioReconectar(); };
@@ -181,5 +209,6 @@ function wireExtras8(){
     d.addEventListener("change", function(e){ if(e.target.id !== "swRadio") return; try{ localStorage.setItem("cf_radio", e.target.checked ? "1" : "0"); }catch(er){} radioAplicar(); toast(e.target.checked ? "Rádio ligada: toque no botão flutuante." : "Rádio desligada."); });
   }
   radioAplicar();
+  if(!RADIO.conferindo){ RADIO.conferindo = setInterval(radioVigiaConferir, 2000); }
 }
-CF.radio = RADIO; CF.radioTocar = radioTocar; CF.radioPausar = radioPausar;
+CF.radio = RADIO; CF.radioWidget = radioWidget; CF.radioTocar = radioTocar; CF.radioPausar = radioPausar;

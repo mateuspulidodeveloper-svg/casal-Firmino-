@@ -23,10 +23,8 @@ public class CfWidgetP extends android.appwidget.AppWidgetProvider {
             if (lay == 0 || img == 0) return "err:layout";
             java.io.File f = new java.io.File(ctx.getFilesDir(), "cf_widget_p.png");
             android.graphics.Bitmap bm = f.exists() ? android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath()) : null;
-            android.content.Intent abrir = ctx.getPackageManager().getLaunchIntentForPackage(pk);
-            if (abrir == null) abrir = new android.content.Intent();
-            abrir.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            abrir.putExtra("cf_acao", "comecar");
+            /* não reinicia o app se ele já estiver aberto (a rádio tocando não para) */
+            android.content.Intent abrir = CfWidgetR.abrirApp(ctx, "comecar");
             int fl = android.app.PendingIntent.FLAG_UPDATE_CURRENT | (android.os.Build.VERSION.SDK_INT >= 23 ? android.app.PendingIntent.FLAG_IMMUTABLE : 0);
             android.app.PendingIntent pa = android.app.PendingIntent.getActivity(ctx, 7297, abrir, fl);
             for (int id : ids) {

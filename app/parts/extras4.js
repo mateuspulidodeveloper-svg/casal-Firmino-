@@ -272,7 +272,9 @@ function atualizarWidgetP(){ if(!APP || !APP.widgetP) return; try{ APP.widgetP(d
 function acaoPendente(){
   var a = ""; try{ if(APP && APP.acaoPendente) a = APP.acaoPendente(); }catch(e){}
   if(a === "comecar"){ if(pescaAberta()) go("home"); else comecarPescaria(); }
+  else if(a === "radio" && CF.radioWidget) CF.radioWidget();
 }
+CF.acaoPendente = acaoPendente;
 
 /* ---------------- ligar tudo ---------------- */
 function wireExtras4(){
