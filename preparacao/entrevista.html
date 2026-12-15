@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treino de entrevista · Pesca CF</title>
+<style>
+:root{--fundo:#071c22;--card:#0f3a45;--card2:#14495566;--linha:#1f5f6b;--txt:#eef6f4;--sub:#a9cfc8;--ouro:#f0c867;--verde:#43c5b0;--verm:#e07a5f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--txt);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+h1{font-family:Georgia,serif;font-style:italic;color:var(--ouro);font-size:28px;margin:6px 0 2px}
+.sub{color:var(--sub);margin:0 0 16px}
+.abas{display:flex;gap:8px;margin-bottom:14px}
+.abas button{flex:1}
+button{font:inherit;font-weight:700;border:1px solid var(--linha);background:var(--card);color:var(--txt);border-radius:14px;padding:12px 14px;cursor:pointer}
+button.on,button.pri{background:var(--verde);color:#062a27;border-color:var(--verde)}
+button.ouro{background:var(--ouro);color:#3a2a05;border-color:var(--ouro)}
+button.ruim{background:#3b2522;border-color:var(--verm);color:#ffd8cd}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.chips button{padding:7px 12px;font-size:14px;border-radius:30px}
+.card{background:var(--card);border:1px solid var(--linha);border-radius:20px;padding:20px}
+.cat{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ouro);margin-bottom:8px}
+.q{font-size:23px;font-weight:700;line-height:1.3;margin:0 0 14px}
+.resp{border-top:1px dashed var(--linha);padding-top:14px;margin-top:6px}
+.resp p{margin:0 0 10px}
+.dica{background:#0a2a32;border-left:4px solid var(--ouro);border-radius:10px;padding:10px 12px;color:#f7e6bd;font-size:15.5px}
+.dica b{color:var(--ouro)}
+.linha{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.linha button{flex:1;min-width:130px}
+.prog{display:flex;justify-content:space-between;color:var(--sub);font-size:14px;margin:12px 2px 0}
+.barra{height:8px;background:#0a2a32;border-radius:8px;overflow:hidden;margin-top:6px}
+.barra i{display:block;height:100%;background:var(--verde);width:0}
+.esc{display:none}
+.conc{background:var(--card);border:1px solid var(--linha);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.conc summary{cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.conc summary::after{content:"+";color:var(--ouro);font-size:22px;line-height:1}
+.conc[open] summary::after{content:"−"}
+.conc p{margin:10px 0 0;color:#dbeeea}
+.conc .ex{color:#f7e6bd;font-size:15.5px}
+code{background:#0a2a32;border-radius:6px;padding:1px 6px;font-size:14px;color:#9fe6d8;word-break:break-all}
+.fluxo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 0;font-size:14px}
+.fluxo span{background:#0a2a32;border:1px solid var(--linha);border-radius:10px;padding:6px 9px}
+.fluxo em{color:var(--ouro);font-style:normal}
+.vazio{color:var(--sub);text-align:center;padding:30px 0}
+.topo-l{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.peq{font-size:14px;padding:8px 12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Treino de entrevista</h1>
+  <p class="sub">Perguntas aleatórias sobre o Pesca CF: a história, a pesca, como o app funciona, como se monta um app e o que é uma API. Leia a pergunta, responda em voz alta e só depois veja a resposta sugerida.</p>
+
+  <div class="abas">
+    <button id="abaTreino" class="on">Treinar perguntas</button>
+    <button id="abaBase">Aprender o básico</button>
+  </div>
+
+  <section id="telaTreino">
+    <div class="chips" id="chips"></div>
+    <div class="card" id="cartao"></div>
+    <div class="prog"><span id="progTxt"></span><span id="revTxt"></span></div>
+    <div class="barra"><i id="progBar"></i></div>
+    <div class="linha" style="margin-top:18px">
+      <button class="peq" id="btnZerar">Zerar meu progresso</button>
+      <button class="peq" id="btnRevisar">Só as que marquei "revisar"</button>
+    </div>
+  </section>
+
+  <section id="telaBase" class="esc">
+    <p class="sub">Os conceitos por trás do app, explicados sem código. Toque em cada um para abrir.</p>
+    <div id="conceitos"></div>
+  </section>
+</div>
+
+<script>
+/* ---------- perguntas: c = categoria, q = pergunta, r = resposta sugerida, d = dica ---------- */
+var P = [
+/* HISTÓRIA E PROPÓSITO */
+{c:"História",q:"Como surgiu a ideia do app?",r:"Nasceu como uma homenagem ao casal Stefani e Fernando Firmino, pescadores de Ubatuba. Eles pescam juntos e precisavam de um lugar para ver maré e mar e guardar as pescarias. Depois virou um app aberto para qualquer pescador da cidade.",d:"Conte com suas palavras e com carinho. A história é o que faz as pessoas lembrarem do app."},
+{c:"História",q:"Por que o app se chama Pesca CF e também Casal Firmino?",r:"Casal Firmino é o nome da homenagem e aparece dentro do app. Na tela de aplicativos do celular aparece Pesca CF, que deixa claro na hora que é um app de pesca. CF é a sigla de Casal Firmino.",d:"Mostra que você pensou em quem ainda não conhece o casal."},
+{c:"História",q:"Quem fez o app?",r:"Eu, Mateus Pulido. Idealizei, defini cada tela e cada regra, testei no celular e fui ajustando com o retorno de quem pesca. Na parte de programação usei ferramentas de inteligência artificial como assistente, que escreveram boa parte do código a partir do que eu pedia e testava.",d:"<b>Seja transparente sobre a IA.</b> Hoje isso é normal e mostra que você sabe usar ferramentas modernas. Ruim seria alguém descobrir depois."},
+{c:"História",q:"Para quem é o app?",r:"Para quem pesca em Ubatuba: de praia, costão, píer ou barco. Do pescador de fim de semana ao mais experiente. Pensei também nas pessoas mais velhas: letra grande, linguagem simples e respostas diretas como 'boa' ou 'fraca'.",d:""},
+{c:"História",q:"O que o app tem de diferente dos apps de previsão que já existem?",r:"É feito para Ubatuba: a maré foi calibrada para a cidade, os peixes e as iscas são daqui e as regras de pesca são as que valem aqui. Além da previsão, ele é um diário de pesca com mapa, coleção e o PDF do dia. E tem a rádio local dentro.",d:"Resposta curta: 'É local, é gratuito e guarda as suas pescarias'."},
+{c:"História",q:"Quanto custa?",r:"Nada. Não tem assinatura, não tem compra dentro do app e não tem anúncio.",d:""},
+{c:"História",q:"Por que fazer um app de graça? O que você ganha com isso?",r:"Começou como presente e homenagem. Hoje é um projeto para a comunidade da pesca de Ubatuba e também um portfólio do meu trabalho como desenvolvedor. Se no futuro tiver apoiadores locais, eles vão aparecer identificados, sem cobrar do pescador.",d:"Fale com naturalidade: projeto pessoal, comunidade e portfólio."},
+{c:"História",q:"Qual foi a maior dificuldade?",r:"A maré. A previsão que vem da internet não bate exatamente com a tábua de Ubatuba. Comparei com uma referência em vários horários e criei um ajuste. Hoje a diferença média é de uns 5 centímetros. Outra foi fazer a rádio continuar tocando com a tela apagada.",d:"Ter uma história de problema e solução causa ótima impressão."},
+/* PESCA E UBATUBA */
+{c:"Pesca e cultura",q:"Por que a maré importa tanto para a pesca?",r:"A maré mexe a água, traz comida e muda onde o peixe fica. Muitos peixes de praia, como a corvina, chegam mais perto com a maré enchendo. Para isca como o corrupto é preciso maré bem seca, com a areia exposta.",d:""},
+{c:"Pesca e cultura",q:"O que é preamar e baixamar?",r:"Preamar é a maré cheia, o ponto mais alto da água. Baixamar é a maré seca, o ponto mais baixo. Em Ubatuba são duas de cada por dia, mais ou menos a cada 6 horas.",d:""},
+{c:"Pesca e cultura",q:"O que é o coeficiente de maré?",r:"Um número que diz a força da maré do dia, de 20 (bem fraca) a 120 (a maior do ano). Maré forte sobe e desce mais. Costuma ser forte perto da lua nova e da lua cheia.",d:""},
+{c:"Pesca e cultura",q:"O que é tatuí e o que é corrupto?",r:"Duas iscas naturais da areia. O tatuí é um pequeno crustáceo da beira da praia, que se pega com mar calmo. O corrupto vive enterrado na areia e se pega na maré bem seca. O app avisa a hora boa de cada um.",d:""},
+{c:"Pesca e cultura",q:"Precisa de licença para pescar?",r:"Para pescar com vara e molinete ou carretilha, sim: é a licença de pesca amadora, emitida no gov.br. Quem pesca só com linha de mão ou caniço simples é dispensado. Aposentados e idosos não pagam, mas precisam emitir.",d:"Diga sempre que o app resume e que a regra oficial é a que vale."},
+{c:"Pesca e cultura",q:"O que é defeso?",r:"Um período em que a pesca de uma espécie é proibida para proteger a reprodução. Por exemplo, o mexilhão em São Paulo de 1º de setembro até o fim do ano.",d:""},
+{c:"Pesca e cultura",q:"O app ajuda a preservar o mar?",r:"Sim. Cada peixe mostra o tamanho mínimo, se está em defeso e se é ameaçado, como o mero, que é proibido. Os protegidos aparecem marcados como 'soltar'. E o app não divulga os pontos de pesca de ninguém.",d:"Um bom gancho para falar de responsabilidade e de cultura caiçara."},
+{c:"Pesca e cultura",q:"Qual a relação do app com a cultura caiçara?",r:"A pesca faz parte da identidade de Ubatuba. O app junta o conhecimento de quem pesca há anos (maré, lua, vento sul, a hora da corvina) com a tecnologia, e ajuda a registrar e passar isso adiante.",d:"Se tiver uma história pessoal ou do casal, conte aqui."},
+{c:"Pesca e cultura",q:"O que é a tábua solunar?",r:"Uma ideia antiga de pescador: a lua e o sol influenciam a atividade dos peixes. Lua nova e lua cheia, amanhecer e entardecer costumam ser os melhores momentos. O app usa isso como uma parte da nota da pesca.",d:""},
+/* COMO O APP FUNCIONA */
+{c:"O app por dentro",q:"Quais são as principais telas?",r:"Cinco no menu de baixo: Hoje (previsão), Diário (pescarias), o botão + (registrar agora), Peixes (coleção e iscas) e Mapa (pontos). Os Ajustes ficam na engrenagem do topo e a rádio é um botão que flutua sobre tudo.",d:"Memorize as 5 gavetas: Hoje, Diário, +, Peixes, Mapa."},
+{c:"O app por dentro",q:"Funciona sem internet?",r:"Em parte. O diário, a coleção, o mapa baixado e a última previsão salva funcionam sem sinal. Para atualizar a previsão e ouvir a rádio precisa de internet.",d:""},
+{c:"O app por dentro",q:"Tem para iPhone?",r:"Ainda não. Hoje é só Android, instalado pelo site. Como as telas são feitas com tecnologia de páginas web, uma versão para iPhone é possível no futuro, mas precisaria de conta de desenvolvedor da Apple e de adaptação da parte nativa.",d:""},
+{c:"O app por dentro",q:"Por que não está na Play Store?",r:"Por enquanto a distribuição é pelo site, que é mais rápido para lançar versões e testar. Publicar na Play Store está nos planos. Para isso o app já tem política de privacidade e não coleta dados, o que facilita a aprovação.",d:"A conta de desenvolvedor do Google tem uma taxa única (em 2026 é de cerca de 25 dólares)."},
+{c:"O app por dentro",q:"Como funciona o modo dupla?",r:"Duas pessoas que pescam juntas ligam os celulares e eles trocam as pescarias, fotos e pontos direto de um aparelho para o outro, por Bluetooth ou pelo Wi-Fi de casa, sem passar pela internet. Se os dois mudaram a mesma coisa, fica a versão mais recente.",d:""},
+{c:"O app por dentro",q:"Que avisos o app manda?",r:"Lembrete quando o mar e a maré ficam bons para pescar ou para pegar isca. E, durante uma pescaria, avisa quando a maré virou, quando o tempo vai mudar (vento forte, chuva ou mar grosso) e quando é hora de voltar.",d:"Diga que é segurança: o app cuida de quem está no mar."},
+{c:"O app por dentro",q:"O que é a memória em PDF?",r:"O dia de pesca vira um PDF bonito, feito no próprio celular: capa, quem estava, como estava o mar, mapa, peixes e as fotos. Dá para juntar o mês ou o ano num livro.",d:""},
+/* PREVISÃO E REGRAS */
+{c:"Previsão e regras",q:"De onde vem a previsão do tempo e do mar?",r:"Do Open-Meteo, um serviço público e gratuito que reúne os grandes modelos meteorológicos do mundo, como o europeu. O app pede os dados do ponto de Ubatuba e faz as contas no celular.",d:"Se perguntarem 'é confiável?': são os mesmos modelos que grandes apps usam."},
+{c:"Previsão e regras",q:"Como o app decide se a pesca está boa?",r:"Dá uma nota de 0 a 100 para cada hora. A lua e a hora do dia pesam 35%, as ondas 25%, o vento 20% e a chuva 20%. Acima de 75 é ótima, acima de 55 é boa, acima de 35 é regular e abaixo disso é fraca. E sempre mostra o porquê.",d:"Repita os 4 itens: lua, ondas, vento e chuva."},
+{c:"Previsão e regras",q:"E a pressão atmosférica, entra na conta?",r:"Ela aparece na tela com uma seta: subindo, caindo ou estável, comparando 3 horas antes e 3 horas depois. Mas não entra na nota automática. Fica como informação para o pescador interpretar: pressão caindo rápido costuma anunciar frente fria.",d:"Resposta honesta e que mostra que você conhece o app de verdade."},
+{c:"Previsão e regras",q:"Como a maré é calculada?",r:"A previsão traz o nível do mar de hora em hora. O app acha os picos de cheia e seca, descarta oscilações pequenas e aplica um ajuste próprio para Ubatuba: a altura é multiplicada por 1,02, soma 0,67 metro e o horário vai 40 minutos para depois. Comparando com a referência, a diferença média ficou em uns 5 cm.",d:"Não precisa decorar os números: 'calibrei para Ubatuba, erro médio de 5 cm' já basta."},
+{c:"Previsão e regras",q:"Quando o app diz que está bom para tatuí?",r:"Com ondas de até 0,3 metro. Se também estiver perto da maré baixa, vira 'ótimo'. Com chuva de 70% ou mais fica ruim. O limite de onda pode ser mudado nos Ajustes.",d:""},
+{c:"Previsão e regras",q:"E para corrupto?",r:"Precisa de maré bem seca, até 0,30 m na escala da tábua, e ondas de até 0,9 m. A hora boa vai de 1h30 antes até 1 hora depois da maré seca.",d:""},
+{c:"Previsão e regras",q:"Como o app escolhe os 'peixes do dia'?",r:"São 14 peixes da região. Cada um tem a sua ficha de preferências: fase da maré, ondas, cor da água, hora do dia, temperatura da água, época do ano, vento e direção do vento. O app compara com a previsão e dá uma nota para cada peixe.",d:"Exemplo fácil: a corvina gosta de maré enchendo, entardecer e vento sul."},
+{c:"Previsão e regras",q:"E se a previsão errar e alguém se acidentar?",r:"A previsão é uma estimativa e o mar muda. O app deixa isso claro nos termos e manda sempre conferir a Marinha antes de navegar. Além disso, ele avisa quando o tempo vai piorar. A decisão de sair para o mar é sempre de quem está lá.",d:"Fale com calma. Segurança em primeiro lugar."},
+/* MONTAGEM DE APPS */
+{c:"Como se monta um app",q:"Em que linguagem o app foi feito?",r:"As telas foram feitas com HTML, CSS e JavaScript, a mesma tecnologia de sites. A parte que conversa com o Android, como notificações, rádio em segundo plano, widget e Bluetooth, foi feita em Java.",d:"HTML é a estrutura, CSS é o visual e JavaScript é o comportamento. Veja a aba 'Aprender o básico'."},
+{c:"Como se monta um app",q:"O que é um app híbrido?",r:"É um app em que as telas são uma página web rodando dentro de um 'navegador interno' do app, chamado WebView, e a parte nativa do celular é usada por uma ponte. O Pesca CF é assim. A vantagem é fazer telas bonitas mais rápido e poder reaproveitar o código.",d:""},
+{c:"Como se monta um app",q:"Que ferramenta você usou para montar o app?",r:"O Sketchware Pro, uma ferramenta que monta projetos Android e permite colocar código próprio em Java. O código das telas fica guardado no GitHub e é juntado num projeto que o Sketchware transforma no arquivo de instalação.",d:""},
+{c:"Como se monta um app",q:"O que é um APK?",r:"É o arquivo de instalação de um app Android, como um 'instalador'. A pessoa baixa pelo site, abre e o Android instala. Quando sai versão nova, instala por cima e não perde nada.",d:""},
+{c:"Como se monta um app",q:"Como você testa o app antes de lançar?",r:"Tem mais de 120 testes automáticos que abrem o app num navegador simulando um celular e conferem as coisas sozinhos: previsão, maré, sincronização, rádio, regras. Depois testo no meu celular de verdade.",d:"Testes automáticos são uma resposta forte em entrevista técnica."},
+{c:"Como se monta um app",q:"O que é o GitHub e para que você usa?",r:"É um site onde se guarda o código de projetos com todo o histórico de mudanças. Cada alteração vira um registro, chamado commit. Uso para guardar o código e para publicar o site do app pelo GitHub Pages, de graça.",d:""},
+{c:"Como se monta um app",q:"O que é um 'serviço em primeiro plano' no Android?",r:"É uma parte do app que o Android deixa funcionando mesmo com a tela apagada, desde que mostre uma notificação. É assim que a rádio continua tocando: aparece a notificação com Pausar e Parar.",d:""},
+{c:"Como se monta um app",q:"Onde ficam guardados os dados no celular?",r:"Num banco de dados do próprio navegador interno do app, chamado IndexedDB, e em pequenas configurações locais. As fotos são reduzidas antes de guardar para ocupar menos espaço.",d:""},
+{c:"Como se monta um app",q:"Como os dois celulares se encontram sem internet?",r:"Por Bluetooth de baixo consumo: cada celular 'anuncia' que é da dupla com um código do grupo, como um farol. Pelo Wi-Fi, os celulares avisam na rede de casa que estão ali e conectam direto um no outro.",d:""},
+{c:"Como se monta um app",q:"Usou inteligência artificial para fazer o app?",r:"Sim. Usei IA como assistente de programação. Eu explicava o que o app precisava fazer, a IA escrevia o código, eu testava no celular e pedia ajustes. As decisões, as regras de pesca, o visual e os testes no mundo real foram meus.",d:"<b>Fale com tranquilidade e honestidade.</b> Saber dirigir uma IA é uma habilidade valorizada hoje."},
+{c:"Como se monta um app",q:"Você sabe programar?",r:"Estou aprendendo. Entendo como o app é organizado, cada parte e o que ela faz, e fui aprendendo programação durante o projeto com a ajuda da IA. Meu ponto forte é transformar a necessidade de quem usa num produto que funciona.",d:"Não invente conhecimento que você não tem; mostre o que você entende de verdade."},
+/* APIs */
+{c:"APIs e internet",q:"O que é uma API?",r:"É uma 'porta de atendimento' que um sistema oferece para outro. O app faz uma pergunta num formato combinado, como 'qual a previsão para Ubatuba nos próximos 7 dias?', e recebe a resposta organizada. É como pedir no balcão: você não entra na cozinha, só faz o pedido e recebe o prato.",d:"A analogia do garçom ou do balcão é ótima para explicar em entrevista."},
+{c:"APIs e internet",q:"Que APIs o app usa?",r:"A do Open-Meteo para clima e mar, os mapas do OpenStreetMap e da Esri, a do Wikimedia Commons para as fotos reais dos peixes e o endereço da transmissão da Costa Azul FM para a rádio.",d:""},
+{c:"APIs e internet",q:"Como o app pede a previsão para a API?",r:"Ele monta um endereço de internet com o pedido dentro: a latitude e a longitude de Ubatuba e a lista do que quer (vento, chuva, ondas, nível do mar...). O Open-Meteo responde com os números de hora em hora em formato JSON.",d:"Veja o exemplo de endereço na aba 'Aprender o básico'."},
+{c:"APIs e internet",q:"O que é JSON?",r:"Um jeito de escrever dados organizados em texto, com nome e valor, que qualquer programa entende. Por exemplo: \"vento\": 12, \"onda\": 0,8. É a língua que as APIs usam para responder.",d:""},
+{c:"APIs e internet",q:"A API do Open-Meteo é paga?",r:"Para uso não comercial é gratuita e não precisa de chave de acesso, só dar o crédito. Se um dia o app tiver fins comerciais, é preciso contratar o plano pago deles.",d:"Mostra que você conhece as regras de uso."},
+{c:"APIs e internet",q:"O que acontece se a API sair do ar?",r:"O app espera até 20 segundos, tenta de novo, e se não der usa a última previsão salva no celular, avisando de que horário ela é. Se só o clima ou só o mar responder, mostra o que chegou.",d:""},
+{c:"APIs e internet",q:"O que é um servidor? O app tem servidor?",r:"Servidor é um computador ligado na internet que guarda dados ou responde pedidos. O Pesca CF não tem servidor próprio: só consulta serviços públicos, e os dados de cada pessoa ficam no celular dela. O site fica hospedado de graça no GitHub Pages.",d:""},
+{c:"APIs e internet",q:"O que é uma 'chave de API'?",r:"É uma senha que alguns serviços exigem para identificar quem está pedindo e controlar o uso ou cobrar. O Open-Meteo não exige chave para o uso gratuito, e isso facilita.",d:""},
+/* DADOS E LEI */
+{c:"Privacidade e lei",q:"O app coleta dados dos usuários?",r:"Não. Não tem cadastro, nem e-mail, nem senha. As pescarias, fotos e pontos ficam só no celular. Não temos servidor guardando informação de ninguém.",d:""},
+{c:"Privacidade e lei",q:"Então nada sai do celular?",r:"Para buscar a previsão, o mapa, as fotos e a rádio, o celular se conecta a esses serviços, como em qualquer site. Eles veem o endereço de internet e o ponto do mapa pedido. Mas as pescarias e fotos da pessoa não são enviadas. Isso está escrito nos termos.",d:"Essa precisão passa confiança. Não diga 'nada sai'; diga 'seus dados não saem'."},
+{c:"Privacidade e lei",q:"O app segue a LGPD?",r:"Sim. A LGPD é a lei de proteção de dados. Como o app não coleta dados pessoais, o risco é mínimo. Mesmo assim, temos termos de uso e privacidade em linguagem simples, que a pessoa aceita ao começar, e que explicam cada permissão.",d:""},
+{c:"Privacidade e lei",q:"Quais permissões o app pede e por quê?",r:"Localização para marcar o ponto da pescaria, câmera e microfone para fotos, vídeos e anotação por voz, Bluetooth e Wi-Fi para a dupla e notificações para lembretes e rádio. Todas podem ser negadas.",d:""},
+{c:"Privacidade e lei",q:"As fotos dos peixes no app têm direitos autorais?",r:"São fotos com licença livre do Wikimedia Commons, e o app mostra o crédito do autor. Os mapas e a previsão também aparecem com atribuição.",d:""},
+{c:"Privacidade e lei",q:"Vocês têm autorização para usar o nome do casal e a rádio?",r:"O app é uma homenagem feita com o casal. A rádio só fica no app público com a autorização por escrito da Costa Azul. É um dos cuidados da nossa lista legal.",d:"Só diga que já tem a autorização se ela já estiver por escrito."},
+/* RÁDIO */
+{c:"Rádio e parceria",q:"Como a rádio funciona dentro do app?",r:"Tem um botão redondo flutuante com a logo da Costa Azul. Um toque abre o player e dá para ouvir ao vivo. A rádio continua tocando com a tela apagada, com Pausar e Parar na notificação. Se a transmissão cair, reconecta sozinha.",d:""},
+{c:"Rádio e parceria",q:"O que a rádio ganha com isso?",r:"Um canal novo de ouvintes: pescadores que estão na praia, no costão ou no barco e já abriram o app para ver a maré. Sem custo e feito em Ubatuba. A rádio também pode usar o app como fonte de informação de maré e tempo no ar.",d:""},
+{c:"Rádio e parceria",q:"Quantas pessoas usam o app?",r:"Não medimos, porque o app não coleta dados de uso. É uma escolha de privacidade. Dá para acompanhar pelos downloads no site, pelo Instagram e pelo retorno das pessoas.",d:"Pergunta provável. Responda com segurança, sem se desculpar."},
+{c:"Rádio e parceria",q:"A rádio paga alguma coisa?",r:"Não. A proposta é uma parceria sem custo: o app leva a rádio para o pescador e a rádio ajuda a divulgar o app.",d:""},
+{c:"Rádio e parceria",q:"E se a rádio quiser sair da parceria?",r:"A rádio pode ser desligada pelo usuário nos Ajustes e removida numa próxima versão. Não tem contrato complicado.",d:""},
+/* FUTURO */
+{c:"Futuro",q:"Quais os próximos passos do app?",r:"Testar bem a versão nova com a rádio, publicar na Play Store, ouvir os pescadores para melhorar as previsões e talvez levar para outras cidades do litoral norte. Também quero manter as regras de pesca sempre revisadas.",d:"Cite 2 ou 3 planos concretos, não uma lista enorme."},
+{c:"Futuro",q:"O app pode ir para outras cidades?",r:"Pode. A previsão funciona para qualquer ponto do mapa. O trabalho maior é calibrar a maré de cada lugar e revisar os peixes e as regras locais.",d:""},
+{c:"Futuro",q:"Pretende ganhar dinheiro com o app?",r:"O app vai continuar gratuito para o pescador. Se vier apoio, será de parceiros locais identificados, como lojas de pesca e a própria rádio. Se um dia tiver fins comerciais, ajustamos as licenças, como a do Open-Meteo, e os termos.",d:""},
+{c:"Futuro",q:"Se você tivesse uma equipe, o que faria primeiro?",r:"Uma versão para iPhone, a publicação nas lojas e uma forma de os pescadores mandarem sugestões direto do app, sem perder a privacidade.",d:""},
+/* DIFÍCEIS */
+{c:"Perguntas difíceis",q:"Um app de previsão não é tudo igual? Por que eu usaria o seu?",r:"Os outros mostram números. O Pesca CF responde a pergunta do pescador: 'vale a pena ir agora?', 'que horas a maré seca?', 'dá tatuí hoje?'. E é de Ubatuba, com a maré ajustada para cá, os peixes daqui e a rádio da cidade.",d:"Seja breve e confiante."},
+{c:"Perguntas difíceis",q:"E se uma empresa grande copiar a ideia?",r:"O valor está no cuidado local: a maré calibrada, os peixes, as regras de Ubatuba e a relação com a comunidade e a rádio. Isso não se copia rápido.",d:""},
+{c:"Perguntas difíceis",q:"Qual é o ponto fraco do app hoje?",r:"Ainda é só Android e fora da Play Store, e a previsão depende de modelos que podem errar em dias de frente fria. Estou trabalhando nos dois: publicação nas lojas e comparação contínua com dados reais.",d:"Admitir um ponto fraco com plano de melhoria passa maturidade."},
+{c:"Perguntas difíceis",q:"Você não tem medo de alguém confiar só no app e se dar mal?",r:"Por isso o app repete, de forma simples, que é uma ajuda: confira a Marinha e as regras oficiais. Os termos dizem isso, a tela de pesca legal tem data de revisão e os alertas de mau tempo estão ali justamente para proteger.",d:""},
+{c:"Perguntas difíceis",q:"Me explique em 30 segundos o que é o app.",r:"O Pesca CF é um app gratuito para quem pesca em Ubatuba. Abriu, ele mostra se o mar está bom, que horas a maré seca e qual peixe está mais fácil agora. Guarda as suas pescarias com foto e mapa, avisa quando o tempo vai virar e ainda tem a Costa Azul FM ao vivo. Não pede cadastro e os dados ficam no seu celular.",d:"<b>Treine esta até sair natural.</b> É a pergunta mais comum."},
+{c:"Perguntas difíceis",q:"Uma pergunta técnica que você não sabe: como responder?",r:"'Boa pergunta. Essa parte específica eu prefiro confirmar para não falar errado, e te retorno.' Depois anote e responda mesmo.",d:"Ninguém espera que você saiba tudo. Inventar é o único erro grave."}
+];
+
+/* ---------- conceitos básicos ---------- */
+var B = [
+["O que é um app, por dentro","Um app é um conjunto de arquivos que o celular sabe executar: as telas, as imagens, o código que decide o que acontece em cada toque e as permissões que ele pede ao sistema.","Pense numa casa: as telas são os cômodos, o código é a parte elétrica e hidráulica, e o sistema Android é a prefeitura que dá as licenças (permissões)."],
+["Android, Java e APK","Android é o sistema dos celulares Samsung, Motorola, Xiaomi e outros. Java é uma linguagem de programação muito usada no Android. O APK é o arquivo de instalação: o 'pacote' com tudo do app dentro.","O pacote do Pesca CF tem um nome interno, com.casal.firmino. É como o CPF do app: se mudar, o celular acha que é outro app e não atualiza."],
+["HTML, CSS e JavaScript","As três linguagens dos sites e das telas do Pesca CF. HTML diz o que existe na tela (um título, um botão). CSS diz como fica (cor, tamanho, posição). JavaScript diz o que acontece (tocou no botão, calcula a maré).","HTML é o esqueleto, CSS é a roupa, JavaScript é o movimento."],
+["WebView e app híbrido","WebView é um navegador escondido dentro do app. As telas do Pesca CF são uma página que roda nele. Uma 'ponte' deixa essa página pedir coisas ao Android: tocar a rádio, agendar aviso, usar Bluetooth.","É como uma TV (a página) ligada num aparelho (o Android) por um cabo (a ponte)."],
+["Sketchware Pro","Ferramenta que monta projetos Android no próprio celular e aceita código Java escrito à mão. O projeto do Pesca CF é montado num arquivo que o Sketchware abre e transforma no APK.",""],
+["API","Uma porta de atendimento entre sistemas. O app faz um pedido num formato combinado e recebe a resposta organizada, sem precisar saber como o outro sistema funciona por dentro.","Restaurante: você (o app) faz o pedido ao garçom (a API), a cozinha (o servidor do Open-Meteo) prepara, e o prato volta pronto (os dados)."],
+["Como é um pedido à API","O app chama um endereço de internet com o pedido escrito nele. Um pedaço do endereço real que o app usa:","<code>api.open-meteo.com/v1/forecast?latitude=-23.433&longitude=-45.083&hourly=wind_speed_10m,pressure_msl&forecast_days=7</code><br>Lê-se: 'previsão para este ponto, quero vento e pressão de hora em hora, para 7 dias'."],
+["JSON","O formato de texto em que a API responde: nomes e valores organizados. Exemplo simplificado:","<code>{\"time\": [\"2026-12-15T07:00\"], \"wind_speed_10m\": [11.2], \"pressure_msl\": [1013.4]}</code><br>Às 7h: vento de 11,2 km/h e pressão de 1013,4 hPa."],
+["O caminho de um dado","Do serviço meteorológico até a tela do pescador:",'<div class="fluxo"><span>Satélites e estações</span><em>→</em><span>Modelos (ECMWF etc.)</span><em>→</em><span>Open-Meteo (API)</span><em>→</em><span>Celular faz o pedido</span><em>→</em><span>App calcula maré e nota</span><em>→</em><span>"Pesca às 7h: BOA"</span></div>'],
+["Servidor e nuvem","Servidor é um computador sempre ligado na internet que guarda dados ou responde pedidos. 'Nuvem' é usar servidores de outra empresa. O Pesca CF não tem servidor próprio: usa serviços públicos e guarda tudo no celular de cada pessoa.","Vantagem: privacidade e custo zero. Desvantagem: não dá para ver estatísticas de uso."],
+["Banco de dados no celular","O app guarda as pescarias num banco de dados dentro do próprio navegador interno (IndexedDB). É como um arquivo organizado que só o app lê. Apagar o app apaga o banco. Por isso existe a cópia de segurança nos Ajustes.",""],
+["Permissões","O Android pede autorização à pessoa antes de o app usar localização, câmera, microfone, Bluetooth ou notificações. Ela pode negar, e o app continua funcionando sem aquela parte.",""],
+["Serviço em primeiro plano","Para economizar bateria, o Android 'congela' apps que não estão na tela. Um serviço em primeiro plano avisa ao sistema: 'estou fazendo algo que a pessoa quer', e mostra uma notificação. É o que mantém a rádio tocando com a tela apagada.",""],
+["Notificações agendadas","O app pede ao Android para 'acordar' num horário marcado (o alarme do sistema) e mostrar um aviso. Funciona com o app fechado e sem internet. É assim que vêm os lembretes de maré e de hora de voltar.",""],
+["Bluetooth e Wi-Fi local","O Bluetooth de baixo consumo deixa um celular 'anunciar' que está ali, como um farol, e outro se conectar. No Wi-Fi, os aparelhos da mesma rede se falam direto, sem sair para a internet. O modo dupla usa os dois.",""],
+["GitHub, commit e GitHub Pages","GitHub guarda o código com o histórico de cada mudança. Commit é um 'salvar com descrição' de uma mudança. O GitHub Pages publica um site de graça a partir de uma pasta do projeto: é onde fica o site do Pesca CF.",""],
+["Testes automáticos","Programas que usam o app sozinhos e conferem se tudo deu certo, por exemplo: 'abre a tela, simula a maré, a resposta tem que ser BOA'. O Pesca CF tem mais de 120. Eles rodam antes de cada versão para não quebrar nada que já funcionava.",""],
+["Versão e atualização","Cada versão tem um número (4.9.0). O celular só aceita a atualização se o número interno for maior e se o app tiver a mesma assinatura digital. Por isso a chave de assinatura não pode ser perdida nem publicada.",""],
+["Play Store e App Store","Lojas oficiais. A do Google exige conta de desenvolvedor (taxa única, cerca de 25 dólares), política de privacidade e um formulário sobre dados. A da Apple cobra cerca de 99 dólares por ano e precisa de um Mac para publicar.","Valores aproximados; confira antes de citar números exatos."],
+["Inteligência artificial na programação","Ferramentas de IA escrevem código a partir de pedidos em português. A pessoa descreve o que quer, testa e pede ajustes. Quem dirige define o produto, as regras e verifica se está certo.","Foi assim que o Pesca CF foi construído: você no comando, a IA como assistente."],
+["LGPD","Lei Geral de Proteção de Dados. Exige transparência sobre que dados um app coleta e para quê. Como o Pesca CF não coleta dados pessoais, basta deixar claro nos termos o que acontece, e foi o que fizemos.",""]
+];
+
+/* ---------- estado ---------- */
+function ler(k, f){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : f; }catch(e){ return f; } }
+function gravar(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+var marcas = ler("pcf_treino", {});   /* índice -> "sei" | "rev" */
+var cats = ["Todas"].concat(P.map(function(p){ return p.c; }).filter(function(c, i, a){ return a.indexOf(c) === i; }));
+var filtro = "Todas", soRevisar = false, atual = -1, aberta = false, fila = [];
+
+function pool(){
+  return P.map(function(p, i){ return i; }).filter(function(i){
+    if(filtro !== "Todas" && P[i].c !== filtro) return false;
+    if(soRevisar && marcas[i] !== "rev") return false;
+    return true;
+  });
+}
+function embaralhar(a){ for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function proxima(){
+  if(!fila.length){
+    var base = pool(), novas = base.filter(function(i){ return marcas[i] !== "sei"; });
+    fila = embaralhar(novas.length ? novas : base);
+    if(fila.length > 1 && fila[0] === atual) fila.push(fila.shift());
+  }
+  atual = fila.length ? fila.shift() : -1; aberta = false; render();
+}
+function esc(s){ return s; }
+function render(){
+  var c = document.getElementById("cartao");
+  if(atual < 0){ c.innerHTML = "<div class='vazio'>" + (soRevisar ? "Nenhuma pergunta marcada para revisar aqui." : "Sem perguntas nesta categoria.") + "</div>"; }
+  else{
+    var p = P[atual], h = "<span class='cat'>" + p.c + "</span><p class='q'>" + p.q + "</p>";
+    if(!aberta) h += "<div class='linha'><button class='pri' id='btnVer'>Ver resposta sugerida</button><button id='btnPular'>Outra pergunta</button></div>";
+    else{
+      h += "<div class='resp'><p>" + p.r + "</p>" + (p.d ? "<div class='dica'><b>Dica:</b> " + p.d + "</div>" : "") + "</div>";
+      h += "<div class='linha'><button class='pri' data-m='sei'>Eu sabia</button><button class='ruim' data-m='rev'>Preciso revisar</button>" +
+           ("speechSynthesis" in window ? "<button id='btnOuvir'>Ouvir</button>" : "") + "</div>";
+    }
+    c.innerHTML = h;
+  }
+  var total = pool().length, sei = pool().filter(function(i){ return marcas[i] === "sei"; }).length, rev = Object.keys(marcas).filter(function(k){ return marcas[k] === "rev"; }).length;
+  document.getElementById("progTxt").textContent = sei + " de " + total + " dominadas" + (filtro !== "Todas" ? " em " + filtro : "");
+  document.getElementById("revTxt").textContent = rev + " para revisar";
+  document.getElementById("progBar").style.width = (total ? sei / total * 100 : 0) + "%";
+  document.getElementById("btnRevisar").classList.toggle("ouro", soRevisar);
+}
+function renderChips(){
+  document.getElementById("chips").innerHTML = cats.map(function(c){ return "<button data-c='" + c + "' class='" + (c === filtro ? "on" : "") + "'>" + c + "</button>"; }).join("");
+}
+document.addEventListener("click", function(e){
+  var t = e.target.closest("button"); if(!t) return;
+  if(t.id === "btnVer"){ aberta = true; render(); }
+  else if(t.id === "btnPular"){ proxima(); }
+  else if(t.dataset.m){ marcas[atual] = t.dataset.m; gravar("pcf_treino", marcas); try{ speechSynthesis.cancel(); }catch(x){} proxima(); }
+  else if(t.dataset.c){ filtro = t.dataset.c; fila = []; renderChips(); proxima(); }
+  else if(t.id === "btnZerar"){ if(confirm("Apagar o que você marcou como sabia e revisar?")){ marcas = {}; gravar("pcf_treino", marcas); fila = []; proxima(); } }
+  else if(t.id === "btnRevisar"){ soRevisar = !soRevisar; fila = []; proxima(); }
+  else if(t.id === "btnOuvir"){ try{ speechSynthesis.cancel(); var d = document.createElement("div"); d.innerHTML = P[atual].r; var u = new SpeechSynthesisUtterance(d.textContent); u.lang = "pt-BR"; u.rate = .95; speechSynthesis.speak(u); }catch(x){} }
+  else if(t.id === "abaTreino" || t.id === "abaBase"){
+    var tr = t.id === "abaTreino";
+    document.getElementById("telaTreino").classList.toggle("esc", !tr); document.getElementById("telaBase").classList.toggle("esc", tr);
+    document.getElementById("abaTreino").classList.toggle("on", tr); document.getElementById("abaBase").classList.toggle("on", !tr);
+  }
+});
+document.getElementById("conceitos").innerHTML = B.map(function(b){ return "<details class='conc'><summary>" + b[0] + "</summary><p>" + b[1] + "</p>" + (b[2] ? "<p class='ex'>" + b[2] + "</p>" : "") + "</details>"; }).join("");
+renderChips(); proxima();
+</script>
+</body>
+</html>
