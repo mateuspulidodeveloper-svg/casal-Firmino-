@@ -97,6 +97,12 @@ const OUT = path.join(__dirname, "..", "docs", "telas") + "/";
   await n.waitForFunction(() => CF.radio.estado === "tocando", null, { timeout: 10000 }).catch(() => {}); await n.waitForTimeout(1500);
   ok(await n.evaluate(() => CF.radio.estado === "tocando" && !__chamadas.some((x) => x[0] === "fundo")), "play do widget sem permissão de notificação fica aberto");
   await n.evaluate(() => CF.radioPausar()); await n.waitForTimeout(300);
+  /* cartão de apoio da Costa Azul na abertura: "Ouvir agora" toca, abre o player e não chama o cartão seguinte por cima */
+  await n.evaluate(() => { __chamadas.length = 0; CF.abrirPromoRadio(); }); await n.waitForTimeout(500);
+  await n.evaluate(() => document.querySelector("#cfPromoRadio [data-prr=ouvir]").click());
+  await n.waitForFunction(() => CF.radio.estado === "tocando", null, { timeout: 10000 }).catch(() => {}); await n.waitForTimeout(800);
+  ok(await n.evaluate(() => CF.radio.estado === "tocando" && CF.radio.aberto && !document.getElementById("cfPromoRadio").classList.contains("show") && !(document.getElementById("cfPromoDev") || { classList: { contains: () => false } }).classList.contains("show") && !__chamadas.some((x) => x[0] === "fundo")), "Ouvir agora (apoio Costa Azul) toca e abre o player");
+  await n.evaluate(() => CF.radioPausar()); await n.waitForTimeout(300);
   console.log("erros:", errs.join(" | ") || "nenhum");
   await b.close(); srv.close();
 })();

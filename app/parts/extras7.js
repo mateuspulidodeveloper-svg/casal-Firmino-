@@ -6,6 +6,7 @@
    - splash: tocar para pular
    ===================================================================== */
 var IG_CASAL = { user: "firminocasal", url: "https://www.instagram.com/firminocasal/" };
+var IG_RADIO = { user: "costaazulfm", url: "https://www.instagram.com/costaazulfm/" };
 var IG_DEV = { user: "mateus_pulido", url: "https://www.instagram.com/mateus_pulido/" };
 var LOGO_CF = "__CF_LOGO_SVG__", LOGO_MP = "__CF_MP_SVG__";
 var nLogo = 0;
@@ -63,7 +64,38 @@ function abrirPromo(){
   haptic(12);
 }
 /* fechar o do casal abre, logo em seguida, o do desenvolvedor (novidades e atualizações) */
-function fecharPromo(){ var o = $("cfPromo"); if(!o || !o.classList.contains("show")) return; o.classList.remove("show"); setTimeout(abrirPromoDev, 450); }
+function fecharPromo(){ var o = $("cfPromo"); if(!o || !o.classList.contains("show")) return; o.classList.remove("show"); setTimeout(abrirPromoRadio, 450); }
+/* apoio: rádio parceira Costa Azul FM 103.1 (entre o cartão do casal e o do desenvolvedor) */
+function abrirPromoRadio(){
+  var o = $("cfPromoRadio");
+  if(!o){
+    var logo = (CF.radio && CF.radio.logo) || "";
+    o = document.createElement("div"); o.id = "cfPromoRadio"; o.className = "cf-promo";
+    o.innerHTML = "<div class='pr-card prr-card' role='dialog' aria-label='Apoio Costa Azul FM'>" +
+      "<button class='pr-x' data-prr='fechar' aria-label='Fechar'>" + I("close") + "</button>" +
+      "<div class='prr-logo'><span class='prr-anel'></span><img src='" + logo + "' alt='Costa Azul FM 103.1'></div>" +
+      "<small class='pr-kick'>Apoio · rádio parceira</small>" +
+      "<h2 class='prr-tit'>Costa Azul <em>FM 103.1</em></h2>" +
+      "<p>A rádio de Ubatuba e região apoia o Pesca CF. Ouça ao vivo aqui no app, enquanto confere a maré, ou direto do widget na tela inicial do celular, com o app fechado.</p>" +
+      "<button class='prr-ouvir' data-prr='ouvir'><span class='prr-play'><svg viewBox='0 0 24 24'><path d='M8 5v14l11-7z' fill='currentColor'/></svg></span><span><b>Ouvir agora</b><small>ao vivo · Ubatuba e região</small></span></button>" +
+      "<button class='pr-ig' data-prr='ig'>" + igIcone() + "<span><b>Seguir @" + IG_RADIO.user + "</b><small>programação, promoções e notícias da região</small></span></button>" +
+      "<div class='pr-pe'><button data-prr='fechar'>Fechar</button></div>" +
+      "</div>";
+    document.body.appendChild(o);
+    o.addEventListener("click", function(e){
+      var b = e.target.closest("[data-prr]");
+      if(!b){ if(e.target === o) fecharPromoRadio(); return; }
+      var a = b.getAttribute("data-prr");
+      if(a === "ig"){ abrirLink(IG_RADIO.url); fecharPromoRadio(); }
+      else if(a === "ouvir"){ fecharPromoRadio(true); if(CF.radioOuvir) CF.radioOuvir(); }
+      else fecharPromoRadio();
+    });
+  }
+  requestAnimationFrame(function(){ o.classList.add("show"); });
+}
+/* "Ouvir agora" fecha sem chamar o cartão do desenvolvedor por cima do player */
+function fecharPromoRadio(semDev){ var o = $("cfPromoRadio"); if(!o || !o.classList.contains("show")) return; o.classList.remove("show"); if(!semDev) setTimeout(abrirPromoDev, 450); }
+CF.abrirPromoRadio = abrirPromoRadio;
 function abrirPromoDev(){
   var o = $("cfPromoDev");
   if(!o){
@@ -115,8 +147,10 @@ function renderSobre(){
     "<p class='sb-txt'>" + TEXTO_CASAL + "</p>" +
     "<button class='pr-ig' data-sb='casal'>" + igIcone() + "<span><b>@" + IG_CASAL.user + "</b><small>Siga o casal no Instagram</small></span></button>" +
     "<div class='pr-dev sb-dev'>" + logoMP() + "<div><b>Desenvolvido por Mateus Pulido</b><small>Novidades e atualizações do app</small></div><button data-sb='dev'>@" + IG_DEV.user + "</button></div>" +
+    "<div class='sb-apoio'><img src='" + ((CF.radio && CF.radio.logo) || "") + "' alt=''><div><small>Apoio</small><b>Costa Azul FM 103.1</b><span>A rádio de Ubatuba e região</span></div><button data-sb='radio'>@" + IG_RADIO.user + "</button></div>" +
     "<button class='btn btn-outline sm sb-ind' data-sb='indicar'>" + I("chat") + "INDICAR O APP PARA UM AMIGO</button>" +
     "<div class='sb-links'><button data-termos='1'>" + I("info") + "Termos de uso e privacidade</button><button data-legal='1'>" + I("check") + "Pesca legal em Ubatuba</button></div>" +
+    "<button class='sb-uba' data-sb='uba'>" + bandeiraUba() + "<span><b>Feito em Ubatuba, para o caiçara</b><small>Toque para conhecer curiosidades da cidade</small></span></button>" +
     "<p class='sb-grat'>Gratuito · seus dados ficam só no seu celular</p>";
 }
 function indicarApp(){
@@ -133,7 +167,7 @@ function wireExtras7(){
   var cn = document.querySelector("#header .couple-names");
   if(cn && !cn.querySelector(".ig-i")){ cn.insertAdjacentHTML("beforeend", " <span class='cn-ig'>" + igIcone() + "@" + IG_CASAL.user + "</span>"); cn.setAttribute("role", "button"); cn.addEventListener("click", abrirPromo); }
   var sb = $("sobreCasal");
-  if(sb){ renderSobre(); sb.addEventListener("click", function(e){ var b = e.target.closest("[data-sb]"); if(!b) return; var a = b.getAttribute("data-sb"); if(a === "casal") abrirLink(IG_CASAL.url); else if(a === "dev") abrirLink(IG_DEV.url); else indicarApp(); }); }
+  if(sb){ renderSobre(); sb.addEventListener("click", function(e){ var b = e.target.closest("[data-sb]"); if(!b) return; var a = b.getAttribute("data-sb"); if(a === "casal") abrirLink(IG_CASAL.url); else if(a === "dev") abrirLink(IG_DEV.url); else if(a === "radio") abrirLink(IG_RADIO.url); else if(a === "uba") abrirUba(); else indicarApp(); }); }
   agendarPromo();
 }
 /* só para testes automáticos das exportações */

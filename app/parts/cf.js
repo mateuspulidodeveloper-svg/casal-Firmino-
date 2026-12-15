@@ -1760,7 +1760,8 @@ function renderAjustes(){
   var n = listRegs().length, sp = listSpots().length;
   fotoIds().then(function(f){ $("storageInfo").textContent = n + " registros, " + sp + " pontos salvos e " + f.length + " fotos neste celular."; });
   renderAvisos(); renderModos();
-  try{ var wp = $("wgPrev"); if(wp){ wp.innerHTML = ""; var wc = desenharWidget(); wc.style.width = "100%"; wp.appendChild(wc); } }catch(e){}
+  try{ var wp = $("wgPrev"); if(wp){ wp.innerHTML = ""; var wc = desenharWidget(); wc.style.width = "100%"; wp.appendChild(wc);
+    wp.insertAdjacentHTML("beforeend", "<div class='wg-radio'><img src='" + ((CF.radio && CF.radio.logo) || "") + "' alt=''><div><b>Costa Azul FM 103.1</b><small>Toque no play para ouvir</small></div><i><svg viewBox='0 0 24 24'><path d='M8 5.5v13l11-6.5z' fill='currentColor'/></svg></i></div>"); } }catch(e){}
   Sync.uiAjustes();
   var el = $("syncLog"); if(el) el.innerHTML = Sync.log.map(esc).join("<br>");
 }
@@ -2561,7 +2562,7 @@ function wire(){
     closeSheet("sheetMapFilter"); MapC.render(); MapC.fit();
   });
   $("mfClear").addEventListener("click", function(){ MapC.f = { tipo: "todos", pessoa: "", ano: "", esp: "", fav: false, spots: true, cluster: true }; closeSheet("sheetMapFilter"); MapC.render(); MapC.fit(); });
-  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6(); wireExtras7(); wireExtras8(); wireLegal(); wireTermos();
+  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6(); wireExtras7(); wireExtras8(); wireLegal(); wireTermos(); wireUbatuba();
   $("diaryView").addEventListener("click", function(e){ var b = e.target.closest("[data-dv]"); if(b){ diaryView = b.getAttribute("data-dv"); renderDiary(); } });
   $("diaryFish").addEventListener("click", function(e){ var b = e.target.closest("[data-fp]"); if(b){ diaryPeixe = b.getAttribute("data-fp"); renderDiary(); } });
   /* botão "abrir pescaria" na foto aberta */

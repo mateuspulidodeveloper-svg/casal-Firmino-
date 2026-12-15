@@ -23,13 +23,13 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:contentDescription="Mar de hoje"
-            android:scaleType="fitCenter" />
+            android:scaleType="fitEnd" />
     </FrameLayout>
     <LinearLayout
         android:id="@+id/cf_wr_barra"
         android:layout_width="match_parent"
         android:layout_height="64dp"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="3dp"
         android:background="@drawable/cf_wr_fundo"
         android:gravity="center_vertical"
         android:orientation="horizontal"

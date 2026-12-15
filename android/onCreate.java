@@ -552,8 +552,7 @@ java.io.File tmp = new java.io.File(getFilesDir(), "cf_widget.tmp");
 java.io.FileOutputStream fo = new java.io.FileOutputStream(tmp);
 fo.write(png); fo.close();
 tmp.renameTo(new java.io.File(getFilesDir(), "cf_widget.png"));
-try { cfChamar("CfWidgetR", "atualizar", new Class<?>[]{android.content.Context.class}, new Object[]{getApplicationContext()}); } catch (Throwable e) { }
-return String.valueOf(cfChamar("CfWidget", "atualizar", new Class<?>[]{android.content.Context.class}, new Object[]{getApplicationContext()}));
+return String.valueOf(cfChamar("CfWidgetR", "atualizar", new Class<?>[]{android.content.Context.class}, new Object[]{getApplicationContext()}));
 } catch (Throwable e) { return "err:" + e.getMessage(); }
 }
 /* brilho da tela: 0 a 1; negativo devolve o brilho do sistema (modo sol forte / tela vermelha) */
@@ -589,21 +588,9 @@ public String acaoPendente() { String a = cfAcao[0]; cfAcao[0] = null; return a 
 public void pedirMicrofone() {
 runOnUiThread(new Runnable() { public void run() { try { if (android.os.Build.VERSION.SDK_INT >= 23) requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 2115); } catch (Throwable e) { } } });
 }
-/* widget pequeno: imagem desenhada pela página */
-@android.webkit.JavascriptInterface
-public String widgetP(String base64) {
-try {
-byte[] png = android.util.Base64.decode(base64, android.util.Base64.DEFAULT);
-java.io.File tmp = new java.io.File(getFilesDir(), "cf_widget_p.tmp");
-java.io.FileOutputStream fo = new java.io.FileOutputStream(tmp);
-fo.write(png); fo.close();
-tmp.renameTo(new java.io.File(getFilesDir(), "cf_widget_p.png"));
-return String.valueOf(cfChamar("CfWidgetP", "atualizar", new Class<?>[]{android.content.Context.class}, new Object[]{getApplicationContext()}));
-} catch (Throwable e) { return "err:" + e.getMessage(); }
-}
 @android.webkit.JavascriptInterface
 public String widgetFixar() {
-try { return String.valueOf(cfChamar("CfWidget", "fixar", new Class<?>[]{android.content.Context.class}, new Object[]{getApplicationContext()})); } catch (Throwable e) { return "err:" + e.getMessage(); }
+try { return String.valueOf(cfChamar("CfWidgetR", "fixar", new Class<?>[]{android.content.Context.class}, new Object[]{getApplicationContext()})); } catch (Throwable e) { return "err:" + e.getMessage(); }
 }
 /* widget com a rádio */
 @android.webkit.JavascriptInterface
