@@ -211,4 +211,13 @@ function wireExtras8(){
   radioAplicar();
   if(!RADIO.conferindo){ RADIO.conferindo = setInterval(radioVigiaConferir, 2000); }
 }
+/* "Ouvir agora" do cartão de apoio da Costa Azul: liga a rádio, toca e abre o player (sem ir para o fundo) */
+function radioOuvir(){
+  try{ localStorage.setItem("cf_radio", "1"); }catch(e){}
+  var sw = $("swRadio"); if(sw) sw.checked = true;
+  radioAplicar();
+  if(!RADIO.quer) radioTocar();
+  radioAbrir();
+}
+CF.radioOuvir = radioOuvir;
 CF.radio = RADIO; CF.radioWidget = radioWidget; CF.radioTocar = radioTocar; CF.radioPausar = radioPausar;

@@ -60,7 +60,7 @@ def montar_html():
         "<!--CF_SHEETS-->": ler(APP, "parts", "sheets.html"),
         "/*CF_EXPOSE*/": ler(APP, "parts", "expose.js"),
         "/*CF_FONTS*/": fontes(),
-        "<!--CF_SCRIPT-->": fotos_peixes() + fotos_peixes("iscas_fotos", "CFIscas") + "<script>\n" + ler(APP, "parts", "peixes.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "peixes_mais.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "iscas.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "personagens.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "cf.js").replace("/*CF_EXTRAS*/", ler(APP, "parts", "extras.js") + "\n" + ler(APP, "parts", "extras2.js") + "\n" + ler(APP, "parts", "extras3.js") + "\n" + ler(APP, "parts", "memoria.js") + "\n" + ler(APP, "parts", "extras4.js") + "\n" + ler(APP, "parts", "extras5.js") + "\n" + ler(APP, "parts", "extras6.js") + "\n" + ler(APP, "parts", "extras7.js").replace('"__CF_LOGO_SVG__"', json.dumps(svg_limpo("logo.svg"))).replace('"__CF_MP_SVG__"', json.dumps(svg_limpo("mp.svg"))) + "\n" + ler(APP, "parts", "extras8.js").replace("__CF_RADIO_LOGO__", "data:image/png;base64," + base64.b64encode(open(os.path.join(APP, "parts", "radio_logo.png"), "rb").read()).decode()) + "\n" + ler(APP, "parts", "legal.js") + "\n" + ler(APP, "parts", "termos.js")) + "\n</script>",
+        "<!--CF_SCRIPT-->": fotos_peixes() + fotos_peixes("iscas_fotos", "CFIscas") + "<script>\n" + ler(APP, "parts", "peixes.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "peixes_mais.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "iscas.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "personagens.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "cf.js").replace("/*CF_EXTRAS*/", ler(APP, "parts", "extras.js") + "\n" + ler(APP, "parts", "extras2.js") + "\n" + ler(APP, "parts", "extras3.js") + "\n" + ler(APP, "parts", "memoria.js") + "\n" + ler(APP, "parts", "extras4.js") + "\n" + ler(APP, "parts", "extras5.js") + "\n" + ler(APP, "parts", "extras6.js") + "\n" + ler(APP, "parts", "extras7.js").replace('"__CF_LOGO_SVG__"', json.dumps(svg_limpo("logo.svg"))).replace('"__CF_MP_SVG__"', json.dumps(svg_limpo("mp.svg"))) + "\n" + ler(APP, "parts", "extras8.js").replace("__CF_RADIO_LOGO__", "data:image/png;base64," + base64.b64encode(open(os.path.join(APP, "parts", "radio_logo.png"), "rb").read()).decode()) + "\n" + ler(APP, "parts", "legal.js") + "\n" + ler(APP, "parts", "termos.js") + "\n" + ler(APP, "parts", "ubatuba.js").replace('"__CF_BANDEIRA_SVG__"', json.dumps(ler(APP, "parts", "bandeira_ubatuba.svg").strip()))) + "\n</script>",
     }
     for k, v in trocas.items():
         assert html.count(k) == 1, k
@@ -82,8 +82,10 @@ def splash():
     return ('<div id="cfSplash" aria-hidden="true">'
             '<div class="sp-centro"><div class="sp-logo">' + logo + '</div>'
             '<div class="sp-nome"><span class="sp-casal">Casal</span><span class="sp-firmino">Firmino</span></div>'
-            '<i class="sp-linha"></i><div class="sp-sub">Maré · Vento · Pesca</div></div>'
+            '<i class="sp-linha"></i><div class="sp-sub">Maré · Vento · Pesca</div>'
+            '<div class="sp-uba">' + ler(APP, "parts", "bandeira_ubatuba.svg").strip() + '<span>Ubatuba · SP</span></div></div>'
             '<div class="sp-carrega"><i></i></div>'
+            '<div class="sp-apoio"><small>apoio</small><img alt="" src="data:image/png;base64,' + base64.b64encode(open(os.path.join(APP, "parts", "radio_logo_mini.png"), "rb").read()).decode() + '"><span>Costa Azul FM 103.1</span></div>'
             '<div class="sp-mp"><small>por</small>' + mp + '</div></div>'
             '<script>(function(){var s=document.getElementById("cfSplash");if(window.__semTour||window.__semSplash){s.parentNode.removeChild(s);return;}'
             'setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s);},4200);})();</script>')
@@ -157,17 +159,12 @@ def montar_swb(java):
         ("data/files/java/CfServico.java", ler(RAIZ, "android", "java", "CfServico.java").encode(), False),
         ("data/files/java/CfRadio.java", ler(RAIZ, "android", "java", "CfRadio.java").encode(), False),
         ("data/files/java/CfAviso.java", ler(RAIZ, "android", "java", "CfAviso.java").encode(), False),
-        ("data/files/java/CfWidget.java", ler(RAIZ, "android", "java", "CfWidget.java").encode(), False),
-        ("data/files/java/CfWidgetP.java", ler(RAIZ, "android", "java", "CfWidgetP.java").encode(), False),
         ("data/files/java/CfWidgetR.java", ler(RAIZ, "android", "java", "CfWidgetR.java").encode(), False),
         ("data/files/resource/xml/cf_widget_r_info.xml", ler(RAIZ, "android", "res", "xml", "cf_widget_r_info.xml").encode(), False),
         ("data/files/resource/layout/cf_widget_r.xml", ler(RAIZ, "android", "res", "layout", "cf_widget_r.xml").encode(), False),
         ("data/files/resource/drawable/cf_wr_fundo.xml", ler(RAIZ, "android", "res", "drawable", "cf_wr_fundo.xml").encode(), False),
         ("data/files/resource/drawable/cf_wr_botao.xml", ler(RAIZ, "android", "res", "drawable", "cf_wr_botao.xml").encode(), False),
         ("data/files/resource/drawable/cf_radio_logo.png", open(os.path.join(RAIZ, "android", "res", "drawable", "cf_radio_logo.png"), "rb").read(), False),
-        ("data/files/resource/xml/cf_widget_p_info.xml", ler(RAIZ, "android", "res", "xml", "cf_widget_p_info.xml").encode(), False),
-        ("data/files/resource/xml/cf_widget_info.xml", ler(RAIZ, "android", "res", "xml", "cf_widget_info.xml").encode(), False),
-        ("data/files/resource/layout/cf_widget.xml", ler(RAIZ, "android", "res", "layout", "cf_widget.xml").encode(), False),
         ("data/Injection/androidmanifest/app_components.txt", ler(RAIZ, "android", "app_components.txt").encode(), False),
     ]
     buf = io.BytesIO()
