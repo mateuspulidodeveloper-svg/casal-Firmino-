@@ -127,8 +127,8 @@ p.l{font-size:29px;line-height:1.42;color:rgba(228,240,242,.86);margin-top:22px}
 .eq{position:absolute;display:flex;align-items:center;gap:14px;opacity:.35;z-index:1}
 .eq i{display:block;width:12px;border-radius:6px;background:#8cd3ff}
 `;
-const linhas = `<svg class="linhas" viewBox="0 0 1080 1350" preserveAspectRatio="none">${Array.from({ length: 14 }, (_, i) => `<path d="M0 ${120 + i * 90} C270 ${90 + i * 90} 540 ${150 + i * 90} 1080 ${110 + i * 90}" stroke="#9fd8ce" stroke-width="1.5" fill="none"/>`).join("")}</svg>`;
-const ondas = `<svg class="ondas" viewBox="0 0 1080 280" preserveAspectRatio="none"><path d="M0 90 C180 50 320 130 540 90 S900 50 1080 90 V280 H0Z" fill="#43C5B0" opacity=".07"/><path d="M0 160 C200 120 360 200 560 160 S930 120 1080 170 V280 H0Z" fill="#43C5B0" opacity=".08"/><path d="M0 220 C210 185 390 255 580 220 S940 195 1080 225 V280 H0Z" fill="#43C5B0" opacity=".1"/></svg>`;
+const linhas = "";
+const ondas = "";
 const N = 8;
 const mpTag = `<div class="mp">${MP}<div><small>app por</small><b>@mateus_pulido</b></div></div>`;
 const dots = (n) => `<div class="dots">${Array.from({ length: N }, (_, i) => `<i class="${i + 1 === n ? "on" : ""}"></i>`).join("")}</div>`;
@@ -258,7 +258,7 @@ S.push(["story_03_radio", `<div class="p st azul">
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch();
-  for (const [lista, h] of [[P, 1350], [S, 1920]]) {
+  for (const [lista, h] of [[S, 1920]]) {
     const q = await b.newPage({ viewport: { width: 1080, height: h }, deviceScaleFactor: 1 });
     const html = `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body>${lista.map((x) => x[1]).join("")}</body></html>`;
     await q.setContent(html, { waitUntil: "load" }); await q.evaluate(() => document.fonts.ready); await q.waitForTimeout(600);
