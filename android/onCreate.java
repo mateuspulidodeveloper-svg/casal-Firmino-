@@ -1,7 +1,3 @@
-/* CASAL FIRMINO — código Android (Sketchware Pro: bloco "add source directly" em MainActivity > onCreate > initializeLogic).
-   Requer na tela main um WebView com id "webview1" e View Binding ativo.
-   O HTML do aplicativo é inserido pelo build (tools/build.py) no lugar do marcador abaixo.
-   Ponte JavaScript: window.CFApp (salvar/compartilhar arquivos, notificações, sincronizar por Bluetooth e Wi-Fi). */
 android.webkit.WebSettings cfWs = binding.webview1.getSettings();
 cfWs.setJavaScriptEnabled(true);
 cfWs.setDomStorageEnabled(true);
@@ -16,12 +12,11 @@ cfWs.setSupportZoom(false);
 cfWs.setMediaPlaybackRequiresUserGesture(false);
 cfWs.setGeolocationEnabled(true);
 getWindow().setFlags(android.view.WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED, android.view.WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
-binding.webview1.setBackgroundColor(0xFF07141B); /* mesma cor do app: sem tela branca ao abrir */
+binding.webview1.setBackgroundColor(0xFF07141B);
 try { getWindow().setStatusBarColor(0xFF07141B); getWindow().setNavigationBarColor(0xFF07141B); } catch (Exception e) { }
 binding.webview1.setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null);
 binding.webview1.setWebViewClient(new android.webkit.WebViewClient());
 
-/* permissões pedidas na abertura: localização (mapa e Bluetooth), câmera (fotos) e gravar em Downloads (Android 6 a 9) */
 if (android.os.Build.VERSION.SDK_INT >= 23) {
 java.util.ArrayList<String> cfPerms = new java.util.ArrayList<String>();
 if (android.os.Build.VERSION.SDK_INT < 29 && checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != android.content.pm.PackageManager.PERMISSION_GRANTED) cfPerms.add(android.Manifest.permission.WRITE_EXTERNAL_STORAGE);
@@ -35,7 +30,6 @@ if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permi
 if (!cfPerms.isEmpty()) requestPermissions(cfPerms.toArray(new String[0]), 2110);
 }
 
-/* escolher arquivo (<input type="file">): fotos (com opção de câmera) e backups */
 final android.webkit.ValueCallback<?>[] cfFileCb = new android.webkit.ValueCallback<?>[1];
 final android.net.Uri[] cfCamUri = new android.net.Uri[1];
 final androidx.activity.result.ActivityResultLauncher<android.content.Intent> cfFilePick = registerForActivityResult(
@@ -69,7 +63,6 @@ if (cb != null) cb.onReceiveValue(out);
 });
 
 binding.webview1.setWebChromeClient(new android.webkit.WebChromeClient() {
-/* microfone para a anotação por voz */
 @Override
 public void onPermissionRequest(final android.webkit.PermissionRequest req) {
 runOnUiThread(new Runnable() { public void run() {
@@ -82,7 +75,6 @@ else req.grant(ok.toArray(new String[0]));
 } catch (Throwable e) { try { req.deny(); } catch (Throwable e2) { } }
 } });
 }
-/* localização (marcar a pescaria onde vocês estão) */
 @Override
 public void onGeolocationPermissionsShowPrompt(final String origin, final android.webkit.GeolocationPermissions.Callback callback) {
 if (android.os.Build.VERSION.SDK_INT >= 23 && checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -108,7 +100,6 @@ boolean varios = params.getMode() == android.webkit.WebChromeClient.FileChooserP
 android.content.Intent cam = null;
 boolean podeCamera = android.os.Build.VERSION.SDK_INT < 23 || checkSelfPermission(android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED;
 if ((imagem || video) && !podeCamera) requestPermissions(new String[]{android.Manifest.permission.CAMERA}, 2112);
-/* filmar direto da câmera (vídeos dos momentos da pescaria; até 2 minutos) */
 android.content.Intent camV = null;
 if (video && podeCamera) {
 camV = new android.content.Intent(android.provider.MediaStore.ACTION_VIDEO_CAPTURE);
@@ -153,19 +144,15 @@ return true;
 }
 });
 
-/* conteúdo do aplicativo (gerado pelo build a partir de app/casal.html) */
 /*__HTML__*/
 final String cfHtml = cfHtmlSb.toString();
 
-/* ===================== PONTE JavaScript <-> Android ===================== */
 abstract class CfUriCb {
 abstract void got(android.net.Uri uri);
 }
-/* ação que veio do widget pequeno ("comecar"): a página pergunta com acaoPendente() */
 final String[] cfAcao = new String[]{ getIntent() != null ? getIntent().getStringExtra("cf_acao") : null };
 class CfPonte {
 void js(final String code) {
-/* fila principal do Android (e não a da WebView): chega mesmo com o app em segundo plano */
 new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() {
 public void run() {
 try { binding.webview1.evaluateJavascript(code, null); } catch (Throwable e) { }
@@ -182,7 +169,6 @@ String mimeOf(String mime) {
 return (mime == null || mime.length() == 0) ? "application/octet-stream" : mime.split(";")[0].trim();
 }
 
-/* ---------- arquivos: salvar em Downloads, compartilhar ---------- */
 String saveDl(String name, String mime, byte[] data) {
 try {
 String safe = safeName(name);
@@ -236,7 +222,6 @@ public String versao() { return "1"; }
 public String saveFile(String name, String mime, String base64) {
 try { return saveDl(name, mime, android.util.Base64.decode(base64, android.util.Base64.DEFAULT)); } catch (Exception e) { return "err:" + e.getMessage(); }
 }
-/* salva um arquivo (ex.: a memória em PDF) em Downloads e, se pedido, manda pelo WhatsApp ou abre */
 @android.webkit.JavascriptInterface
 public String compartilharArquivo(final String name, final String mime, String base64, final String modo) {
 try {
@@ -299,7 +284,6 @@ js("window.CF&&CF.toast&&CF.toast('Nenhum aplicativo para compartilhar.')");
 return "ok";
 } catch (Exception e) { return "err:" + e.getMessage(); }
 }
-/* compartilha só um texto (WhatsApp etc.) */
 @android.webkit.JavascriptInterface
 public void shareText(final String texto) {
 runOnUiThread(new Runnable() { public void run() {
@@ -311,7 +295,6 @@ startActivity(android.content.Intent.createChooser(s, "Compartilhar"));
 } catch (Exception e) { }
 } });
 }
-/* grava uma foto JPEG na galeria (pasta Pictures/Casal Firmino) e devolve o endereço dela para compartilhar */
 @SuppressWarnings("deprecation")
 android.net.Uri salvarImagem(String nome, byte[] dados) {
 try {
@@ -353,8 +336,6 @@ if (u != null) uris.add(u);
 }
 return uris;
 }
-/* compartilha fotos + texto. json = {texto, fotos:[base64 jpeg], whatsapp:true|false}
-   whatsapp=true abre direto o WhatsApp (ou o WhatsApp Business); senão mostra a lista de apps */
 @android.webkit.JavascriptInterface
 public String compartilharFotos(String json) {
 try {
@@ -390,7 +371,6 @@ try { startActivity(android.content.Intent.createChooser(it, "Compartilhar pesca
 return "ok:" + uris.size();
 } catch (Exception e) { return "err:" + e.getMessage(); }
 }
-/* só salva as fotos na galeria. json = {fotos:[base64 jpeg]} */
 @android.webkit.JavascriptInterface
 public String salvarGaleria(String json) {
 try {
@@ -398,7 +378,6 @@ java.util.ArrayList<android.net.Uri> uris = salvarTodas(new org.json.JSONObject(
 return uris.isEmpty() ? "err:sem permissão" : "ok:" + uris.size();
 } catch (Exception e) { return "err:" + e.getMessage(); }
 }
-/* abre um link (Instagram do casal / do desenvolvedor): no app do Instagram se tiver, senão no navegador */
 @android.webkit.JavascriptInterface
 public void abrirLink(final String url) {
 if (url == null || !(url.startsWith("https://") || url.startsWith("http://"))) return;
@@ -411,7 +390,6 @@ try { android.content.Intent ig = new android.content.Intent(it); ig.setPackage(
 try { startActivity(it); } catch (Exception e) { js("window.CF&&CF.toast&&CF.toast('Nenhum navegador para abrir o link.')"); }
 } });
 }
-/* rádio ao vivo num serviço nativo (CfRadio): toca com o app em segundo plano e a tela apagada */
 android.content.Intent radioIntent(String acao) {
 android.content.Intent i = new android.content.Intent();
 i.setClassName(getPackageName(), "com.casal.firmino.CfRadio");
@@ -422,7 +400,6 @@ return i;
 public String radioTocar(final String url, final String titulo) {
 try {
 if (url == null || !url.startsWith("http")) return "err:url";
-/* avisa a página quando o estado muda (tocando, reconectando...) */
 cfChamar("CfRadio", "ouvir", new Class<?>[]{Runnable.class}, new Object[]{new Runnable() { public void run() {
 try { Object e = cfChamar("CfRadio", "estado", new Class<?>[]{}, new Object[]{});
 js("window.CF&&CF.radioNativo&&CF.radioNativo(" + jsStr(e == null ? "" : e.toString()) + ")"); } catch (Throwable t) { }
@@ -430,12 +407,10 @@ js("window.CF&&CF.radioNativo&&CF.radioNativo(" + jsStr(e == null ? "" : e.toStr
 android.content.Intent i = radioIntent("cf.radio.TOCAR");
 i.putExtra("url", url); i.putExtra("titulo", titulo == null ? "Rádio ao vivo" : titulo);
 android.content.ComponentName cn = android.os.Build.VERSION.SDK_INT >= 26 ? startForegroundService(i) : startService(i);
-/* serviço não declarado no manifesto: a página toca sozinha */
 if (cn == null) return "err:servico";
 return "ok";
 } catch (Throwable e) { return "err:" + e.getMessage(); }
 }
-/* modo vigia: a página toca o som e o serviço mantém o app vivo com a notificação (Pausar/Parar) */
 @android.webkit.JavascriptInterface
 public String radioVigiar(final String titulo) {
 try {
@@ -470,7 +445,6 @@ try { Object e = cfChamar("CfRadio", "erro", new Class<?>[]{}, new Object[]{}); 
 public String radioEstado() {
 try { Object e = cfChamar("CfRadio", "estado", new Class<?>[]{}, new Object[]{}); return e == null ? "parado" : e.toString(); } catch (Throwable e) { return "parado"; }
 }
-/* abre o local no app de mapas / GPS do celular */
 @android.webkit.JavascriptInterface
 public void abrirMapa(final double lat, final double lon, final String nome) {
 runOnUiThread(new Runnable() { public void run() {
@@ -482,7 +456,6 @@ startActivity(it);
 }
 @android.webkit.JavascriptInterface
 public void vibrar(int ms) {
-/* toques curtos usam os efeitos nativos do Android (tique, clique, clique forte), que são mais suaves e precisos */
 try {
 android.os.Vibrator v = (android.os.Vibrator) getSystemService(android.content.Context.VIBRATOR_SERVICE);
 if (v == null) return;
@@ -494,7 +467,6 @@ if (android.os.Build.VERSION.SDK_INT >= 26) v.vibrate(android.os.VibrationEffect
 else v.vibrate(Math.max(10, Math.min(ms, 800)));
 } catch (Throwable e) { }
 }
-/* notificação na barra do Android (ex.: "Fernando registrou uma pescaria") */
 @android.webkit.JavascriptInterface
 public String notificar(String titulo, String texto, String tag) {
 try {
@@ -520,7 +492,6 @@ return "ok";
 } catch (Throwable e) { return "err:" + e.getMessage(); }
 }
 
-/* ---------- serviço em primeiro plano (CfServico): mantém a sincronização com o app fechado ---------- */
 Class<?> cfClasse(String n) { try { return Class.forName(getPackageName() + "." + n); } catch (Throwable e) { return null; } }
 Object cfChamar(String classe, String metodo, Class<?>[] tipos, Object[] args) throws Exception {
 Class<?> c = cfClasse(classe);
@@ -538,12 +509,10 @@ if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(it); else sta
 return "ok";
 } catch (Throwable e) { return "err:" + e.getMessage(); }
 }
-/* lembretes de maré/pesca: lista calculada pelo app, agendada no Android (CfAviso) */
 @android.webkit.JavascriptInterface
 public String agendarAvisos(String json) {
 try { return String.valueOf(cfChamar("CfAviso", "agendar", new Class<?>[]{android.content.Context.class, String.class}, new Object[]{getApplicationContext(), json})); } catch (Throwable e) { return "err:" + e.getMessage(); }
 }
-/* widget da tela inicial: recebe a imagem (PNG em base64) desenhada pelo app e atualiza o widget (CfWidget) */
 @android.webkit.JavascriptInterface
 public String widget(String base64) {
 try {
@@ -555,21 +524,18 @@ tmp.renameTo(new java.io.File(getFilesDir(), "cf_widget.png"));
 return String.valueOf(cfChamar("CfWidgetR", "atualizar", new Class<?>[]{android.content.Context.class}, new Object[]{getApplicationContext()}));
 } catch (Throwable e) { return "err:" + e.getMessage(); }
 }
-/* brilho da tela: 0 a 1; negativo devolve o brilho do sistema (modo sol forte / tela vermelha) */
 @android.webkit.JavascriptInterface
 public void brilho(final float v) {
 runOnUiThread(new Runnable() { public void run() {
 try { android.view.WindowManager.LayoutParams lp = getWindow().getAttributes(); lp.screenBrightness = v < 0 ? android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE : Math.max(0.02f, Math.min(1f, v)); getWindow().setAttributes(lp); } catch (Throwable e) { }
 } });
 }
-/* tela sempre ligada durante a pescaria em andamento */
 @android.webkit.JavascriptInterface
 public void telaLigada(final boolean liga) {
 runOnUiThread(new Runnable() { public void run() {
 try { if (liga) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); } catch (Throwable e) { }
 } });
 }
-/* manda um texto direto no WhatsApp (hora de volta, "está tudo bem") */
 @android.webkit.JavascriptInterface
 public String whatsTexto(final String texto) {
 try {
@@ -592,12 +558,10 @@ runOnUiThread(new Runnable() { public void run() { try { if (android.os.Build.VE
 public String widgetFixar() {
 try { return String.valueOf(cfChamar("CfWidgetR", "fixar", new Class<?>[]{android.content.Context.class}, new Object[]{getApplicationContext()})); } catch (Throwable e) { return "err:" + e.getMessage(); }
 }
-/* widget com a rádio */
 @android.webkit.JavascriptInterface
 public String widgetRadioFixar() {
 try { return String.valueOf(cfChamar("CfWidgetR", "fixar", new Class<?>[]{android.content.Context.class}, new Object[]{getApplicationContext()})); } catch (Throwable e) { return "err:" + e.getMessage(); }
 }
-/* o play do widget abriu o app: quando a rádio começa, volta para a tela inicial */
 @android.webkit.JavascriptInterface
 public void irParaFundo() {
 runOnUiThread(new Runnable() { public void run() { try { moveTaskToBack(true); } catch (Throwable e) { } } });
@@ -606,7 +570,6 @@ runOnUiThread(new Runnable() { public void run() { try { moveTaskToBack(true); }
 public boolean bateriaLivre() {
 try { if (android.os.Build.VERSION.SDK_INT < 23) return true; android.os.PowerManager pm = (android.os.PowerManager) getSystemService(android.content.Context.POWER_SERVICE); return pm.isIgnoringBatteryOptimizations(getPackageName()); } catch (Throwable e) { return true; }
 }
-/* abre o ajuste do Android que falta: "local", "bt", "bateria", "wifi" ou "app" */
 @android.webkit.JavascriptInterface
 public void ajuste(final String tipo) {
 runOnUiThread(new Runnable() { public void run() {
@@ -624,18 +587,6 @@ try { startActivity(new android.content.Intent(android.provider.Settings.ACTION_
 } });
 }
 
-/* =====================================================================================
-   SINCRONIZAR OS DOIS CELULARES DO CASAL (sem internet)
-   Os dois caminhos entregam os mesmos eventos para a página (window.CF.Sync):
-     _visto(outro, via, info)  -> o outro celular está perto ("bt" ou "wifi")
-     _conectou(con, papel, outro, via) / _quadro(con, texto) / _fechou(con, outro) / _erro(tipo, cod)
-   Quadro = 4 bytes com o tamanho + texto UTF-8. O JavaScript decide quando conectar e o que trocar.
-
-   BLUETOOTH (baixo consumo, sem parear): anúncio com o serviço + dados "CF" + grupo(4) + id(4)
-   (fabricante 0xFFFF). Transferência por GATT: cada celular é servidor; quem chama é o cliente.
-   WI-FI (mesma rede ou roteador do celular): anúncio UDP na porta 47821 ("CF1|grupo|id|porta|nome")
-   e conexão TCP na porta 47820.
-   ===================================================================================== */
 final java.util.UUID SV = java.util.UUID.fromString("c4f10001-7a2e-4b1d-9e55-0f1a2b3c4d5e");
 final java.util.UUID RX = java.util.UUID.fromString("c4f10002-7a2e-4b1d-9e55-0f1a2b3c4d5e");
 final java.util.UUID TX = java.util.UUID.fromString("c4f10003-7a2e-4b1d-9e55-0f1a2b3c4d5e");
@@ -643,12 +594,10 @@ final java.util.UUID CCCD = java.util.UUID.fromString("00002902-0000-1000-8000-0
 final int PORTA_TCP = 47820, PORTA_UDP = 47821;
 class Con {
 String id = ""; boolean cliente; String via = "bt";
-/* bluetooth */
 android.bluetooth.BluetoothDevice dev; android.bluetooth.BluetoothGatt gatt;
 android.bluetooth.BluetoothGattCharacteristic rx, tx; int mtu = 23; boolean pronto, ocupado, fechado; int nEnvio = 0;
 java.io.ByteArrayOutputStream buf = new java.io.ByteArrayOutputStream();
 java.util.LinkedList<byte[]> fila = new java.util.LinkedList<byte[]>();
-/* wi-fi */
 java.net.Socket so; java.util.concurrent.ExecutorService saida;
 }
 String grupoHex = "00000000", meuIdHex = "00000000", meuNome = "";
@@ -658,7 +607,6 @@ android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper())
 int seq = 0;
 long pediuEm = 0;
 void pedir(final String[] ps, final int cod) {
-/* pede no máximo a cada 20 s, para não brigar com a janela do Android */
 if (System.currentTimeMillis() - pediuEm < 20000) return;
 pediuEm = System.currentTimeMillis();
 runOnUiThread(new Runnable() { public void run() { requestPermissions(ps, cod); } });
@@ -672,7 +620,6 @@ q[0] = (byte) (dados.length >>> 24); q[1] = (byte) (dados.length >>> 16); q[2] =
 System.arraycopy(dados, 0, q, 4, dados.length);
 return q;
 }
-/* chegaram bytes: junta e entrega cada quadro inteiro para a página */
 void recebido(Con c, byte[] v, int n) {
 if (v == null || n <= 0) return;
 java.util.ArrayList<String> prontos = new java.util.ArrayList<String>();
@@ -706,7 +653,6 @@ else if (!c.cliente && btGatt != null && c.dev != null) btGatt.cancelConnection(
 sjs("_fechou(" + jsStr(estava ? c.id : "") + "," + jsStr(outro == null ? "" : outro) + ")");
 }
 
-/* ------------------------------- BLUETOOTH ------------------------------- */
 android.bluetooth.le.BluetoothLeAdvertiser btAdv = null;
 android.bluetooth.le.BluetoothLeScanner btScan = null;
 android.bluetooth.le.AdvertiseCallback btAdvCb = null;
@@ -737,7 +683,6 @@ return false;
 }
 return true;
 }
-/* manda um quadro: divide no tamanho do pacote e envia um pedaço por vez */
 void btEnfileirar(Con c, byte[] dados) {
 int tam = Math.max(20, c.mtu - 3);
 byte[] q = quadro(dados);
@@ -763,12 +708,10 @@ synchronized (c) { c.fila.addFirst(b); c.ocupado = false; }
 h.postDelayed(new Runnable() { public void run() { btProximo(c); } }, 40);
 return;
 }
-/* alguns celulares não avisam que o pedaço foi enviado: depois de 2,5 s segue mesmo assim */
 final int n;
 synchronized (c) { n = ++c.nEnvio; }
 h.postDelayed(new Runnable() { public void run() { boolean preso; synchronized (c) { preso = c.ocupado && c.nEnvio == n && !c.fechado; } if (preso) btEnviado(c); } }, 2500);
 }
-/* Android 13+: métodos novos (os antigos podem falhar); chamados por reflexão para compilar em qualquer versão */
 @SuppressWarnings("deprecation")
 boolean btEscrever(Con c, byte[] b) {
 if (android.os.Build.VERSION.SDK_INT >= 33) {
@@ -829,7 +772,6 @@ final android.bluetooth.BluetoothAdapter ad = android.bluetooth.BluetoothAdapter
 if (ad == null) return "err:sem";
 if (!btPermitido()) return "err:perm";
 if (!ad.isEnabled()) return "err:off";
-/* sem a Localização ligada o Android esconde o resultado da busca por Bluetooth */
 if (!localLigada()) return "err:local";
 btDesligar();
 android.bluetooth.BluetoothManager bm = (android.bluetooth.BluetoothManager) getSystemService(android.content.Context.BLUETOOTH_SERVICE);
@@ -879,7 +821,7 @@ dado[0] = 'C'; dado[1] = 'F';
 System.arraycopy(grupo, 0, dado, 2, 4);
 System.arraycopy(id, 0, dado, 6, 4);
 btAdv = ad.getBluetoothLeAdvertiser();
-if (btAdv == null) { btAnuncio = "sem"; sjs("_erro('anuncio',-1)"); } /* este celular não anuncia; ainda procura e conecta no outro */
+if (btAdv == null) { btAnuncio = "sem"; sjs("_erro('anuncio',-1)"); }
 else {
 btAdvCb = new android.bluetooth.le.AdvertiseCallback() {
 public void onStartFailure(int cod) { btAnuncio = "falhou:" + cod; sjs("_erro('anuncio'," + cod + ")"); }
@@ -903,7 +845,6 @@ return "ok";
 return "err:" + e.getMessage();
 }
 }
-/* com o app aberto procura sem filtro (pega todos os modelos); em segundo plano filtra pelo serviço */
 Runnable btRenova = null;
 void btBuscar() {
 try {
@@ -967,19 +908,16 @@ btProximo(c);
 @Override
 @SuppressWarnings("deprecation")
 public void onCharacteristicChanged(android.bluetooth.BluetoothGatt g, android.bluetooth.BluetoothGattCharacteristic ch) { byte[] v = ch.getValue(); recebido(c, v, v == null ? 0 : v.length); }
-/* Android 13+: o valor chega aqui (sem @Override para compilar com android.jar antigo) */
 public void onCharacteristicChanged(android.bluetooth.BluetoothGatt g, android.bluetooth.BluetoothGattCharacteristic ch, byte[] v) { recebido(c, v, v == null ? 0 : v.length); }
 @Override
 public void onCharacteristicWrite(android.bluetooth.BluetoothGatt g, android.bluetooth.BluetoothGattCharacteristic ch, int status) { btEnviado(c); }
 };
 c.gatt = dv.connectGatt(MainActivity.this, false, cb, android.bluetooth.BluetoothDevice.TRANSPORT_LE);
-/* não conectou em 15 s: desiste (o JavaScript tenta de novo) */
 h.postDelayed(new Runnable() { public void run() { if (!c.pronto) fecharCon(c, outro); } }, 15000);
 } catch (Exception e) { fecharCon(c, outro); }
 } });
 }
 
-/* -------------------------------- WI-FI -------------------------------- */
 java.net.ServerSocket wfServ = null;
 java.net.DatagramSocket wfUdp = null;
 android.net.wifi.WifiManager.MulticastLock wfLock = null;
@@ -1049,7 +987,6 @@ wfLigado = true;
 wfEstado = "ok";
 final java.net.ServerSocket serv = wfServ;
 final java.net.DatagramSocket udp = wfUdp;
-/* aceita conexões do outro celular */
 new Thread(new Runnable() { public void run() {
 while (wfLigado && !serv.isClosed()) {
 try {
@@ -1060,7 +997,6 @@ wfLeitor(c, "");
 } catch (Exception e) { }
 }
 } }).start();
-/* escuta os anúncios */
 new Thread(new Runnable() { public void run() {
 byte[] b = new byte[1024];
 while (wfLigado && !udp.isClosed()) {
@@ -1076,12 +1012,10 @@ long agora = System.currentTimeMillis();
 Long ult = wfVistoEm.get(x[2]);
 wfVistoEm.put(x[2], agora);
 if (ult == null || agora - ult > 1500) sjs("_visto(" + jsStr(x[2]) + ",'wifi'," + jsStr(ip) + ")");
-/* respondeu a um anúncio novo: responde direto para ele achar este também */
 if (ult == null || agora - ult > 10000) wfAnunciar(p.getAddress());
 } catch (Exception e) { }
 }
 } }).start();
-/* anuncia a cada 3 s */
 new Thread(new Runnable() { public void run() {
 while (wfLigado) {
 wfAnunciar(null);
@@ -1130,8 +1064,6 @@ sjs("_fechou(''," + jsStr(outro) + ")");
 } }).start();
 }
 
-/* ------------------------- comandos da página ------------------------- */
-/* grupo = 8 hex (código do casal), id = 8 hex (este celular). Devolve {"bt":"ok|err:...","wifi":"ok|err:..."} */
 @android.webkit.JavascriptInterface
 public String syncLigar(String grupoH, String idH, String nome) {
 grupoHex = grupoH.toLowerCase(); meuIdHex = idH.toLowerCase(); meuNome = nome == null ? "" : nome;
@@ -1140,7 +1072,6 @@ String w = wfLigar();
 String b = btLigar();
 return "{\"bt\":" + jsStr(b).replace('\'', '"') + ",\"wifi\":" + jsStr(w).replace('\'', '"') + "}";
 }
-/* tenta ligar só o Bluetooth de novo (depois de dar a permissão ou ligar o Bluetooth) */
 @android.webkit.JavascriptInterface
 public String syncBt() { if (btScan != null) return "ok"; return btLigar(); }
 @android.webkit.JavascriptInterface
@@ -1152,7 +1083,6 @@ btEmFundo = fundo;
 try { if (btScan != null && btScanCb != null) { btScan.stopScan(btScanCb); btBuscar(); } } catch (Exception e) { return "err:" + e.getMessage(); }
 return "ok";
 }
-/* conecta no outro celular: pelo Wi-Fi se ele foi visto na rede, senão pelo Bluetooth */
 @android.webkit.JavascriptInterface
 public void syncConectar(String outro, String via) {
 String hp = wfPeers.get(outro);
@@ -1161,7 +1091,6 @@ boolean wifiRecente = hp != null && v != null && System.currentTimeMillis() - v 
 if (wifiRecente && !"bt".equals(via)) wfConectar(outro, hp);
 else btConectar(outro);
 }
-/* conecta direto pelo endereço (ex.: "192.168.0.15"), quando o anúncio da rede não chega */
 @android.webkit.JavascriptInterface
 public void syncConectarIp(String ip) {
 String hp = ip.indexOf(':') > 0 ? ip : ip + ":" + PORTA_TCP;
@@ -1185,7 +1114,6 @@ public void syncFechar(String con) {
 Con x = cons.get(con);
 if (x != null) fecharCon(x, "");
 }
-/* situação para a tela de diagnóstico */
 @android.webkit.JavascriptInterface
 public boolean wifiLigado() {
 try { android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager) getApplicationContext().getSystemService(android.content.Context.WIFI_SERVICE); return wm != null && wm.isWifiEnabled(); } catch (Throwable e) { return true; }
@@ -1207,8 +1135,6 @@ return "{\"sdk\":" + android.os.Build.VERSION.SDK_INT + ",\"bt\":" + (ad != null
 }
 final CfPonte cfPonte = new CfPonte();
 binding.webview1.addJavascriptInterface(cfPonte, "CFApp");
-/* widget tocado com o app já aberto: recebe o pedido (cf_acao) sem reiniciar a tela.
-   Usa addOnNewIntentListener do AndroidX por reflexão; se não existir, os widgets reabrem a tela. */
 {
 boolean novoIntent = false;
 try {
@@ -1233,7 +1159,6 @@ novoIntent = true;
 try { getSharedPreferences("cf_widget", 0).edit().putBoolean("novoIntent", novoIntent).apply(); } catch (Throwable e) { }
 }
 
-/* com o serviço de fundo, a tela anterior pode continuar viva: ao abrir de novo ela para e esta assume */
 try {
 final android.webkit.WebView cfEsta = binding.webview1;
 Object cfAntes = cfPonte.cfChamar("CfServico", "trocar", new Class<?>[]{Object.class, Runnable.class}, new Object[]{cfEsta, new Runnable() { public void run() {
@@ -1243,7 +1168,6 @@ try { cfEsta.stopLoading(); cfEsta.loadUrl("about:blank"); cfEsta.destroy(); } c
 if (cfAntes instanceof Runnable) ((Runnable) cfAntes).run();
 } catch (Throwable e) { }
 
-/* botão voltar do Android: fecha janelas e volta telas dentro do app; só sai quando não há mais para onde voltar */
 getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
 @Override
 public void handleOnBackPressed() {
@@ -1260,5 +1184,4 @@ moveTaskToBack(true);
 }
 });
 
-/* IMPORTANTE: não altere este endereço base. Os registros do casal ficam gravados no aparelho vinculados a ele. */
 binding.webview1.loadDataWithBaseURL("https://casalfirmino.local/", cfHtml, "text/html", "UTF-8", null);

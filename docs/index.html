@@ -26,7 +26,6 @@ a{color:inherit}
 .wm{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1}
 .wm .c{font-family:Cinzel,serif;font-weight:600;font-size:.3em;letter-spacing:.55em;color:#9fd8ce;margin-left:.05em}
 .wm .f{font-family:"Playfair Display",serif;font-style:italic;font-weight:700;padding-right:.08em;background:linear-gradient(100deg,#f8e6b8 0%,#e9b949 38%,#fff4d2 52%,#d4943a 70%,#f4d58e 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-/* topo */
 header{position:sticky;top:0;z-index:10;background:rgba(5,21,27,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
 header .wm{font-size:30px;text-decoration:none}
@@ -34,7 +33,6 @@ header nav{display:flex;gap:6px}
 header nav a{font-size:14px;font-weight:700;text-decoration:none;padding:8px 12px;border-radius:10px;color:var(--suave)}
 header nav a.dl{background:var(--mar);color:#06211d}
 @media (max-width:640px){header nav a:not(.dl){display:none}}
-/* hero */
 .hero{position:relative;overflow:hidden;background:radial-gradient(110% 80% at 75% 20%,#14505f 0%,#0a2c37 50%,#05151b 100%)}
 .hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding-top:70px;padding-bottom:90px}
 .kick{display:inline-block;font-size:13px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:#06211d;background:var(--mar);padding:7px 14px;border-radius:30px}
@@ -61,7 +59,6 @@ h1 em,h2 em{font-style:italic;color:#f2c45a}
 .cel.b{right:4%;top:0;transform:rotate(5deg);z-index:2}
 @media (max-width:860px){.hero .wrap{grid-template-columns:1fr;text-align:center}.hero p{margin:0 auto}.botoes{justify-content:center}.celulares{height:470px;max-width:440px;margin:0 auto;width:100%}.cel{width:200px}}
 .ondas{position:absolute;left:0;right:0;bottom:-2px;height:120px;pointer-events:none}
-/* seções */
 section{padding:80px 0}
 h2{font-family:"Playfair Display",serif;font-weight:700;font-size:clamp(30px,4.5vw,46px);line-height:1.1;margin:10px 0 14px}
 .k2{font-size:13px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--mar)}
@@ -75,7 +72,6 @@ h2{font-family:"Playfair Display",serif;font-weight:700;font-size:clamp(30px,4.5
 .telas figure{flex:0 0 220px;scroll-snap-align:center;text-align:center}
 .telas img{width:100%;border-radius:26px;border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 40px rgba(0,0,0,.4)}
 .telas figcaption{margin-top:10px;font-weight:700;font-size:15px}
-/* instalar */
 .claro{background:linear-gradient(160deg,#f7f1e5,#ece2cf);color:#16323b}
 .claro .lead,.claro .passo span{color:#4b6166}
 .claro .k2{color:#2a8c80}
@@ -85,14 +81,12 @@ h2{font-family:"Playfair Display",serif;font-weight:700;font-size:clamp(30px,4.5
 .passo::before{counter-increment:p;content:counter(p);flex:0 0 38px;height:38px;border-radius:50%;background:#2a8c80;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
 .passo b{display:block;font-size:17px}
 .aviso{margin-top:20px;font-size:14px;color:#5f7479;max-width:760px}
-/* casal */
 .casal{background:radial-gradient(100% 90% at 20% 30%,#14505f 0%,#0a2c37 55%,#05151b 100%);text-align:center}
 .casal .logo{width:130px;height:130px;border-radius:32px;overflow:hidden;margin:0 auto 26px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
 .casal .logo img{width:100%;height:100%;display:block}
 .casal .lead{margin:0 auto}
 .igs{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:30px}
 .ig{background:linear-gradient(45deg,#f09433,#dc2743 50%,#bc1888);color:#fff;box-shadow:0 14px 34px rgba(204,35,102,.35)}
-/* perguntas */
 details{border-bottom:1px solid rgba(255,255,255,.1);padding:18px 0}
 summary{cursor:pointer;font-weight:700;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:12px}
 summary::after{content:"+";color:var(--mar);font-size:24px;line-height:1}
@@ -213,15 +207,11 @@ footer .mp img{width:46px}
 </footer>
 
 <script>
-/* botão de download: usa o APK que está no próprio site (download/CasalFirmino.apk, descrito em download/versao.json).
-   Se houver uma release mais nova no GitHub com um .apk, usa a release.
-   O clique força o download (busca o arquivo e entrega como "PescaCF.apk") para o navegador não tentar abrir. */
 (function(){
-  var REPO = "mateuspulidodeveloper-svg/casal-Firmino-", BRANCH = "ccr-325aabe0-gutm6s";
+  var REPO = "mateuspulidodeveloper-svg/casal-Firmino-", BRANCH = "HEAD";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/" + BRANCH + "/docs/download/";
   var btn = document.getElementById("btnApk"), txt = document.getElementById("apkTxt"), sub = document.getElementById("apkSub"), info = document.getElementById("apkInfo");
-  var alvo = null; /* { url, plano B, versao, tam } */
-  /* navegador interno de app (Instagram, Facebook, WhatsApp, TikTok...) não deixa baixar */
+  var alvo = null;
   var ua = navigator.userAgent || "", interno = /Instagram|FBAN|FBAV|FB_IAB|WhatsApp|Line\/|TikTok|musical_ly|; wv\)/i.test(ua);
   if(interno){
     document.getElementById("inApp").hidden = false;
@@ -245,7 +235,6 @@ footer .mp img{width:46px}
     btn.href = "app/"; btn.target = "_blank"; btn.removeAttribute("download");
     info.innerHTML = 'O arquivo para Android sai em breve. Avisamos no Instagram <a href="https://www.instagram.com/mateus_pulido/" target="_blank" rel="noopener">@mateus_pulido</a>.';
   }
-  /* entrega o arquivo como download de verdade */
   function salvar(blob){
     var u = URL.createObjectURL(new Blob([blob], { type: "application/vnd.android.package-archive" }));
     var a = document.createElement("a"); a.href = u; a.download = "PescaCF.apk"; document.body.appendChild(a); a.click();
@@ -268,7 +257,7 @@ footer .mp img{width:46px}
     });
   }
   btn.addEventListener("click", function(e){
-    if(!alvo) return; /* sem versão: segue para a versão no navegador */
+    if(!alvo) return;
     e.preventDefault();
     if(btn.classList.contains("ocupado")) return;
     btn.classList.add("ocupado"); sub.textContent = "Baixando…";
@@ -279,7 +268,6 @@ footer .mp img{width:46px}
         sub.textContent = "Pronto! Abra o arquivo baixado para instalar";
       })
       .catch(function(){
-        /* último recurso: abre o endereço "raw" do GitHub, que sempre vem como download */
         location.href = alvo.reserva || alvo.url;
         sub.textContent = "Android · v" + alvo.versao + " · " + mb(alvo.tam);
       })

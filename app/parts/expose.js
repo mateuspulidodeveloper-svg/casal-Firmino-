@@ -1,4 +1,3 @@
-/* ---------- ponte para o módulo do casal (diário, mapa, sincronização) ---------- */
 try{ var _hp = document.getElementById("heroPlace"); if(_hp) _hp.innerHTML = escapeHtml(PLACE_NAME) + " <svg class='i i-xs'><use href='#i-down'/></svg>"; }catch(e){}
 function findHourIndex(ms){
   try{
@@ -10,13 +9,11 @@ function findHourIndex(ms){
   }catch(e){ return null; }
 }
 window.CFPrev = {
-  /* só para os testes automáticos */
   _t: { get state(){ return state; }, renderSelectedHour: function(){ renderSelectedHour(); }, bait: function(hi){ return computeBaitCondition(hi); }, hora: function(ms){ return findHourIndex(ms); } },
   state: state,
   species: function(){ return SPECIES; },
   moon: computeMoon,
   place: function(){ return { lat: LAT, lon: LON, nome: PLACE_NAME }; },
-  /* condições do mar e do tempo num instante (só se estiver dentro da previsão baixada) */
   conditions: function(ms){
     var hi = findHourIndex(ms);
     var moon = computeMoon(new Date(ms));
@@ -40,7 +37,6 @@ window.CFPrev = {
     setStatus(true, "Atualizando " + PLACE_NAME + "...");
     return loadAll(false).then(function(){ renderAll(); });
   },
-  /* nota (0-100) de uma espécie agora, pela maré, mar, vento, luz e época */
   speciesNow: function(id){
     var hi = findHourIndex(Date.now()); if(hi === null) return null;
     var sp = SPECIES.filter(function(x){ return x.id === id; })[0]; if(!sp) return null;
@@ -49,7 +45,6 @@ window.CFPrev = {
   speciesHow: function(id){ var sp = SPECIES.filter(function(x){ return x.id === id; })[0]; return sp ? sp.how : null; },
   refresh: function(){ return loadAll(false).then(function(ok){ renderAll(); return ok; }); },
   render: function(){ renderAll(); },
-  /* isca de praia (tatuí, corrupto) agora e a próxima hora boa */
   isca: function(){
     var hi = findHourIndex(Date.now()), agora = null, prox = null;
     try{ if(hi !== null) agora = computeBaitCondition(hi); }catch(e){}
@@ -58,11 +53,9 @@ window.CFPrev = {
     try{ cor = corruptoEm(Date.now()); corProx = proximoCorrupto(); }catch(e){}
     return { agora: agora, prox: prox, corrupto: cor, corruptoProx: corProx };
   },
-  /* marés (altas e baixas) da previsão baixada, em ms */
   mares: function(){
     try{ return computeTideExtremes().map(function(e){ return { t: e.t || new Date(e.time).getTime(), tipo: e.type, nivel: e.level }; }); }catch(e){ return []; }
   },
-  /* janelas boas nos próximos dias: pesca (nota >= 55) e isca de praia (condição boa, de dia) */
   janelas: function(){
     var out = [];
     try{
@@ -84,12 +77,10 @@ window.CFPrev = {
         } else fecha("isca");
       }
       fecha("pesca"); fecha("isca");
-      /* corrupto: marés secas boas de dia (de 1,5 h antes até 1 h depois) */
       try{ computeTideExtremes(true).forEach(function(e){ if(e.type !== "baixa" || e.t < agora) return; var a = avaliarCorrupto(e); if(a && a.dia && a.level === "good") out.push({ tipo: "isca", isca: "corrupto", ini: e.t - 5400000, fim: e.t + 3600000, label: "Bom para corrupto", motivo: a.sub }); }); }catch(e){}
     }catch(e){}
     return out.sort(function(a, b){ return a.ini - b.ini; });
   },
-  /* resumo do mar agora (widget da tela inicial) */
   resumo: function(){
     var ms = Date.now(), c = this.conditions(ms), m = this.mares(), prox = null;
     for(var i=0;i<m.length;i++) if(m[i].t > ms){ prox = m[i]; break; }
@@ -99,7 +90,6 @@ window.CFPrev = {
   }
 };
 
-/* avisa o módulo do casal sempre que a previsão é redesenhada (lembretes e widget) */
 (function(){
   var _ra = renderAll;
   renderAll = function(){ var r = _ra.apply(this, arguments); try{ if(window.CF && CF.aoPrev) setTimeout(CF.aoPrev, 50); }catch(e){} return r; };

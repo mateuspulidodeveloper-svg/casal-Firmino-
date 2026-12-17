@@ -1,24 +1,17 @@
 package com.casal.firmino;
 
-/* Rádio ao vivo (Costa Azul FM) tocando num serviço em primeiro plano: continua com o app em segundo plano
-   e com a tela apagada. Notificação com tocar/pausar e parar, controles na tela de bloqueio e nos fones
-   (MediaSession), pede o foco de áudio (pausa em ligação) e reconecta sozinho se o sinal cair.
-   A página fica sabendo do estado por "ouvir" (um Runnable) e pergunta com "estado()". */
 public class CfRadio extends android.app.Service implements android.media.MediaPlayer.OnPreparedListener,
         android.media.MediaPlayer.OnErrorListener, android.media.MediaPlayer.OnCompletionListener,
         android.media.AudioManager.OnAudioFocusChangeListener {
 
     static final String TOCAR = "cf.radio.TOCAR", PAUSAR = "cf.radio.PAUSAR", PARAR = "cf.radio.PARAR", VOLUME = "cf.radio.VOLUME", VIGIAR = "cf.radio.VIGIAR";
     static final int NOTIF = 4610;
-    /* parado | carregando | tocando | reconectando | pausado */
     static volatile String estado = "parado";
     static String url = null, titulo = "Rádio ao vivo";
     static float volume = 1f;
     static Runnable ouvinte = null;
-    /* último erro (para o app mostrar e ajudar a corrigir) */
     static volatile String erro = "";
 
-    /* pedido para a página no modo vigia: "tocar", "pausar" ou "parar" (Pausar/Tocar da notificação e do widget) */
     static volatile String pedido = "";
     public static String pedido() { return pedido; }
     public static String estado() { return estado; }
@@ -30,8 +23,6 @@ public class CfRadio extends android.app.Service implements android.media.MediaP
     android.media.session.MediaSession sessao;
     android.os.Handler h;
     boolean quer = false, focoPerdidoTemp = false;
-    /* modo vigia: o som sai da página (WebView); o serviço só mantém o app acordado em segundo plano
-       e mostra a notificação com os controles */
     static volatile boolean vigia = false;
     android.os.PowerManager.WakeLock acordado;
     int tentativas = 0;
@@ -59,7 +50,6 @@ public class CfRadio extends android.app.Service implements android.media.MediaP
         String acao = it == null ? null : it.getAction();
         if (it != null && it.getStringExtra("url") != null) url = it.getStringExtra("url");
         if (it != null && it.getStringExtra("titulo") != null) titulo = it.getStringExtra("titulo");
-        /* veio do botão do widget (startForegroundService): o Android exige a notificação em até 5 s */
         if (it != null && it.getBooleanExtra("widget", false) && !"tocando".equals(estado) && !PAUSAR.equals(acao) && !PARAR.equals(acao)) primeiroPlano();
         if (VIGIAR.equals(acao)) { vigiar(); return START_NOT_STICKY; }
         if (vigia) {
@@ -68,7 +58,6 @@ public class CfRadio extends android.app.Service implements android.media.MediaP
             else if (PARAR.equals(acao)) { pedido = "parar"; parar(); }
             return START_NOT_STICKY;
         }
-        /* widget pediu pausar/parar, mas nada está tocando (o app foi fechado): só limpa */
         if ((PAUSAR.equals(acao) || PARAR.equals(acao)) && mp == null && !quer) { parar(); return START_NOT_STICKY; }
         if (TOCAR.equals(acao) || acao == null) tocar();
         else if (PAUSAR.equals(acao)) pausar();
@@ -89,7 +78,6 @@ public class CfRadio extends android.app.Service implements android.media.MediaP
         } catch (Throwable e) { }
         mudar("tocando");
     }
-    /* Pausar na notificação/widget: a página para o som; a notificação fica com "Tocar" */
     void pausarVigia() {
         cancelaDemorou();
         pedido = "pausar";
@@ -98,7 +86,6 @@ public class CfRadio extends android.app.Service implements android.media.MediaP
         notificar(false);
         try { if (android.os.Build.VERSION.SDK_INT >= 24) stopForeground(android.app.Service.STOP_FOREGROUND_DETACH); else stopForeground(false); } catch (Throwable e) { }
     }
-    /* Tocar na notificação/widget depois de pausar: pede para a página tocar de novo */
     void retomarVigia() {
         pedido = "tocar";
         estado = "carregando";
@@ -110,7 +97,6 @@ public class CfRadio extends android.app.Service implements android.media.MediaP
     }
     void soltarAcordado() { try { if (acordado != null && acordado.isHeld()) acordado.release(); } catch (Throwable e) { } }
 
-    /* ---------- tocar / pausar / parar ---------- */
     void tocar() {
         if (url == null) { parar(); return; }
         quer = true; cancelaReligar();
@@ -127,14 +113,12 @@ public class CfRadio extends android.app.Service implements android.media.MediaP
             else mp.setAudioStreamType(android.media.AudioManager.STREAM_MUSIC);
             mp.setWakeMode(getApplicationContext(), android.os.PowerManager.PARTIAL_WAKE_LOCK);
             mp.setOnPreparedListener(this); mp.setOnErrorListener(this); mp.setOnCompletionListener(this);
-            /* alguns servidores de rádio só respondem a quem se identifica como player */
             java.util.Map<String, String> cab = new java.util.HashMap<String, String>();
             cab.put("User-Agent", "Mozilla/5.0 (Linux; Android) CasalFirmino/4.8 AppleWebKit/537.36 (KHTML, like Gecko) Chrome Mobile Safari/537.36");
             cab.put("Icy-MetaData", "0");
             mp.setDataSource(getApplicationContext(), android.net.Uri.parse(url), cab);
             mp.prepareAsync();
             segurarWifi(true);
-            /* se a conexão travar sem dar erro, tenta de novo */
             cancelaDemorou();
             demorou = new Runnable() { public void run() { if (quer && !"tocando".equals(estado)) { erro = "tempo esgotado"; religar(); } } };
             h.postDelayed(demorou, 20000);
@@ -167,7 +151,6 @@ public class CfRadio extends android.app.Service implements android.media.MediaP
     @Override public boolean onError(android.media.MediaPlayer p, int what, int extra) { erro = "player " + what + "/" + extra; religar(); return true; }
     @Override public void onCompletion(android.media.MediaPlayer p) { erro = "transmissão terminou"; religar(); }
 
-    /* sinal caiu: tenta de novo em 2 s, 4 s, 8 s... até 30 s */
     void religar() {
         cancelaDemorou();
         liberarPlayer();
@@ -181,7 +164,6 @@ public class CfRadio extends android.app.Service implements android.media.MediaP
     }
     void cancelaReligar() { if (religar != null) h.removeCallbacks(religar); religar = null; }
 
-    /* ---------- foco de áudio: pausa numa ligação, abaixa o som num aviso ---------- */
     boolean pedirFoco() {
         try {
             android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
@@ -200,7 +182,6 @@ public class CfRadio extends android.app.Service implements android.media.MediaP
         } catch (Throwable e) { }
     }
 
-    /* ---------- notificação com os controles ---------- */
     android.app.PendingIntent acao(String a, int codigo) {
         android.content.Intent i = new android.content.Intent(this, CfRadio.class).setAction(a);
         int fl = android.app.PendingIntent.FLAG_UPDATE_CURRENT | (android.os.Build.VERSION.SDK_INT >= 23 ? android.app.PendingIntent.FLAG_IMMUTABLE : 0);
@@ -237,7 +218,7 @@ public class CfRadio extends android.app.Service implements android.media.MediaP
     void primeiroPlano() {
         try {
             android.app.Notification n = montar(true);
-            if (android.os.Build.VERSION.SDK_INT >= 29) startForeground(NOTIF, n, 2 /* tocar mídia */);
+            if (android.os.Build.VERSION.SDK_INT >= 29) startForeground(NOTIF, n, 2 );
             else startForeground(NOTIF, n);
         } catch (Throwable e) {
             erro = "notificação: " + e.getClass().getSimpleName();
@@ -248,7 +229,6 @@ public class CfRadio extends android.app.Service implements android.media.MediaP
         try { ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(NOTIF, montar(tocando)); } catch (Throwable e) { }
     }
 
-    /* ---------- estado para a página e para a tela de bloqueio ---------- */
     void mudar(String e) {
         estado = e;
         try {

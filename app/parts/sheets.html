@@ -1,5 +1,4 @@
 
-<!-- ================= CASAL FIRMINO: ícones, navegação, janelas e avisos ================= -->
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
   <symbol id="i-fish" viewBox="0 0 24 24"><path d="M2.5 12c2.6-3.6 6.1-5.6 10.2-5.6 3.5 0 6.1 2 8.3 5.6-2.2 3.6-4.8 5.6-8.3 5.6-4.1 0-7.6-2-10.2-5.6z"/><path d="M2.5 12L1 8.6M2.5 12L1 15.4M9 9.5c.8 1.6.8 3.4 0 5"/><circle cx="16.6" cy="11" r="1" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-rod" viewBox="0 0 24 24"><path d="M4 21L18.5 3.5"/><path d="M18.5 3.5c1.8 3.4 2.3 7.6 1.1 11.6"/><path d="M19.6 15.1v2.6a1.6 1.6 0 01-3.2 0v-.8"/><circle cx="7.3" cy="16.9" r="2.1"/></symbol>
@@ -95,7 +94,6 @@
   <button data-go="mapa"><svg class="i"><use href="#i-map"/></svg>Mapa</button>
 </nav>
 
-<!-- novo / editar registro -->
 <div class="cfo" id="foForm"></div>
 <div class="cfs tall" id="sheetForm">
   <div class="sheet-handle"></div>
@@ -148,7 +146,6 @@
   <div class="sheet-foot"><button class="btn" id="fSave"><svg class="i"><use href="#i-check"/></svg>SALVAR</button></div>
 </div>
 
-<!-- peixe pescado -->
 <div class="cfo z2" id="foCatch"></div>
 <div class="cfs z2 tall" id="sheetCatch">
   <div class="sheet-handle"></div>
@@ -175,7 +172,6 @@
   <div class="sheet-foot"><button class="btn btn-outline" id="cDel" style="display:none;flex:0 0 auto;width:auto;padding:14px 16px;"><svg class="i"><use href="#i-trash"/></svg></button><button class="btn" id="cSave">ADICIONAR</button></div>
 </div>
 
-<!-- ver registro -->
 <div class="cfo" id="foView"></div>
 <div class="cfs tall" id="sheetView">
   <button class="v-close" data-close><svg class="i"><use href="#i-close"/></svg></button>
@@ -183,7 +179,6 @@
   <div class="sheet-body" id="vBody"></div>
 </div>
 
-<!-- lugar (agrupamento do mapa) -->
 <div class="cfo" id="foPlaceInfo"></div>
 <div class="cfs" id="sheetPlaceInfo">
   <div class="sheet-handle"></div>
@@ -191,7 +186,6 @@
   <div class="sheet-body" id="piBody"></div>
 </div>
 
-<!-- ponto de pesca salvo -->
 <div class="cfo z2" id="foSpot"></div>
 <div class="cfs z2" id="sheetSpot">
   <div class="sheet-handle"></div>
@@ -206,7 +200,6 @@
   <div class="sheet-foot"><button class="btn btn-outline" id="spDel" style="flex:0 0 auto;width:auto;padding:14px 16px;"><svg class="i"><use href="#i-trash"/></svg></button><button class="btn" id="spSave">SALVAR PONTO</button></div>
 </div>
 
-<!-- filtros do mapa -->
 <div class="cfo" id="foMapFilter"></div>
 <div class="cfs" id="sheetMapFilter">
   <div class="sheet-handle"></div>
@@ -222,7 +215,6 @@
   <div class="sheet-foot"><button class="btn btn-outline" id="mfClear">LIMPAR</button><button class="btn" id="mfApply">APLICAR</button></div>
 </div>
 
-<!-- escolher lugar salvo / local da previsão -->
 <div class="cfo z2" id="foPick"></div>
 <div class="cfs z2" id="sheetPick">
   <div class="sheet-handle"></div>
@@ -230,7 +222,6 @@
   <div class="sheet-body" id="pkBody"></div>
 </div>
 
-<!-- ficha do peixe (biblioteca) -->
 <div class="cfo" id="foPeixe"></div>
 <div class="cfs tall" id="sheetPeixe">
   <button class="v-close" data-close><svg class="i"><use href="#i-close"/></svg></button>
@@ -238,7 +229,6 @@
   <div class="sheet-body" id="pxBody"></div>
 </div>
 
-<!-- ficha da isca -->
 <div class="cfo" id="foIsca"></div>
 <div class="cfs tall" id="sheetIsca">
   <button class="v-close" data-close><svg class="i"><use href="#i-close"/></svg></button>
@@ -246,19 +236,16 @@
   <div class="sheet-body" id="iscaBody"></div>
 </div>
 
-<!-- termos de uso e privacidade -->
 <div class="cfs tall" id="sheetTermos">
   <button class="v-close" data-close><svg class="i"><use href="#i-close"/></svg></button>
   <div class="sheet-body" id="termosBody"></div>
 </div>
 
-<!-- pesca legal em Ubatuba -->
 <div class="cfs tall" id="sheetLegal">
   <button class="v-close" data-close><svg class="i"><use href="#i-close"/></svg></button>
   <div class="sheet-body" id="legalBody"></div>
 </div>
 
-<!-- cadastro de pessoa -->
 <div class="cfo z2" id="foPessoa"></div>
 <div class="cfs z2" id="sheetPessoa">
   <div class="sheet-handle"></div>
@@ -268,7 +255,6 @@
   <input type="file" id="psInput" accept="image/*" style="display:none;">
 </div>
 
-<!-- memória em PDF do dia -->
 <div class="cfo z2" id="foMemoria"></div>
 <div class="cfs z2 tall" id="sheetMemoria">
   <div class="sheet-handle"></div>
@@ -277,7 +263,6 @@
   <div class="sheet-foot"><div class="mm-prog" id="mmProg"><span>...</span><b><i></i></b></div><div class="btn-row"><button class="btn" id="mmSalvar"><svg class="i"><use href="#i-download"/></svg>SALVAR PDF</button><button class="btn btn-whats" id="mmWhats"><svg class="i"><use href="#i-chat"/></svg>WHATSAPP</button></div></div>
 </div>
 
-<!-- livro do mês / ano -->
 <div class="cfo z2" id="foLivro"></div>
 <div class="cfs z2" id="sheetLivro">
   <div class="sheet-handle"></div>
@@ -286,7 +271,6 @@
   <div class="sheet-foot"><div class="mm-prog" id="lvProg"><span>...</span><b><i></i></b></div><div class="btn-row"><button class="btn" id="lvSalvar"><svg class="i"><use href="#i-download"/></svg>SALVAR PDF</button><button class="btn btn-whats" id="lvWhats"><svg class="i"><use href="#i-chat"/></svg>WHATSAPP</button></div></div>
 </div>
 
-<!-- lista do que levar -->
 <div class="cfo z2" id="foLevar"></div>
 <div class="cfs z2 tall" id="sheetLevar">
   <div class="sheet-handle"></div>
@@ -294,7 +278,6 @@
   <div class="sheet-body" id="levarBody"></div>
 </div>
 
-<!-- pescaria planejada -->
 <div class="cfo z2" id="foPlano"></div>
 <div class="cfs z2" id="sheetPlano">
   <div class="sheet-handle"></div>
@@ -309,7 +292,6 @@
   <div class="sheet-foot"><div class="btn-row"><button class="btn btn-ghost sm" id="plDel">APAGAR</button><button class="btn" id="plSave"><svg class="i"><use href="#i-check"/></svg>SALVAR</button></div></div>
 </div>
 
-<!-- equipamento -->
 <div class="cfo z2" id="foEquip"></div>
 <div class="cfs z2" id="sheetEquip">
   <div class="sheet-handle"></div>
@@ -318,7 +300,6 @@
   <div class="sheet-foot"><div class="btn-row"><button class="btn btn-ghost sm" id="eqDel">TIRAR</button><button class="btn" id="eqSave"><svg class="i"><use href="#i-check"/></svg>SALVAR</button></div></div>
 </div>
 
-<!-- nova meta -->
 <div class="cfo z2" id="foMeta"></div>
 <div class="cfs z2 tall" id="sheetMeta">
   <div class="sheet-handle"></div>
@@ -327,7 +308,6 @@
   <div class="sheet-foot"><button class="btn" id="mtSave"><svg class="i"><use href="#i-target"/></svg>CRIAR META</button></div>
 </div>
 
-<!-- perfil (personagem) -->
 <div class="cfo" id="foPerfil"></div>
 <div class="cfs tall" id="sheetPerfil">
   <div class="sheet-handle"></div>
@@ -338,7 +318,6 @@
   <div class="sheet-foot"><button class="btn btn-outline" id="pfReset" style="flex:0 0 auto;width:auto;padding:14px 16px;">PADRÃO</button><button class="btn" id="pfSave"><svg class="i"><use href="#i-check"/></svg>SALVAR VISUAL</button></div>
 </div>
 
-<!-- compartilhar -->
 <div class="cfo z2" id="foShare"></div>
 <div class="cfs z2" id="sheetShare">
   <div class="sheet-handle"></div>

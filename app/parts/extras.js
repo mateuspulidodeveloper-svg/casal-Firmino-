@@ -1,11 +1,4 @@
-/* =====================================================================
-   EXTRAS (entra dentro do cf.js, no lugar de CF_EXTRAS):
-   - caixa de iscas: quais iscas o casal tem e quanto (vai para o outro celular)
-   - lembretes: avisa quando a maré/mar ficar bom para pescar ou para pegar isca
-   - widget da tela inicial: desenha o resumo do mar e manda para o Android
-   ===================================================================== */
 
-/* ---------------- caixa de iscas ---------------- */
 var PLURAL = { "dúzia": "dúzias", "unid.": "unid.", "kg": "kg", "pacote": "pacotes" };
 function unSing(un){ return un === "unid." ? "unidade" : un; }
 function fmtQtd(q, un){
@@ -25,7 +18,6 @@ function salvarEstoque(id, patch){
   return saveLocal(r);
 }
 function passoUn(un){ return un === "kg" ? 0.5 : 1; }
-/* isca usada numa pescaria nova que está na caixa (para oferecer "tirar 1") */
 function iscaUsada(r){
   var txt = [r.iscas].concat((r.capturas || []).map(function(c){ return c.isca; })).join(",").split(",");
   for(var i=0;i<txt.length;i++){
@@ -50,7 +42,6 @@ function renderIscas(){
   if(tem.length) h += "<div class='ic-tem'>" + tem.map(function(t){ return "<span class='ic-chip " + nivelIsca(t.e) + "' data-isca='" + t.x.id + "'>" + CFIscas.desenho(t.x.id) + "<b>" + fmtQtd(t.e.qtd, t.e.un) + "</b>" + esc(t.x.nome) + "</span>"; }).join("") + "</div>";
   if(baixo.length) h += "<div class='ic-alerta'>" + I("alert") + "<span>Acabando: " + esc(baixo.join(", ")) + "</span></div>";
   h += "</div>";
-  /* isca de praia hoje, pela previsão */
   var cond = null; try{ cond = CFPrev.isca(); }catch(e){}
   if(cond && cond.agora && cond.agora.level && cond.agora.level !== "none"){
     var a = cond.agora, cor = a.level === "good" ? "good" : a.level === "mid" ? "mid" : "bad";
@@ -123,7 +114,6 @@ function wireIscas(){
   });
 }
 
-/* ---------------- lembretes (notificações agendadas no Android) ---------------- */
 function avisos(){ var a = cfg.avisos || {}; return { pesca: a.pesca !== false, isca: a.isca !== false, mare: !!a.mare, antes: a.antes || 60 }; }
 function salvarAvisos(a){ cfg.avisos = a; saveCfg(); agendarAvisos(true); }
 var ultimoAgendado = "";
@@ -131,7 +121,6 @@ function montarAvisos(){
   var a = avisos(), lista = [], agora = Date.now(), J = [], M = [], local = "";
   try{ J = CFPrev.janelas(); M = CFPrev.mares(); local = CFPrev.place().nome; }catch(e){ return lista; }
   var hm = function(ms){ var d = new Date(ms); return String(d.getHours()).padStart(2, "0") + "h" + (d.getMinutes() ? String(d.getMinutes()).padStart(2, "0") : ""); };
-  /* fora do horário de dormir: se cair de madrugada, avisa na véspera às 20h */
   var ajusta = function(t, base){
     var d = new Date(t), h = d.getHours();
     if(h >= 22 || h < 6){ var v = new Date(base); v.setDate(v.getDate() - (new Date(base).getHours() < 12 ? 1 : 0)); v.setHours(20, 0, 0, 0); return { t: v.getTime(), vespera: true }; }
@@ -149,10 +138,8 @@ function montarAvisos(){
   });
   if(a.mare) M.forEach(function(m){ var h = new Date(m.t).getHours(); if(h >= 6 && h <= 20) add(m.t, "m" + m.t, (m.tipo === "alta" ? "Maré alta" : "Maré baixa") + " às " + hm(m.t), (m.tipo === "baixa" ? "Areia exposta: boa hora para isca de praia." : "Maré cheia: peixe chega mais perto da praia.") + " " + local + "."); });
   lista.sort(function(x, y){ return x.t - y.t; });
-  /* no máximo 3 avisos por dia e 14 no total */
   var porDia = {}, out = [];
   lista.forEach(function(x){ var k = new Date(x.t).toDateString(); porDia[k] = (porDia[k] || 0) + 1; if(porDia[k] <= 3 && out.length < 14) out.push(x); });
-  /* avisos da pescaria em andamento, da pescaria planejada, da hora de volta e lembranças (fora do limite) */
   try{ out = out.concat(avisosExtras().filter(function(x){ return x.t > agora + 60000; })); }catch(e){}
   return out.sort(function(x, y){ return x.t - y.t; }).slice(0, 20);
 }
@@ -196,20 +183,17 @@ function wireAvisos(){
 
 }
 
-/* ---------------- widget da tela inicial ---------------- */
 var ultimoWidget = 0;
 function rr(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 function desenharWidget(){
   var R = null; try{ R = CFPrev.resumo(); }catch(e){}
   var W = 880, H = 440, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   var c = cv.getContext("2d"), F = "Inter, Roboto, 'Segoe UI', sans-serif";
-  /* fundo: mar ao entardecer, cantos arredondados */
   rr(c, 0, 0, W, H, 44); c.save(); c.clip();
   var g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#0f3b4a"); g.addColorStop(.55, "#0a2733"); g.addColorStop(1, "#061820"); c.fillStyle = g; c.fillRect(0, 0, W, H);
   var sol = c.createRadialGradient(W * .86, H * .1, 10, W * .86, H * .1, 300); sol.addColorStop(0, "rgba(255,190,110,.32)"); sol.addColorStop(1, "rgba(255,190,110,0)"); c.fillStyle = sol; c.fillRect(0, 0, W, H);
   c.strokeStyle = "rgba(120,220,205,.07)"; c.lineWidth = 3;
   for(var k=0;k<4;k++){ c.beginPath(); for(var x=0;x<=W;x+=10){ var y = H - 26 - k * 18 + Math.sin(x / 70 + k) * 6; if(x) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke(); }
-  /* texto; com "max" diminui a letra até caber na largura */
   var tx = function(t, x, y, sz, cor, peso, al, max){
     c.font = (peso || 600) + " " + sz + "px " + F;
     while(max && sz > 12 && c.measureText(t).width > max){ sz -= 1; c.font = (peso || 600) + " " + sz + "px " + F; }
@@ -217,19 +201,16 @@ function desenharWidget(){
   };
   var C = R && R.c || {}, nota = C.nota, temNota = isFinite(nota);
   var corNota = !temNota ? "#7b9aa3" : nota >= 75 ? "#43C5B0" : nota >= 55 ? "#8fd16a" : nota >= 35 ? "#E0B85C" : "#E0645A";
-  /* cabeçalho */
   c.fillStyle = "#43C5B0"; c.beginPath(); c.arc(50, 52, 7, 0, 7); c.fill();
   tx((R && R.local ? R.local : "Ubatuba").slice(0, 30), 66, 61, 27, "#e8f4f2", 800);
   var at = R && R.atualizado ? new Date(R.atualizado) : null;
   tx(at ? "atualizado " + String(at.getHours()).padStart(2, "0") + ":" + String(at.getMinutes()).padStart(2, "0") : "abra o app para atualizar", W - 40, 60, 20, "rgba(220,240,238,.55)", 600, "right");
-  /* anel da nota */
   var cx = 132, cy = 214, raio = 82;
   c.lineWidth = 20; c.lineCap = "round"; c.strokeStyle = "rgba(255,255,255,.08)"; c.beginPath(); c.arc(cx, cy, raio, 0, Math.PI * 2); c.stroke();
   if(temNota){ c.strokeStyle = corNota; c.beginPath(); c.arc(cx, cy, raio, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(.03, nota / 100)); c.stroke(); }
   tx(temNota ? String(Math.round(nota)) : "--", cx, cy + 16, 58, "#ffffff", 900, "center");
   tx(temNota ? (C.notaTxt || "") : "sem dados", cx, cy + 46, 19, corNota, 800, "center");
   tx("PESCA AGORA", cx, cy + 128, 17, "rgba(220,240,238,.6)", 800, "center");
-  /* blocos de informação */
   var bx = 268, by = 100, bw = 186, bh = 104, gap = 14;
   var blocos = [
     ["MARÉ", C.mare ? C.mare.charAt(0).toUpperCase() + C.mare.slice(1) : "--", R && R.mare ? (R.mare.tipo === "alta" ? "alta " : "baixa ") + String(new Date(R.mare.t).getHours()).padStart(2, "0") + ":" + String(new Date(R.mare.t).getMinutes()).padStart(2, "0") : ""],
@@ -245,13 +226,12 @@ function desenharWidget(){
     tx(String(b[1]), x + 20, y + 68, 27, "#ffffff", 800, "left", bw - 34);
     tx(String(b[2]), x + 20, y + 92, 17, "rgba(220,240,238,.6)", 600, "left", bw - 34);
   });
-  /* curva da maré (próximas horas) */
   var mx = bx + bw + gap, my = by + bh + gap, mw = bw * 2 + gap, mh = bh;
   rr(c, mx, my, mw, mh, 22); c.fillStyle = "rgba(255,255,255,.06)"; c.fill(); c.strokeStyle = "rgba(255,255,255,.08)"; c.stroke();
   var ms = R && R.mares || [];
   if(ms.length >= 2){
     var t0 = Date.now() - 4 * 3600000, t1 = Date.now() + 20 * 3600000;
-    var nivel = function(t){ /* cosseno entre marés conhecidas */
+    var nivel = function(t){
       for(var i=0;i<ms.length - 1;i++) if(t >= ms[i].t && t <= ms[i + 1].t){ var f = (t - ms[i].t) / (ms[i + 1].t - ms[i].t); return ms[i].nivel + (ms[i + 1].nivel - ms[i].nivel) * (1 - Math.cos(Math.PI * f)) / 2; }
       return null;
     };
@@ -267,7 +247,6 @@ function desenharWidget(){
     ms.forEach(function(m){ if(m.t < t0 + 1800000 || m.t > t1 - 1800000) return; var d = new Date(m.t); tx(String(d.getHours()).padStart(2, "0") + "h", px(m.t), m.tipo === "alta" ? py(m.nivel) - 12 : py(m.nivel) + 24, 16, "rgba(220,240,238,.75)", 700, "center"); });
   }else tx("Maré: abra o app com internet", mx + 20, my + 60, 19, "rgba(220,240,238,.6)", 600);
   tx("MARÉ", mx + 20, my + 32, 16, "rgba(143,214,203,.85)", 800);
-  /* rodapé: próxima janela boa */
   var j = R && R.janela;
   var hmj = function(ms){ return String(new Date(ms).getHours()).padStart(2, "0") + "h"; };
   tx(!j ? "Sem hora boa na previsão dos próximos dias" : j.ini <= Date.now() ? "Hora boa agora, até " + hmj(j.fim) + " (nota " + j.nota + ")" : "Próxima hora boa: " + quandoTxt(j.ini) + " (nota " + j.nota + ")", 268, H - 34, 20, j ? "#ffd58a" : "rgba(220,240,238,.5)", 700, "left", W - 300);
@@ -281,7 +260,6 @@ function atualizarWidget(forcar){
   ultimoWidget = Date.now();
   try{ var d = desenharWidget().toDataURL("image/png").split(",")[1]; APP.widget(d); }catch(e){}
 }
-/* chamado pela previsão sempre que ela é atualizada */
 CF.aoPrev = function(){
   try{ agendarAvisos(false); }catch(e){}
   try{ atualizarWidget(false); atualizarWidgetP(); }catch(e){}

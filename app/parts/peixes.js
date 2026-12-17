@@ -1,16 +1,6 @@
-/* =====================================================================
-   BIBLIOTECA DE PEIXES DE UBATUBA
-   Cada espécie tem: nome, nome científico, raridade (1 comum, 2 menos comum, 3 raro),
-   onde aparece, época, isca, tamanho comum, uma dica e o desenho (formato e cores).
-   "prev" liga a espécie ao cálculo de "peixes do dia" da previsão.
-   "wiki" é o título usado para buscar a foto real na Wikipédia (com crédito do autor).
-   Informações gerais para conhecer o peixe; regras de tamanho mínimo e defeso mudam —
-   confira sempre a regra atual antes de levar o peixe.
-   ===================================================================== */
 (function(){
 "use strict";
 var H = { praia: "Praia", costao: "Costão", pier: "Píer", barco: "Barco", mangue: "Rio / mangue" };
-/* d: desenho -> f (formato), h (altura do corpo), c (costas), b (barriga), n (nadadeiras), m (marcas), r (rabo) */
 var P = [
  { id: "robalo", nome: "Robalo", sci: "Centropomus undecimalis / C. parallelus", outros: "robalo-flecha, robalo-peva", r: 2, hab: ["mangue","costao","pier","praia"], prev: "robalo", wiki: "Centropomus undecimalis",
    sobre: "O troféu do litoral norte. Tem uma linha preta bem marcada ao longo do corpo e boca grande.", onde: "Boca de rio, mangue, pedras e píer, principalmente na virada da maré e com água um pouco turva.", epoca: "O ano todo; melhor no calor.", isca: "Camarão vivo, manjuba, iscas artificiais (plug e soft).", tam: "40–80 cm (peva é menor)", dica: "Arremesse rente às estruturas e trabalhe a isca a favor da correnteza.", aviso: "Tem tamanho mínimo e defeso.",
@@ -135,7 +125,6 @@ var P = [
 ];
 var RAR = { 1: "Comum", 2: "Menos comum", 3: "Raro" };
 
-/* ---------- ilustração de cada espécie (SVG 200 x 110) ---------- */
 var seq = 0, OL = "#22313a";
 function rgb(h){ var n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
 function hx(c){ return "#" + c.map(function(v){ v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? "0" : "") + v.toString(16); }).join(""); }
@@ -174,7 +163,6 @@ function desenho(p){
     }else if(d.f === "galo"){ nad = "<path d='M" + (x0 + 40) + " " + (cy - hb * .95) + " Q" + (x0 + 60) + " " + (cy - hb - 18) + " " + (x0 + 70) + " " + (cy - hb * .85) + "Z' " + F + "/>"; }
     rabo = raboDe(xe - 2, cy, d.f === "atum" ? 26 : 22);
     if(d.f === "atum") nad += "<path d='M" + (xe - 30) + " " + (cy - 10) + " l4 -5 l4 4 l4 -5 l4 4 l4 -5' fill='none' stroke='" + d.n + "' stroke-width='2'/>";
-    /* nadadeira peitoral */
     extra += "<path d='M" + (olho[0] + 14) + " " + (cy + 4) + " Q" + (olho[0] + 30) + " " + (cy + 2) + " " + (olho[0] + 26) + " " + (cy + 12) + "Z' fill='" + clr(nc, .2) + "' stroke='" + OL + "' stroke-width='1.2' opacity='.9'/>";
     extra += "<path d='M" + (olho[0] + 10) + " " + (cy - hb * .6) + " Q" + (olho[0] + 16) + " " + cy + " " + (olho[0] + 10) + " " + (cy + hb * .6) + "' fill='none' stroke='" + esc(d.c, .6) + "' stroke-width='1.4' opacity='.7'/>";
     if(d.m.indexOf("barbilho") >= 0) extra += "<path d='M" + (x0 + 4) + " " + (cy + 6) + " q-2 8 -6 10' stroke='" + OL + "' stroke-width='1.4' fill='none'/>";
@@ -226,7 +214,6 @@ function desenho(p){
       "<path d='M" + (x0 + 8) + " " + (cy - 38) + " l8 10 l6 -12Z M" + (x0 + 140) + " " + (cy - 38) + " l-8 10 l-6 -12Z' fill='" + d.n + "' stroke='" + OL + "' stroke-width='1.4'/>";
     olho = [x0 + 66, cy - 12]; extra = "<circle cx='" + (x0 + 82) + "' cy='" + (cy - 12) + "' r='2.2' fill='" + OL + "'/>";
   }
-  /* marcas do corpo (dentro do corpo, cortadas pelo contorno) */
   var mk = "", cc = esc(d.c, .55);
   d.m.forEach(function(m){
     if(m === "linha") mk += "<path d='M" + (x0 + 14) + " " + (cy - 2) + " Q" + (x0 + 70) + " " + (cy - 8) + " " + (x0 + 128) + " " + (cy - 1) + "' stroke='#1d2226' stroke-width='2.4' fill='none'/>";
@@ -268,7 +255,6 @@ P.forEach(function(p){
   porNome[nrm(p.nome)] = p;
   (p.outros || "").split(",").forEach(function(o){ if(o.trim()) porNome[nrm(o)] = p; });
 });
-/* aceita nomes antigos/variantes ("Betara (papa-terra)", "Xerelete / Xaréu", "Marimbá / Sargo", "Enchova") */
 var EXTRA = { "betara / papa-terra": "betara", "papa-terra": "betara", "xerelete / xareu": "xerelete", "xareu": "xerelete", "marimba / sargo": "marimba", "parati / tainha": "tainha", "enchova": "anchova", "olho de boi": "olhodeboi", "peixe galo": "peixegalo", "robalo-flecha": "robalo", "robalo-peva": "robalo" };
 function achar(nome, pid){
   if(pid && porId[pid]) return porId[pid];
@@ -282,14 +268,12 @@ function achar(nome, pid){
 var cacheDes = {};
 window.CFPeixes = {
   lista: P, porId: porId, HAB: H, RAR: RAR, achar: achar,
-  /* foto padronizada do peixe (sem fundo, cabeça para a esquerda); se faltar, usa o desenho */
   desenho: function(id){
     var p = porId[id]; if(!p) return "";
     var f = window.CFPeixesFotos && CFPeixesFotos[id];
     return f ? "<img class='peixe-svg peixe-foto' src='" + f + "' alt='" + p.nome + "' draggable='false'>" : desenho(p);
   },
   credito: function(id){ var c = window.CFPeixesCreditos && CFPeixesCreditos[id]; return c || null; },
-  /* mais espécies (peixes_mais.js) e informações extras de cada uma (meses, cozinha, grupo, parecidos, regras) */
   mais: function(novos, info){
     (novos || []).forEach(function(p){
       if(porId[p.id]) return;

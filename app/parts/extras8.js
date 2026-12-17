@@ -1,25 +1,14 @@
-/* =====================================================================
-   v4.6 (teste) — Rádio Costa Azul FM ao vivo
-   Botão flutuante (dá para arrastar e fica onde a pessoa deixar).
-   Toque abre o player: play/pausa, volume, equalizador e status.
-   Reconecta sozinho se a transmissão cair. Liga/desliga nos Ajustes.
-   Link da transmissão: o mesmo do projeto "Rádio Costa Azul".
-   ===================================================================== */
 var RADIO = {
   url: "https://cast2.hoost.com.br:8490/stream",
   site: "https://www.radiocostaazulfm.com/",
   nome: "Costa Azul FM 103.1",
   audio: null, vigiaOk: false, diag: "", quer: false, estado: "parado", tentativas: 0, timer: null, aberto: false,
-  logo: "__CF_RADIO_LOGO__" /* logo da Costa Azul (ícone do projeto da rádio) */
+  logo: "__CF_RADIO_LOGO__"
 };
 function radioLigada(){ try{ return localStorage.getItem("cf_radio") !== "0"; }catch(e){ return true; } }
 function radioIcone(){ return "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='9' width='18' height='12' rx='3'/><path d='M7 9 17 4'/><circle cx='15.5' cy='15' r='2.6'/><path d='M6.5 13.5h3M6.5 16.5h3'/></svg>"; }
 function radioEq(){ return "<span class='rd-eq'><i></i><i></i><i></i><i></i></span>"; }
 
-/* ---------- como toca ----------
-   O som sai sempre da página (o mesmo caminho que já funcionava no celular).
-   No app instalado, enquanto toca, o serviço CfRadio fica em "vigia": mantém o app acordado em segundo plano
-   (senão o Android congela o app e a rádio para) e mostra a notificação com Pausar/Parar. */
 function radioTemVigia(){ return !!(APP && APP.radioVigiar); }
 function radioLigarVigia(){
   if(!radioTemVigia() || RADIO.vigiaOk) return;
@@ -32,21 +21,17 @@ function radioLigarVigia(){
   radioNota();
 }
 function radioDesligarVigia(){ if(RADIO.vigiaOk){ RADIO.vigiaOk = false; try{ APP.radioParar(); }catch(e){} } }
-/* Pausar/Parar/Tocar na notificação ou no widget: o serviço muda o estado e manda o pedido */
 CF.radioVigia = function(e, p){
   if(p === "tocar" && (e === "carregando" || e === "tocando")){ if(!RADIO.quer){ RADIO.vigiaOk = false; radioTocar(); } return; }
   if(e === "parado" || e === "pausado") radioPararPorFora();
 };
-/* parou por fora: só cala o som aqui (a notificação continua com "Tocar" se foi pausa) */
 function radioPararPorFora(){ RADIO.vigiaOk = false; RADIO.vigiaVisto = false; if(RADIO.quer) radioPausar(); }
-/* segunda garantia: confere o serviço de 2 em 2 s (se o aviso de pausa não chegou, cala mesmo assim) */
 function radioVigiaConferir(){
   if(!RADIO.quer || !RADIO.vigiaOk || !APP || !APP.radioEstado) return;
   var st = ""; try{ st = String(APP.radioEstado()); }catch(e){ return; }
   if(st === "tocando") RADIO.vigiaVisto = true;
   else if(RADIO.vigiaVisto && (st === "parado" || st === "pausado")) radioPararPorFora();
 }
-/* play do widget: o app abriu só para tocar; quando começar, volta para a tela inicial */
 function radioWidget(){
   try{ localStorage.setItem("cf_radio", "1"); }catch(e){}
   var sw = $("swRadio"); if(sw) sw.checked = true;
@@ -58,16 +43,13 @@ function radioWidget(){
   radioAbrir();
 }
 function radioVoltarFundo(){
-  /* sem permissão de notificação, fica aberto para a pessoa responder o pedido do Android */
   if(!RADIO.doWidget || !RADIO.vigiaOk || RADIO.semNotif) return;
   RADIO.doWidget = false; clearTimeout(RADIO.wTimer);
   setTimeout(function(){ radioFechar(); try{ if(APP && APP.irParaFundo) APP.irParaFundo(); }catch(e){} }, 900);
 }
-/* compatibilidade com a v4.7/4.8 (serviço tocando sozinho) */
 CF.radioNativo = function(e){ CF.radioVigia(e); };
 function radioNota(){ var n = $("rdNota"); if(n) n.textContent = RADIO.diag || (radioTemVigia() ? "Continua tocando com o app minimizado e a tela apagada" : "Rádio ao vivo de Ubatuba e região"); }
 
-/* ---------- elemento de áudio, com reconexão ---------- */
 function radioAudio(){
   if(RADIO.audio) return RADIO.audio;
   var a = new Audio(); a.preload = "none";
@@ -84,7 +66,6 @@ function radioTocar(){
   var a = radioAudio();
   RADIO.quer = true; clearTimeout(RADIO.timer);
   radioEstado("carregando");
-  /* endereço novo a cada vez: sempre pega o "ao vivo", sem atraso de cache */
   a.src = RADIO.url + (RADIO.url.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now();
   var p = a.play();
   if(p && p.catch) p.catch(function(){ if(RADIO.quer) radioReconectar(); });
@@ -105,7 +86,6 @@ function radioReconectar(){
   RADIO.timer = setTimeout(function(){ if(RADIO.quer) radioTocar(); }, espera);
 }
 window.addEventListener("online", function(){ if(RADIO.quer && RADIO.estado !== "tocando") radioTocar(); });
-/* controles na tela de bloqueio / notificação (navegadores que suportam) */
 function radioSessao(){
   if(!("mediaSession" in navigator)) return;
   try{
@@ -116,7 +96,6 @@ function radioSessao(){
   }catch(e){}
 }
 
-/* ---------- aparência ---------- */
 var RADIO_TXT = { parado: "Toque para ouvir", carregando: "Conectando…", tocando: "Ao vivo", reconectando: "Sinal caiu, reconectando…", offline: "Sem internet, aguardando…", fora: "Rádio fora do ar, tentando de novo…" };
 function radioEstado(e){
   RADIO.estado = e;
@@ -147,13 +126,11 @@ function radioMontar(){
   radioArrastar(f);
   radioEstado("parado");
   radioNota();
-  /* se ficou uma notificação da versão anterior, limpa */
   if(APP && APP.radioEstado && APP.radioParar){ try{ if(String(APP.radioEstado()) !== "parado") APP.radioParar(); }catch(e){} }
 }
 function radioAbrir(){
   var c = $("cfRadioCard"), f = $("cfRadioFab"); if(!c || !f) return;
   RADIO.aberto = true;
-  /* o cartão abre do lado em que o botão está */
   var r = f.getBoundingClientRect(), esq = r.left + r.width / 2 < innerWidth / 2;
   c.style.left = esq ? "12px" : "auto"; c.style.right = esq ? "auto" : "12px";
   c.style.bottom = Math.max(96, innerHeight - r.top + 10) + "px";
@@ -161,7 +138,6 @@ function radioAbrir(){
 }
 function radioFechar(){ var c = $("cfRadioCard"); if(c) c.classList.remove("show"); RADIO.aberto = false; }
 
-/* ---------- botão flutuante que dá para arrastar ---------- */
 function radioArrastar(f){
   var pos = null; try{ pos = JSON.parse(localStorage.getItem("cf_radio_pos") || "null"); }catch(e){}
   var aplica = function(lado, y){
@@ -193,7 +169,6 @@ function radioArrastar(f){
   window.addEventListener("resize", function(){ var l = f.getAttribute("data-lado") || "e"; aplica(l, f.getBoundingClientRect().top); });
 }
 
-/* ---------- liga/desliga nos Ajustes (é um teste) ---------- */
 function radioAjusteHtml(){
   return "<div class='set-row'><div>Rádio Costa Azul (teste)<small>Botão flutuante para ouvir a rádio ao vivo. Arraste para mudar de lugar.</small></div><label class='switch'><input type='checkbox' id='swRadio'" + (radioLigada() ? " checked" : "") + "><i></i></label></div>";
 }
@@ -211,7 +186,6 @@ function wireExtras8(){
   radioAplicar();
   if(!RADIO.conferindo){ RADIO.conferindo = setInterval(radioVigiaConferir, 2000); }
 }
-/* "Ouvir agora" do cartão de apoio da Costa Azul: liga a rádio, toca e abre o player (sem ir para o fundo) */
 function radioOuvir(){
   try{ localStorage.setItem("cf_radio", "1"); }catch(e){}
   var sw = $("swRadio"); if(sw) sw.checked = true;

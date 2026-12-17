@@ -1,11 +1,4 @@
-/* =====================================================================
-   EXTRAS 2 (também entra dentro do cf.js):
-   - pescaria em aberto (ao vivo): começa agora e vai somando peixes, fotos,
-     vídeos e anotações durante o dia, até "finalizar"
-   - cadastro de pessoas: nome, apelido e foto de perfil (vai para o outro celular)
-   ===================================================================== */
 
-/* ---------------- pescaria em aberto ---------------- */
 function pescaAberta(){
   var a = null;
   Object.keys(regs).forEach(function(k){ var r = regs[k]; if(r && !r.apagado && r.tipo === "pesca" && r.aberta && (!a || (r.inicio || 0) > (a.inicio || 0))) a = r; });
@@ -27,7 +20,6 @@ function comecarPescaria(){
   try{ r.cond = CFPrev.conditions(Date.now()); }catch(e){}
   r.ts = r.inicio;
   salvarVivo(r).then(function(){ haptic(30); toast("Pescaria começou! Vá somando peixes, fotos e anotações."); go("home"); });
-  /* local pelo GPS (sem travar o começo) */
   if(navigator.geolocation) navigator.geolocation.getCurrentPosition(function(p){
     var x = regs[r.id]; if(!x || !x.aberta || x.lat) return;
     x = copiaReg(x); x.lat = p.coords.latitude; x.lon = p.coords.longitude; x.local = x.local || nearestPlace(x.lat, x.lon) || "";
@@ -63,7 +55,6 @@ function finalizarPescaria(){
     });
   }, { yes: "FINALIZAR" });
 }
-/* une as mudanças dos dois celulares numa pescaria em aberto (cada um pode somar peixes e fotos) */
 function mesclarAberta(a, b){
   var base = (b.alterado || 0) >= (a.alterado || 0) ? copiaReg(b) : copiaReg(a);
   var uniq = function(arr){ var o = [], k = {}; arr.forEach(function(x){ if(!x) return; var key = typeof x === "string" ? x : (x.cid || x.t + "|" + (x.txt || "") + "|" + JSON.stringify(x)); if(!k[key]){ k[key] = 1; o.push(x); } }); return o; };
@@ -103,13 +94,11 @@ function vivoAcao(a, el){
   else if(a === "fim") finalizarPescaria();
   else if(a === "foto" && el){ var lst = regFotos(ab).map(function(f){ return { id: f, cap: "<b>Pescaria em andamento</b>" }; }), id = el.getAttribute("data-vvf"); showPhotos(lst, Math.max(0, regFotos(ab).indexOf(id))); }
 }
-/* cartão no topo do Hoje + pílula nas outras telas */
 function vivoUI(){
   var ab = pescaAberta(), home = $("screen-home");
   try{ vivoMudou(ab); }catch(e){}
   var card = $("vivoCard");
   if(home){
-    /* pescaria em andamento: fica no topo, antes da previsão */
     var topo = home.querySelector(".panel-hero");
     if(!card){ card = document.createElement("div"); card.id = "vivoCard"; home.insertBefore(card, topo || home.firstChild); }
     else if(topo && card.nextSibling !== topo) home.insertBefore(card, topo);
@@ -135,7 +124,6 @@ function wireVivo(){
       salvarVivo(r).then(function(){ toast(novos.length + (novos.length > 1 ? " itens adicionados" : " item adicionado") + " à pescaria."); });
     });
   });
-  /* fotos e vídeos da paisagem durante a pescaria */
   var pin = document.createElement("input"); pin.type = "file"; pin.id = "vivoPaisInput"; pin.accept = "image/*,video/*"; pin.multiple = true; pin.style.display = "none";
   document.body.appendChild(pin);
   pin.addEventListener("change", function(){
@@ -157,7 +145,6 @@ function wireVivo(){
   setInterval(function(){ if(pescaAberta()) vivoUI(); }, 30000);
 }
 
-/* ---------------- pessoas: nome, apelido e foto ---------------- */
 function slugPessoa(n){ return String(n || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
 function pessoaReg(nome){ var r = regs["pessoa-" + slugPessoa(nome)]; return r && !r.apagado ? r : null; }
 function apelidoDe(nome){ var r = pessoaReg(nome); return r && r.apelido ? r.apelido : ""; }
@@ -169,7 +156,6 @@ function miniPessoa(nome){
   if(!pedindoMini[fid]){ pedindoMini[fid] = 1; fotoMini(fid).then(function(m){ if(m) refreshAll(true); }); }
   return null;
 }
-/* traz a "turma de pesca" antiga (só neste celular) para o cadastro de pessoas */
 function migrarFamilia(){
   (cfg.familia || []).forEach(function(n){
     if(!n || pessoaReg(n) || regs["pessoa-" + slugPessoa(n)]) return;
@@ -186,7 +172,6 @@ function openPessoa(nome, cb){
 }
 function renderPessoa(){
   if(!PS) return;
-  /* guarda o que já foi digitado antes de redesenhar (ex.: depois de escolher a foto) */
   var ni = $("psNome"), ai = $("psApelido");
   if(ni && PS._novo && ni.value) PS.nome = ni.value;
   if(ai && $("sheetPessoa").classList.contains("show")) PS.apelido = ai.value;

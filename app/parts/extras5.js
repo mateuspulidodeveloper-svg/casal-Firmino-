@@ -1,11 +1,4 @@
-/* =====================================================================
-   EXTRAS 5 (v2.9) — antes de sair, o casal, gastos e a coleção:
-   6 lista do que levar · 7 pescaria planejada · 8 equipamentos
-   13 recadinhos · 14 desafio da semana · 15 retrospectiva do ano · 16 lembrança do dia
-   17 painel de gastos · medalhas da coleção · peixes da estação
-   ===================================================================== */
 
-/* ---------------- 6 lista do que levar ---------------- */
 var LEVAR_PADRAO = [
   ["Pesca", ["Varas e molinetes", "Linha e anzóis de reserva", "Chumbadas e destorcedores", "Alicate e faca", "Puçá ou bicheiro", "Balde ou caixa térmica com gelo"]],
   ["Pessoal", ["Protetor solar", "Boné ou chapéu", "Água", "Lanche", "Repelente", "Lanterna (se for à noite)", "Agasalho ou capa de chuva"]],
@@ -23,7 +16,6 @@ function openLevar(){ renderLevar(); openSheet("sheetLevar"); }
 function renderLevar(){
   var r = levarReg(), feitos = r.itens.filter(function(x){ return x.ok; }).length;
   var h = "<div class='lv-prog'><b>" + feitos + " de " + r.itens.length + "</b> prontos<div class='bar'><i style='width:" + Math.round(feitos / Math.max(1, r.itens.length) * 100) + "%'></i></div></div>";
-  /* iscas da caixa: o que tem e o que está acabando */
   var tem = [], falta = [];
   CFIscas.lista.forEach(function(x){ var e = estoque(x.id); if(e.qtd > 0) tem.push(fmtQtd(e.qtd, e.un) + " de " + x.nome.toLowerCase()); else if(e.min) falta.push(x.nome.toLowerCase()); });
   h += "<div class='lv-iscas'>" + I("worm") + "<div><b>Iscas</b>" + (tem.length ? "Na caixa: " + esc(tem.join(", ")) + "." : "A caixa de iscas está vazia.") + (falta.length ? " <span>Comprar ou pegar: " + esc(falta.join(", ")) + ".</span>" : "") + "</div></div>";
@@ -44,7 +36,6 @@ function wireLevar(){
   });
 }
 
-/* ---------------- 7 pescaria planejada ---------------- */
 function listPlanos(){
   var hoje = isoDate(new Date());
   return Object.keys(regs).map(function(k){ return regs[k]; }).filter(function(r){ return r.tipo === "plano" && !r.apagado && !r.feito && r.data >= hoje; }).sort(function(a, b){ return (a.data + (a.hora || "")) < (b.data + (b.hora || "")) ? -1 : 1; });
@@ -92,7 +83,6 @@ function wirePlano(){
   $("plDel").addEventListener("click", function(){ if(!PL) return; var p = PL; ask("Apagar este plano?", function(){ PL = null; saveLocal({ id: p.id, tipo: "plano", apagado: true, ts: p.ts }).then(function(){ closeSheet("sheetPlano"); agendarAvisos(true); }); }, { yes: "APAGAR" }); });
 }
 
-/* ---------------- 8 equipamentos ---------------- */
 var CAT_EQ = [["vara", "Vara"], ["molinete", "Molinete"], ["carretilha", "Carretilha"], ["linha", "Linha"], ["artificial", "Isca artificial"], ["outro", "Outro"]];
 function listEquips(){ return Object.keys(regs).map(function(k){ return regs[k]; }).filter(function(r){ return r.tipo === "equip" && !r.apagado; }).sort(function(a, b){ return (a.nome || "").localeCompare(b.nome || ""); }); }
 function linhaVencida(q){ if(!q.linhaData || !q.trocaMeses) return false; var d = new Date(q.linhaData + "T12:00:00"); d.setMonth(d.getMonth() + (+q.trocaMeses)); return d.getTime() < Date.now(); }
@@ -129,7 +119,6 @@ function wireEquip(){
     var q = EQ; EQ = null; saveLocal(q).then(function(){ closeSheet("sheetEquip"); toast("Equipamento salvo."); });
   });
   $("eqDel").addEventListener("click", function(){ if(!EQ) return; var q = EQ; ask("Tirar " + (q.nome || "este equipamento") + " da lista?", function(){ EQ = null; saveLocal({ id: q.id, tipo: "equip", apagado: true, ts: q.ts }).then(function(){ closeSheet("sheetEquip"); }); }, { yes: "TIRAR" }); });
-  /* no formulário da pescaria: marcar o que usaram */
   $("fEquips").addEventListener("click", function(e){ var b = e.target.closest("[data-feq]"); if(!b || !F) return; F.equips = F.equips || []; var id = b.getAttribute("data-feq"), i = F.equips.indexOf(id); if(i >= 0) F.equips.splice(i, 1); else F.equips.push(id); renderFormEquips(); saveDraft(); });
 }
 function renderFormEquips(){
@@ -138,7 +127,6 @@ function renderFormEquips(){
   el.innerHTML = L.length ? L.map(function(q){ return "<button class='pchip " + (F.equips.indexOf(q.id) >= 0 ? "on" : "") + "' data-feq='" + q.id + "'>" + I("rod") + esc(q.nome) + "</button>"; }).join("") : "<span class='note' style='font-style:normal;margin:0'>Cadastre seus equipamentos na aba Peixes &gt; Equipos.</span>";
 }
 
-/* ---------------- 13 recadinhos ---------------- */
 function outroDoCasal(){ return nomePar(); }
 function listRecados(){ return Object.keys(regs).map(function(k){ return regs[k]; }).filter(function(r){ return r.tipo === "recado" && !r.apagado; }).sort(function(a, b){ return b.t - a.t; }); }
 function recadosNovos(){ return listRecados().filter(function(r){ return r.para === cfg.dono && !r.lido; }); }
@@ -149,7 +137,6 @@ function escreverRecado(){
     saveLocal({ id: newId("b"), tipo: "recado", de: cfg.dono, para: para, txt: v, t: Date.now(), lido: false, ts: Date.now() }).then(function(){ haptic(20); toast("Bilhete guardado. Vai para " + para + " na próxima troca entre os celulares."); });
   }, { input: true, yes: "DEIXAR", placeholder: "Ex: amanhã cedo tem robalo, bora?" });
 }
-/* aviso no celular quando chega um bilhete pela sincronização */
 var recadosAvisados = {};
 function checarRecadosNovos(){
   recadosNovos().forEach(function(r){
@@ -158,7 +145,6 @@ function checarRecadosNovos(){
   });
 }
 
-/* ---------------- 14 desafio da semana ---------------- */
 var DESAFIOS = [
   { t: "Pegar 3 espécies diferentes", n: 3, f: function(L){ var o = {}; L.forEach(function(r){ (r.capturas || []).forEach(function(c){ var p = pidDe(c) || c.esp; if(p) o[p] = 1; }); }); return Object.keys(o).length; } },
   { t: "Pescar em 2 lugares diferentes", n: 2, f: function(L){ var o = {}; L.forEach(function(r){ if(r.local) o[r.local] = 1; }); return Object.keys(o).length; } },
@@ -186,7 +172,6 @@ function checarDesafio(){
   if(a.feito && !cfg.desafios[a.chave]){ cfg.desafios[a.chave] = 1; saveCfg(); haptic(45); toast("Desafio da semana cumprido: " + a.d.t + "!"); }
 }
 
-/* ---------------- 16 lembrança do dia ---------------- */
 function lembrancasDe(d){
   var md = "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()), ano = d.getFullYear();
   return listRegs().filter(function(r){ return r.data && r.data.slice(4) === md && +r.data.slice(0, 4) < ano; });
@@ -202,7 +187,6 @@ function avisosLembranca(){
   return out;
 }
 
-/* ---------------- 17 gastos ---------------- */
 var CAT_G = [["isca", "Isca"], ["comb", "Combustível"], ["equip", "Equipamento"], ["outros", "Outros"]];
 function gastosDe(r){ var g = r.gastos || {}, o = {}; CAT_G.forEach(function(c){ o[c[0]] = +g[c[0]] || 0; }); if(!r.gastos && r.gasto) o.outros = +r.gasto || 0; return o; }
 function painelGastos(){
@@ -223,7 +207,6 @@ function painelGastos(){
     (peixes ? "<div class='note' style='font-style:normal;font-size:11.5px'>Cada peixe saiu por " + R(total / peixes) + " (só pela graça da conta).</div>" : "") + "</div>";
 }
 
-/* ---------------- medalhas e peixes da estação ---------------- */
 function medalhas(){
   var col = colecaoPids(), L = CFPeixes.lista, n = Object.keys(col).length;
   return (CFPeixes.MEDALHAS || []).map(function(m){
@@ -252,24 +235,18 @@ function estacaoHtml(){
   return "<div class='est'><div class='est-t'>" + I("calendar") + "<b>Peixes da estação</b><small>aparecem mais em " + MESES[m - 1].toLowerCase() + "</small></div><div class='est-l'>" + L.slice(0, 10).map(function(p){ return "<button data-hpx='" + p.id + "'>" + CFPeixes.desenho(p.id) + "<span>" + esc(p.nome) + "</span>" + (col[p.id] ? "" : "<em>falta</em>") + "</button>"; }).join("") + "</div></div>";
 }
 
-/* ---------------- tela Hoje: blocos novos ---------------- */
 function hojeExtrasHtml(){
   var o = "";
-  /* bilhetes do outro */
   recadosNovos().slice(0, 2).forEach(function(r){ o += "<div class='recado' data-hx='lido' data-id='" + r.id + "'><div class='rc-t'>" + I("msg") + "Bilhete de " + esc(r.de) + "<small>" + quandoTxt(r.t) + "</small></div><p>“" + esc(r.txt) + "”</p><div class='rc-b'><button data-hx='lido' data-id='" + r.id + "'>" + I("heart") + "GUARDEI</button><button data-hx='responder'>" + I("msg") + "RESPONDER</button></div></div>"; });
-  /* próxima pescaria planejada */
   var pl = listPlanos()[0];
   if(pl){
     var hj = pl.data === isoDate(new Date()), pv = previsaoPlano(pl);
     o += "<div class='plano' data-hx='plano' data-id='" + pl.id + "'><div class='pl-d'><b>" + (hj ? "HOJE" : brDate(pl.data).slice(0, 5)) + "</b><small>" + (pl.hora || "") + "</small></div><div class='pl-t'><b>Pescaria planejada" + (pl.local ? " · " + esc(pl.local) : "") + "</b><span>" + (pv ? "Previsão: " + esc(pv) : "A previsão aparece perto do dia.") + "</span></div>" + (hj ? "<button class='btn sm' data-hx='comecarpl' data-id='" + pl.id + "'>COMEÇAR</button>" : I("right", "i-xs")) + "</div>";
   }
-  /* desafio da semana */
   var a = desafioAtual();
   o += "<div class='desafio" + (a.feito ? " ok" : "") + "'><div class='ds-t'>" + I("target") + "<div><small>DESAFIO DA SEMANA · " + (a.dias > 1 ? "faltam " + a.dias + " dias" : "último dia") + "</small><b>" + esc(a.d.t) + "</b></div><span>" + a.v + "/" + a.d.n + "</span></div><div class='bar'><i style='width:" + Math.round(a.v / a.d.n * 100) + "%'></i></div>" + (function(){ var dd = dupla(), P = a.placar; if(dd.length < 2) return "<div class='ds-p'><span>" + avatar(dd[0] || "?", "width:18px;height:18px") + esc(dd[0] || "Você") + " <b>" + (P[dd[0]] || 0) + "</b></span><em>peixes na semana</em><span></span></div>"; return "<div class='ds-p'><span>" + avatar(dd[0], "width:18px;height:18px") + esc(dd[0]) + " <b>" + P[dd[0]] + "</b></span><em>peixes na semana</em><span><b>" + P[dd[1]] + "</b> " + esc(dd[1]) + avatar(dd[1], "width:18px;height:18px") + "</span></div>"; })() + "</div>";
-  /* lembrança de hoje */
   var lb = lembrancasDe(new Date())[0];
   if(lb){ var an = new Date().getFullYear() - +lb.data.slice(0, 4); o += "<div class='hoje-row' data-hrec='" + lb.id + "'><div class='hr-i' style='width:30px;color:#f4d58e'>" + I("gift") + "</div><div class='hr-t'><b>Neste dia, há " + an + (an > 1 ? " anos" : " ano") + "</b><span>" + esc(lb.titulo || "Pescaria") + (lb.local ? " em " + esc(lb.local) : "") + "</span></div>" + I("right", "i-xs") + "</div>"; }
-  /* linha que precisa trocar */
   listEquips().filter(linhaVencida).slice(0, 1).forEach(function(q){ o += "<div class='hoje-row' data-hx='equip'><div class='hr-i' style='width:30px;color:#E0B85C'>" + I("tool") + "</div><div class='hr-t'><b>Trocar a linha</b><span>" + esc(q.nome) + "</span></div>" + I("right", "i-xs") + "</div>"; });
   o += estacaoHtml();
   o += "<div class='hoje-mini'><button data-hx='levar'>" + I("list") + "O que levar</button><button data-hx='planejar'>" + I("calendar") + "Planejar</button>" + (nomePar() ? "<button data-hx='recado'>" + I("msg") + "Bilhete</button>" : "<button data-hx='numeros'>" + I("trophy") + "Meus números</button>") + "</div>";
@@ -291,7 +268,6 @@ function wireHojeExtras(){
   }, true);
 }
 
-/* ---------------- 15 retrospectiva do ano (stories) ---------------- */
 var RET = { slides: [], i: 0, t: null };
 function dadosAno(ano){
   var L = listRegs().filter(function(r){ return r.data && +r.data.slice(0, 4) === ano && !r.aberta; });
@@ -375,7 +351,6 @@ function passoRetro(){
 }
 function fecharRetro(){ clearTimeout(RET.t); var o = $("cfRetro"); if(o){ o.classList.remove("on"); o._ultimo = false; } }
 
-/* ---------------- ligar tudo ---------------- */
 function wireExtras5(){
   wireLevar(); wirePlano(); wireEquip(); wireHojeExtras();
   var _cm = checkMetas;

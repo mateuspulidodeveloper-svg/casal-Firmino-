@@ -1,14 +1,3 @@
-/* =====================================================================
-   MAIS PEIXES (v2.9) e informações extras de todas as espécies:
-   meses  — quando costuma aparecer mais em Ubatuba (para "peixes da estação")
-   grupo  — "cuidado" (espinho, veneno, ferrão, dentes) ou "protegido" (soltar)
-   manejo — como pegar na mão / soltar com segurança (grupo cuidado e protegido)
-   parecidos / difere — espécies que se confundem e como diferenciar
-   cozinha — como limpar e uma ideia de preparo
-   regra  — aviso de tamanho mínimo / defeso / proteção (sempre conferir a regra do ano)
-   apelidos — nomes caiçaras e regionais (a busca acha por eles também)
-   As épocas são aproximadas: variam com a água, o vento e o ano.
-   ===================================================================== */
 (function(){
 "use strict";
 var N = [
@@ -98,7 +87,6 @@ var N = [
    d: { f: "garoupa", h: .45, c: "#6e6650", b: "#d8d0b8", n: "#837a60", m: ["pintasEscuras"], r: "redondo" } }
 ];
 
-/* meses (1 a 12) em que cada espécie costuma aparecer mais; grupo; parecidos; cozinha; regras e apelidos */
 var VER = [12,1,2,3], OUT = [3,4,5,6], INV = [6,7,8,9], PRI = [9,10,11,12], ANO = [1,2,3,4,5,6,7,8,9,10,11,12];
 var I = {
  robalo: { meses: [10,11,12,1,2,3,4], parecidos: ["robalo"], difere: "Robalo-flecha é maior e mais alongado, de focinho comprido; o robalo-peva é mais alto, menor e tem escamas maiores.", cozinha: "Tire as escamas e faça filé. Assado inteiro com limão e ervas, ou filé grelhado.", regra: "Tem tamanho mínimo e pode ter defeso." },
@@ -141,7 +129,6 @@ var I = {
  sardinha: { meses: [10,11,12,1,2,3], cozinha: "Frita ou assada na brasa.", regra: "A sardinha tem defeso para a pesca comercial." },
  siri: { meses: VER, cozinha: "Cozido; casquinha de siri.", regra: "Devolva fêmeas com ovas." },
  polvo: { meses: ANO, cozinha: "Cozinhe até amaciar e grelhe no azeite." },
- /* novos */
  porquinho: { meses: VER.concat([4]), parecidos: ["peixeporco"], difere: "O porquinho é pequeno (até uns 20 cm), cor de areia com pintinhas; o peixe-porco é bem maior e acinzentado.", cozinha: "Tire o couro (sai inteiro) e frite. Carne branca e saborosa." },
  voador: { meses: VER, parecidos: ["coio"], difere: "O voador verdadeiro tem 'asas' longas e plana sobre a água; o coió vive no fundo e tem asas largas e coloridas.", cozinha: "Frito ou assado (pouco comum na pesca de linha)." },
  coio: { meses: PRI.concat([1,2]), parecidos: ["voador"], difere: "O coió vive no fundo e abre asas largas e coloridas; o voador verdadeiro plana fora d'água.", cozinha: "Pouco consumido: fotografe e solte." },
@@ -172,7 +159,6 @@ var I = {
  mero: { meses: ANO, grupo: "protegido", manejo: "Não tire da água. Corte a linha perto da boca e deixe ir. Pode fotografar na água.", parecidos: ["garoupa"], difere: "O mero é enorme, de cabeça larga e pintinhas escuras; a garoupa é menor e tem manchas claras.", cozinha: "Proibido levar.", regra: "Pesca proibida no Brasil: solte sempre." }
 };
 CFPeixes.mais(N, I);
-/* medalhas da coleção */
 CFPeixes.MEDALHAS = [
   { id: "praia", nome: "Mestres da praia", txt: "todas as espécies de praia", hab: "praia" },
   { id: "costao", nome: "Reis do costão", txt: "todas as espécies de costão", hab: "costao" },
