@@ -235,7 +235,7 @@ S.push(["story_01_baixe", `<div class="p st">${linhas}${ondas}
   <div style="position:absolute;left:60px;right:60px;top:500px;text-align:center;z-index:5"><span class="k">Pesca CF · app gratuito</span><h1 style="font-size:90px">O app de pesca<br><em>de Ubatuba</em></h1></div>
   <div style="position:absolute;left:270px;top:850px;z-index:5"><div class="qrbox" style="width:540px">${QR}</div></div>
   <div style="position:absolute;left:0;right:0;top:1490px;text-align:center;font-size:32px;font-weight:700;line-height:1.5;z-index:5">Aponte a câmera ou<br><span style="color:#9fd8ce">toque no link</span></div>
-  <div style="position:absolute;left:0;right:0;bottom:230px;display:flex;justify-content:center;gap:14px;z-index:6"><div class="selo">${BAND}Feito em Ubatuba</div><div class="selo">${ca(42)}Apoio Costa Azul</div></div>
+  <div style="position:absolute;left:0;right:0;bottom:230px;display:flex;justify-content:center;gap:14px;z-index:6"><div class="selo">${BAND}Feito em Ubatuba</div><div class="selo">${ca(42)}Parceria Costa Azul FM</div></div>
   ${mpSt(120)}</div>`]);
 S.push(["story_02_app", `<div class="p st">${linhas}${ondas}
   ${glow(540, 1200, 560, "rgba(67,197,176,.32)")}
@@ -249,7 +249,7 @@ S.push(["story_02_app", `<div class="p st">${linhas}${ondas}
 S.push(["story_03_radio", `<div class="p st azul">
   ${glow(540, 1250, 560, "rgba(140,211,255,.35)")}
   ${eq(40, 1100, 360, 12)}${eq(780, 1100, 360, 12)}
-  <div style="position:absolute;left:60px;right:60px;top:160px;text-align:center;z-index:5"><div style="display:flex;justify-content:center;margin-bottom:34px">${ca(160, "box-shadow:0 20px 50px rgba(0,0,0,.4)")}</div><span class="k">Apoio · rádio parceira</span><h1 style="font-size:84px">Costa Azul FM 103.1<br><em>dentro do app</em></h1></div>
+  <div style="position:absolute;left:60px;right:60px;top:160px;text-align:center;z-index:5"><div style="display:flex;justify-content:center;margin-bottom:34px">${ca(160, "box-shadow:0 20px 50px rgba(0,0,0,.4)")}</div><span class="k">Rádio parceira do app</span><h1 style="font-size:84px">Costa Azul FM 103.1<br><em>dentro do app</em></h1></div>
   ${cel(T("15_radio_tocando"), 480, "left:300px;top:760px")}
   <div class="fade" style="height:620px;background:linear-gradient(rgba(6,21,40,0),rgba(6,21,40,.97) 50%)"></div>
   <div style="position:absolute;left:0;right:0;bottom:230px;text-align:center;font-size:32px;font-weight:800;z-index:6">Ouça ao vivo no Pesca CF</div>

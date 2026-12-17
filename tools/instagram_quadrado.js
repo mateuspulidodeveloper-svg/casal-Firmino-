@@ -101,10 +101,35 @@ h1 em{font-style:italic;color:#f2c45a}.azul h1 em{color:#ffe08a}.areia h1 em{col
 .wg .bar b{font-size:19px;color:#fff;white-space:nowrap}.wg .bar span{font-size:15px;color:#A9CFC8;white-space:nowrap}
 .wg .bar .pl{flex:0 0 60px;width:60px;height:60px;border-radius:50%;background:#2A8FD6;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 8px rgba(42,143,214,.3)}
 .wg .pl svg{width:30px}
+.tl{display:flex;align-items:flex-start;gap:14px}
+.tlm{display:flex;flex-direction:column;align-items:center;gap:8px;width:136px}
+.tlm b{font-size:16px;font-weight:800;white-space:nowrap}
+.tlm .mc{box-shadow:0 12px 30px rgba(0,0,0,.35),0 0 0 2px rgba(255,255,255,.35)}
+.tlp{margin-top:18px;width:30px;height:30px;border-radius:50%;background:#f2c45a;color:#1d1503;font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.parc{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:10px 22px 10px 10px;border-radius:40px;background:rgba(4,16,22,.72);border:1px solid rgba(255,255,255,.14);z-index:9;white-space:nowrap;backdrop-filter:blur(8px)}
+.parc b{font-size:17px;font-weight:700;color:#eaf4f5}
+.parc i{width:1px;height:26px;background:rgba(255,255,255,.22);margin:0 6px}
+.areia .parc{background:rgba(255,255,255,.85);border-color:rgba(22,50,59,.12)}.areia .parc b{color:#16323b}
+.mc{display:inline-flex;flex:0 0 auto;overflow:hidden;align-items:center;justify-content:center;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.mc img{width:100%;height:100%;object-fit:cover;display:block}
+.mcmp{background:linear-gradient(150deg,#123a45,#061a20)}
+.mcmp .mpl{width:74%;height:auto}
+.trio{position:absolute;left:50px;right:50px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px;z-index:5}
+.pc{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:34px 18px 30px;border-radius:30px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15)}
+.pc .mc{box-shadow:0 20px 50px rgba(0,0,0,.45),0 0 0 3px rgba(255,255,255,.35)}
+.pc small{display:block;margin-top:24px;font-size:15px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:#9fd8ce}
+.pc b{display:block;font-size:30px;line-height:1.1;margin-top:8px}
+.pc span{display:block;font-size:18px;line-height:1.35;color:rgba(232,243,245,.75);margin-top:10px;min-height:48px}
+.pc em{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-style:normal;font-size:18px;font-weight:800;padding:8px 14px;border-radius:20px;background:rgba(255,255,255,.1)}
+.pc em svg{width:20px;height:20px}
+.mais{position:absolute;z-index:6;width:46px;height:46px;border-radius:50%;background:#f2c45a;color:#1d1503;font-size:34px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(0,0,0,.4)}
 `;
 const luz = (x, y, r, c) => `<div class="luz" style="left:${x - r}px;top:${y - r}px;width:${r * 2}px;height:${r * 2}px;background:radial-gradient(circle,${c} 0%,transparent 68%)"></div>`;
 const mp = `<div class="mp">${MP}<div><small>app por</small><b>@mateus_pulido</b></div></div>`;
-const pe = (extra) => `<div class="ig">@firminocasal${extra || ""}</div>${mp}`;
+const LOGO_CF = A.logo.replace("<svg ", "<svg style='width:100%;height:100%;display:block' ");
+const marca = (q, w) => q === "cf" ? `<span class="mc" style="width:${w}px;height:${w}px;border-radius:${w * .26}px">${LOGO_CF}</span>` : q === "mp" ? `<span class="mc mcmp" style="width:${w}px;height:${w}px;border-radius:${w * .26}px">${MP}</span>` : `<span class="mc" style="width:${w}px;height:${w}px;border-radius:50%"><img src="${CA}"></span>`;
+const trioLinha = (w) => `<div class="tl"><div class="tlm">${marca("cf", w)}<b>Casal Firmino</b></div><span class="tlp">+</span><div class="tlm">${marca("mp", w)}<b>Mateus Pulido</b></div><span class="tlp">+</span><div class="tlm">${marca("ca", w)}<b>Costa Azul FM</b></div></div>`;
+const pe = () => `<div class="parc">${marca("cf", 40)}<b>@firminocasal</b><i></i>${marca("mp", 40)}<b>@mateus_pulido</b><i></i>${marca("ca", 40)}<b>@costaazulfm</b></div>`;
 const ex = `<div class="ex">telas com dados de exemplo</div>`;
 const etq = (t, x) => `<div class="etq" style="${x}"><i></i>${t}</div>`;
 const P = [];
@@ -116,7 +141,8 @@ P.push(["01_capa", `<div class="q">${luz(820, 560, 520, "rgba(95,214,194,.28)")}
     <h1 style="font-size:84px">O app de pesca<br><em>de Ubatuba</em></h1>
     <p class="sub">Maré, vento, ondas e a hora boa de pescar e pegar isca. Tudo num lugar só.</p>
     <div style="display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-top:34px">
-      <div class="apoio">${ca(58, "box-shadow:0 0 0 3px rgba(255,255,255,.6)")}<div><small>Apoio</small><b>Costa Azul FM 103.1</b></div></div>
+      <div class="k" style="margin:0">Uma parceria de Ubatuba</div>
+      ${trioLinha(64)}
       <div class="badge">${BAND}Feito em Ubatuba</div>
     </div>
   </div>
@@ -124,7 +150,22 @@ P.push(["01_capa", `<div class="q">${luz(820, 560, 520, "rgba(95,214,194,.28)")}
   ${flt(E("slider"), 420, "left:560px;top:760px;transform:rotate(-3deg)")}
   ${ex}${pe()}</div>`]);
 
-P.push(["02_hora_boa", `<div class="q mar">${luz(540, 760, 560, "rgba(95,214,194,.22)")}
+P.push(["02_parceria", `<div class="q">${luz(540, 620, 600, "rgba(95,214,194,.2)")}${luz(180, 860, 340, "rgba(47,155,230,.22)")}${luz(900, 860, 340, "rgba(242,196,90,.14)")}
+  <div style="position:absolute;left:0;right:0;top:62px;text-align:center;z-index:5">
+    <div style="font-size:30px;font-weight:900;letter-spacing:10px;margin-bottom:26px;color:#fff">PESCA CF</div>
+    <span class="k">Uma parceria de Ubatuba</span>
+    <h1 style="font-size:70px">Três nomes daqui,<br><em>um app para o pescador</em></h1>
+  </div>
+  <div class="trio" style="top:440px">
+    <div class="pc">${marca("cf", 150)}<small>Inspiração</small><b>Casal Firmino</b><span>Stefani e Fernando, casal de pescadores de Ubatuba</span><em><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg>@firminocasal</em></div>
+    <div class="pc">${marca("mp", 150)}<small>Criação do app</small><b>Mateus Pulido</b><span>Ideia, telas e desenvolvimento do Pesca CF</span><em><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg>@mateus_pulido</em></div>
+    <div class="pc">${marca("ca", 150)}<small>Rádio parceira</small><b>Costa Azul FM</b><span>103.1, a rádio de Ubatuba e região, ao vivo no app</span><em><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg>@costaazulfm</em></div>
+  </div>
+  <div class="mais" style="left:345px;top:550px">+</div><div class="mais" style="left:689px;top:550px">+</div>
+  <div style="position:absolute;left:0;right:0;bottom:44px;text-align:center;font-size:24px;font-weight:700;color:rgba(232,243,245,.85);z-index:5">Pesca CF · grátis para Android · link na bio</div>
+  </div>`]);
+
+P.push(["03_hora_boa", `<div class="q mar">${luz(540, 760, 560, "rgba(95,214,194,.22)")}
   <div style="position:absolute;left:0;right:0;top:64px;text-align:center;z-index:5">
     <span class="k">Nota da pesca</span>
     <h1>Saiba a <em>hora boa</em><br>antes de sair de casa</h1>
@@ -135,7 +176,7 @@ P.push(["02_hora_boa", `<div class="q mar">${luz(540, 760, 560, "rgba(95,214,194
   ${etq("ÓTIMA · BOA · REGULAR · FRACA", "right:60px;top:610px")}
   ${ex}${pe()}</div>`]);
 
-P.push(["03_mare", `<div class="q">${luz(540, 720, 560, "rgba(95,214,194,.25)")}
+P.push(["04_mare", `<div class="q">${luz(540, 720, 560, "rgba(95,214,194,.25)")}
   <div style="position:absolute;left:60px;top:64px;width:960px;z-index:5">
     <span class="k">Maré e clima</span>
     <h1>A maré de Ubatuba<br><em>na palma da mão</em></h1>
@@ -145,7 +186,7 @@ P.push(["03_mare", `<div class="q">${luz(540, 720, 560, "rgba(95,214,194,.25)")}
   ${etq("Maré alta e baixa com horário", "right:50px;top:300px")}
   ${ex}${pe()}</div>`]);
 
-P.push(["04_isca_peixe", `<div class="q verde">${luz(760, 620, 520, "rgba(95,214,194,.25)")}
+P.push(["05_isca_peixe", `<div class="q verde">${luz(760, 620, 520, "rgba(95,214,194,.25)")}
   <div style="position:absolute;left:60px;top:64px;width:960px;z-index:5">
     <span class="k">Agenda de pesca</span>
     <h1>Peixe, tatuí e corrupto<br><em>na hora certa</em></h1>
@@ -155,9 +196,9 @@ P.push(["04_isca_peixe", `<div class="q verde">${luz(760, 620, 520, "rgba(95,214
   ${etq("68 peixes da região", "right:120px;top:360px")}
   ${ex}${pe()}</div>`]);
 
-P.push(["05_costa_azul", `<div class="q azul">${luz(820, 640, 560, "rgba(255,255,255,.2)")}${luz(120, 120, 380, "rgba(255,224,138,.15)")}
+P.push(["06_costa_azul", `<div class="q azul">${luz(820, 640, 560, "rgba(255,255,255,.2)")}${luz(120, 120, 380, "rgba(255,224,138,.15)")}
   <div style="position:absolute;left:60px;top:66px;width:560px;z-index:5">
-    <div style="display:flex;align-items:center;gap:22px;margin-bottom:34px">${ca(120, "box-shadow:0 20px 50px rgba(0,0,0,.35),0 0 0 4px rgba(255,255,255,.55)")}<div><div class="k" style="margin:0 0 4px">Apoio oficial</div><div style="font-size:38px;font-weight:900;line-height:1.05">Costa Azul<br>FM 103.1</div></div></div>
+    <div style="display:flex;align-items:center;gap:22px;margin-bottom:34px">${ca(120, "box-shadow:0 20px 50px rgba(0,0,0,.35),0 0 0 4px rgba(255,255,255,.55)")}<div><div class="k" style="margin:0 0 4px">Rádio parceira</div><div style="font-size:38px;font-weight:900;line-height:1.05">Costa Azul<br>FM 103.1</div></div></div>
     <h1 style="font-size:70px">A rádio de Ubatuba<br><em>toca no app</em></h1>
     <div style="display:flex;flex-direction:column;gap:12px;margin-top:30px">
       <div class="badge">${I.play}Ao vivo, com um toque</div>
@@ -167,9 +208,9 @@ P.push(["05_costa_azul", `<div class="q azul">${luz(820, 640, 560, "rgba(255,255
   </div>
   ${cel(T("15_radio_tocando"), 360, "left:660px;top:160px;transform:rotate(5deg)")}
   ${flt(E("radio"), 420, "left:560px;top:640px;transform:rotate(-3deg)")}
-  <div class="ig">@costaazulfm · @firminocasal</div>${mp}</div>`]);
+  ${pe()}</div>`]);
 
-P.push(["06_widget", `<div class="q mar">${luz(760, 600, 520, "rgba(140,211,255,.25)")}
+P.push(["07_widget", `<div class="q mar">${luz(760, 600, 520, "rgba(140,211,255,.25)")}
   <div style="position:absolute;left:60px;top:80px;width:500px;z-index:5">
     <span class="k">Widget</span>
     <h1 style="font-size:70px">O mar e a rádio<br><em>na tela inicial</em></h1>
@@ -182,7 +223,7 @@ P.push(["06_widget", `<div class="q mar">${luz(760, 600, 520, "rgba(140,211,255,
   ${etq("Um toque e a rádio toca", "left:250px;top:560px")}
   ${ex}${pe()}</div>`]);
 
-P.push(["07_muito_mais", `<div class="q">${luz(540, 540, 600, "rgba(95,214,194,.16)")}
+P.push(["08_muito_mais", `<div class="q">${luz(540, 540, 600, "rgba(95,214,194,.16)")}
   <div style="position:absolute;left:60px;right:60px;top:64px;z-index:5;display:flex;justify-content:space-between;align-items:flex-end">
     <div><span class="k">E muito mais</span><h1>Feito por quem pesca,<br><em>para quem pesca</em></h1></div>
     <div style="width:130px">${BAND.replace("class='band'", "class='band' style='width:130px;height:auto'")}</div>
@@ -197,7 +238,7 @@ P.push(["07_muito_mais", `<div class="q">${luz(540, 540, 600, "rgba(95,214,194,.
   </div>
   ${pe()}</div>`]);
 
-P.push(["08_baixe", `<div class="q">${luz(300, 560, 480, "rgba(95,214,194,.25)")}
+P.push(["09_baixe", `<div class="q">${luz(300, 560, 480, "rgba(95,214,194,.25)")}
   <div style="position:absolute;left:60px;top:150px;z-index:5"><div class="qrbox" style="width:440px">${QR}</div>
     <div style="text-align:center;margin-top:20px;font-size:19px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:#9fd8ce">ou link na bio</div></div>
   <div style="position:absolute;left:560px;top:110px;width:470px;z-index:5">
@@ -211,9 +252,9 @@ P.push(["08_baixe", `<div class="q">${luz(300, 560, 480, "rgba(95,214,194,.25)")
     </div>
   </div>
   <div style="position:absolute;left:60px;right:60px;top:790px;display:flex;justify-content:center;z-index:5">
-    <div class="apoio" style="padding-right:34px">${ca(64, "box-shadow:0 0 0 3px rgba(255,255,255,.6)")}<div><small>Com o apoio de</small><b>Costa Azul FM 103.1 · a rádio de Ubatuba</b></div></div>
+    <div style="text-align:center"><div class="k" style="margin-bottom:14px">Uma parceria de Ubatuba</div>${trioLinha(70)}</div>
   </div>
-  ${pe(" · @costaazulfm")}</div>`]);
+  ${pe()}</div>`]);
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
