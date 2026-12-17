@@ -1,9 +1,4 @@
-/* =====================================================================
-   v3.0 — ajudas discretas, atualizar previsão, limite de ondas p/ tatuí,
-   menu "Conectar celulares"
-   ===================================================================== */
 
-/* ---------------- ajudas (botão "?") ---------------- */
 var AJUDAS = {
   mare: ["Como funciona a maré",
     "<p>Em Ubatuba o mar sobe e desce <b>duas vezes por dia</b>. Cada subida ou descida leva umas 6 horas.</p>" +
@@ -58,7 +53,6 @@ document.addEventListener("click", function(e){
   if(box && box.classList.contains("show") && (!box.contains(e.target) || e.target.closest(".aj-x"))) fecharAjuda();
 }, true);
 
-/* ---------------- atualizar clima e mar (cabeçalho) ---------------- */
 var atualizando = false;
 function atualizarPrevisao(){
   if(atualizando) return;
@@ -72,7 +66,6 @@ function atualizarPrevisao(){
   Promise.resolve().then(function(){ return CFPrev.refresh(); }).then(fim, function(){ fim(false); });
 }
 
-/* ---------------- limite de ondas para tatuí e corrupto ---------------- */
 function limiteIsca(){ try{ var v = parseFloat(JSON.parse(localStorage.getItem("cf_isca_onda") || "0.3")); return isFinite(v) && v > 0 ? v : 0.3; }catch(e){ return 0.3; } }
 function mareEscalaHtml(){
   var tab = (function(){ try{ return JSON.parse(localStorage.getItem("cf_mare_tabua")) !== false; }catch(e){ return true; } })();
@@ -101,7 +94,6 @@ function mudarLimiteIsca(v){
   var box = $("iscaLimBox"); if(box) box.innerHTML = iscaLimiteHtml();
 }
 
-/* ---------------- menu "Conectar celulares" ---------------- */
 function diagAgora(){ var d = {}; try{ d = APP && APP.syncDiag ? JSON.parse(APP.syncDiag()) : {}; }catch(e){} return d; }
 function montarConexao(){
   if($("sheetConexao")) return;
@@ -164,19 +156,16 @@ CF.abrirConexao = function(){ montarConexao(); openSheet("sheetConexao"); syncSh
 
 function wireExtras6(){
   var b = $("btnAtualizar"); if(b) b.addEventListener("click", atualizarPrevisao);
-  /* limite de ondas nos Ajustes, logo abaixo de "Na pescaria" */
   var mb = $("modosBox");
   if(mb && !$("mareEscBox")){ var me = document.createElement("div"); me.id = "mareEscBox"; mb.parentNode.insertBefore(me, mb.nextSibling); me.innerHTML = mareEscalaHtml(); me.addEventListener("click", function(e){ var x = e.target.closest("[data-mesc]"); if(!x) return; try{ localStorage.setItem("cf_mare_tabua", x.getAttribute("data-mesc") === "1" ? "true" : "false"); }catch(er){} me.innerHTML = mareEscalaHtml(); try{ CFPrev.render(); }catch(er){} toast(x.getAttribute("data-mesc") === "1" ? "Maré com as alturas da tábua da Marinha." : "Maré a partir do nível médio do mar."); }); }
   if(mb && !$("ondEscBox")){ var oe = document.createElement("div"); oe.id = "ondEscBox"; mb.parentNode.insertBefore(oe, mb.nextSibling); oe.innerHTML = ondasEscalaHtml(); oe.addEventListener("click", function(e){ var x = e.target.closest("[data-oesc]"); if(!x) return; try{ localStorage.setItem("cf_ondas_mar", x.getAttribute("data-oesc") === "1" ? "true" : "false"); }catch(er){} oe.innerHTML = ondasEscalaHtml(); toast("Atualizando as ondas..."); atualizarPrevisao(); }); }
   if(mb && !$("corLimBox")){ var cb = document.createElement("div"); cb.id = "corLimBox"; mb.parentNode.insertBefore(cb, mb.nextSibling); cb.innerHTML = corruptoLimiteHtml(); cb.addEventListener("click", function(e){ var x = e.target.closest("[data-climc]"); if(!x) return; var v = parseFloat(x.getAttribute("data-climc")); try{ localStorage.setItem("cf_corrupto_mare", JSON.stringify(v)); }catch(er){} cb.innerHTML = corruptoLimiteHtml(); try{ CFPrev.render(); }catch(er){} try{ if(typeof agendarAvisos === "function") agendarAvisos(true); }catch(er){} toast("Corrupto: bom com a maré secando até " + String(v).replace(".", ",") + " m."); }); }
   if(mb && !$("iscaLimBox")){ var d = document.createElement("div"); d.id = "iscaLimBox"; mb.parentNode.insertBefore(d, mb.nextSibling); d.innerHTML = iscaLimiteHtml(); d.addEventListener("click", function(e){ var x = e.target.closest("[data-lim]"); if(x) mudarLimiteIsca(parseFloat(x.getAttribute("data-lim"))); }); }
-  /* botão para abrir o menu de conexão no cartão dos Ajustes */
   var bn = $("btnSyncNow");
   if(bn && !$("btnConexao")){ var c = document.createElement("button"); c.className = "btn sm btn-outline"; c.id = "btnConexao"; c.innerHTML = I("bt") + "CONEXÃO"; bn.parentNode.appendChild(c); c.addEventListener("click", CF.abrirConexao); }
   setInterval(syncSheetUi, 2000);
 }
 
-/* ---------------- v3.1: personagens falam quando tocados ---------------- */
 function falasDe(quem){
   var f = [], agora = Date.now(), outro = quem === "Stefani" ? "Fernando" : "Stefani";
   try{

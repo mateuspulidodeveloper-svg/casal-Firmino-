@@ -1,8 +1,5 @@
 package com.casal.firmino;
 
-/* Lembretes de maré e pesca: o app (JavaScript) calcula as horas boas pela previsão e manda a lista;
-   aqui cada aviso vira um alarme do Android, que mostra a notificação mesmo com o app fechado.
-   A lista fica guardada para ser agendada de novo depois que o celular reinicia. */
 public class CfAviso extends android.content.BroadcastReceiver {
     static final String PREF = "cf_avisos";
     static final String ACAO = "com.casal.firmino.AVISO";
@@ -30,7 +27,6 @@ public class CfAviso extends android.content.BroadcastReceiver {
         return it;
     }
 
-    /* json: [{id, t (ms), titulo, texto}, ...] — troca todos os avisos agendados por estes */
     public static String agendar(android.content.Context ctx, String json) {
         try {
             ctx.getSharedPreferences(PREF, 0).edit().putString("lista", json == null ? "[]" : json).apply();
@@ -44,7 +40,6 @@ public class CfAviso extends android.content.BroadcastReceiver {
         try {
             android.content.SharedPreferences sp = ctx.getSharedPreferences(PREF, 0);
             android.app.AlarmManager am = (android.app.AlarmManager) ctx.getSystemService(android.content.Context.ALARM_SERVICE);
-            /* cancela os anteriores */
             int antes = sp.getInt("qtd", 0);
             for (int i = 0; i < Math.max(antes, 20); i++) {
                 android.app.PendingIntent p = pi(ctx, BASE + i, base(ctx), false);
@@ -101,7 +96,6 @@ public class CfAviso extends android.content.BroadcastReceiver {
             if (android.os.Build.VERSION.SDK_INT < 26) b.setPriority(android.app.Notification.PRIORITY_HIGH).setDefaults(android.app.Notification.DEFAULT_ALL);
             nm.notify(nid, b.build());
         } catch (Throwable e) {
-            /* sem notificação */
         }
     }
 }

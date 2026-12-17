@@ -1,10 +1,3 @@
-/* =====================================================================
-   ISCAS — catálogo com foto real (sem fundo, mesmo padrão dos peixes),
-   como conseguir, como guardar, que peixes pega e a unidade usada no
-   controle da "caixa de iscas" do casal.
-   Fotos: window.CFIscasFotos (app/iscas_fotos, embutidas pelo build) ou,
-   para sardinha, lula e siri, a mesma foto da coleção de peixes.
-   ===================================================================== */
 (function(){
 "use strict";
 var L = [
@@ -66,7 +59,6 @@ function credito(id){
   return C[id] || (x.foto ? P[x.foto] : null) || null;
 }
 var VERME = "<svg viewBox='0 0 120 60' class='isca-svg'><path d='M10 40 C30 10 45 55 62 30 S95 15 110 22' fill='none' stroke='#d58a6a' stroke-width='9' stroke-linecap='round'/><circle cx='108' cy='22' r='2' fill='#2a1a12'/></svg>";
-/* acha a isca do catálogo pelo nome escrito ("camarão vivo" -> camarao) */
 function deTexto(t){
   var n = String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   if(!n) return null;

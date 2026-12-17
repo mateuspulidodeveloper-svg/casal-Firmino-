@@ -1,8 +1,3 @@
-/* =====================================================================
-   v5.0 — Ubatuba: selo com a bandeira oficial do município e curiosidades
-   (o app é feito em Ubatuba, para o caiçara de Ubatuba).
-   Bandeira: arquivo "Bandeira de Ubatuba.svg" do Wikimedia Commons, domínio público (PD-Brazil-Gov).
-   ===================================================================== */
 var BANDEIRA_UBA = "__CF_BANDEIRA_SVG__";
 var UBA_FATOS = [
   ["O nome", "Ubatuba vem do tupi. A tradução mais conhecida é \"lugar de muitas canoas\": ubá era a canoa dos indígenas."],
@@ -22,7 +17,6 @@ function bandeiraUba(cls){ return BANDEIRA_UBA.replace("<svg ", "<svg class='uba
 function ubaIndice(){ var d = new Date(); return (Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000)) % UBA_FATOS.length; }
 var ubaAtual = -1;
 function ubaFatoHtml(i){ var f = UBA_FATOS[(i + UBA_FATOS.length) % UBA_FATOS.length]; return "<b>" + f[0] + "</b><span>" + f[1] + "</span>"; }
-/* cartão "Você sabia?" no fim da aba Agora: uma curiosidade por dia, toque para a próxima */
 function ubaCartao(){
   var t = $("tabAgora"); if(!t || $("ubaSabia")) return;
   ubaAtual = ubaIndice();
@@ -34,7 +28,6 @@ function ubaCartao(){
     abrirUba();
   });
 }
-/* selo no cabeçalho: bandeira + "Ubatuba"; toque abre o cartão da cidade */
 function ubaSelo(){
   var h = $("header"); if(!h || $("ubaSelo")) return;
   var s = document.createElement("button"); s.id = "ubaSelo"; s.className = "uba-selo"; s.setAttribute("aria-label", "Feito em Ubatuba");

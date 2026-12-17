@@ -1,13 +1,4 @@
-/* =====================================================================
-   MEMÓRIA EM PDF (entra dentro do cf.js):
-   - o dia de pesca vira um PDF bonito: capa, quem estava, o dia e o mar,
-     mapa, peixes, linha do tempo com os momentos e uma página final
-   - livro do mês / do ano: várias pescarias num PDF só
-   Cada página é desenhada num canvas (sem internet) e o PDF é montado aqui
-   mesmo, com as páginas como imagens JPEG.
-   ===================================================================== */
 
-/* ---------------- montar o PDF (imagens JPEG, uma por página) ---------------- */
 function bytesLatin(s){ var u = new Uint8Array(s.length); for(var i=0;i<s.length;i++) u[i] = s.charCodeAt(i) & 255; return u; }
 function hexUtf16(s){ var h = "FEFF"; for(var i=0;i<s.length;i++) h += ("000" + s.charCodeAt(i).toString(16)).slice(-4).toUpperCase(); return "<" + h + ">"; }
 function jpegDoCanvas(cv, q){ var b = atob(cv.toDataURL("image/jpeg", q || 0.86).split(",")[1]), u = new Uint8Array(b.length); for(var i=0;i<b.length;i++) u[i] = b.charCodeAt(i); return u; }
@@ -34,7 +25,6 @@ function montarPdf(paginas, wPt, hPt, titulo){
   return new Blob(partes, { type: "application/pdf" });
 }
 
-/* ---------------- desenho ---------------- */
 var MEM = { papel: "#f6f0e4", papel2: "#efe6d4", tinta: "#16323b", suave: "#5f7479", ouro: "#b8862f", ouro2: "#d9a948", mar: "#2a8c80", linha: "rgba(22,50,59,.14)" };
 var FONTE = "Inter, Roboto, 'Segoe UI', sans-serif";
 function fontesProntas(){
@@ -59,7 +49,6 @@ function txt(c, s, x, y, o){
   if(o.esp){ try{ c.letterSpacing = "0px"; }catch(e){} }
   return c.measureText(t).width;
 }
-/* quebra o texto em linhas que cabem na largura */
 function quebrar(c, s, larg, o){
   c.font = (o.it ? "italic " : "") + (o.peso || 500) + " " + o.tam + "px " + (o.fam || FONTE);
   var pal = String(s || "").split(/\s+/), out = [], lin = "";
@@ -67,7 +56,6 @@ function quebrar(c, s, larg, o){
   if(lin) out.push(lin);
   return out;
 }
-/* texto em várias linhas; devolve o y final */
 function txtLinhas(c, s, x, y, larg, alt, o, maxLin){
   o = o || {}; c.font = (o.it ? "italic " : "") + (o.peso || 500) + " " + o.tam + "px " + (o.fam || FONTE);
   var pal = String(s || "").split(/\s+/), lin = "", n = 0;
@@ -83,9 +71,6 @@ function tituloSecao(c, s, x, y, W){
   txt(c, s.toUpperCase(), x, y, { tam: 22 * W / 1240, peso: 800, cor: MEM.ouro, esp: 4 });
   c.strokeStyle = MEM.ouro; c.globalAlpha = .35; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y + 14); c.lineTo(x + 90 * W / 1240, y + 14); c.stroke(); c.globalAlpha = 1;
 }
-/* ---------- créditos: vão em tudo o que é exportado (PDF, livro, cartão, retrospectiva) ----------
-   linha 1: logo do Casal Firmino + "Siga @firminocasal no Instagram"
-   linha 2 (menor): logotipo MP + "App por Mateus Pulido · @mateus_pulido" */
 var CRED = { cf: null, mp: null, p: null };
 function creditosProntos(){
   if(!CRED.p) CRED.p = Promise.all([
@@ -94,7 +79,6 @@ function creditosProntos(){
   ]).then(function(l){ CRED.cf = l[0]; CRED.mp = l[1]; });
   return CRED.p;
 }
-/* logotipo escrito "CASAL Firmino" (como no topo do app), centralizado em cx; y = linha de base de "Firmino" */
 function logotipo(c, cx, y, tam, tema){
   var claro = tema === "claro";
   c.save(); c.textAlign = "center"; c.textBaseline = "alphabetic";
@@ -108,14 +92,12 @@ function logotipo(c, cx, y, tam, tema){
   if(claro){ g.addColorStop(0, "#c9963a"); g.addColorStop(.45, "#a8741f"); g.addColorStop(1, "#c9963a"); }
   else { g.addColorStop(0, "#f8e6b8"); g.addColorStop(.4, "#e9b949"); g.addColorStop(.55, "#fff4d2"); g.addColorStop(1, "#d4943a"); }
   c.textAlign = "center"; c.fillStyle = g; c.fillText("Firmino", cx, y);
-  /* fio dourado com um pontinho, embaixo */
   var ly = y + tam * .28, lw = tam * .9;
   var gl = c.createLinearGradient(cx - lw, 0, cx + lw, 0); gl.addColorStop(0, "rgba(201,150,58,0)"); gl.addColorStop(.5, claro ? "#c9963a" : "#e9b949"); gl.addColorStop(1, "rgba(201,150,58,0)");
   c.strokeStyle = gl; c.lineWidth = Math.max(1, tam * .02); c.beginPath(); c.moveTo(cx - lw, ly); c.lineTo(cx + lw, ly); c.stroke();
   c.fillStyle = claro ? "#c9963a" : "#e9b949"; c.beginPath(); c.arc(cx, ly, tam * .035, 0, 7); c.fill();
   c.restore();
 }
-/* créditos (o logotipo escrito já vai na página): "Siga @firminocasal no Instagram"; embaixo, menor, logotipo MP + "App por Mateus Pulido · @mateus_pulido" */
 function creditos(c, cx, y, s, tema){
   var claro = tema === "claro", corS = claro ? MEM.suave : "rgba(220,235,238,.78)", corIg = claro ? "#b02a6f" : "#f4a0c0", corT = claro ? MEM.tinta : "#ffffff";
   c.save(); c.textBaseline = "middle"; c.textAlign = "left";
@@ -147,7 +129,6 @@ function selo(c, x, y, s, cor, fundo){
   txt(c, s, x + 14 * c.canvas.width / 1240, y - 2, { tam: 18 * c.canvas.width / 1240, peso: 800, cor: cor || "#fff" });
   return w;
 }
-/* imagens que a memória usa */
 function imgFoto(id){ return fotoGet(id).then(function(f){ return dataImg(f ? (f.data || f.mini) : null); }); }
 function imgEspecie(pid){ var s = window.CFPeixesFotos && CFPeixesFotos[pid]; return dataImg(s || null); }
 function imgPessoa(nome){
@@ -164,7 +145,6 @@ function avatarCirculo(c, im, x, y, r, nome){
   c.restore();
   c.strokeStyle = "#fff"; c.lineWidth = Math.max(3, r * .08); c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.stroke();
 }
-/* recorte do mapa com o ponto (usa os mapas guardados no celular; se não tiver, baixa) */
 function tileBlob(kind, z, x, y){
   var key = CAMADAS[kind].pre + z + "/" + x + "/" + y;
   return tileGet(key).then(function(cc){
@@ -184,13 +164,11 @@ function mapaImg(lat, lon, w, h, trilha){
   })(tx, ty);
   return Promise.all(pedidos).then(function(){
     if(!ok) return null;
-    /* caminho gravado na pescaria */
     if((trilha || []).length > 1){
       c.strokeStyle = "rgba(0,0,0,.35)"; c.lineWidth = 9; c.lineJoin = c.lineCap = "round";
       var proj = function(p){ var x = (p[1] + 180) / 360 * n * 256, a = p[0] * Math.PI / 180, y = (1 - Math.log(Math.tan(a) + 1 / Math.cos(a)) / Math.PI) / 2 * n * 256; return [x - (px - w / 2), y - (py - h / 2)]; };
       [["rgba(0,0,0,.35)", 9], ["#e9b949", 5]].forEach(function(st){ c.strokeStyle = st[0]; c.lineWidth = st[1]; c.beginPath(); trilha.forEach(function(p, i){ var q = proj(p); if(i) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); }); c.stroke(); });
     }
-    /* alfinete */
     var cx = w / 2, cy = h / 2;
     c.fillStyle = "rgba(0,0,0,.3)"; c.beginPath(); c.ellipse(cx, cy + 4, 14, 5, 0, 0, 7); c.fill();
     c.fillStyle = MEM.ouro2; c.strokeStyle = "#fff"; c.lineWidth = 4;
@@ -199,7 +177,6 @@ function mapaImg(lat, lon, w, h, trilha){
     return cv;
   });
 }
-/* espécies pescadas pela primeira vez neste dia */
 function novasDoDia(r){
   var antes = {};
   listRegs().forEach(function(x){ if(x.id === r.id || (x.ts || 0) >= (r.ts || 0)) return; (x.capturas || []).forEach(function(c){ var p = pidDe(c); if(p) antes[p] = 1; }); });
@@ -209,7 +186,6 @@ function novasDoDia(r){
 }
 function quemTxt(n){ var a = apelidoDe(n); return a || n; }
 
-/* ---------------- páginas do dia ---------------- */
 function pgCapa(c, W, H, r, ctx){
   var s = W / 1240;
   imgCover(c, ctx.capa, 0, 0, W, H, 0);
@@ -220,7 +196,6 @@ function pgCapa(c, W, H, r, ctx){
   txt(c, "CASAL", 80 * s, 120 * s, { tam: 26 * s, fam: "'CF Cinzel', Georgia, serif", peso: 600, cor: "#cfeae4", esp: 12 });
   var gg = c.createLinearGradient(80 * s, 0, 420 * s, 0); gg.addColorStop(0, "#f8e6b8"); gg.addColorStop(.4, "#e9b949"); gg.addColorStop(1, "#f4d58e");
   txt(c, "Firmino", 76 * s, 200 * s, { tam: 84 * s, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: gg });
-  /* montada de baixo para cima: pessoas, data, título e o selo */
   var fT = { tam: 80 * s, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: "#ffffff" };
   var linhas = quebrar(c, r.titulo || ("Pescaria" + (r.local ? " em " + r.local : "")), W - 160 * s, fT).slice(0, 2);
   var yData = H - (ctx.pessoas.length ? 330 : 140) * s, yTit = yData - 60 * s - (linhas.length - 1) * 92 * s;
@@ -244,7 +219,6 @@ function pgDia(c, W, H, r, ctx, pag){
   txt(c, longDate(r.data), m, y + 26 * s, { tam: 50 * s, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700 });
   y += 70 * s;
   if(r.dia){ y = txtLinhas(c, "“" + r.dia + "”", m, y + 34 * s, W - 2 * m, 50 * s, { tam: 36 * s, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: "#6b4f22" }, 3) + 6 * s; }
-  /* mosaico da paisagem */
   var ps = ctx.paisImgs, mh = Math.min(560 * s, H * .32);
   if(ps.length){
     var x = m, w = W - 2 * m, gap = 14 * s;
@@ -253,10 +227,8 @@ function pgDia(c, W, H, r, ctx, pag){
     else { var w1 = (w - gap) * .62, w2 = w - w1 - gap, h2 = (mh - gap) / 2; imgCover(c, ps[0], x, y, w1, mh, 22 * s); imgCover(c, ps[1], x + w1 + gap, y, w2, h2, 18 * s); imgCover(c, ps[2], x + w1 + gap, y + h2 + gap, w2, h2, 18 * s); if(ps.length > 3){ rrect(c, x + w1 + gap, y + h2 + gap, w2, h2, 18 * s); c.fillStyle = "rgba(0,0,0,.4)"; c.fill(); txt(c, "+" + (ps.length - 3), x + w1 + gap + w2 / 2, y + h2 + gap + h2 / 2 + 18 * s, { tam: 48 * s, peso: 800, cor: "#fff", al: "center" }); } }
     y += mh + 34 * s;
   }
-  /* como estava o mar */
   var cd = r.cond || {}, tiles = [["MARÉ", cd.mare ? cd.mare.charAt(0).toUpperCase() + cd.mare.slice(1) : "--"], ["ONDAS", cd.onda != null ? fmtNum(cd.onda, 1) + " m" : "--"], ["VENTO", cd.vento != null ? Math.round(cd.vento) + " km/h " + (cd.ventoDir || "") : "--"], ["ÁGUA", cd.agua != null ? Math.round(cd.agua) + "°C" : "--"], ["TEMPERATURA", cd.temp != null ? Math.round(cd.temp) + "°C" : "--"], ["LUA", cd.lua ? cd.lua.replace(/^Lua /, "") : "--"]];
   var colW = (W - 2 * m - 220 * s - 28 * s) / 3, th = 108 * s;
-  /* anel da nota */
   var nx = m + 110 * s, ny = y + th + 7 * s, nota = cd.nota;
   c.lineWidth = 18 * s; c.strokeStyle = "rgba(22,50,59,.1)"; c.beginPath(); c.arc(nx, ny, 88 * s, 0, 7); c.stroke();
   if(isFinite(nota)){ c.strokeStyle = nota >= 55 ? MEM.mar : MEM.ouro; c.lineCap = "round"; c.beginPath(); c.arc(nx, ny, 88 * s, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * nota / 100); c.stroke(); c.lineCap = "butt"; }
@@ -271,7 +243,6 @@ function pgDia(c, W, H, r, ctx, pag){
   y += 2 * th + 50 * s;
   var cl = (r.clima || []).map(function(k){ var x = CLIMA.filter(function(q){ return q[0] === k; })[0]; return x ? x[1] : ""; }).filter(Boolean);
   if(cl.length){ txt(c, "Tempo: " + cl.join(" · "), m, y, { tam: 26 * s, cor: MEM.suave, max: W - 2 * m }); y += 50 * s; }
-  /* mapa */
   var resto = H - y - 140 * s;
   if(ctx.mapa && resto > 220 * s){
     var mw = W - 2 * m, mhh = Math.min(resto - 40 * s, 520 * s);
@@ -291,11 +262,9 @@ function pgPeixes(c, W, H, r, ctx, lista, pag, primeira){
     var p = pidDe(cp), x = m, w = W - 2 * m;
     rrect(c, x, y, w, bh, 26 * s); c.fillStyle = "rgba(255,255,255,.7)"; c.fill(); c.strokeStyle = MEM.linha; c.lineWidth = 2; c.stroke();
     var fw = (cp.fotos || []).length && ctx.capt[cp.fotos[0]] ? w * .36 : 0;
-    /* espécie (recorte) */
     var ew = w * (fw ? .3 : .42);
     c.fillStyle = "rgba(42,140,128,.08)"; rrect(c, x + 16 * s, y + 16 * s, ew, bh - 32 * s, 20 * s); c.fill();
     if(p && ctx.esp[p]) imgContain(c, ctx.esp[p], x + 30 * s, y + 30 * s, ew - 28 * s, bh - 60 * s);
-    /* foto de vocês com o peixe */
     if(fw) imgCover(c, ctx.capt[cp.fotos[0]], x + w - fw - 16 * s, y + 16 * s, fw, bh - 32 * s, 20 * s);
     var tx = x + ew + 44 * s, tw = w - ew - fw - 88 * s, ty = y + 70 * s;
     txt(c, cp.qtd + "× " + nomePeixe(cp), tx, ty, { tam: 46 * s, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, max: tw });
@@ -378,14 +347,12 @@ function pgFinal(c, W, H, r, ctx, pag){
     });
     y += 270 * s;
   }
-  /* os dois personagens, como assinatura */
   logotipo(c, W / 2, Math.min(y + 150 * s, H - 520 * s), 110 * s, "claro");
   creditos(c, W / 2, H - 210 * s, s, "claro");
   txt(c, dupla().length ? "Uma memória de " + dupla().join(" & ") : "Uma memória de pescaria", W / 2, H - 290 * s, { tam: 34 * s, fam: "'CF Playfair', Georgia, serif", it: true, peso: 700, cor: MEM.ouro, al: "center" });
   rodape(c, W, H, "", pag);
 }
 
-/* ---------------- preparar e gerar ---------------- */
 function formatoPx(fmt){ return fmt === "celular" ? { w: 1080, h: 1920, wPt: 405, hPt: 720 } : { w: 1240, h: 1754, wPt: 595.28, hPt: 841.89 }; }
 function prepararDia(r, sel){
   sel = sel || {};
@@ -405,7 +372,6 @@ function prepararDia(r, sel){
   jobs.push(creditosProntos().then(function(){ ctx.casal = CRED.cf; }));
   return Promise.all(jobs).then(function(){ return ctx; });
 }
-/* lista de páginas do dia: funções que desenham num canvas */
 function paginasDoDia(r, ctx){
   var pg = [function(c, W, H){ pgCapa(c, W, H, r, ctx); }];
   pg.push(function(c, W, H, n){ pgDia(c, W, H, r, ctx, n); });
@@ -443,7 +409,6 @@ function entregarPdf(blob, nome, whats){
   });
 }
 
-/* ---------------- tela: memória do dia ---------------- */
 var MS = null;
 function openMemoria(id){
   var r = regs[id]; if(!r) return;
@@ -501,7 +466,6 @@ function wireMemoria(){
   $("mmWhats").addEventListener("click", function(){ gerarMemoria(true); });
 }
 
-/* ---------------- livro do mês / do ano ---------------- */
 var LV = { per: "mes", fmt: "a4" };
 function periodoLivro(per){
   var d = new Date(), y = d.getFullYear(), m = d.getMonth(), de, ate, nome;
@@ -581,14 +545,13 @@ function gerarLivro(destino){
   var prog = $("lvProg"); prog.classList.add("on");
   var span = prog.querySelector("span"), barra = prog.querySelector("i");
   var fns = [], capas = [], pagina = [], chain = Promise.resolve();
-  /* capas do livro: as primeiras fotos de paisagem (ou do dia) */
   p.lista.slice().reverse().forEach(function(r){ var f = (r.paisagem || [])[0] || regFotos(r)[0]; if(f && capas.length < 4) capas.push(f); });
   chain = chain.then(function(){ return Promise.all(capas.map(imgFoto).concat([creditosProntos()])); }).then(function(ims){ capas = ims.filter(Boolean); });
   var pos = 3;
   p.lista.forEach(function(r, i){
     chain = chain.then(function(){ span.textContent = "Preparando " + (i + 1) + " de " + p.lista.length + "..."; barra.style.width = Math.round((i + 1) / p.lista.length * 50) + "%"; return prepararDia(r, {}); }).then(function(ctx){
       pagina[i] = pos;
-      var pd = paginasDoDia(r, ctx).slice(0, -1); /* no livro, a página final vai uma vez só, no fim */
+      var pd = paginasDoDia(r, ctx).slice(0, -1);
       pd.forEach(function(f){ fns.push(f); }); pos += pd.length;
     });
   });

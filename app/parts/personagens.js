@@ -1,17 +1,8 @@
-/* =====================================================================
-   Casal Firmino — ilustrações do app (versão pública, sem personagens)
-   Mantém a mesma interface de antes (CFChar.um / casal / cabeca), mas
-   desenha cenas do mar: varas, boias, peixe, sol/lua — nenhuma pessoa.
-   Uso: CFChar.um(nome, pose, visual, cls, anim)
-        CFChar.casal(cena, vs, vf, cls, anim)
-        CFChar.cabeca(nome, visual, anim)   (avatar redondo com a inicial)
-   ===================================================================== */
 (function(){
 "use strict";
 var seq = 0;
 var OURO = ["#fff0b8", "#f2c45a", "#d4952c"], TEAL = "#43C5B0", ESC = "#0b222b";
 
-/* dados antigos (o registro "perfil" continua sendo aceito na sincronização) */
 var PADRAO = { Stefani: { cabelo: ["#E8641C"], estiloCor: "degrade", corte: "cacheado" }, Fernando: { cabelo: ["#4a4038"], estiloCor: "degrade", corte: "careca" } };
 function vis(nome, v){ var p = PADRAO[nome] || PADRAO.Fernando, o = {}; for(var k in p) o[k] = Array.isArray(p[k]) ? p[k].slice() : p[k]; if(v) for(k in v) o[k] = v[k]; return o; }
 
@@ -21,7 +12,6 @@ function svg(vb, defs, body, cls){
   return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='" + vb + "'" + (cls ? " class='" + cls + "'" : "") + " stroke-linecap='round' stroke-linejoin='round'><defs>" + defs + "</defs>" + body + "</svg>";
 }
 function ouro(gid){ return "<linearGradient id='" + gid + "' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='" + OURO[0] + "'/><stop offset='.45' stop-color='" + OURO[1] + "'/><stop offset='1' stop-color='" + OURO[2] + "'/></linearGradient>"; }
-/* sobe e desce devagar (boias, peixe) */
 function boiar(g, amp, dur, atraso, a){
   if(!a) return g;
   return "<g>" + g + "<animateTransform attributeName='transform' type='translate' values='0 0;0 " + (-amp) + ";0 0' dur='" + dur + "s'" + (atraso ? " begin='" + atraso + "s'" : "") + " repeatCount='indefinite' calcMode='spline' keySplines='.45 0 .55 1;.45 0 .55 1'/></g>";
@@ -45,7 +35,6 @@ function brilhos(pts, a){
     return s + (a ? "<animate attributeName='opacity' values='0;1;0' dur='1.6s' begin='" + (i * .4) + "s' repeatCount='indefinite'/>" : "") + "</path>";
   }).join("");
 }
-/* vara fincada na areia com a linha até a boia */
 function vara(x0, y0, x1, y1, bx, by, gid, atraso, a){
   var v = "<path d='M" + x0 + " " + y0 + " L" + x1 + " " + y1 + "' stroke='url(#" + gid + ")' stroke-width='4.2'/><circle cx='" + (x0 + (x1 - x0) * .18) + "' cy='" + (y0 + (y1 - y0) * .18) + "' r='5' fill='#8d949b'/>";
   var linha = "<path d='M" + x1 + " " + y1 + " Q" + ((x1 + bx) / 2) + " " + (Math.max(y1, by) - 10) + " " + bx + " " + by + "' fill='none' stroke='rgba(232,246,244,.7)' stroke-width='1.3'/>";
@@ -53,7 +42,6 @@ function vara(x0, y0, x1, y1, bx, by, gid, atraso, a){
   return v + linha + boiar(boia, 2.6, 2.4, atraso, a);
 }
 
-/* ---------- cena grande (antes: os dois personagens) ---------- */
 function cena(nome, cls, a){
   if(a === undefined) a = true; a = a && anima();
   var W = 410, ceu = id("ceu"), mar = id("mar"), au = id("ouro"), noite = nome === "esperando";
@@ -65,7 +53,6 @@ function cena(nome, cls, a){
   b += "<path d='M0 150 H" + W + " V280 H0Z' fill='url(#" + mar + ")'/>";
   b += ondas(170, W, "#9ff0e2", .35, 6, a) + ondas(195, W, "#9ff0e2", .22, 8, a) + ondas(222, W, "#9ff0e2", .15, 10, a);
   b += "<path d='M0 238 Q100 226 205 236 T" + W + " 232 V280 H0Z' fill='#e9d3a6'/><path d='M0 252 Q120 244 230 254 T" + W + " 250 V280 H0Z' fill='#dcc08c'/>";
-  /* duas varas: o casal pescando junto */
   b += vara(96, 262, 150, 120, 196, 176, au, 0, a) + vara(316, 262, 262, 118, 224, 182, au, 1.1, a);
   if(nome === "juntos") b += boiar(coracao(205, 96, 2.2), 4, 3, 0, a);
   if(nome === "comemorando" || nome === "peixes"){
@@ -78,7 +65,6 @@ function cena(nome, cls, a){
   return svg("0 10 410 270", defs, b, cls);
 }
 
-/* ---------- ilustração de um quadro (antes: um personagem) ---------- */
 function um(nome, pose, v, cls, a){
   if(a === undefined) a = true; a = a && anima();
   var fundo = id("fu"), au = id("ouro");
@@ -93,7 +79,6 @@ function um(nome, pose, v, cls, a){
   return svg("-6 14 226 266", defs, b, cls);
 }
 
-/* ---------- avatar redondo com a inicial ---------- */
 var CORES = { Stefani: ["#ff8a5c", "#a62f3c"], Fernando: ["#f2c45a", "#8a5a20"] };
 function cabeca(nome, v, a){
   var c = CORES[nome] || ["#43C5B0", "#145f70"], g = id("av"), ini = String(nome || "?").trim().charAt(0).toUpperCase() || "?";
@@ -103,7 +88,7 @@ function cabeca(nome, v, a){
 
 var CFChar = {
   PADRAO: PADRAO, PALETA_CABELO: [], PELES: [], OLHOS: [], ROUPAS: [], vis: vis,
-  um: um, cabeca: cabeca, casal: function(){ return ""; }, /* sem paisagem (pedido do autor) */
+  um: um, cabeca: cabeca, casal: function(){ return ""; },
   peixe: function(x, y, len, ang, cor){ return peixe(x, y, len, cor || TEAL, ang); }
 };
 window.CFChar = CFChar;

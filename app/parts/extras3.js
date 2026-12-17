@@ -1,12 +1,4 @@
-/* =====================================================================
-   EXTRAS 3 (também entra dentro do cf.js):
-   - o dia e a paisagem: fotos/vídeos do lugar e do momento (pensado para a Stefani)
-   - tour de boas-vindas
-   - vibração, efeito de toque e transições entre telas
-   ===================================================================== */
 
-/* ---------------- o dia e a paisagem ---------------- */
-/* a seção do dia e da paisagem vem logo depois das fotos */
 function ordemPaisagem(){
   var box = $("fPaisBox"), fotos = $("fFotosTit"); if(!box || !fotos) return;
   box.classList.remove("destaque");
@@ -62,7 +54,6 @@ function wirePaisagem(){
   });
 }
 
-/* ---------------- tour de boas-vindas ---------------- */
 var TOUR = [
   { t: "Bem-vindos ao Casal Firmino", x: "Um passeio rápido pelo app de vocês. Leva menos de um minuto." },
   { el: "#hojeComecar", t: "Começar agora", x: "Chegaram no ponto? Toque aqui e a pescaria fica aberta: vocês vão somando peixes, fotos, paisagens e anotações até finalizar." },
@@ -102,7 +93,6 @@ function passoTour(){
   if(alvo && alvo.offsetParent !== null){
     try{ alvo.scrollIntoView({ block: "center" }); }catch(e){}
     setTimeout(function(){
-      /* a tela pode ter sido redesenhada: procura o alvo de novo */
       var a2 = null; [].concat(p.el).some(function(q){ a2 = document.querySelector(q); return !!a2; });
       var b = (a2 || alvo).getBoundingClientRect(), m = 8;
       luz.style.cssText = "left:" + (b.left - m) + "px;top:" + (b.top - m) + "px;width:" + (b.width + m * 2) + "px;height:" + (b.height + m * 2) + "px;opacity:1";
@@ -121,7 +111,6 @@ function fimTour(){
   var sc = $("screen-home"); if(sc) sc.scrollTop = 0;
 }
 
-/* ---------------- vibração, toque e transições ---------------- */
 var ORDEM_TELAS = ["home", "diario", "peixes", "mapa", "nos", "ajustes"];
 function telaEntrou(nova, antiga){
   var el = $("screen-" + nova); if(!el || nova === "mapa") return;
@@ -130,7 +119,6 @@ function telaEntrou(nova, antiga){
   setTimeout(function(){ el.classList.remove("entra-" + dir); }, 420);
 }
 function wireEfeitos(){
-  /* vibração leve em todo toque de botão/chip; o resto do app usa vibrações mais fortes para salvar e comemorar */
   var ult = 0;
   document.addEventListener("click", function(e){
     var b = e.target.closest && e.target.closest("button, .chip, .pchip, .pxc, .hoje-row, .rec, .isca-row, .ps-row, [data-go]");
@@ -138,7 +126,6 @@ function wireEfeitos(){
     var t = Date.now(); if(t - ult < 60) return; ult = t;
     haptic(6);
   }, true);
-  /* onda de luz no ponto do toque (botões grandes e cartões) */
   document.addEventListener("pointerdown", function(e){
     var b = e.target.closest && e.target.closest(".btn, .hoje-row, .vv-acoes button, .rec, .isca-row, .ps-row, .pk-row, .qa button");
     if(!b) return;

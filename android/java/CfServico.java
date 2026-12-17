@@ -1,14 +1,9 @@
 package com.casal.firmino;
 
-/* Serviço em primeiro plano: mantém o Casal Firmino vivo com o app fechado, para os dois celulares
-   continuarem se atualizando por Bluetooth / Wi-Fi quando estiverem perto. Mostra uma notificação fixa
-   discreta (o Android exige). Também guarda a tela em uso, para que, ao abrir o app de novo, a anterior
-   pare e só uma fique rodando. */
 public class CfServico extends android.app.Service {
     static Object web = null;
     static Runnable parar = null;
 
-    /* registra a tela nova e devolve o "parar" da anterior (ou null) */
     public static Object trocar(Object novaWeb, Runnable novoParar) {
         Runnable antes = (web != null && web != novaWeb) ? parar : null;
         web = novaWeb; parar = novoParar;
@@ -42,16 +37,14 @@ public class CfServico extends android.app.Service {
             android.app.Notification n = b.build();
             boolean foi = false;
             if (android.os.Build.VERSION.SDK_INT >= 29) {
-                /* 16 = dispositivo conectado (Bluetooth); 1 = sincronizar dados */
                 for (int tipo : new int[]{16 | 1, 16, 1}) {
-                    try { startForeground(4502, n, tipo); foi = true; break; } catch (Throwable e) { /* tenta o próximo tipo */ }
+                    try { startForeground(4502, n, tipo); foi = true; break; } catch (Throwable e) {  }
                 }
             }
             if (!foi) startForeground(4502, n);
-        } catch (Throwable e) { /* sem serviço: o app segue funcionando aberto */ }
+        } catch (Throwable e) {  }
         return START_STICKY;
     }
 
-    /* Android 15: o tipo "sincronizar dados" tem limite diário; ao acabar, o serviço sai do primeiro plano */
-    public void onTimeout(int id, int tipo) { try { stopSelf(); } catch (Throwable e) { /* nada */ } }
+    public void onTimeout(int id, int tipo) { try { stopSelf(); } catch (Throwable e) {  } }
 }

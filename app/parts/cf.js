@@ -1,13 +1,8 @@
-/* =====================================================================
-   CASAL FIRMINO — diário de pescarias e momentos, mapa organizado,
-   estatísticas e sincronização entre os dois celulares (Bluetooth / Wi-Fi).
-   ===================================================================== */
 (function(){
 "use strict";
 var CF = window.CF = window.CF || {};
-var APP = window.CFApp || null; /* ponte Android (não existe no navegador) */
+var APP = window.CFApp || null;
 
-/* ---------------- utilidades ---------------- */
 function $(id){ return document.getElementById(id); }
 function esc(s){ if(s === null || s === undefined) return ""; return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
 function I(n, cls){ return "<svg class='i " + (cls || "") + "'><use href='#i-" + n + "'/></svg>"; }
@@ -54,16 +49,13 @@ function ask(text, ok, opts){
 }
 function closeAsk(){ $("cfConfirm").classList.remove("show"); confirmCb = null; }
 
-/* ---------------- ajustes deste celular ---------------- */
 var CFG_KEY = "cf_cfg";
 var cfg = (function(){
   var c = null;
   try{ c = JSON.parse(localStorage.getItem(CFG_KEY) || "null"); }catch(e){}
   c = c || {};
   if(!c.dev) c.dev = rnd8();
-  /* quem já usava (o casal, com dono escolhido) continua em casal e com o mesmo código */
   if(c.dono && !c.modo){ c.modo = "casal"; if(!c.par) c.par = c.dono === "Stefani" ? "Fernando" : c.dono === "Fernando" ? "Stefani" : ""; }
-  /* código de pareamento próprio de cada instalação (antes era "FIRMINO" para todos) */
   if(!c.codigo) c.codigo = novoCodigo();
   if(!c.familia) c.familia = [];
   if(!c.lastSync) c.lastSync = {};
@@ -72,7 +64,6 @@ var cfg = (function(){
 })();
 function saveCfg(){ try{ localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }catch(e){} }
 saveCfg();
-/* quem usa o app: sozinho(a) ou em casal / dupla de pesca */
 function novoCodigo(){ var a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = ""; for(var i = 0; i < 6; i++) s += a.charAt(Math.floor(Math.random() * a.length)); return s; }
 function modoCasal(){ return cfg.modo !== "solo"; }
 function nomeEu(){ return cfg.dono || ""; }
@@ -93,20 +84,16 @@ function avatar(nome, style){
 function grupoHex(){ return hash8("casal-firmino:" + String(cfg.codigo || "").trim().toUpperCase()); }
 CF.dupla = dupla; CF.modoCasal = modoCasal;
 
-/* limites do mapa: região de Ubatuba */
 var UBA_LIMITE = typeof L !== "undefined" ? L.latLngBounds([-23.68, -45.36], [-23.22, -44.66]) : null;
 var TIPOS = { pesca: { nome: "Pescaria", ic: "rod", hex: "#43C5B0" } };
 var MODOS = [["praia","Praia"],["costao","Costão"],["barco","Barco"],["pier","Píer"],["rio","Rio / canal"],["pesqueiro","Pesqueiro"],["caiaque","Caiaque"]];
 var CLIMA = [["sol","Sol","sun"],["nublado","Nublado","cloud"],["chuva","Chuva","rain"],["vento","Vento forte","wind"],["calmo","Mar calmo","wave"],["agitado","Mar agitado","wave"],["limpa","Água limpa","drop"],["turva","Água turva","drop"],["frio","Frio","thermo"],["calor","Calor","thermo"]];
 var SPOT_TIPOS = [["praia","Praia"],["costao","Costão"],["pier","Píer"],["barco","Pesqueiro de barco"],["rio","Rio / canal"],["isca","Lugar de isca"]];
-/* peixes comuns em Ubatuba (litoral norte de SP): praia, costão, píer, barco e rio / mangue.
-   Os primeiros são os mais pescados por lá. Sem peixes de água doce de outras regiões. */
 var PEIXES_UBA = CFPeixes.lista.map(function(p){ return p.nome; });
 var PEIXES_COMUNS = 16;
 
-/* ---------------- banco de dados (IndexedDB) ---------------- */
 var DB = null;
-var regs = {};   /* id -> registro (inclui apagados e pontos salvos) */
+var regs = {};
 var mem = { fotos: {} };
 function dbOpen(){
   return new Promise(function(res){
@@ -139,7 +126,6 @@ function dbAllRegs(){
   if(!DB){ try{ return Promise.resolve(JSON.parse(localStorage.getItem("cf_regs_bkp") || "[]")); }catch(e){ return Promise.resolve([]); } }
   return new Promise(function(res){ var r = DB.transaction("regs").objectStore("regs").getAll(); r.onsuccess = function(){ res(r.result || []); }; r.onerror = function(){ res([]); }; });
 }
-/* o app agora é só de pescarias: registros antigos de outros tipos viram pescaria */
 function normTipo(r){ if(r && r.tipo && r.tipo !== "pesca" && r.tipo !== "ponto" && r.tipo !== "perfil" && r.tipo !== "meta" && r.tipo !== "isca" && r.tipo !== "pessoa" && r.tipo !== "lista" && r.tipo !== "plano" && r.tipo !== "equip" && r.tipo !== "recado") r.tipo = "pesca"; return r; }
 function dbPutRegs(list){
   list.forEach(function(r){ normTipo(r); regs[r.id] = r; });
@@ -164,13 +150,11 @@ function fotoMini(id){
   if(miniCache[id]) return Promise.resolve(miniCache[id]);
   return fotoGet(id).then(function(f){ if(f && f.mini){ miniCache[id] = f.mini; return f.mini; } return null; });
 }
-/* todas as fotos de um registro: as do dia + as de cada peixe */
 function regFotos(r){
   var out = (r.paisagem || []).concat(r.fotos || []);
   (r.capturas || []).forEach(function(c){ (c.fotos || []).forEach(function(f){ out.push(f); }); });
   return out;
 }
-/* tudo que precisa ir para o outro celular: fotos, vídeos e os áudios das anotações */
 function regMidias(r){ var o = regFotos(r); (r.notas || []).forEach(function(n){ if(n.audio) o.push(n.audio); }); return o; }
 function capaFoto(r){ var f = regFotos(r); return f.length ? f[0] : null; }
 function listRegs(){
@@ -180,7 +164,6 @@ function listRegs(){
 function listSpots(){ return Object.keys(regs).map(function(k){ return regs[k]; }).filter(function(r){ return !r.apagado && r.tipo === "ponto"; }); }
 function newId(p){ return p + cfg.dev + Date.now().toString(36) + rnd8().slice(0,4); }
 
-/* registro salvo neste celular (novo, editado ou apagado) */
 var lastChange = 0;
 function saveLocal(r){
   r.alterado = Date.now();
@@ -191,7 +174,6 @@ function saveLocal(r){
   return dbPutRegs([r]).then(function(){ Sync.pushLive([r]); refreshAll(); });
 }
 
-/* ---------------- fotos: reduz antes de guardar ---------------- */
 function resizeImage(file, max, q){
   return new Promise(function(res, rej){
     var url = URL.createObjectURL(file), img = new Image();
@@ -210,11 +192,8 @@ function resizeImage(file, max, q){
     img.src = url;
   });
 }
-/* lê os arquivos escolhidos, guarda e devolve os ids (um por vez, para não pesar no celular) */
-/* vídeo: guarda o arquivo como está e uma imagem do começo (capa e miniatura) */
 var VIDEO_MAX = 120 * 1024 * 1024;
 function ehVideo(id){ return String(id || "").charAt(0) === "v"; }
-/* vídeos que só têm a capa neste celular (o arquivo chega pelo Wi-Fi) */
 function vidPend(id, liga){
   var o = {}; try{ o = JSON.parse(localStorage.getItem("cf_vpend") || "{}"); }catch(e){}
   if(id === undefined) return o;
@@ -278,7 +257,6 @@ function bgFill(root, attr){
   })(els[i]);
 }
 
-/* ---------------- visualizador de fotos (com legenda e setas) ---------------- */
 var PV = { list: [], i: 0 };
 function showPhotos(list, i){
   PV.list = list; PV.i = i || 0;
@@ -308,7 +286,6 @@ function pvParaVideo(){
   vid.removeAttribute("src"); vid.style.display = "none";
 }
 
-/* ---------------- navegação ---------------- */
 var screen = "home";
 function go(name){
   if(name === screen && name !== "mapa"){ var s0 = $("screen-" + name); if(s0) s0.scrollTop = 0; return; }
@@ -346,7 +323,6 @@ function closeSheet(id){
   if(id === "sheetView") ViewMap.destroy();
   if(id === "sheetForm" && F) saveDraft();
 }
-/* botão voltar do Android */
 window.__cfBack = function(){
   if($("cfPhotoView").classList.contains("show")){ pvParaVideo(); $("cfPhotoView").classList.remove("show"); return true; }
   if($("cfConfirm").classList.contains("show")){ closeAsk(); return true; }
@@ -358,9 +334,6 @@ window.__cfBack = function(){
   return false;
 };
 
-/* =====================================================================
-   LUGARES: agrupa registros e pontos que ficam a menos de 250 m
-   ===================================================================== */
 function distM(a, b, c, d){ var R = 6371000, x = (d-b)*Math.PI/180*Math.cos((a+c)/2*Math.PI/180), y = (c-a)*Math.PI/180; return Math.sqrt(x*x + y*y) * R; }
 function buildPlaces(items){
   var groups = [];
@@ -390,7 +363,6 @@ function buildPlaces(items){
 }
 function domTipo(list){ var c = {}; list.forEach(function(r){ c[r.tipo] = (c[r.tipo] || 0) + 1; }); return Object.keys(c).sort(function(a,b){ return c[b] - c[a]; })[0]; }
 function topEsp(esp, n){ return Object.keys(esp).sort(function(a,b){ return esp[b] - esp[a]; }).slice(0, n || 2); }
-/* nomes já usados (para sugerir no formulário) */
 function knownPlaces(){ return buildPlaces(listRegs().concat(listSpots())); }
 function nearestPlace(lat, lon){
   var best = null, bd = 300;
@@ -398,10 +370,6 @@ function nearestPlace(lat, lon){
   return best;
 }
 
-/* =====================================================================
-   MAPA
-   ===================================================================== */
-/* camada do OpenStreetMap que guarda no celular os pedaços já vistos (servem sem internet) */
 var tileCount = -1;
 function tileGet(key){
   if(!DB) return Promise.resolve(null);
@@ -422,7 +390,6 @@ function tilePrune(){
     c.onsuccess = function(){ var cur = c.result; if(cur && n < 1500){ cur.delete(); n++; cur.continue(); } };
   }catch(e){}
 }
-/* camadas: mapa (OpenStreetMap), satélite (Esri World Imagery) e nomes por cima do satélite */
 var CAMADAS = {
   osm: { url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", pre: "", attr: "&copy; OpenStreetMap", max: 19 },
   sat: { url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", pre: "s/", attr: "Imagens &copy; Esri, Maxar, Earthstar Geographics", max: 18 },
@@ -460,9 +427,6 @@ function addBase(map, modo){
   return out;
 }
 
-/* ---------- mapa sem internet ----------
-   Baixa os pedaços (tiles) do mapa para guardar no celular. Respeita a regra do OpenStreetMap
-   (no máximo 250 pedaços de zoom 13 ou mais por vez) e baixa devagar, de 2 em 2. */
 function lon2x(lon, z){ return Math.floor((lon + 180) / 360 * Math.pow(2, z)); }
 function lat2y(lat, z){ var r = lat * Math.PI / 180; return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * Math.pow(2, z)); }
 var Offline = {
@@ -500,7 +464,6 @@ var Offline = {
     }
     prox(); prox();
   },
-  /* Ubatuba inteira: do Tabatinga até Picinguaba / Camburi */
   ubatuba: function(manual){
     var self = this;
     if(!navigator.onLine){ if(manual) toast("Sem internet agora. O mapa baixa quando a internet voltar."); return; }
@@ -556,7 +519,6 @@ var MapC = {
     if(typeof L === "undefined") return false;
     var el = $("cfMap"); if(!el || !el.offsetWidth) return false;
     var pl = window.CFPrev ? CFPrev.place() : { lat: -23.433, lon: -45.083 };
-    /* o mapa fica preso na região de Ubatuba (de Tabatinga/Caraguá até Camburi/Picinguaba e a Ilha Anchieta) */
     if(!UBA_LIMITE.contains([pl.lat, pl.lon])) pl = { lat: -23.433, lon: -45.083 };
     this.map = L.map("cfMap", { zoomControl: false, attributionControl: true, maxBounds: UBA_LIMITE, maxBoundsViscosity: 1, minZoom: 10, worldCopyJump: false }).setView([pl.lat, pl.lon], 12);
     this.base = addBase(this.map, cfg.camada || "mapa");
@@ -568,7 +530,6 @@ var MapC = {
       if(self.picking){ self.setPick(e.latlng.lat, e.latlng.lng); haptic(8); return; }
       if(!menu) self.toque(e.latlng);
     });
-    /* segurar o dedo no mapa: abre direto o cadastro do ponto ali */
     this.map.on("contextmenu", function(e){ if(self.picking) return; haptic(25); self.fecharToque(); openSpot(null, { lat: e.latlng.lat, lon: e.latlng.lng, titulo: nearestPlace(e.latlng.lat, e.latlng.lng) || "" }); });
     this.map.on("zoomend", function(){ self.draw(); });
     return true;
@@ -603,7 +564,6 @@ var MapC = {
     this.draw();
     if($("mapPanel").classList.contains("on")) renderMapList();
   },
-  /* desenha os marcadores, juntando os que ficam muito perto na tela */
   draw: function(){
     if(!this.map) return;
     var self = this; this.layer.clearLayers();
@@ -659,8 +619,6 @@ var MapC = {
       toast(err && err.code === 1 ? "Permita a localização para o app." : "Não consegui achar sua localização. Ligue o GPS.");
     }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 20000 });
   },
-  /* escolher um ponto no mapa (formulário, novo ponto) */
-  /* toque no mapa: alfinete com ações rápidas para aquele lugar */
   toque: function(ll){
     var self = this; this.fecharToque();
     var perto = nearestPlace(ll.lat, ll.lng), coord = ll.lat.toFixed(5) + ", " + ll.lng.toFixed(5);
@@ -735,7 +693,6 @@ function wirePopup(r){
   var cf = capaFoto(r);
   if(cf) fotoMini(cf).then(function(src){ var d = q("[data-pimg='" + r.id + "']"); if(d && src){ d.style.backgroundImage = "url(" + src + ")"; d.style.display = "block"; } });
 }
-/* painel com a lista de lugares */
 function renderMapList(){
   var q = norm($("mapSearch").value), s = MapC.sort;
   $("mapSort").innerHTML = [["visitas","Mais visitados"],["peixes","Mais peixes"],["recente","Recentes"],["nome","A-Z"]].map(function(o){ return "<button class='chip " + (s === o[0] ? "on" : "") + "' data-ms='" + o[0] + "'>" + o[1] + "</button>"; }).join("");
@@ -784,7 +741,6 @@ function openPlaceInfo(g){
 }
 function navTo(lat, lon, nome){ if(APP && APP.abrirMapa) APP.abrirMapa(lat, lon, nome || "Local"); else window.open("https://www.openstreetmap.org/?mlat=" + lat + "&mlon=" + lon + "#map=16/" + lat + "/" + lon); }
 
-/* ponto de pesca salvo (sem registro) */
 var SP = null;
 function openSpot(s, preset){
   SP = s ? JSON.parse(JSON.stringify(s)) : { id: newId("p"), tipo: "ponto", titulo: "", spTipo: "costao", peixes: "", obs: "", lat: null, lon: null, ts: Date.now(), autor: cfg.dono || "" };
@@ -798,7 +754,6 @@ function openSpot(s, preset){
 }
 function renderSpotTipo(){ $("spTipo").innerHTML = SPOT_TIPOS.map(function(t){ return "<button class='pchip " + (SP.spTipo === t[0] ? "on" : "") + "' data-spt='" + t[0] + "'>" + t[1] + "</button>"; }).join(""); }
 
-/* mapinha do detalhe */
 var ViewMap = {
   m: null,
   show: function(el, r){
@@ -815,9 +770,6 @@ var ViewMap = {
   destroy: function(){ if(this.m){ try{ this.m.remove(); }catch(e){} this.m = null; } }
 };
 
-/* =====================================================================
-   DIÁRIO
-   ===================================================================== */
 var diaryFiltro = "todos", diaryBusca = "", diaryPeixe = "", diaryView = "lista";
 function totalPeixes(r){ var n = 0; (r.capturas || []).forEach(function(c){ n += (+c.qtd || 0); }); return n; }
 function chipsHtml(sel, attr, comPontos){
@@ -829,7 +781,6 @@ function chipsHtml(sel, attr, comPontos){
   MODOS.forEach(function(m){ if(usados[m[0]]) out += ch(m[0], m[1]); });
   return out;
 }
-/* qual peixe da biblioteca é esta captura (pelo id escolhido ou pelo nome) */
 function pidDe(c){ if(!c) return null; if(c.pid && CFPeixes.porId[c.pid]) return c.pid; var p = CFPeixes.achar(c.esp); return p ? p.id : null; }
 function chavePeixe(c){ var p = pidDe(c); return p || "n:" + norm(c.esp); }
 function nomePeixe(c){ var p = pidDe(c); return p ? CFPeixes.porId[p].nome : c.esp; }
@@ -879,7 +830,6 @@ function fillThumbs(root){
 }
 function renderDiary(){
   $("diaryChips").innerHTML = chipsHtml(diaryFiltro, "data-df");
-  /* peixes pescados (para filtrar) */
   var cont = {};
   listRegs().forEach(function(r){ (r.capturas || []).forEach(function(c){ var k = chavePeixe(c); if(!cont[k]) cont[k] = { n: 0, nome: nomePeixe(c), pid: pidDe(c) }; cont[k].n += (+c.qtd || 1); }); });
   var ks = Object.keys(cont).sort(function(a, b){ return cont[b].n - cont[a].n; });
@@ -912,10 +862,7 @@ function renderDiary(){
   fillThumbs($("screen-diario"));
 }
 
-/* =====================================================================
-   FORMULÁRIO (novo / editar) — com rascunho automático
-   ===================================================================== */
-var F = null; /* registro em edição */
+var F = null;
 var DRAFT_KEY = "cf_rascunho";
 function speciesNames(){
   var out = PEIXES_UBA.slice();
@@ -1043,7 +990,6 @@ function photoGrid(ids, delAttr, addId){
 }
 function renderFotos(){ $("fFotos").innerHTML = photoGrid(F.fotos, "data-delf", "fAddFoto"); bgFill($("fFotos"), "data-fid"); }
 
-/* ----- peixe pescado (com fotos próprias) ----- */
 var C = null, Cidx = -1;
 function openCatch(i){
   if(!F._aoVivo) collectForm();
@@ -1063,7 +1009,6 @@ function openCatch(i){
   $("sheetCatch").querySelector(".sheet-body").scrollTop = 0;
 }
 function renderEspChips(){
-  /* peixe escolhido em destaque */
   var p = C && C.pid ? CFPeixes.porId[C.pid] : null;
   $("cEspSel").className = "esp-sel" + (C && (C.pid || C.esp) ? "" : " vazio");
   $("cEspSel").innerHTML = p ? "<div class='es-svg'>" + CFPeixes.desenho(p.id) + "</div><div><b>" + esc(p.nome) + "</b><small>" + esc(p.sci) + "</small></div>" :
@@ -1136,7 +1081,6 @@ function wireForm(){
     var files = Array.prototype.slice.call(this.files || []); this.value = "";
     addPhotos(files, function(id){ if(F){ F.paisagem.push(id); renderPaisagemForm(); saveDraft(); } });
   });
-  /* janela do peixe */
   var sc = $("sheetCatch");
   sc.addEventListener("click", function(e){
     var b = e.target.closest("button, .ph.add"); if(!b || !C) return;
@@ -1167,7 +1111,6 @@ function wireForm(){
     if(Cidx < 0 && !C.cid) C.cid = newId("c");
     if(Cidx >= 0) F.capturas[Cidx] = C; else F.capturas.push(C);
     if(F._aoVivo){
-      /* pescaria em aberto: grava na hora e comemora espécie nova */
       var rv = F, cv = C; F = null; C = null; delete rv._aoVivo;
       var antesV = colecaoPids(rv.id), pv = pidDe(cv);
       closeSheet("sheetCatch"); haptic(25);
@@ -1204,7 +1147,6 @@ function wireForm(){
       setTimeout(checkMetas, novosPx.length || (novo && totalPeixes(r)) ? 2800 : 300);
     });
   });
-  /* ponto salvo */
   $("spTipo").addEventListener("click", function(e){ var b = e.target.closest("[data-spt]"); if(b && SP){ SP.spTipo = b.getAttribute("data-spt"); renderSpotTipo(); } });
   $("spSave").addEventListener("click", function(){
     if(!SP) return;
@@ -1218,7 +1160,6 @@ function wireForm(){
     ask("Apagar o ponto \"" + SP.titulo + "\"?", function(){ var s = SP; SP = null; saveLocal({ id: s.id, tipo: "ponto", apagado: true }).then(function(){ closeSheet("sheetSpot"); closeSheet("sheetPlaceInfo"); toast("Ponto apagado."); }); }, { yes: "APAGAR" });
   });
 }
-/* lista para escolher (lugares salvos, local da previsão) */
 function pickList(titulo, itens, cb, topo){
   $("pkTitle").textContent = titulo;
   $("pkBody").innerHTML = (topo || "") + itens.map(function(it, i){ return "<div data-pk='" + i + "'>" + it.html + "</div>"; }).join("");
@@ -1231,9 +1172,6 @@ function pickList(titulo, itens, cb, topo){
   openSheet("sheetPick");
 }
 
-/* =====================================================================
-   VER REGISTRO
-   ===================================================================== */
 var viewId = null;
 function fotoCaps(r){
   var out = [];
@@ -1333,9 +1271,6 @@ function wireView(){
   $("vHero").addEventListener("click", function(){ var r = regs[viewId]; if(r && capaFoto(r)) showPhotos(fotoCaps(r), 0); });
 }
 
-/* =====================================================================
-   NÓS (estatísticas do casal)
-   ===================================================================== */
 function renderNos(){
   var list = listRegs(), pescas = list.filter(function(r){ return r.tipo === "pesca"; });
   var h = "";
@@ -1386,7 +1321,6 @@ function renderNos(){
     h += "<div class='cf-card'><h3>" + I("trophy", "i-xs") + " Recordes</h3>";
     if(maiorPeso) h += "<div class='rank' data-rec='" + maiorPeso.r.id + "'><div class='rn'>" + I("scale") + "</div><div class='rx'>Mais pesado: " + esc(maiorPeso.c.esp) + "<small>" + esc(maiorPeso.c.quem || "") + " · " + brDate(maiorPeso.r.data) + (maiorPeso.r.local ? " · " + esc(maiorPeso.r.local) : "") + "</small></div><div class='rv'>" + fmtNum(maiorPeso.c.peso, 2) + " kg</div></div>";
     if(maiorTam) h += "<div class='rank' data-rec='" + maiorTam.r.id + "'><div class='rn'>" + I("ruler") + "</div><div class='rx'>Maior: " + esc(maiorTam.c.esp) + "<small>" + esc(maiorTam.c.quem || "") + " · " + brDate(maiorTam.r.data) + (maiorTam.r.local ? " · " + esc(maiorTam.r.local) : "") + "</small></div><div class='rv'>" + fmtNum(maiorTam.c.tam) + " cm</div></div>";
-    /* recorde de cada espécie */
     var porEsp = {};
     pescas.forEach(function(r){ (r.capturas || []).forEach(function(c){ if(c.peso && (!porEsp[c.esp] || c.peso > porEsp[c.esp].c.peso)) porEsp[c.esp] = { c: c, r: r }; }); });
     var ke = Object.keys(porEsp).filter(function(k){ return !maiorPeso || porEsp[k].c !== maiorPeso.c; }).sort(function(a,b){ return porEsp[b].c.peso - porEsp[a].c.peso; }).slice(0, 5);
@@ -1438,19 +1372,6 @@ function renderNos(){
   };
 }
 
-/* =====================================================================
-   SINCRONIZAÇÃO ENTRE OS DOIS CELULARES
-   Mensagens (texto JSON, um por quadro):
-     oi   {id, nome, grupo, s}      apresentação (o cliente fala primeiro; o servidor responde com o mesmo s)
-     idx  {r:{id:alterado}, f:[ids das fotos]}   o que cada um tem
-     regs {r:[registros]}           registros que o outro não tem ou tem mais velhos (inclui pontos salvos)
-     foto {id, data, mini}          fotos que faltam no outro (do dia e de cada peixe)
-     vid0 {id, n, mime, ...capa}    começo de um vídeo (só pelo Wi-Fi); depois vparte {id, i, d} em pedaços
-                                    pelo Bluetooth vai só a capa do vídeo (foto com video:true); o vídeo segue no Wi-Fi
-     ok   {}                        recebi (mantém a conexão viva durante envios longos)
-     fim  {}                        terminei de mandar
-   Regra: vale a versão alterada por último (empate: id do aparelho). Apagar = marca "apagado".
-   ===================================================================== */
 var Sync = CF.Sync = {
   on: false, estado: { bt: "", wifi: "" }, vistos: {}, sess: {}, tentando: {}, falhas: {}, log: [], recebidosAgora: 0, inicio: 0, ultReinicio: 0, ultVisto: 0,
   start: function(){
@@ -1471,14 +1392,12 @@ var Sync = CF.Sync = {
   pertoId: function(){ var now = Date.now(), best = null; for(var k in this.vistos) if(now - this.vistos[k].t < 25000) best = k; return best; },
   pertoNome: function(){ var p = this.pertoId(); return p ? this.peerName(p) : ""; },
   ativa: function(outro){ for(var c in this.sess){ var s = this.sess[c]; if(s.ok && !s.feito && (!outro || s.outro === outro)) return s; } return null; },
-  /* a cada 3 s: se o outro está perto e há novidade (ou faz tempo), conecta */
   tick: function(){
     var now = Date.now();
     if(this.estado.bt && this.estado.bt !== "ok" && this.estado.bt !== "navegador" && APP.syncBt && now - (this.btTry || 0) > 8000){
       this.btTry = now; var b = ""; try{ b = APP.syncBt(); }catch(e){} if(b !== this.estado.bt){ this.estado.bt = b; this.ui(); if(b === "ok") this.addLog("Bluetooth ligado"); }
     }
     for(var c in this.sess){ var s = this.sess[c]; if(now - s.last > 60000){ this.addLog("Conexão parada, fechando"); try{ APP.syncFechar(c); }catch(e){} if(s.outro && !s.fimRec) this.falhas[s.outro] = (this.falhas[s.outro] || 0) + 1; delete this.sess[c]; } }
-    /* nada achado há mais de 3 min: reinicia Bluetooth e Wi-Fi (no máximo a cada 10 min) */
     if(this.on && APP && APP.syncLigar && !this.pertoId() && !Object.keys(this.sess).length && now - Math.max(this.ultVisto, this.inicio) > 180000 && now - this.ultReinicio > 600000){
       this.ultReinicio = now; this.addLog("Não achei ninguém há 3 minutos: reiniciando a busca"); this.restart(); return;
     }
@@ -1486,11 +1405,9 @@ var Sync = CF.Sync = {
       var v = this.vistos[id];
       if(now - v.t > 25000) continue;
       if(this.ativa(id) || this.conectando(id)) continue;
-      /* espera entre tentativas cresce a cada falha: 20 s, 40 s, 80 s, até 2 min */
       if(this.tentando[id] && now - this.tentando[id] < Math.min(120000, 20000 * Math.pow(2, this.falhas[id] || 0))) continue;
       var ult = cfg.lastSync[id] || 0;
       if(!(lastChange > ult || now - ult > 5*60000)) continue;
-      /* quem tem o id menor chama; se em 8 s nada aconteceu, qualquer um chama */
       if(cfg.dev < id || now - v.desde > 8000) this.conectar(id, v.via);
     }
     this.ui();
@@ -1498,9 +1415,7 @@ var Sync = CF.Sync = {
   conectando: function(id){ for(var c in this.sess){ if(this.sess[c].outro === id && !this.sess[c].ok && Date.now() - this.sess[c].criado < 20000) return true; } return false; },
   conectar: function(id, via){
     var v = this.vistos[id], f = this.falhas[id] || 0, now = Date.now();
-    /* tentativa anterior não deu certo: conta falha */
     if(this.tentando[id] && !this.ativa(id)) f = this.falhas[id] = f + 1;
-    /* Bluetooth falhou 2 vezes e o Wi-Fi também vê o outro: tenta pelo Wi-Fi (e vice-versa) */
     if(v && f >= 2){ var wOk = now - (v.wifiT || 0) < 30000, bOk = now - (v.btT || 0) < 30000; if(f % 2 === 0 && wOk) via = "wifi"; else if(bOk) via = "bt"; }
     this.tentando[id] = now; try{ APP.syncConectar(id, via || ""); }catch(e){}
   },
@@ -1512,7 +1427,6 @@ var Sync = CF.Sync = {
     cfg.lastSync[p] = 0; delete this.tentando[p]; this.falhas[p] = 0; this.vistos[p].desde = 0; this.tick();
     toast("Conectando com " + this.peerName(p) + "...");
   },
-  /* --- eventos vindos do Android --- */
   _visto: function(outro, via, info){
     var v = this.vistos[outro], now = Date.now();
     if(!v || now - v.t > 30000){ v = this.vistos[outro] = { desde: now, via: via }; this.addLog(this.peerName(outro) + " está perto (" + (via === "wifi" ? "Wi-Fi " + info : "Bluetooth") + ")"); }
@@ -1544,7 +1458,6 @@ var Sync = CF.Sync = {
       if(m.grupo !== grupoHex()){ this.addLog("Celular com outro código do casal — ignorado"); try{ APP.syncFechar(s.con); }catch(e){} return; }
       s.outro = m.id; cfg.peers[m.id] = { nome: m.nome || "", visto: Date.now() }; saveCfg();
       if(s.papel === "servidor"){ s.s = m.s; this.send(s, { t: "oi", id: cfg.dev, nome: cfg.dono, grupo: grupoHex(), s: s.s }); }
-      /* duas conexões com o mesmo celular (Bluetooth e Wi-Fi juntos): fica a de código menor */
       for(var c in this.sess){ var o = this.sess[c]; if(o !== s && o.outro === m.id && o.ok){ if(o.s < s.s){ try{ APP.syncFechar(s.con); }catch(e){} return; } else { try{ APP.syncFechar(o.con); }catch(e){} delete this.sess[c]; } } }
       s.ok = true; this.recebidosAgora = 0;
       if(!this.vistos[m.id]) this.vistos[m.id] = { desde: Date.now(), via: s.via };
@@ -1586,7 +1499,6 @@ var Sync = CF.Sync = {
       if(m.id && m.data){
         miniCache[m.id] = m.mini;
         if(m.video){
-          /* só a capa do vídeo (veio pelo Bluetooth): guarda sem apagar um vídeo que já esteja aqui */
           fotoGet(m.id).then(function(old){ if(old && old.blob) return; vidPend(m.id, true); return fotoPut({ id: m.id, video: true, data: m.data, mini: m.mini }).then(function(){ refreshAll(true); }); });
         } else fotoPut({ id: m.id, data: m.data, mini: m.mini }).then(function(){ refreshAll(true); });
       }
@@ -1629,7 +1541,6 @@ var Sync = CF.Sync = {
     setTimeout(function(){ if(self.sess[s.con]){ try{ APP.syncFechar(s.con); }catch(e){} } }, 6000);
     this.ui();
   },
-  /* registro salvo agora: se já há conexão aberta, manda direto */
   pushLive: function(list){
     var s = null; for(var c in this.sess){ if(this.sess[c].ok) s = this.sess[c]; }
     if(!s){ if(this.on) this.tick(); return; }
@@ -1638,7 +1549,6 @@ var Sync = CF.Sync = {
     var chain = Promise.resolve();
     list.forEach(function(r){ regMidias(r).forEach(function(fid){ chain = chain.then(function(){ return self.mandarMidia(s, fid); }); }); });
   },
-  /* foto: manda inteira; vídeo: pelo Wi-Fi em pedaços (esperando o "ok" de cada um), pelo Bluetooth só a capa */
   mandarMidia: function(s, fid){
     var self = this;
     return fotoGet(fid).then(function(f){
@@ -1690,10 +1600,6 @@ var Sync = CF.Sync = {
 var unseen = 0;
 function updateBadge(){ var b = $("navBadge"); if(!b) return; b.textContent = unseen; b.style.display = unseen && screen !== "diario" ? "block" : "none"; }
 
-/* =====================================================================
-   AJUSTES
-   ===================================================================== */
-/* formulário de quem pesca (boas-vindas e Ajustes): sozinho(a) ou em casal / dupla */
 var PFM = { w: null, a: null };
 function perfilHtml(k){
   var modo = PFM[k] || (cfg.dono ? (modoCasal() ? "casal" : "solo") : "solo");
@@ -1711,7 +1617,6 @@ function perfilHtml(k){
 }
 function renderPerfilForm(k){
   var el = $(k === "w" ? "welcomeOwner" : "ownerPick"); if(!el) return;
-  /* guarda o que já foi digitado antes de redesenhar */
   var eu = $("pfEu_" + k), pa = $("pfPar_" + k), co = $("pfCod_" + k), keep = { eu: eu && eu.value, par: pa && pa.value, cod: co && co.value };
   el.innerHTML = perfilHtml(k);
   if(keep.eu !== undefined && keep.eu !== null && $("pfEu_" + k)) $("pfEu_" + k).value = keep.eu;
@@ -1738,7 +1643,6 @@ function salvarPerfil(k){
   if(screen === "nos") renderNos();
   renderAjustes();
 }
-/* mostra ou esconde o que só faz sentido em casal / dupla */
 function aplicarModoUI(){
   var c = modoCasal() && !!cfg.dono;
   var mostra = function(id, v){ var e = $(id); if(e) e.style.display = v ? "" : "none"; };
@@ -1813,7 +1717,6 @@ function wireAjustes(){
   $("restoreInput").addEventListener("change", function(){ var f = this.files && this.files[0]; this.value = ""; if(f) restore(f); });
 }
 
-/* local da previsão do tempo */
 function openPlace(){
   var itens = [{ g: { nome: "Ubatuba, SP", lat: -23.433, lon: -45.083 }, html: "<div class='place' style='--c:#27a190'><div class='pic'>" + I("home") + "</div><div class='pb'><div class='pt'>Ubatuba, SP</div><div class='pm'><span>Padrão do app</span></div></div></div>" }];
   knownPlaces().sort(function(a,b){ return b.regs.length - a.regs.length; }).slice(0, 25).forEach(function(g){ itens.push({ g: g, html: placeRow(g) }); });
@@ -1827,12 +1730,10 @@ function openPlace(){
   }, "<button class='btn' data-pktop='gps' style='margin-bottom:10px;'>" + I("gps") + "USAR ONDE ESTOU AGORA</button>");
 }
 
-/* cópia de segurança (registros + fotos) */
 function backup(auto){
   if(auto !== true){ auto = false; toast("Preparando a cópia..."); }
   var out = { app: "casal-firmino", versao: 2, criado: new Date().toISOString(), por: cfg.dono || "", regs: Object.keys(regs).map(function(k){ return regs[k]; }), fotos: [], ajustes: { familia: cfg.familia, juntosDesde: cfg.juntosDesde || "" } };
   fotoIds().then(function(ids){ return Promise.all(ids.map(function(id){ return fotoGet(id); })); }).then(function(fs){
-    /* vídeos vão só com a capa (o arquivo do vídeo é grande demais para a cópia) */
     out.fotos = fs.filter(Boolean).filter(function(f){ return !f.audio; }).map(function(f){ return f.video ? { id: f.id, video: true, data: f.data, mini: f.mini, mime: f.mime, dur: f.dur } : f; });
     var json = JSON.stringify(out), nome = "casal-firmino-" + isoDate(new Date()) + ".json";
     if(APP && APP.saveFile){
@@ -1869,10 +1770,6 @@ function restore(file){
 }
 
 
-/* =====================================================================
-   PERFIS (visual dos personagens) — gravados como registro "perfil",
-   então o visual escolhido num celular aparece no outro também.
-   ===================================================================== */
 var PF = null;
 var CORES_BARBA = [["#9a948c","Grisalha"],["#d9d6d0","Branca"],["#1E1A18","Preta"],["#6B4226","Castanha"],["#B5381E","Ruiva"],["#F2C661","Loira"]];
 function openPerfil(nome){
@@ -1928,9 +1825,6 @@ function wirePerfil(){
   });
 }
 
-/* =====================================================================
-   COMEMORAÇÃO (ao salvar uma pescaria com peixe)
-   ===================================================================== */
 function celebrar(r, novosPx){
   var n = totalPeixes(r), c = {};
   if(novosPx && novosPx.length){
@@ -1952,9 +1846,6 @@ function celebrar(r, novosPx){
   clearTimeout(celebrar.t); celebrar.t = setTimeout(function(){ $("cfCelebra").classList.remove("show"); }, 2600);
 }
 
-/* =====================================================================
-   COMPARTILHAR (WhatsApp e outros) — cartão da pescaria + fotos
-   ===================================================================== */
 function svgImg(svg){ return new Promise(function(res){ var im = new Image(); im.onload = function(){ res(im); }; im.onerror = function(){ res(null); }; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); }); }
 function dataImg(src){ return new Promise(function(res){ if(!src){ res(null); return; } var im = new Image(); im.onload = function(){ res(im); }; im.onerror = function(){ res(null); }; im.src = src; }); }
 function estrela(ctx, x, y, r, cheia){
@@ -1967,7 +1858,6 @@ function linhas(ctx, txt, max){
   ws.forEach(function(w){ var t = cur ? cur + " " + w : w; if(ctx.measureText(t).width > max && cur){ out.push(cur); cur = w; } else cur = t; });
   if(cur) out.push(cur); return out;
 }
-/* desenha o cartão 1080x1350 e devolve uma imagem JPEG (data URL) */
 function makeCard(r){
   var W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   var ctx = cv.getContext("2d"), capa = capaFoto(r), n = totalPeixes(r);
@@ -2029,7 +1919,6 @@ function fotosParaEnviar(){
   if($("shFotos").checked) regFotos(r).filter(function(id){ return !ehVideo(id); }).slice(0, 9).forEach(function(id){ lista.push(fotoGet(id).then(function(f){ return f ? f.data : null; })); });
   return Promise.all(lista).then(function(l){ return l.filter(Boolean); });
 }
-/* manda para o Android (WhatsApp direto ou escolher o app); no navegador usa o compartilhar do sistema */
 function enviarFotos(datas, texto, whats){
   var b64 = datas.map(function(d){ return d.split(",")[1]; });
   if(APP && APP.compartilharFotos){
@@ -2065,10 +1954,6 @@ function wireShare(){
 }
 
 
-/* =====================================================================
-   BIBLIOTECA DE PEIXES (coleção para desbloquear)
-   ===================================================================== */
-/* o que vocês já pescaram de cada espécie (ignorando um registro, se quiser) */
 function colecaoPids(semId){
   var out = {};
   listRegs().forEach(function(r){ if(r.id === semId) return; (r.capturas || []).forEach(function(c){ var p = pidDe(c); if(p) out[p] = true; }); });
@@ -2123,7 +2008,6 @@ function renderPeixes(){
     if(CFPeixes.HAB[pxFiltro]) return p.hab.indexOf(pxFiltro) >= 0;
     return true;
   });
-  /* os já pescados primeiro, depois por raridade */
   lista.sort(function(a, b){ return (col[b.id] ? 1 : 0) - (col[a.id] ? 1 : 0) || a.r - b.r; });
   var cont = {}; listRegs().forEach(function(r){ (r.capturas || []).forEach(function(c){ var p = pidDe(c); if(p) cont[p] = (cont[p] || 0) + (+c.qtd || 1); }); });
   var nFotos = {};
@@ -2151,7 +2035,6 @@ function openPeixe(id){
     "<span class='px-un " + (ok ? "" : "no") + "'>" + I(ok ? "check" : "lock") + (ok ? "Na coleção" : "Bloqueado") + "</span></div>";
   h += "<div class='chipline' style='margin-top:8px;'><span class='tier t" + p.r + "'>" + CFPeixes.RAR[p.r] + "</span>" + p.hab.map(function(k){ return "<span class='tag'>" + CFPeixes.HAB[k] + "</span>"; }).join("") + "</div>";
   if(st.fotos.length) h += "<div class='sec-t' id='pxNossas'>" + I("camera") + "Fotos de vocês (" + st.fotos.length + ")</div><div class='gal px-nossas'>" + st.fotos.map(function(f, i){ return "<div data-pxg='" + i + "' data-pxgf='" + f.id + "'></div>"; }).join("") + "</div>";
-  /* está bom para ele agora? (pela previsão do mar) */
   var ag = null; try{ if(p.prev) ag = CFPrev.speciesNow(p.prev); }catch(e){}
   if(ag && isFinite(ag.score)) h += "<div class='px-agora'>" + I("target") + "<div style='flex:1'>Agora, pela maré e pelo mar de " + esc(CFPrev.place().nome) + "</div><b style='color:" + (ag.score >= 64 ? "#43C5B0" : ag.score >= 40 ? "#E0B85C" : "#E0645A") + "'>" + Math.round(ag.score) + "</b></div>";
   var lin = function(ic, t, v){ return v ? I(ic) + "<div><b>" + t + "</b>" + esc(v) + "</div>" : ""; };
@@ -2160,7 +2043,6 @@ function openPeixe(id){
   h += legalBloco("peixe", p.id);
   if(p.meses && p.meses.length < 12) h += "<div class='px-meses'>" + ["J","F","M","A","M","J","J","A","S","O","N","D"].map(function(l, k){ return "<i class='" + (p.meses.indexOf(k + 1) >= 0 ? "on" : "") + (new Date().getMonth() === k ? " hoje" : "") + "'>" + l + "</i>"; }).join("") + "<small>quando aparece mais</small></div>";
   h += "<div class='sec-t'>" + I("info") + "Conhecer</div><div class='px-info'>" + lin("fish", "Sobre", p.sobre) + lin("pin", "Onde em Ubatuba", p.onde) + lin("calendar", "Época", p.epoca) + lin("worm", "Isca", p.isca) + lin("ruler", "Tamanho comum", p.tam) + lin("sparkle", "Dica", p.dica) + "</div>";
-  /* iscas do catálogo que pegam este peixe (com o que tem na caixa) */
   var iscasP = CFIscas.lista.filter(function(x){ return (x.peixes || []).indexOf(p.id) >= 0; });
   if(iscasP.length) h += "<div class='sec-t'>" + I("worm") + "Iscas para ele</div><div class='px-iscas'>" + iscasP.map(function(x){ var e = estoque(x.id); return "<button data-pxisca='" + x.id + "'>" + CFIscas.desenho(x.id) + "<b>" + esc(x.nome) + "</b><small class='" + (e.qtd > 0 ? "tem" : "") + "'>" + (e.qtd > 0 ? "na caixa: " + fmtQtd(e.qtd, e.un) : "não tem") + "</small></button>"; }).join("") + "</div>";
   var como = null; try{ if(p.prev) como = CFPrev.speciesHow(p.prev); }catch(e){}
@@ -2191,13 +2073,11 @@ function openPeixe(id){
   openSheet("sheetPeixe");
 }
 function renderPxHero(p, st){
-  /* a foto da espécie fica sempre em destaque (para reconhecer o peixe); as fotos de vocês ficam na ficha, logo abaixo */
   $("pxHero").innerHTML = "<div class='pxh-svg'>" + CFPeixes.desenho(p.id) + "</div>" +
     (st.fotos.length ? "<button class='pxh-nossas' data-pxir='1'>" + I("camera") + st.fotos.length + " foto" + (st.fotos.length > 1 ? "s" : "") + " de vocês</button>" : "");
   $("pxHero").onclick = function(e){ if(e.target.closest("[data-pxir]")){ var g = $("pxNossas"); if(g) g.scrollIntoView({ behavior: "smooth", block: "start" }); } };
 }
 
-/* ---------- fotos reais (Wikipédia / Wikimedia Commons), baixadas no celular ---------- */
 var Wiki = {
   urls: {}, baixando: false,
   get: function(pid){
@@ -2250,9 +2130,6 @@ var Wiki = {
   }
 };
 
-/* =====================================================================
-   METAS DE PESCA (vão para o celular do outro também)
-   ===================================================================== */
 var METAS_K = [["especie","Pescar um peixe"],["total","Total de peixes"],["especies","Espécies diferentes"],["peso","Peixe pesado"],["tamanho","Peixe grande"],["pescarias","Ir pescar"]];
 var PERIODOS = [["sempre","Sem prazo"],["ano","Este ano"],["mes","Este mês"]];
 var SUGESTOES = [
@@ -2337,7 +2214,6 @@ function lerMetaForm(){
   if(m.k === "especie" && !m.pid) m.pid = "robalo";
   return m;
 }
-/* metas cumpridas agora: marca e comemora */
 function checkMetas(){
   listMetas().forEach(function(m){
     if(m.feita) return;
@@ -2379,20 +2255,15 @@ function wirePeixes(){
   });
 }
 
-/* =====================================================================
-   HOJE: resumo no topo da tela de previsão
-   ===================================================================== */
 function renderHoje(){
   var home = $("screen-home"); if(!home) return;
   var card = $("hojeCard");
-  /* o cartão do dia (saudação, desafio, peixes da estação) fica depois da previsão do mar e do clima */
   if(!card){ card = document.createElement("div"); card.id = "hojeCard"; home.appendChild(card); }
   var h = new Date().getHours(), oi = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
   var regsL = listRegs(), col = colecaoPids(), nCol = Object.keys(col).length, metas = listMetas().filter(function(m){ return !m.feita; });
   var o = "";
   if(!cfg.dicaVista) o += "<div class='dica'>" + I("info") + "<div>Toque no <b>+</b> para registrar uma pescaria: escolha os peixes, tire fotos e pronto. Cada peixe novo entra na coleção da aba <b>Peixes</b>.</div><button id='dicaX'>" + I("close", "i-xs") + "</button></div>";
   o += "<div class='cf-card hoje'><div class='hoje-top'><div class='hav'>" + (cfg.dono ? CFChar.cabeca(cfg.dono, look(cfg.dono)) : I("user")) + "</div><div><b>" + oi + (cfg.dono ? ", " + esc(cfg.dono) : "") + "!</b><small>" + regsL.length + " pescaria" + (regsL.length === 1 ? "" : "s") + " registrada" + (regsL.length === 1 ? "" : "s") + " · " + nCol + " de " + CFPeixes.lista.length + " peixes na coleção</small></div></div>";
-  /* peixes que estão bons agora, pela previsão */
   var bons = [];
   try{ CFPeixes.lista.forEach(function(p){ if(!p.prev) return; var s = CFPrev.speciesNow(p.prev); if(s && isFinite(s.score)) bons.push({ p: p, s: s.score }); }); }catch(e){}
   bons.sort(function(a, b){ return b.s - a.s; });
@@ -2401,7 +2272,6 @@ function renderHoje(){
     o += "<div class='hoje-row' data-hpx='" + x.p.id + "'><div class='hr-i'>" + CFPeixes.desenho(x.p.id) + "</div><div class='hr-t'><b>" + esc(x.p.nome) + "</b><span>Bom para pescar agora em " + esc(CFPrev.place().nome) + "</span></div><div class='hr-v'>" + Math.round(x.s) + "</div></div>";
   });
   metas.slice(0, 2).forEach(function(m){ var pr = metaProg(m); o += "<div class='hoje-row' data-hmeta='1'><div class='hr-i' style='width:30px;color:var(--accent)'>" + I("target") + "</div><div class='hr-t'><b>" + esc(metaTitulo(m)) + "</b><div class='bar' style='height:6px;border-radius:3px;background:rgba(255,255,255,.07);margin-top:5px;overflow:hidden;'><i style='display:block;height:100%;width:" + Math.round(pr.pct * 100) + "%;background:var(--accent)'></i></div></div><div class='hr-v' style='font-size:12px'>" + pr.txt + "</div></div>"; });
-  /* caixa de iscas e próximo lembrete */
   try{
     var temI = [], acabI = [];
     CFIscas.lista.forEach(function(x){ var e = estoque(x.id); if(e.qtd > 0) temI.push(fmtQtd(e.qtd, e.un) + " de " + x.nome.toLowerCase()); if(e.min && e.qtd <= e.min) acabI.push(x.nome.toLowerCase()); });
@@ -2426,9 +2296,6 @@ function renderHoje(){
   };
 }
 
-/* =====================================================================
-   INÍCIO
-   ===================================================================== */
 var refreshT = null;
 function refreshAll(soft){
   clearTimeout(refreshT);
@@ -2442,7 +2309,6 @@ function refreshAll(soft){
     if(!soft && viewId && regs[viewId] && !regs[viewId].apagado && sheetStack[sheetStack.length-1] === "sheetView") openView(viewId);
   }, 120);
 }
-/* traz os pins da versão antiga do app para o diário */
 function migrateOldPins(){
   var old = null; try{ old = JSON.parse(localStorage.getItem("casal_firmino_pins") || "null"); }catch(e){}
   if(!old || !old.length || localStorage.getItem("cf_pins_migrados")) return Promise.resolve();
@@ -2482,7 +2348,6 @@ function wire(){
     var c = e.target.closest("[data-close]"); if(c){ var sh = c.closest(".cfs"); if(sh) closeSheet(sh.id); }
     if(e.target.classList && e.target.classList.contains("cfo")) closeSheet("sheet" + e.target.id.slice(2));
   });
-  /* toque num personagem: pulinho e um coração subindo */
   document.addEventListener("click", function(e){
     var g = e.target.closest && e.target.closest(".cf-pessoa"); if(!g) return;
     g.classList.remove("toque"); void g.getBoundingClientRect(); g.classList.add("toque", "feliz");
@@ -2503,7 +2368,6 @@ function wire(){
     pvParaVideo();
     this.classList.remove("show");
   });
-  /* arrastar para o lado troca a foto */
   var sx = null;
   $("cfPhotoView").addEventListener("touchstart", function(e){ sx = e.touches[0].clientX; }, { passive: true });
   $("cfPhotoView").addEventListener("touchend", function(e){ if(sx === null || PV.list.length < 2) return; var dx = e.changedTouches[0].clientX - sx; sx = null; if(Math.abs(dx) > 50){ PV.i = (PV.i + (dx < 0 ? 1 : -1) + PV.list.length) % PV.list.length; pvShow(); } }, { passive: true });
@@ -2511,7 +2375,6 @@ function wire(){
   $("cfConfirmYes").addEventListener("click", function(){ var cb = confirmCb, v = $("cfConfirmInput").value; closeAsk(); if(cb) cb(v); });
   $("diaryChips").addEventListener("click", function(e){ var b = e.target.closest("[data-df]"); if(b){ diaryFiltro = b.getAttribute("data-df"); renderDiary(); } });
   $("diarySearch").addEventListener("input", function(){ diaryBusca = this.value; renderDiary(); });
-  /* mapa */
   $("mapChips").addEventListener("click", function(e){ var b = e.target.closest("[data-mf]"); if(!b) return; MapC.f.tipo = b.getAttribute("data-mf"); MapC.render(); MapC.fit(); });
   $("mapMe").addEventListener("click", function(){ MapC.locate(true); });
   $("mapFit").addEventListener("click", function(){ MapC.fit(); });
@@ -2565,11 +2428,9 @@ function wire(){
   wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6(); wireExtras7(); wireExtras8(); wireLegal(); wireTermos(); wireUbatuba();
   $("diaryView").addEventListener("click", function(e){ var b = e.target.closest("[data-dv]"); if(b){ diaryView = b.getAttribute("data-dv"); renderDiary(); } });
   $("diaryFish").addEventListener("click", function(e){ var b = e.target.closest("[data-fp]"); if(b){ diaryPeixe = b.getAttribute("data-fp"); renderDiary(); } });
-  /* botão "abrir pescaria" na foto aberta */
   var pvOpen = document.createElement("button"); pvOpen.className = "pv-open"; pvOpen.id = "pvOpen"; pvOpen.innerHTML = I("book") + "<span>Ver pescaria</span>";
   $("cfPhotoView").appendChild(pvOpen);
   pvOpen.addEventListener("click", function(e){ e.stopPropagation(); var it = PV.list[PV.i]; pvParaVideo(); $("cfPhotoView").classList.remove("show"); if(it && it.rid) openView(it.rid); });
-  /* app em segundo plano: Bluetooth em modo econômico */
   document.addEventListener("visibilitychange", function(){ try{ if(APP && APP.syncFundo) APP.syncFundo(document.hidden); }catch(e){} if(!document.hidden) Sync.tick(); });
 }
 /*CF_EXTRAS*/
@@ -2585,7 +2446,6 @@ function start(){
     aplicarModoUI();
     if(!cfg.dono) $("cfWelcome").classList.add("show");
     else if(!cfg.tourVisto && !window.__semTour) setTimeout(tour, 1500);
-    /* primeira vez com internet: guarda o mapa de Ubatuba para usar sem sinal */
     if(!cfg.offlineUba && navigator.onLine && (!cfg.offlineErro || Date.now() - cfg.offlineErro > 6*3600*1000)) setTimeout(function(){ Offline.ubatuba(false); }, 6000);
     Sync.start();
     renderHoje(); setTimeout(renderHoje, 4000); setTimeout(renderHoje, 12000);

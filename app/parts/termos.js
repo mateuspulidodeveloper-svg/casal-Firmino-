@@ -1,13 +1,3 @@
-/* =====================================================================
-   v4.9 — Termos de uso e privacidade
-   Texto em linguagem simples (pensado também para quem tem mais idade):
-   app gratuito, feito para ajudar, confira sempre as regras oficiais,
-   os dados ficam só no celular. Aparece:
-   - nas boas-vindas ("Ao tocar em Começar, você concorda...");
-   - uma vez para quem já usava o app (quando a versão dos termos muda);
-   - em Ajustes > Sobre o app, a qualquer hora;
-   - no site (docs/termos.html, gerado pelo build com este mesmo texto).
-   ===================================================================== */
 var TERMOS_VERSAO = "1", TERMOS_DATA = "13 de dezembro de 2026";
 var TERMOS_RESUMO = [
   ["gift", "O app é gratuito.", "Você não paga nada para baixar nem para usar."],
@@ -73,10 +63,8 @@ function wireTermos(){
   document.addEventListener("click", function(e){
     if(e.target.closest("[data-termos]")){ e.preventDefault(); e.stopPropagation(); haptic(8); termosAbrir(false); return; }
     if(e.target.closest("[data-termosok]")){ e.stopPropagation(); termosAceitar(); closeSheet("sheetTermos"); return; }
-    /* boas-vindas: tocar em Começar = concordar */
     if(e.target.closest("[data-pok='w']")) termosAceitar();
   }, true);
-  /* quem já usava o app vê os termos uma vez */
   if(cfg && cfg.dono && !termosAceitos() && !window.__semTermos) setTimeout(function(){ if(!termosAceitos()) termosAbrir(true); }, 1500);
 }
 CF.termos = { abrir: termosAbrir, aceitos: termosAceitos, versao: TERMOS_VERSAO, data: TERMOS_DATA, resumo: TERMOS_RESUMO, secoes: TERMOS };

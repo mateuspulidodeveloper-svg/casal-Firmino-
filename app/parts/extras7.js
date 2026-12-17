@@ -1,16 +1,8 @@
-/* =====================================================================
-   v4.0 — versão pública: Casal Firmino + Instagram
-   - links do Instagram (casal em destaque, desenvolvedor para novidades)
-   - pop-up de divulgação de tempos em tempos
-   - cartão "Sobre o Casal Firmino" nos Ajustes, menção no cabeçalho
-   - splash: tocar para pular
-   ===================================================================== */
 var IG_CASAL = { user: "firminocasal", url: "https://www.instagram.com/firminocasal/" };
 var IG_RADIO = { user: "costaazulfm", url: "https://www.instagram.com/costaazulfm/" };
 var IG_DEV = { user: "mateus_pulido", url: "https://www.instagram.com/mateus_pulido/" };
 var LOGO_CF = "__CF_LOGO_SVG__", LOGO_MP = "__CF_MP_SVG__";
 var nLogo = 0;
-/* cada cópia do desenho com ids próprios (senão os degradês se misturam) */
 function copiaSvg(svgTxt, cls){ var k = "c" + (++nLogo) + "_"; return svgTxt.replace(/id="(\w+)"/g, 'id="' + k + '$1"').replace(/url\(#(\w+)\)/g, "url(#" + k + "$1)").replace("<svg ", "<svg class='" + (cls || "") + "' "); }
 function logoCasal(cls){ return copiaSvg(LOGO_CF, cls); }
 function logoMP(cls){ return copiaSvg(LOGO_MP, "mp-logo " + (cls || "")); }
@@ -24,7 +16,6 @@ function igIcone(){ return "<svg class='i ig-i' viewBox='0 0 24 24'><rect x='3' 
 
 var TEXTO_CASAL = "Stefani e Fernando Firmino são um casal de pescadores de Ubatuba. Foi a paixão dos dois pelo mar, pelas marés e pelas pescarias juntos que deu origem a este app. Ele é gratuito, feito para quem também ama pescar.";
 
-/* ---------------- splash: some sozinha (CSS); tocar pula ---------------- */
 (function(){
   var s = document.getElementById("cfSplash"); if(!s) return;
   var tirar = function(){ if(!s.parentNode) return; s.classList.add("sai"); setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s); }, 450); };
@@ -32,7 +23,6 @@ var TEXTO_CASAL = "Stefani e Fernando Firmino são um casal de pescadores de Uba
   setTimeout(tirar, 4200);
 })();
 
-/* ---------------- pop-up de divulgação ---------------- */
 function promoEstado(){ try{ return JSON.parse(localStorage.getItem("cf_promo") || "{}") || {}; }catch(e){ return {}; } }
 function promoSalvar(p){ try{ localStorage.setItem("cf_promo", JSON.stringify(p)); }catch(e){} }
 function abrirPromo(){
@@ -63,9 +53,7 @@ function abrirPromo(){
   requestAnimationFrame(function(){ o.classList.add("show"); });
   haptic(12);
 }
-/* fechar o do casal abre, logo em seguida, o do desenvolvedor (novidades e atualizações) */
 function fecharPromo(){ var o = $("cfPromo"); if(!o || !o.classList.contains("show")) return; o.classList.remove("show"); setTimeout(abrirPromoRadio, 450); }
-/* apoio: rádio parceira Costa Azul FM 103.1 (entre o cartão do casal e o do desenvolvedor) */
 function abrirPromoRadio(){
   var o = $("cfPromoRadio");
   if(!o){
@@ -93,7 +81,6 @@ function abrirPromoRadio(){
   }
   requestAnimationFrame(function(){ o.classList.add("show"); });
 }
-/* "Ouvir agora" fecha sem chamar o cartão do desenvolvedor por cima do player */
 function fecharPromoRadio(semDev){ var o = $("cfPromoRadio"); if(!o || !o.classList.contains("show")) return; o.classList.remove("show"); if(!semDev) setTimeout(abrirPromoDev, 450); }
 CF.abrirPromoRadio = abrirPromoRadio;
 function abrirPromoDev(){
@@ -117,15 +104,12 @@ function abrirPromoDev(){
       fecharPromoDev();
     });
   }
-  /* reinicia a animação do logotipo a cada vez */
   var lg = o.querySelector(".pd-logo"); if(lg) lg.innerHTML = logoMP();
   requestAnimationFrame(function(){ o.classList.add("show"); });
 }
 function fecharPromoDev(){ var o = $("cfPromoDev"); if(o) o.classList.remove("show"); }
 CF.abrirPromoDev = abrirPromoDev;
 CF.abrirPromo = abrirPromo;
-/* aparece toda vez que o app abre, logo depois da splash (pedido do autor).
-   Espera se houver outra janela aberta (boas-vindas, formulário, foto...). */
 function agendarPromo(){
   if(window.__semTour || window.__semPromo) return;
   var p = promoEstado(); p.n = (p.n || 0) + 1; promoSalvar(p);
@@ -140,7 +124,6 @@ function agendarPromo(){
   setTimeout(tenta, 3400);
 }
 
-/* ---------------- cartão "Sobre o Casal Firmino" (Ajustes) ---------------- */
 function renderSobre(){
   var el = $("sobreCasal"); if(!el) return;
   el.innerHTML = "<div class='sb-topo'>" + logoCasal("sb-logo") + "<div><small>Sobre o app</small><h3><span>Casal</span> Firmino</h3></div></div>" +
@@ -163,12 +146,10 @@ function indicarApp(){
 
 function wireExtras7(){
   var bi = $("bIcone"); if(bi && !bi.firstChild) bi.innerHTML = logoCasal("b-logo");
-  /* menção ao casal no cabeçalho: toque abre o Instagram deles */
   var cn = document.querySelector("#header .couple-names");
   if(cn && !cn.querySelector(".ig-i")){ cn.insertAdjacentHTML("beforeend", " <span class='cn-ig'>" + igIcone() + "@" + IG_CASAL.user + "</span>"); cn.setAttribute("role", "button"); cn.addEventListener("click", abrirPromo); }
   var sb = $("sobreCasal");
   if(sb){ renderSobre(); sb.addEventListener("click", function(e){ var b = e.target.closest("[data-sb]"); if(!b) return; var a = b.getAttribute("data-sb"); if(a === "casal") abrirLink(IG_CASAL.url); else if(a === "dev") abrirLink(IG_DEV.url); else if(a === "radio") abrirLink(IG_RADIO.url); else if(a === "uba") abrirUba(); else indicarApp(); }); }
   agendarPromo();
 }
-/* só para testes automáticos das exportações */
 CF._exp = { prepararDia: prepararDia, paginasDoDia: paginasDoDia, pgLivroCapa: pgLivroCapa, pgLivroFim: pgLivroFim, creditosProntos: creditosProntos, slidesRetro: slidesRetro, dadosAno: dadosAno, fontesProntas: fontesProntas };

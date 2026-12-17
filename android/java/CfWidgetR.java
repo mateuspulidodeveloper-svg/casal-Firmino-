@@ -1,12 +1,5 @@
 package com.casal.firmino;
 
-/* Widget "rádio e mar": em cima o resumo do mar (a mesma imagem do widget grande, files/cf_widget.png),
-   embaixo a Costa Azul FM com o botão play/pausa.
-   - Parada: o play abre o app já tocando a rádio; quando começa a tocar, o app volta sozinho
-     para o fundo e a rádio segue com a tela apagada (é o caminho que funciona no celular).
-   - Tocando: o botão pausa direto pelo serviço CfRadio, sem abrir o app.
-   - Pausada pela notificação ou pelo widget: o play volta a tocar sem abrir o app.
-   O serviço chama atualizar() a cada mudança de estado, então o ícone acompanha. */
 public class CfWidgetR extends android.appwidget.AppWidgetProvider {
 
     @Override
@@ -18,8 +11,6 @@ public class CfWidgetR extends android.appwidget.AppWidgetProvider {
         return ctx.getResources().getIdentifier(nome, tipo, ctx.getPackageName());
     }
 
-    /* intenção para abrir o app; se o app já está aberto, entrega o pedido sem reiniciar
-       (quando o Android deixa; senão reabre a tela) */
     static android.content.Intent abrirApp(android.content.Context ctx, String acao) {
         android.content.Intent abrir = ctx.getPackageManager().getLaunchIntentForPackage(ctx.getPackageName());
         if (abrir == null) abrir = new android.content.Intent();
@@ -84,7 +75,6 @@ public class CfWidgetR extends android.appwidget.AppWidgetProvider {
         }
     }
 
-    /* Android 8+: pede para colocar o widget na tela inicial (o launcher mostra a confirmação) */
     public static String fixar(android.content.Context ctx) {
         try {
             if (android.os.Build.VERSION.SDK_INT < 26) return "nao";

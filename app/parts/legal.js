@@ -1,11 +1,3 @@
-/* =====================================================================
-   v4.9 — Pesca legal em Ubatuba
-   Aviso em cada peixe e isca: tamanho mínimo, defeso, espécie ameaçada
-   (captura proibida) e se precisa de licença. Mais uma tela com as regras
-   gerais (licença, cota, áreas proibidas em Ubatuba) e as fontes.
-   Só entra aqui o que foi conferido em fonte oficial ou em norma citada;
-   o resto fica como "confira". Conferido em dezembro de 2026.
-   ===================================================================== */
 var LEGAL_DATA = "dezembro de 2026";
 var LEGAL_NIVEL = {
   proibido: { t: "Captura proibida", ic: "alert" },
@@ -82,7 +74,6 @@ function legalHtml(){
 }
 function legalAbrir(){ $("legalBody").innerHTML = legalHtml(); openSheet("sheetLegal"); }
 function legalAplicarGrupos(){
-  /* espécies ameaçadas entram no filtro "Protegidos" */
   Object.keys(LEGAL_PEIXES).forEach(function(k){
     var r = LEGAL_PEIXES[k], p = CFPeixes.porId[k]; if(!p) return;
     if((r.n === "proibido" || r.n === "ameacado") && p.grupo !== "protegido"){ p.grupo = "protegido"; if(!p.manejo) p.manejo = "Devolva logo, sem tirar da água se possível."; }

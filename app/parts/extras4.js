@@ -1,11 +1,4 @@
-/* =====================================================================
-   EXTRAS 4 (v2.9) — no mar, segurança, mapa, widget pequeno e modos:
-   1 sol forte · 2 tela vermelha à noite · 3 anotação por voz · 4 aviso de maré
-   5 tela sempre ligada · 9 caminho da pescaria · 10 mapa de calor
-   11 hora de volta · 12 alerta de mudança de tempo · 19 widget pequeno · 20 economia
-   ===================================================================== */
 
-/* ---------------- modos de tela ---------------- */
 function modos(){ var m = cfg.modos || {}; return { sol: !!m.sol, noite: !!m.noite, telaLigada: m.telaLigada !== false, trilha: m.trilha !== false, economia: !!m.economia, backupAuto: m.backupAuto !== false }; }
 function salvarModos(m){ cfg.modos = m; saveCfg(); aplicarModos(); }
 function aplicarModos(){
@@ -13,7 +6,6 @@ function aplicarModos(){
   h.classList.toggle("sol", m.sol); h.classList.toggle("noite", m.noite); h.classList.toggle("economia", m.economia);
   window.CF_ECONOMIA = m.economia;
   try{ if(window.Ocean && Ocean.pausar) Ocean.pausar(m.economia || m.noite); }catch(e){}
-  /* brilho: máximo no sol forte, bem baixo na tela vermelha */
   try{ if(APP && APP.brilho) APP.brilho(m.sol ? 1 : m.noite ? 0.06 : -1); }catch(e){}
 }
 function alternarModo(k){
@@ -37,7 +29,6 @@ function renderModos(){
     sw("backupAuto", "Cópia de segurança toda semana", "Salva sozinha na pasta Downloads." + (cfg.ultimoBackup ? " Última: " + brDate(isoDate(new Date(cfg.ultimoBackup))) + "." : ""));
 }
 
-/* ---------------- 3 anotação por voz ---------------- */
 var VOZ = null;
 function gravarVoz(){
   var ab = pescaAberta(); if(!ab) return;
@@ -61,7 +52,7 @@ function gravarVoz(){
     };
     rec.start(); haptic(20); vozUI();
     VOZ.timer = setInterval(vozUI, 1000);
-    setTimeout(function(){ if(VOZ && VOZ.rec === rec) rec.stop(); }, 180000); /* no máximo 3 minutos */
+    setTimeout(function(){ if(VOZ && VOZ.rec === rec) rec.stop(); }, 180000);
   }).catch(function(){
     toast("Permita o microfone para gravar.");
     try{ if(APP && APP.pedirMicrofone) APP.pedirMicrofone(); }catch(e){}
@@ -86,7 +77,6 @@ function tocarAudio(id, bt){
   });
 }
 
-/* ---------------- 4 maré e 12 tempo, durante a pescaria ---------------- */
 function proximaVirada(){
   var m = []; try{ m = CFPrev.mares(); }catch(e){}
   var agora = Date.now();
@@ -108,7 +98,6 @@ function alertasTempo(horas){
   return out;
 }
 function hmTxt(ms){ var d = new Date(ms); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
-/* avisos extras para o agendador (extras.js > montarAvisos) */
 function avisosExtras(){
   var out = [], ab = pescaAberta(), agora = Date.now();
   if(ab){
@@ -123,7 +112,6 @@ function avisosExtras(){
   return out;
 }
 
-/* ---------------- 11 hora de volta ---------------- */
 function linkMapa(r){ return hasLL(r) ? "https://maps.google.com/?q=" + r.lat.toFixed(5) + "," + r.lon.toFixed(5) : ""; }
 function mandarWhats(txt){
   if(APP && APP.whatsTexto){ var r = APP.whatsTexto(txt); if(r && r.indexOf("ok") === 0) return; }
@@ -152,7 +140,6 @@ function avisarBem(){
   mandarWhats("Está tudo bem por aqui! Ainda pescando" + (ab.local ? " em " + ab.local : "") + ", voltamos um pouco mais tarde. (Casal Firmino)");
 }
 
-/* ---------------- 9 caminho da pescaria ---------------- */
 var TRI = { watch: null, id: null, pts: [], salvo: 0 };
 function distKm(pts){ var d = 0; for(var i=1;i<pts.length;i++) d += distM(pts[i-1][0], pts[i-1][1], pts[i][0], pts[i][1]); return d / 1000; }
 function trilhaSync(ab){
@@ -176,7 +163,6 @@ function trilhaSync(ab){
   }, function(){}, { enableHighAccuracy: true, maximumAge: 15000, timeout: 30000 });
 }
 
-/* ---------------- mapa: caminhos e mapa de calor ---------------- */
 var CALOR = { on: false, f: "todos" };
 function desenharExtrasMapa(M){
   if(!M.map) return;
@@ -221,7 +207,6 @@ function wireCalor(){
   });
 }
 
-/* ---------------- botões extras no cartão da pescaria em andamento ---------------- */
 function vivoExtrasHtml(r){
   var h = "", m = modos(), pv = proximaVirada(), al = alertasTempo(3)[0];
   var info = [];
@@ -244,7 +229,6 @@ function vivoMudou(ab){
   if(id !== vivoAntes){ vivoAntes = id; try{ agendarAvisos(true); }catch(e){} }
 }
 
-/* ---------------- 19 widget pequeno ---------------- */
 function desenharWidgetP(){
   var R = null; try{ R = CFPrev.resumo(); }catch(e){}
   var W = 440, H = 440, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
@@ -268,7 +252,6 @@ function desenharWidgetP(){
   return cv;
 }
 function atualizarWidgetP(){ if(!APP || !APP.widgetP) return; try{ APP.widgetP(desenharWidgetP().toDataURL("image/png").split(",")[1]); }catch(e){} }
-/* ação pedida pelo widget pequeno (abre o app já começando a pescaria) */
 function acaoPendente(){
   var a = ""; try{ if(APP && APP.acaoPendente) a = APP.acaoPendente(); }catch(e){}
   if(a === "comecar"){ if(pescaAberta()) go("home"); else comecarPescaria(); }
@@ -276,7 +259,6 @@ function acaoPendente(){
 }
 CF.acaoPendente = acaoPendente;
 
-/* ---------------- ligar tudo ---------------- */
 function wireExtras4(){
   aplicarModos();
   wireCalor();
@@ -296,7 +278,6 @@ function wireExtras4(){
   }, true);
   document.addEventListener("visibilitychange", function(){ if(!document.hidden){ acaoPendente(); var ab = pescaAberta(); if(ab) vivoUI(); } });
   setTimeout(acaoPendente, 1500);
-  /* cópia de segurança semanal */
   setTimeout(function(){ if(modos().backupAuto && APP && APP.saveFile && Object.keys(regs).length && Date.now() - (cfg.ultimoBackup || 0) > 7 * 86400000) backup(true); }, 9000);
 }
 CF.widgetPPreview = desenharWidgetP;

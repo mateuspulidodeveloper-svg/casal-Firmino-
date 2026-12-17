@@ -1,5 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 918 807" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-label="MP">
-  <!-- logotipo de Mateus Pulido (MP), vetorizado do original e pintado nas cores do app -->
   <defs>
     <linearGradient id="mpOuro" x1="0" y1="0" x2="878" y2="687" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#fff0b8"/><stop offset=".4" stop-color="#f2c45a"/><stop offset=".75" stop-color="#d4952c"/><stop offset="1" stop-color="#f4d58e"/>
