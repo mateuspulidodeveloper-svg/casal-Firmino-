@@ -73,6 +73,7 @@ p.l{font-size:26px;line-height:1.5;color:rgba(228,240,242,.84);margin-top:20px}
 .linha{position:absolute;height:2px;background:linear-gradient(90deg,rgba(67,197,176,.0),rgba(67,197,176,.75));transform-origin:left center}
 .rod{position:absolute;bottom:40px;left:90px;right:90px;display:flex;justify-content:space-between;font-size:17px;color:rgba(200,225,230,.5)}
 .claro .rod{color:#8a9a9d}
+.rod .mpl{width:40px;height:auto}
 .igi{width:26px;height:26px;vertical-align:-5px;margin-right:6px}
 .band{display:block;border-radius:6px;box-shadow:0 0 0 2px rgba(255,255,255,.25),0 14px 30px rgba(0,0,0,.35)}
 .selo{display:inline-flex;align-items:center;gap:14px;padding:12px 20px 12px 14px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:19px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:rgba(228,240,242,.85)}
@@ -102,10 +103,12 @@ p.l{font-size:26px;line-height:1.5;color:rgba(228,240,242,.84);margin-top:20px}
 .apps .cf svg{width:100%;height:100%;display:block}
 .aviso{position:absolute;right:90px;bottom:40px;font-size:15px;color:rgba(200,225,230,.45)}
 `;
+const MP = A.mp.replace("class='mp'", "class='mpl'");
+const mpRod = `<span style="display:flex;align-items:center;gap:12px">telas com dados de exemplo · app por ${MP}@mateus_pulido</span>`;
 const ondas = `<svg class="ondas" viewBox="0 0 1920 300" preserveAspectRatio="none"><path d="M0 90 C320 50 560 130 960 90 S1600 50 1920 90 V300 H0Z" fill="#43C5B0" opacity=".08"/><path d="M0 160 C360 120 640 200 1000 160 S1660 120 1920 170 V300 H0Z" fill="#43C5B0" opacity=".08"/><path d="M0 230 C380 190 700 270 1040 230 S1680 200 1920 240 V300 H0Z" fill="#43C5B0" opacity=".1"/></svg>`;
 const TOTAL = 10;
 const topo = (n, t) => `<div class="topo">${wm(40)}<span>${t} · ${n}/${TOTAL}</span></div>`;
-const rod = `<div class="rod"><span>Pesca CF · o app de pesca de Ubatuba · gratuito para Android</span><span>Telas com dados de exemplo</span></div>`;
+const rod = `<div class="rod"><span>Pesca CF · o app de pesca de Ubatuba · gratuito para Android</span>${mpRod}</div>`;
 const it = (i, b, s) => `<div class="it">${i}<div><b>${b}</b><span>${s}</span></div></div>`;
 const co = (n, b, s, x, y, dir) => `<div class="co${dir ? " dir" : ""}" style="left:${x}px;top:${y}px"><div class="n">${n}</div><div><b>${b}</b><span>${s}</span></div></div>`;
 const S = [];
@@ -122,7 +125,7 @@ S.push(`<div class="s">${ondas}
     </div>
   </div>
   ${cel(T("01_tela_inicial"), 430, "right:330px;top:120px;transform:rotate(-4deg)")}${cel(T("15_radio_tocando"), 400, "right:70px;top:90px;transform:rotate(4deg)")}
-  <div class="rod"><span>Ubatuba · SP · 2026</span><span>Gratuito · Android</span></div></div>`);
+  <div class="rod"><span>Ubatuba · SP · 2026 · gratuito para Android</span>${mpRod.replace("telas com dados de exemplo · ", "")}</div></div>`);
 
 S.push(`<div class="s">${topo(2, "A tela inicial")}
   <div style="position:absolute;left:90px;top:120px;width:1740px;text-align:center"><div class="k">A tela inicial</div><h1 style="font-size:58px">Tudo o que o pescador precisa, <em>numa tela só</em></h1></div>
@@ -177,7 +180,7 @@ S.push(`<div class="s claro">${topo(5, "Peixes e iscas")}
     </div>
   </div>
   ${cel(T("09_biblioteca"), 320, "right:700px;top:230px;transform:rotate(-4deg)")}${cel(T("10_peixe"), 350, "right:370px;top:160px")}${cel(T("11_isca"), 320, "right:60px;top:230px;transform:rotate(4deg)")}
-  <div class="rod"><span>Pesca CF · o app de pesca de Ubatuba · gratuito para Android</span><span>Telas com dados de exemplo</span></div></div>`);
+  <div class="rod"><span>Pesca CF · o app de pesca de Ubatuba · gratuito para Android</span>${mpRod}</div></div>`);
 
 S.push(`<div class="s">${ondas}${topo(6, "Pesca legal")}
   <div style="position:absolute;left:1000px;top:180px;width:830px">
@@ -206,7 +209,7 @@ S.push(`<div class="s azul">${topo(7, "Rádio Costa Azul")}
     </div>
   </div>
   ${cel(T("15_radio_tocando"), 400, "right:430px;top:160px;transform:rotate(-3deg)")}${cel(T("14_apoio_costa_azul"), 380, "right:80px;top:200px;transform:rotate(3deg)")}
-  <div class="rod"><span>Pesca CF · o app de pesca de Ubatuba · gratuito para Android</span><span>Telas com dados de exemplo</span></div></div>`);
+  <div class="rod"><span>Pesca CF · o app de pesca de Ubatuba · gratuito para Android</span>${mpRod}</div></div>`);
 
 const play = '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg>';
 S.push(`<div class="s azul">${topo(8, "Widget")}
@@ -227,7 +230,7 @@ S.push(`<div class="s azul">${topo(8, "Widget")}
     </div>
     <p style="font-size:20px;color:rgba(220,235,255,.7);margin-top:16px">Como colocar: segure o dedo na tela inicial, toque em Widgets e escolha Pesca CF.</p>
   </div>
-  <div class="rod"><span>Pesca CF · o app de pesca de Ubatuba · gratuito para Android</span><span>Telas com dados de exemplo</span></div></div>`);
+  <div class="rod"><span>Pesca CF · o app de pesca de Ubatuba · gratuito para Android</span>${mpRod}</div></div>`);
 
 S.push(`<div class="s">${ondas}${topo(9, "Feito em Ubatuba")}
   <div style="position:absolute;left:90px;top:170px;width:860px">
@@ -261,7 +264,7 @@ S.push(`<div class="s">${ondas}${topo(10, "Baixe o app")}
     </div>
     <div style="margin-top:26px;font-size:21px;line-height:1.7;color:rgba(228,240,242,.8)">${ig}@firminocasal · ${ig}@costaazulfm · ${ig}@mateus_pulido</div>
   </div>
-  <div class="rod"><span style="font-size:14px">${LINK}</span><span>Ubatuba · SP</span></div></div>`);
+  <div class="rod"><span style="font-size:14px">${LINK}</span>${mpRod.replace("telas com dados de exemplo · ", "")}</div></div>`);
 
 (async () => {
   fs.mkdirSync(OUTP, { recursive: true });
