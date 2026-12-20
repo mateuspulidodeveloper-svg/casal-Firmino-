@@ -65,8 +65,8 @@ const direita = `<div class="p" style="background:linear-gradient(150deg,#2f9be6
   ${cel("15_radio_tocando.png", 400, "left:600px;top:560px;transform:rotate(6deg);z-index:2")}
   <div class="z" style="left:80px;top:100px;right:80px">
     <span class="k" style="color:#d6eeff"><img src="${CA}" style="width:62px;height:62px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.6)">Costa Azul FM 103.1</span>
-    <h1 style="margin-top:30px;font-size:108px">A rádio<br>gostosa de<br><em style="color:#ffe08a">ouvir no app</em></h1>
-    <div class="sub" style="margin-top:26px;color:#e3f2ff">Ao vivo, até com o<br>celular bloqueado.</div>
+    <h1 style="margin-top:30px;font-size:108px">Ouça a<br>Costa Azul<br><em style="color:#ffe08a">direto no app</em></h1>
+    <div class="sub" style="margin-top:26px;color:#e3f2ff">A rádio de Ubatuba ao vivo,<br>até com o celular bloqueado.</div>
   </div>
   <div class="z" style="left:90px;top:860px;display:flex;flex-direction:column;align-items:center;gap:26px;text-align:center">
     ${seta("e")}
