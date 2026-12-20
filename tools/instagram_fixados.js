@@ -42,6 +42,9 @@ h1 em{font-style:italic;color:#f2c45a}
 .trio{display:flex;align-items:center;gap:14px;font-size:24px;font-weight:700;color:rgba(232,243,245,.8)}
 .mais{color:#f2c45a;font-weight:900;font-size:30px}
 .z{position:absolute;z-index:5}
+.p.q{height:1080px}
+.q .seta{width:150px;height:150px}.q .seta svg{width:86px;height:86px}
+.q .sub{font-size:31px}
 `;
 
 const esquerda = `<div class="p">
@@ -77,11 +80,26 @@ const direita = `<div class="p" style="background:linear-gradient(150deg,#2f9be6
     <svg viewBox="0 0 24 24" width="34" height="34"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg>@costaazulfm</div>
 </div>`;
 
+const quad = (h, troca) => troca.reduce((t, [a, b]) => t.split(a).join(b), h.replace('<div class="p"', '<div class="p q"'));
+const esquerdaQ = quad(esquerda, [
+  ['top:100px;right:80px">', 'top:76px;right:80px">'], ['font-size:108px', 'font-size:94px'],
+  ['margin-top:30px;', 'margin-top:24px;'], ['margin-top:26px">', 'margin-top:20px">'],
+  ['left:80px;top:790px">', 'left:80px;top:600px;transform:scale(.7);transform-origin:top left">'],
+  ['right:90px;top:800px;', 'right:90px;top:640px;'], ['bottom:80px;', 'bottom:60px;'],
+  ['luz(150, 1180, 480', 'luz(150, 980, 420'],
+]);
+const direitaQ = quad(direita, [
+  ['top:100px;right:80px">', 'top:76px;right:80px">'], ['font-size:108px', 'font-size:94px'],
+  ['margin-top:30px;', 'margin-top:24px;'], ['margin-top:26px;', 'margin-top:20px;'],
+  ['width:400px;height:866px;left:600px;top:560px;', 'width:360px;height:779px;left:640px;top:450px;'],
+  ['left:90px;top:860px;', 'left:110px;top:650px;'], ['bottom:80px;', 'bottom:60px;'],
+]);
+
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 1 });
-  for (const [nome, html] of [["fixado_esquerda.png", esquerda], ["fixado_direita.png", direita]]) {
+  for (const [nome, html] of [["fixado_esquerda.png", esquerda], ["fixado_direita.png", direita], ["fixado_esquerda_quadrado.png", esquerdaQ], ["fixado_direita_quadrado.png", direitaQ]]) {
     await p.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body>${html}</body></html>`, { waitUntil: "load" });
     await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300);
     await (await p.$(".p")).screenshot({ path: OUT + nome });
