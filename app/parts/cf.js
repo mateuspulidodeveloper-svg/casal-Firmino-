@@ -2388,7 +2388,7 @@ function wire(){
     var b = e.target.closest("[data-lay]"); if(!b) return;
     $("mapLayMenu").classList.remove("on");
     var v = b.getAttribute("data-lay");
-    if(v === "baixar") Offline.area(); else { MapC.setLayer(v); toast(v === "mapa" ? "Mapa" : v === "sat" ? "Satélite" : "Satélite com nomes"); }
+    if(v === "baixar") Offline.area(); else { MapC.setLayer(v); toast(v === "mapa" ? "Mapa" : v === "sat" ? "Satélite" : v === "fundo" ? "Profundidade: azul mais escuro é mais fundo" : "Satélite com nomes"); }
   });
   $("mapAddHere").addEventListener("click", function(){ $("mapLayMenu").classList.remove("on"); if(!MapC.picking) $("mapAddMenu").classList.toggle("on"); });
   $("mapAddMenu").addEventListener("click", function(e){
@@ -2425,7 +2425,7 @@ function wire(){
     closeSheet("sheetMapFilter"); MapC.render(); MapC.fit();
   });
   $("mfClear").addEventListener("click", function(){ MapC.f = { tipo: "todos", pessoa: "", ano: "", esp: "", fav: false, spots: true, cluster: true }; closeSheet("sheetMapFilter"); MapC.render(); MapC.fit(); });
-  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6(); wireExtras7(); wireExtras8(); wireMarVivo(); wireLegal(); wireTermos(); wireUbatuba();
+  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6(); wireExtras7(); wireExtras8(); wireMarVivo(); wireMapaMais(); wireLegal(); wireTermos(); wireUbatuba();
   $("diaryView").addEventListener("click", function(e){ var b = e.target.closest("[data-dv]"); if(b){ diaryView = b.getAttribute("data-dv"); renderDiary(); } });
   $("diaryFish").addEventListener("click", function(e){ var b = e.target.closest("[data-fp]"); if(b){ diaryPeixe = b.getAttribute("data-fp"); renderDiary(); } });
   var pvOpen = document.createElement("button"); pvOpen.className = "pv-open"; pvOpen.id = "pvOpen"; pvOpen.innerHTML = I("book") + "<span>Ver pescaria</span>";
