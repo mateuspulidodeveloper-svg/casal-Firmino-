@@ -293,7 +293,10 @@ html,body{background:transparent !important;}
       <button class="tabbtn active" data-tab="tabDetalhes">Mar e clima</button>
       <button class="tabbtn" data-tab="tabAgora">Agenda</button>
       <button class="tabbtn" data-tab="tabPeixes">Peixes</button>
+      <button class="tabbtn" data-tab="tabMapa">Mapa</button>
     </div>
+
+    <div class="section tab-panel" id="tabMapa" style="padding-top:2px;"><div id="cfMarHome"></div></div>
 
     <div class="section tab-panel" id="tabAgora" style="padding-top:2px;">
       <div class="agenda-card">
@@ -976,6 +979,7 @@ function renderSelectedHour(){
   try{ renderFishingMenu(); }catch(e){}
   try{ renderSpeciesDay(); }catch(e){}
   try{ updateOceanFromState(); }catch(e){}
+  try{ var hiS = currentHourIndexGlobal(); if(hiS !== null && state.weather) document.dispatchEvent(new CustomEvent("cf:hora", { detail: { t: new Date(state.weather.hourly.time[hiS]).getTime() + (state.selectedMin || 0) * 60000 } })); }catch(e){}
 }
 
 function computeTideExtremes(forcarTabua){
@@ -1501,6 +1505,7 @@ function switchTab(name){
   for(var j=0;j<btns.length;j++){ btns[j].classList.toggle("active", btns[j].getAttribute("data-tab") === name); }
   var scr = document.getElementById("screen-home");
   if(scr) scr.scrollTop = 0;
+  try{ document.dispatchEvent(new CustomEvent("cf:aba", { detail: name })); }catch(e){}
 }
 
 function wireEvents(){
