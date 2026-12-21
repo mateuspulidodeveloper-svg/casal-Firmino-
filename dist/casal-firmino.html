@@ -1978,6 +1978,7 @@ html.economia *,html.economia *::before,html.economia *::after{animation-duratio
 .sobre .sb-topo small{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
 .sobre h3{font-size:26px;margin:0;text-transform:none;letter-spacing:0}
 .sobre .sb-ind{margin-top:10px;width:100%}
+.sobre .sb-apk-nota{display:block;margin:6px 4px 2px;font-size:11.5px;line-height:1.4;color:var(--muted,#8fb3b0);text-align:center}
 @media (prefers-reduced-motion:reduce){#cfSplash *,.mp-logo *,.pr-ig,.pr-logo{animation-duration:.01s!important;animation-delay:0s!important}}
 
 .pf-form{text-align:left;width:100%;max-width:420px;margin:0 auto}
@@ -9866,7 +9867,9 @@ function renderSobre(){
     "<button class='pr-ig' data-sb='casal'>" + igIcone() + "<span><b>@" + IG_CASAL.user + "</b><small>Siga o casal no Instagram</small></span></button>" +
     "<div class='pr-dev sb-dev'>" + logoMP() + "<div><b>Desenvolvido por Mateus Pulido</b><small>Novidades e atualizações do app</small></div><button data-sb='dev'>@" + IG_DEV.user + "</button></div>" +
     "<div class='sb-apoio'><img src='" + ((CF.radio && CF.radio.logo) || "") + "' alt=''><div><small>Apoio</small><b>Costa Azul FM 103.1</b><span>A rádio de Ubatuba e região</span></div><button data-sb='radio'>@" + IG_RADIO.user + "</button></div>" +
-    "<button class='btn btn-outline sm sb-ind' data-sb='indicar'>" + I("chat") + "INDICAR O APP PARA UM AMIGO</button>" +
+    "<button class='btn sm sb-ind sb-apk' data-sb='apk'>" + I("share") + "ENVIAR O APP PARA UM AMIGO</button>" +
+    "<small class='sb-apk-nota'>Manda o próprio app do seu celular (arquivo de instalação) pelo WhatsApp, Bluetooth ou Quick Share.</small>" +
+    "<button class='btn btn-outline sm sb-ind' data-sb='indicar'>" + I("chat") + "MANDAR UM CONVITE POR MENSAGEM</button>" +
     "<div class='sb-links'><button data-termos='1'>" + I("info") + "Termos de uso e privacidade</button><button data-legal='1'>" + I("check") + "Pesca legal em Ubatuba</button></div>" +
     "<button class='sb-uba' data-sb='uba'>" + bandeiraUba() + "<span><b>Feito em Ubatuba, para o caiçara</b><small>Toque para conhecer curiosidades da cidade</small></span></button>" +
     "<p class='sb-grat'>Gratuito · seus dados ficam só no seu celular</p>";
@@ -9879,12 +9882,32 @@ function indicarApp(){
   try{ navigator.clipboard.writeText(t); toast("Texto copiado. Cole no WhatsApp."); }catch(e){ toast(t); }
 }
 
+var apkOcupado = false;
+function enviarApk(modo){
+  if(!APP || !APP.compartilharApp){ indicarApp(); return; }
+  if(apkOcupado) return;
+  var t = "Esse é o app *Pesca CF*, de pesca de Ubatuba. É de graça. Toque no arquivo para instalar (se pedir, permita instalar apps desta fonte).";
+  var r = "";
+  try{ r = APP.compartilharApp(t, modo || "") || ""; }catch(e){ r = "err"; }
+  if(r.indexOf("err:split") === 0){ toast("Este celular instalou o app em partes. Mande o link de download."); indicarApp(); return; }
+  if(r.indexOf("ok") !== 0){ toast("Não consegui preparar o app."); return; }
+  apkOcupado = true;
+  toast("Preparando o app para enviar...");
+  setTimeout(function(){ apkOcupado = false; }, 20000);
+}
+CF.apkPronto = function(r){
+  apkOcupado = false;
+  if(r === "ok") return;
+  if(String(r).indexOf("perm") >= 0) toast("Permita o acesso ao armazenamento e toque de novo.");
+  else toast("Não consegui preparar o app. Tente de novo.");
+};
+
 function wireExtras7(){
   var bi = $("bIcone"); if(bi && !bi.firstChild) bi.innerHTML = logoCasal("b-logo");
   var cn = document.querySelector("#header .couple-names");
   if(cn && !cn.querySelector(".ig-i")){ cn.insertAdjacentHTML("beforeend", " <span class='cn-ig'>" + igIcone() + "@" + IG_CASAL.user + "</span>"); cn.setAttribute("role", "button"); cn.addEventListener("click", abrirPromo); }
   var sb = $("sobreCasal");
-  if(sb){ renderSobre(); sb.addEventListener("click", function(e){ var b = e.target.closest("[data-sb]"); if(!b) return; var a = b.getAttribute("data-sb"); if(a === "casal") abrirLink(IG_CASAL.url); else if(a === "dev") abrirLink(IG_DEV.url); else if(a === "radio") abrirLink(IG_RADIO.url); else if(a === "uba") abrirUba(); else indicarApp(); }); }
+  if(sb){ renderSobre(); sb.addEventListener("click", function(e){ var b = e.target.closest("[data-sb]"); if(!b) return; var a = b.getAttribute("data-sb"); if(a === "casal") abrirLink(IG_CASAL.url); else if(a === "dev") abrirLink(IG_DEV.url); else if(a === "radio") abrirLink(IG_RADIO.url); else if(a === "uba") abrirUba(); else if(a === "apk") enviarApk(); else indicarApp(); }); }
   agendarPromo();
 }
 CF._exp = { prepararDia: prepararDia, paginasDoDia: paginasDoDia, pgLivroCapa: pgLivroCapa, pgLivroFim: pgLivroFim, creditosProntos: creditosProntos, slidesRetro: slidesRetro, dadosAno: dadosAno, fontesProntas: fontesProntas };

@@ -218,6 +218,99 @@ runOnUiThread(new Runnable() { public void run() { cb.got(uri); } });
 }
 @android.webkit.JavascriptInterface
 public String versao() { return "1"; }
+android.net.Uri apkPronto(String nome) throws Exception {
+android.content.pm.ApplicationInfo ai = getApplicationInfo();
+java.io.File src = new java.io.File(ai.sourceDir);
+android.content.SharedPreferences sp = getSharedPreferences("cf_apk", MODE_PRIVATE);
+String chave = nome + "|" + src.length() + "|" + src.lastModified();
+String velha = sp.getString("uri", "");
+if (chave.equals(sp.getString("chave", "")) && velha.length() > 0) {
+android.net.Uri u = android.net.Uri.parse(velha);
+try {
+java.io.InputStream t = getContentResolver().openInputStream(u);
+if (t != null) { t.close(); return u; }
+} catch (Exception e) { }
+}
+if (velha.length() > 0 && android.os.Build.VERSION.SDK_INT >= 29) {
+try { getContentResolver().delete(android.net.Uri.parse(velha), null, null); } catch (Exception e) { }
+}
+android.net.Uri uri;
+java.io.OutputStream os;
+String mime = "application/vnd.android.package-archive";
+if (android.os.Build.VERSION.SDK_INT >= 29) {
+android.content.ContentValues cv = new android.content.ContentValues();
+cv.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, nome);
+cv.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime);
+cv.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS);
+uri = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+if (uri == null) throw new Exception("uri");
+os = getContentResolver().openOutputStream(uri);
+} else {
+if (android.os.Build.VERSION.SDK_INT >= 23 && checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+runOnUiThread(new Runnable() { public void run() { requestPermissions(new String[]{android.Manifest.permission.WRITE_EXTERNAL_STORAGE}, 2113); } });
+throw new Exception("perm");
+}
+java.io.File dir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS);
+if (!dir.exists()) dir.mkdirs();
+final java.io.File f = new java.io.File(dir, nome);
+os = new java.io.FileOutputStream(f);
+uri = null;
+java.io.InputStream in0 = new java.io.FileInputStream(src);
+byte[] b0 = new byte[65536]; int n0;
+while ((n0 = in0.read(b0)) > 0) os.write(b0, 0, n0);
+in0.close(); os.close();
+final android.net.Uri[] res = new android.net.Uri[1];
+final java.util.concurrent.CountDownLatch lt = new java.util.concurrent.CountDownLatch(1);
+android.media.MediaScannerConnection.scanFile(MainActivity.this, new String[]{f.getAbsolutePath()}, new String[]{mime},
+new android.media.MediaScannerConnection.OnScanCompletedListener() {
+public void onScanCompleted(String p, android.net.Uri u) { res[0] = u; lt.countDown(); }
+});
+lt.await(15, java.util.concurrent.TimeUnit.SECONDS);
+if (res[0] == null) throw new Exception("scan");
+sp.edit().putString("chave", chave).putString("uri", res[0].toString()).apply();
+return res[0];
+}
+if (os == null) throw new Exception("stream");
+java.io.InputStream in = new java.io.FileInputStream(src);
+byte[] buf = new byte[65536]; int n;
+while ((n = in.read(buf)) > 0) os.write(buf, 0, n);
+in.close(); os.close();
+sp.edit().putString("chave", chave).putString("uri", uri.toString()).apply();
+return uri;
+}
+@android.webkit.JavascriptInterface
+public String compartilharApp(final String texto, final String modo) {
+String[] sp = getApplicationInfo().splitSourceDirs;
+if (sp != null && sp.length > 0) return "err:split";
+new Thread(new Runnable() { public void run() {
+String ver = "";
+try { ver = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { }
+final String nome = "PescaCF" + (ver == null || ver.length() == 0 ? "" : "_" + ver) + ".apk";
+try {
+final android.net.Uri uri = apkPronto(nome);
+runOnUiThread(new Runnable() { public void run() {
+android.content.Intent it = new android.content.Intent(android.content.Intent.ACTION_SEND);
+it.setType("application/vnd.android.package-archive");
+it.putExtra(android.content.Intent.EXTRA_STREAM, uri);
+it.putExtra(android.content.Intent.EXTRA_SUBJECT, nome);
+if (texto != null && texto.length() > 0) it.putExtra(android.content.Intent.EXTRA_TEXT, texto);
+it.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+js("window.CF&&CF.apkPronto&&CF.apkPronto('ok')");
+if ("whatsapp".equals(modo)) {
+for (String pk : new String[]{"com.whatsapp", "com.whatsapp.w4b"}) {
+try { it.setPackage(pk); startActivity(it); return; } catch (Exception e) { }
+}
+it.setPackage(null);
+}
+try { startActivity(android.content.Intent.createChooser(it, "Enviar o app")); }
+catch (Exception e) { js("window.CF&&CF.toast&&CF.toast('Nenhum aplicativo para compartilhar.')"); }
+} });
+} catch (final Exception e) {
+js("window.CF&&CF.apkPronto&&CF.apkPronto(" + jsStr("err:" + e.getMessage()) + ")");
+}
+} }).start();
+return "ok";
+}
 @android.webkit.JavascriptInterface
 public String saveFile(String name, String mime, String base64) {
 try { return saveDl(name, mime, android.util.Base64.decode(base64, android.util.Base64.DEFAULT)); } catch (Exception e) { return "err:" + e.getMessage(); }
