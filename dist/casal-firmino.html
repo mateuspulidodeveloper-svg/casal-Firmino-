@@ -2259,6 +2259,15 @@ html.economia *,html.economia *::before,html.economia *::after{animation-duratio
 .mh-eu{width:14px;height:14px;border-radius:50%;background:#3aa0ff;border:2.5px solid #fff;box-shadow:0 0 0 5px rgba(58,160,255,.3)}
 .mh-nota{display:flex;gap:7px;align-items:flex-start;font-size:11.5px;line-height:1.4;color:var(--muted);margin:0 2px}
 .mh-nota .i{width:15px;height:15px;flex:0 0 auto;color:var(--accent);margin-top:1px}
+.home-atu-app{width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:9px;margin:18px auto 6px;padding:7px 12px 7px 8px;border-radius:20px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:var(--muted);font-size:11px;font-weight:700;opacity:.8}
+.home-atu-app svg:first-child{width:26px;height:auto;flex:0 0 auto}
+.home-atu-app span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.25;text-align:left}
+.home-atu-app small{font-size:9.5px;font-weight:600;opacity:.8}
+.home-atu-app .i{width:13px;height:13px}
+.hdr-actions{right:10px;gap:5px}
+.hdr-actions .hdr-btn{width:34px;height:34px}
+.hdr-actions .hdr-btn .i{width:18px;height:18px}
+@media (max-width:374px){.hdr-actions{gap:4px;right:8px}.hdr-actions .hdr-btn{width:31px;height:31px}.hdr-actions .hdr-btn .i{width:17px;height:17px}}
 
 </style>
 </head>
@@ -9954,7 +9963,24 @@ CF.apkPronto = function(r){
   else toast("Não consegui preparar o app. Tente de novo.");
 };
 
+function botoesInicio(){
+  var at = $("btnAtualizar");
+  if(at && !$("btnEnviarApp")){
+    var b = document.createElement("button"); b.className = "hdr-btn"; b.id = "btnEnviarApp"; b.setAttribute("aria-label", "Enviar o app para um amigo"); b.innerHTML = I("share");
+    at.parentNode.insertBefore(b, at.nextSibling);
+    b.addEventListener("click", function(){ haptic(10); enviarApk(); });
+  }
+  var sc = $("screen-home");
+  if(sc && !$("homeAtuApp")){
+    var d = document.createElement("button"); d.id = "homeAtuApp"; d.className = "home-atu-app";
+    d.innerHTML = logoMP() + "<span>Atualizar o app <small>novidades no Instagram @" + IG_DEV.user + "</small></span>" + I("right", "i-xs");
+    sc.appendChild(d);
+    d.addEventListener("click", function(){ abrirLink(IG_DEV.url); });
+  }
+}
+
 function wireExtras7(){
+  botoesInicio();
   var bi = $("bIcone"); if(bi && !bi.firstChild) bi.innerHTML = logoCasal("b-logo");
   var cn = document.querySelector("#header .couple-names");
   if(cn && !cn.querySelector(".ig-i")){ cn.insertAdjacentHTML("beforeend", " <span class='cn-ig'>" + igIcone() + "@" + IG_CASAL.user + "</span>"); cn.setAttribute("role", "button"); cn.addEventListener("click", abrirPromo); }

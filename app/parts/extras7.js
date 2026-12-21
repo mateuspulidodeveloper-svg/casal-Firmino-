@@ -166,7 +166,24 @@ CF.apkPronto = function(r){
   else toast("Não consegui preparar o app. Tente de novo.");
 };
 
+function botoesInicio(){
+  var at = $("btnAtualizar");
+  if(at && !$("btnEnviarApp")){
+    var b = document.createElement("button"); b.className = "hdr-btn"; b.id = "btnEnviarApp"; b.setAttribute("aria-label", "Enviar o app para um amigo"); b.innerHTML = I("share");
+    at.parentNode.insertBefore(b, at.nextSibling);
+    b.addEventListener("click", function(){ haptic(10); enviarApk(); });
+  }
+  var sc = $("screen-home");
+  if(sc && !$("homeAtuApp")){
+    var d = document.createElement("button"); d.id = "homeAtuApp"; d.className = "home-atu-app";
+    d.innerHTML = logoMP() + "<span>Atualizar o app <small>novidades no Instagram @" + IG_DEV.user + "</small></span>" + I("right", "i-xs");
+    sc.appendChild(d);
+    d.addEventListener("click", function(){ abrirLink(IG_DEV.url); });
+  }
+}
+
 function wireExtras7(){
+  botoesInicio();
   var bi = $("bIcone"); if(bi && !bi.firstChild) bi.innerHTML = logoCasal("b-logo");
   var cn = document.querySelector("#header .couple-names");
   if(cn && !cn.querySelector(".ig-i")){ cn.insertAdjacentHTML("beforeend", " <span class='cn-ig'>" + igIcone() + "@" + IG_CASAL.user + "</span>"); cn.setAttribute("role", "button"); cn.addEventListener("click", abrirPromo); }
