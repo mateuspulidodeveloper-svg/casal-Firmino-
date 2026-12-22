@@ -156,8 +156,14 @@ var MarVivo = (function(){
     CACHE_G = {}; CACHE_G[chave] = G;
     return G;
   }
-  function amostra(modo, la, lo){
-    var G = grade(modo); if(!G) return null;
+  function posTempoEm(t){
+    if(!D.dados || !D.dados.tempos.length) return null;
+    var d = new Date(t), s = horaLocal(d), tt = D.dados.tempos, i = tt.indexOf(s);
+    if(i < 0){ if(s < tt[0]) return { i: 0, f: 0 }; return { i: tt.length - 1, f: 0 }; }
+    return { i: i, f: i < tt.length - 1 ? d.getMinutes() / 60 : 0 };
+  }
+  function amostra(modo, la, lo, pt){
+    var G = grade(modo, pt); if(!G) return null;
     var M = MODOS[modo], fx = (lo - GRADE.lo0) / (GRADE.lo1 - GRADE.lo0) * (GRADE.nx - 1), fy = (GRADE.la1 - la) / (GRADE.la1 - GRADE.la0) * (GRADE.ny - 1);
     if(fx < -0.5 || fy < -0.5 || fx > GRADE.nx - 0.5 || fy > GRADE.ny - 0.5) return null;
     fx = Math.max(0, Math.min(GRADE.nx - 1.0001, fx)); fy = Math.max(0, Math.min(GRADE.ny - 1.0001, fy));
@@ -227,7 +233,15 @@ var MarVivo = (function(){
     var n = raj >= PERIGO.rajada || on >= PERIGO.onda ? 2 : raj >= ATENCAO.rajada || on >= ATENCAO.onda ? 1 : 0;
     return { n: n, raj: raj, onda: on, mar: num(o.v) };
   }
+  var EXTRAS = [];
   function alertaMar(){
+    var base = alertaMarBase(), lista = base ? [base] : [];
+    EXTRAS.forEach(function(f){ try{ var x = f(); if(x) lista.push(x); }catch(e){} });
+    if(!lista.length) return null;
+    lista.sort(function(a, b){ return b.n - a.n; });
+    return { n: lista[0].n, txt: lista.map(function(x){ return x.txt; }).join(". ") };
+  }
+  function alertaMarBase(){
     if(!D.dados) return null;
     var pt = posTempo(), pior = { n: 0, raj: 0, onda: 0 };
     for(var k = 0; k < D.dados.pts.length; k++){
@@ -658,7 +672,16 @@ var MarVivo = (function(){
       var pt = posTempo(), out = {};
       ["vento", "ondas", "corr", "agua", "chuva"].forEach(function(m){ var x = maisPertoLim(m, la, lo); if(x) out[m] = x; });
       return out;
-    }, fmt: fmt, rosa: rosa, alertaMar: alertaMar, marEm: marEm, amostra: amostra, costa: function(){ return typeof COSTA_UBA !== "undefined" ? COSTA_UBA : null; }, PERIGO: PERIGO, ATENCAO: ATENCAO, get GR(){ return GR; }, get CS(){ return CS; } };
+    }, fmt: fmt, rosa: rosa, alertaMar: alertaMar, marEm: marEm, amostra: amostra, posTempoEm: posTempoEm, rotulo: rotuloTempo,
+    ouvir: function(f){ D.ouvintes.push(f); }, addAlerta: function(f){ EXTRAS.push(f); }, costaPronta: function(){ return !!COSTA_UBA_OK(); },
+    costaAlfa: function(){
+      if(!COSTA_UBA_OK()) return null; if(COSTA.alfa) return COSTA.alfa;
+      var C = COSTA_UBA, cv = document.createElement("canvas"); cv.width = C.w; cv.height = C.h;
+      var cx = cv.getContext("2d"), im = cx.createImageData(C.w, C.h);
+      for(var k = 0; k < COSTA.d.length; k++){ im.data[k * 4 + 3] = COSTA.d[k]; }
+      cx.putImageData(im, 0, 0); COSTA.alfa = cv; return cv;
+    },
+    fecharGrande: function(){ if(GR && GR.modo){ try{ localStorage.setItem("cf_mar_modo", ""); }catch(e){} GR.desligar(); try{ uiGrande(); }catch(e){} } }, costa: function(){ return typeof COSTA_UBA !== "undefined" ? COSTA_UBA : null; }, PERIGO: PERIGO, ATENCAO: ATENCAO, get GR(){ return GR; }, get CS(){ return CS; } };
 })();
 CF.marVivo = MarVivo;
 function wireMarVivo(){ try{ MarVivo.wire(); }catch(e){} }
