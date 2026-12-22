@@ -331,7 +331,8 @@ var Agua = (function(){
     return h;
   }
   function htmlChuva(){
-    var k = idxHora(t0()), h = "<div class='at-chips per'>" + [["24", "24 h"], ["48", "48 h"], ["72", "3 dias"], ["168", "7 dias"], ["prox", "Próx. 3 dias"]].map(function(p){ return "<button data-atp='" + p[0] + "' class='" + (A.per === p[0] ? "on" : "") + "'>" + p[1] + "</button>"; }).join("") + "</div>";
+    try{ if(CF.chuvaDir && !CF.chuvaDir._C.dados) CF.chuvaDir.carregar(false).then(function(){ atualizar(); }, function(){}); }catch(e){}
+    var k = idxHora(t0()), h = (CF.chuvaDir ? CF.chuvaDir.htmlPainel() : "") + "<div class='at-chips per'>" + [["24", "24 h"], ["48", "48 h"], ["72", "3 dias"], ["168", "7 dias"], ["prox", "Próx. 3 dias"]].map(function(p){ return "<button data-atp='" + p[0] + "' class='" + (A.per === p[0] ? "on" : "") + "'>" + p[1] + "</button>"; }).join("") + "</div>";
     var vals = PRAIAS_AGUA.map(function(P, i){ return chuvaPeriodo(i, k); }), mx = Math.max(10, Math.max.apply(null, vals));
     var regs = {}; PRAIAS_AGUA.forEach(function(P, i){ regs[P.reg] = (regs[P.reg] || 0) + vals[i]; });
     var cont = {}; PRAIAS_AGUA.forEach(function(P){ cont[P.reg] = (cont[P.reg] || 0) + 1; });

@@ -53,6 +53,7 @@ window.CFPrev = {
     try{ cor = corruptoEm(Date.now()); corProx = proximoCorrupto(); }catch(e){}
     return { agora: agora, prox: prox, corrupto: cor, corruptoProx: corProx };
   },
+  cor: function(n){ try{ return qualityColor(n); }catch(e){ return "#3a4a52"; } },
   nivel: function(ms){ try{ var v = nivelEm(ms); return v === null || v === undefined || isNaN(v) ? null : v; }catch(e){ return null; } },
   mares: function(){
     try{ return computeTideExtremes().map(function(e){ return { t: e.t || new Date(e.time).getTime(), tipo: e.type, nivel: e.level }; }); }catch(e){ return []; }

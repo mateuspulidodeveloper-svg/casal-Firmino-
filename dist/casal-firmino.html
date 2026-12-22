@@ -2603,6 +2603,59 @@ html.economia *,html.economia *::before,html.economia *::after{animation-duratio
 .fx-off .erro i{background:rgba(255,90,79,.2);color:#ff8f86}
 .fx-off .rod i{animation:fxPulsa 1s infinite}
 @keyframes fxPulsa{50%{opacity:.4}}
+.bt-velha #mvHora,.bt-velha #mvHoraTxt{display:none}
+.bt-velha.bt-some{display:none!important}
+.bt{margin:8px 0 4px;padding:8px 10px 6px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);-webkit-user-select:none;user-select:none}
+.bt-dias{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin:0 -4px 6px;padding:0 4px}
+.bt-dias::-webkit-scrollbar{display:none}
+.bt-dias button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;line-height:1.1;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--muted);border-radius:10px;padding:4px 9px}
+.bt-dias button b{font-size:11px;color:var(--text)}
+.bt-dias button small{font-size:9px}
+.bt-dias button.on{background:var(--accent);border-color:var(--accent);color:#04211d}
+.bt-dias button.on b{color:#04211d}
+.bt-ler{display:flex;align-items:baseline;gap:7px}
+.bt-h{font-size:20px;font-weight:900;letter-spacing:.3px;font-variant-numeric:tabular-nums}
+.bt-sel{font-style:normal;font-size:9px;font-weight:900;letter-spacing:.3px;padding:2px 7px;border-radius:7px;color:#04211D;text-transform:uppercase}
+.bt-meta{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:3px;white-space:nowrap}
+.bt-meta .i{width:12px;height:12px}
+.bt-trilha{position:relative;height:30px;touch-action:none;cursor:pointer}
+.bt-q{position:absolute;left:0;right:0;top:50%;height:8px;transform:translateY(-50%);border-radius:6px}
+.bt-ticks{position:absolute;left:0;right:0;top:50%;height:8px;transform:translateY(-50%);pointer-events:none}
+.bt-ticks i{position:absolute;top:50%;width:1px;height:3px;background:rgba(7,20,27,.35);transform:translate(-50%,-50%)}
+.bt-ticks i.alta{height:8px;width:1.2px;background:rgba(7,20,27,.5)}
+.bt-agora{position:absolute;top:2px;width:2px;height:12px;background:#fff;opacity:.6;border-radius:2px;transform:translateX(-50%);pointer-events:none;display:none}
+.bt-pol{position:absolute;top:50%;width:24px;height:24px;margin-left:-12px;transform:translateY(-50%);border-radius:50%;background:var(--bg1,#0b1d24);border:3px solid var(--accent);box-shadow:0 3px 10px rgba(0,0,0,.5);pointer-events:none;transition:left .12s ease-out}
+.bt-trilha.arr .bt-pol{transition:none;box-shadow:0 0 0 8px rgba(67,197,176,.22),0 3px 10px rgba(0,0,0,.5)}
+.bt-base{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:9.5px;color:var(--muted)}
+.bt-ctrl{display:flex;gap:5px}
+.bt-ctrl button{height:26px;min-width:42px;border-radius:13px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--text);font-size:11px;font-weight:800;padding:0 9px;display:flex;align-items:center;justify-content:center}
+.bt-ctrl button[data-bt='0']{color:var(--accent);border-color:rgba(67,197,176,.4)}
+.bt-ctrl button[data-bt='0'].on{background:rgba(67,197,176,.18)}
+.bt-ctrl .bt-play{min-width:30px;padding:0}
+.bt-ctrl .bt-play .i{width:13px;height:13px;color:var(--accent)}
+.cd-dial .cd-aro{fill:rgba(4,14,20,.55);stroke:rgba(255,255,255,.18);stroke-width:1.2}
+.cd-dial .cd-tk{stroke:rgba(255,255,255,.3);stroke-width:1}
+.cd-dial .cd-ct{fill:rgba(214,226,255,.6);font-size:8px;font-weight:800;text-anchor:middle}
+.cd-dial .cd-seta{fill:#7f9aa6}
+.cd-dial .cd-nuvem{fill:#c8d4dc}
+.cd-dial.tem .cd-seta{fill:#4f9bff}
+.cd-dial.tem .cd-nuvem{fill:#9cc4ff}
+.cd-dial.forte .cd-seta{fill:#b04dff}
+.cd-dial.forte .cd-aro{stroke:rgba(176,77,255,.6)}
+.cd-lin{display:flex;gap:10px;align-items:center;margin:6px 0;font-size:12px}
+.cd-lin svg{flex:0 0 auto}
+.cd-lin span{display:flex;flex-direction:column;gap:1px}
+.cd-lin small{font-size:10.5px;color:var(--muted)}
+.cd-titulo{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;color:var(--accent);margin:2px 0 4px}
+.cd-titulo .i{width:13px;height:13px}
+.cd-regs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}
+.cd-reg{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:6px 2px}
+.cd-reg b{font-size:11.5px}
+.cd-reg span{font-size:9.5px;color:var(--muted)}
+.cd-reg em{font-style:normal;font-size:10px;font-weight:800;color:var(--muted)}
+.cd-reg em.on{color:#7fb6ff}
+#mvBar:not(.mais) #mvSol,#mvBar:not(.mais) #mvMare{display:none!important}
+#mvMais{margin-left:4px}
 
 </style>
 </head>
@@ -4586,6 +4639,7 @@ window.CFPrev = {
     try{ cor = corruptoEm(Date.now()); corProx = proximoCorrupto(); }catch(e){}
     return { agora: agora, prox: prox, corrupto: cor, corruptoProx: corProx };
   },
+  cor: function(n){ try{ return qualityColor(n); }catch(e){ return "#3a4a52"; } },
   nivel: function(ms){ try{ var v = nivelEm(ms); return v === null || v === undefined || isNaN(v) ? null : v; }catch(e){ return null; } },
   mares: function(){
     try{ return computeTideExtremes().map(function(e){ return { t: e.t || new Date(e.time).getTime(), tipo: e.type, nivel: e.level }; }); }catch(e){ return []; }
@@ -8061,7 +8115,7 @@ function wire(){
     closeSheet("sheetMapFilter"); MapC.render(); MapC.fit();
   });
   $("mfClear").addEventListener("click", function(){ MapC.f = { tipo: "todos", pessoa: "", ano: "", esp: "", fav: false, spots: true, cluster: true }; closeSheet("sheetMapFilter"); MapC.render(); MapC.fit(); });
-  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6(); wireExtras7(); wireExtras8(); wireMarVivo(); wireMapaMais(); wireAgua(); wirePescaMais(); wireLuaMapa(); wireFerramentas(); wireLegal(); wireTermos(); wireUbatuba();
+  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6(); wireExtras7(); wireExtras8(); wireMarVivo(); wireMapaMais(); wireAgua(); wirePescaMais(); wireLuaMapa(); wireFerramentas(); wireBarraTempo(); wireChuvaDir(); wireLegal(); wireTermos(); wireUbatuba();
   $("diaryView").addEventListener("click", function(e){ var b = e.target.closest("[data-dv]"); if(b){ diaryView = b.getAttribute("data-dv"); renderDiary(); } });
   $("diaryFish").addEventListener("click", function(e){ var b = e.target.closest("[data-fp]"); if(b){ diaryPeixe = b.getAttribute("data-fp"); renderDiary(); } });
   var pvOpen = document.createElement("button"); pvOpen.className = "pv-open"; pvOpen.id = "pvOpen"; pvOpen.innerHTML = I("book") + "<span>Ver pescaria</span>";
@@ -11825,7 +11879,8 @@ var Agua = (function(){
     return h;
   }
   function htmlChuva(){
-    var k = idxHora(t0()), h = "<div class='at-chips per'>" + [["24", "24 h"], ["48", "48 h"], ["72", "3 dias"], ["168", "7 dias"], ["prox", "Próx. 3 dias"]].map(function(p){ return "<button data-atp='" + p[0] + "' class='" + (A.per === p[0] ? "on" : "") + "'>" + p[1] + "</button>"; }).join("") + "</div>";
+    try{ if(CF.chuvaDir && !CF.chuvaDir._C.dados) CF.chuvaDir.carregar(false).then(function(){ atualizar(); }, function(){}); }catch(e){}
+    var k = idxHora(t0()), h = (CF.chuvaDir ? CF.chuvaDir.htmlPainel() : "") + "<div class='at-chips per'>" + [["24", "24 h"], ["48", "48 h"], ["72", "3 dias"], ["168", "7 dias"], ["prox", "Próx. 3 dias"]].map(function(p){ return "<button data-atp='" + p[0] + "' class='" + (A.per === p[0] ? "on" : "") + "'>" + p[1] + "</button>"; }).join("") + "</div>";
     var vals = PRAIAS_AGUA.map(function(P, i){ return chuvaPeriodo(i, k); }), mx = Math.max(10, Math.max.apply(null, vals));
     var regs = {}; PRAIAS_AGUA.forEach(function(P, i){ regs[P.reg] = (regs[P.reg] || 0) + vals[i]; });
     var cont = {}; PRAIAS_AGUA.forEach(function(P){ cont[P.reg] = (cont[P.reg] || 0) + 1; });
@@ -12111,7 +12166,7 @@ var PescaMais = (function(){
   }
   function itens(){
     var L0 = [], add = function(g, f){ try{ var x = f(); if(x){ x.g = g; L0.push(x); } }catch(e){} };
-    add("seg", avisoMarinha); add("seg", ressaca); add("seg", frenteFria); add("seg", neblina); add("seg", horaVoltar); add("seg", uvCalor); add("seg", incerteza);
+    add("seg", avisoMarinha); add("seg", ressaca); add("seg", frenteFria); add("seg", neblina); add("seg", function(){ return CF.chuvaDir && CF.chuvaDir.item(); }); add("seg", horaVoltar); add("seg", uvCalor); add("seg", incerteza);
     add("px", terral); add("px", forcaMare); add("px", melhorPesqueiro); add("px", repetirDia); add("px", function(){ return CF.ferramentas && CF.ferramentas.iscaAgora(); }); add("px", function(){ return CF.ferramentas && CF.ferramentas.itemRelato(); }); add("px", temporada);
     return L0;
   }
@@ -12780,7 +12835,7 @@ var Ferramentas = (function(){
     var b = folha("sheetSemana", "Semana de pesca", h);
     b.onclick = function(e){
       var q = e.target.closest("[data-sm]"); if(q){ var k = q.getAttribute("data-sm").split(","), c = dias[+k[0]].c[+k[1]], x = c.x || {}; b.querySelectorAll("[data-sm]").forEach(function(z){ z.classList.toggle("on", z === q); });
-        $("smDet").innerHTML = "<b>" + DL[new Date(c.t).getDay()] + " às " + hm(c.t) + (c.n !== null ? " · nota " + Math.round(c.n) + (x.notaTxt ? " (" + esc(x.notaTxt) + ")" : "") : "") + "</b><p>" + [num(x.vento) ? "Vento " + Math.round(x.vento) + " km/h" + (x.ventoDir ? " de " + x.ventoDir.split(" ")[0] : "") : "", num(x.onda) ? "ondas " + fmtNum(x.onda, 1) + " m" : "", x.mare ? "maré " + x.mare : "", num(x.chuva) && x.chuva > 0.2 ? "chuva " + fmtNum(x.chuva, 1) + " mm" : ""].filter(Boolean).join(" · ") + "</p><button class='btn sm' data-smmapa='" + c.t + "'>" + I("map") + "VER O MAR NESSE HORÁRIO</button>"; return; }
+        $("smDet").innerHTML = "<b>" + DL[new Date(c.t).getDay()] + " às " + hm(c.t) + (c.n !== null ? " · nota " + Math.round(c.n) + (x.notaTxt ? " (" + esc(x.notaTxt) + ")" : "") : "") + "</b><p>" + [num(x.vento) ? "Vento " + Math.round(x.vento) + " km/h" + (x.ventoDir ? " de " + x.ventoDir.split(" ")[0] : "") : "", num(x.onda) ? "ondas " + fmtNum(x.onda, 1) + " m" : "", x.mare ? "maré " + x.mare : "", num(x.chuva) && x.chuva >= 20 ? "chance de chuva " + Math.round(x.chuva) + "%" : ""].filter(Boolean).join(" · ") + "</p><button class='btn sm' data-smmapa='" + c.t + "'>" + I("map") + "VER O MAR NESSE HORÁRIO</button>"; return; }
       var m = e.target.closest("[data-smmapa]"); if(m){ var t = +m.getAttribute("data-smmapa"); closeSheet("sheetSemana"); go("mapa"); setTimeout(function(){ try{ var bt = $("mvAbrir"); if(bt && !document.querySelector("#mvBar.on")) bt.click(); CF.marVivo.definirTempo(t); }catch(er){} }, 500); }
     };
   }
@@ -13021,6 +13076,253 @@ var Ferramentas = (function(){
 })();
 CF.ferramentas = Ferramentas;
 function wireFerramentas(){ try{ Ferramentas.wire(); }catch(e){} }
+
+var BarraTempo = (function(){
+  var PASSO = 20 * 60000, DS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+  function p2(n){ return String(n).padStart(2, "0"); }
+  function V(){ return CF.marVivo; }
+  function inicioDia(t){ var d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
+  function fim(){
+    try{ var tt = V()._D.dados.tempos; if(tt && tt.length) return new Date(tt[tt.length - 1]).getTime(); }catch(e){}
+    try{ var w = CFPrev._t.state.weather.hourly.time; return new Date(w[w.length - 1]).getTime(); }catch(e){}
+    return Date.now() + 6 * 86400000;
+  }
+  function agoraArred(){ return Math.floor(Date.now() / PASSO) * PASSO; }
+  function atual(){ var t = V() ? V().tempo() : Date.now(); return V() && V()._D.t ? t : agoraArred(); }
+  function definir(t){
+    var a = inicioDia(Date.now()), b = fim();
+    t = Math.max(a, Math.min(b, Math.round(t / PASSO) * PASSO));
+    V().definirTempo(Math.abs(t - agoraArred()) < PASSO / 2 ? null : t);
+  }
+  function cor(n){ try{ return CFPrev.cor(n === undefined ? null : n); }catch(e){ return "#3a4a52"; } }
+  var CACHE = {};
+  function qualidade(dia){
+    var k = dia + "|" + (CFPrev._t && CFPrev._t.state && CFPrev._t.state.weather ? CFPrev._t.state.weather.hourly.time[0] : "");
+    if(CACHE[k]) return CACHE[k];
+    var st = [];
+    for(var h = 0; h < 24; h++){ var c = null; try{ c = CFPrev.conditions(dia + h * 3600000); }catch(e){} var col = cor(c && typeof c.nota === "number" ? c.nota : null); st.push(col + " " + (h / 24 * 100).toFixed(2) + "%, " + col + " " + ((h + 1) / 24 * 100).toFixed(2) + "%"); }
+    return (CACHE[k] = "linear-gradient(90deg," + st.join(",") + ")");
+  }
+  function meta(t){
+    var c = null, p = []; try{ c = CFPrev.conditions(t); }catch(e){}
+    if(c && typeof c.temp === "number") p.push(Math.round(c.temp) + "°");
+    var nv = null; try{ nv = CFPrev.nivel(t); }catch(e){}
+    if(nv !== null && nv !== undefined) p.push("maré " + fmtNum(nv, 2) + " m");
+    if(c && typeof c.chuva === "number") p.push(I("rain", "i-xs") + Math.round(c.chuva) + "%");
+    return { txt: p.join(" · "), c: c };
+  }
+
+  function Barra(op){
+    var el = document.createElement("div"); el.className = "bt" + (op.classe ? " " + op.classe : "");
+    el.innerHTML = "<div class='bt-dias'></div>" +
+      "<div class='bt-ler'><b class='bt-h'>--:--</b><em class='bt-sel'></em><span class='bt-meta'></span></div>" +
+      "<div class='bt-trilha'><div class='bt-q'></div><div class='bt-ticks'>" + Array.apply(null, Array(25)).map(function(_, i){ return "<i class='" + (i % 6 === 0 ? "alta" : "") + "' style='left:" + (i / 24 * 100) + "%'></i>"; }).join("") + "</div><div class='bt-agora'></div><div class='bt-pol'></div></div>" +
+      "<div class='bt-base'><span>00h</span><div class='bt-ctrl'><button data-bt='-1' aria-label='20 minutos antes'>−20</button><button data-bt='0'>Agora</button><button data-bt='1' aria-label='20 minutos depois'>+20</button><button data-bt='play' class='bt-play' aria-label='Ver passar'>" + I("play") + "</button></div><span>23h</span></div>";
+    var B = { el: el, play: 0 };
+    var dias = el.querySelector(".bt-dias"), tr = el.querySelector(".bt-trilha");
+    function diaSel(){ return inicioDia(atual()); }
+    function montarDias(){
+      var a = inicioDia(Date.now()), b = fim(), h = "", sel = diaSel();
+      for(var d = a, i = 0; d <= b && i < 8; d += 86400000, i++){
+        var dt = new Date(d + 3600000), x = inicioDia(dt.getTime());
+        h += "<button data-btd='" + x + "' class='" + (x === sel ? "on" : "") + "'><b>" + (i === 0 ? "Hoje" : i === 1 ? "Amanhã" : DS[dt.getDay()]) + "</b><small>" + p2(dt.getDate()) + "/" + p2(dt.getMonth() + 1) + "</small></button>";
+        d = x;
+      }
+      dias.innerHTML = h;
+    }
+    B.atualizar = function(){
+      var t = atual(), d = new Date(t), dia = inicioDia(t);
+      if(!dias.firstChild || +dias.getAttribute("data-a") !== inicioDia(Date.now()) || dias.getAttribute("data-f") !== String(fim())){ montarDias(); dias.setAttribute("data-a", inicioDia(Date.now())); dias.setAttribute("data-f", String(fim())); }
+      [].forEach.call(dias.children, function(b){ var on = +b.getAttribute("data-btd") === dia; if(on !== b.classList.contains("on")){ b.classList.toggle("on", on); if(on && b.scrollIntoView) try{ dias.scrollTo({ left: b.offsetLeft - 40, behavior: "smooth" }); }catch(e){} } });
+      el.querySelector(".bt-h").textContent = p2(d.getHours()) + ":" + p2(d.getMinutes());
+      var m = meta(t), sel = el.querySelector(".bt-sel");
+      el.querySelector(".bt-meta").innerHTML = m.txt;
+      if(m.c && typeof m.c.nota === "number"){ sel.textContent = m.c.notaTxt || ""; sel.style.background = cor(m.c.nota); sel.style.display = ""; } else sel.style.display = "none";
+      el.querySelector(".bt-q").style.background = qualidade(dia);
+      el.querySelector(".bt-pol").style.left = ((t - dia) / 86400000 * 100) + "%";
+      var ag = el.querySelector(".bt-agora");
+      if(dia === inicioDia(Date.now())){ ag.style.display = "block"; ag.style.left = ((Date.now() - dia) / 86400000 * 100) + "%"; } else ag.style.display = "none";
+      el.querySelector("[data-bt='0']").classList.toggle("on", !V()._D.t);
+      el.querySelector(".bt-play").innerHTML = I(B.play ? "pause" : "play");
+    };
+    function deX(x){ var r = tr.getBoundingClientRect(), f = Math.max(0, Math.min(1, (x - r.left) / r.width)); return diaSel() + Math.min(f * 86400000, 86400000 - PASSO); }
+    var arr = false;
+    tr.addEventListener("pointerdown", function(e){ arr = true; parar(); tr.classList.add("arr"); try{ tr.setPointerCapture(e.pointerId); }catch(er){} definir(deX(e.clientX)); e.stopPropagation(); });
+    tr.addEventListener("pointermove", function(e){ if(!arr) return; var t = deX(e.clientX); if(Math.abs(t - atual()) >= PASSO / 2) definir(t); e.stopPropagation(); });
+    var solta = function(){ if(!arr) return; arr = false; tr.classList.remove("arr"); haptic && haptic(6); };
+    tr.addEventListener("pointerup", solta); tr.addEventListener("pointercancel", solta);
+    function parar(){ if(B.play){ clearInterval(B.play); B.play = 0; B.atualizar(); } }
+    el.addEventListener("click", function(e){
+      var d = e.target.closest("[data-btd]");
+      if(d){ parar(); var dd = +d.getAttribute("data-btd"), h = new Date(atual()).getHours(), alvo = dd + h * 3600000; if(dd === inicioDia(Date.now()) && alvo < Date.now()) alvo = Date.now(); definir(alvo); haptic && haptic(6); return; }
+      var b = e.target.closest("[data-bt]"); if(!b) return;
+      var k = b.getAttribute("data-bt");
+      if(k === "play"){
+        if(B.play){ parar(); return; }
+        B.play = setInterval(function(){ var t = atual() + PASSO; if(t > fim()){ parar(); return; } definir(t); }, 380);
+        B.atualizar(); return;
+      }
+      parar();
+      if(k === "0") V().definirTempo(null); else definir(atual() + (+k) * PASSO);
+    });
+    ["touchstart", "mousedown", "pointerdown", "dblclick", "wheel"].forEach(function(ev){ el.addEventListener(ev, function(e){ e.stopPropagation(); }, { passive: true }); });
+    B.parar = parar;
+    if(V()) V().ouvir(function(){ if(el.offsetParent) B.atualizar(); });
+    setInterval(function(){ if(el.offsetParent && !V()._D.t) B.atualizar(); }, 60000);
+    return B;
+  }
+  var lista = [];
+  function trocar(idLinha, classe){
+    var lin = $(idLinha); if(!lin || lin.__bt) return null;
+    var B = Barra({ classe: classe }); lin.__bt = B;
+    lin.parentNode.insertBefore(B.el, lin);
+    lista.push(B); setTimeout(B.atualizar, 50);
+    return B;
+  }
+  function wire(){
+    if(!V()) return;
+    var lin = $("mvHora") && $("mvHora").closest(".mv-lin");
+    if(lin){ lin.id = lin.id || "mvHoraLin"; lin.classList.add("bt-velha"); trocar(lin.id, "bt-mv"); }
+    var st = $("mvSetas"), bar = $("mvBar");
+    if(st && bar && !$("mvMais")){
+      var mb = document.createElement("button"); mb.id = "mvMais"; mb.className = "mv-chip"; st.parentNode.insertBefore(mb, st.nextSibling);
+      var aplica = function(){ var on = false; try{ on = localStorage.getItem("cf_mv_mais") === "1"; }catch(e){} bar.classList.toggle("mais", on); mb.textContent = on ? "Menos" : "Mais"; };
+      mb.addEventListener("click", function(e){ e.stopPropagation(); var on = !bar.classList.contains("mais"); try{ localStorage.setItem("cf_mv_mais", on ? "1" : "0"); }catch(er){} aplica(); });
+      aplica();
+    }
+    var la = $("atHoraLin"); if(la){ la.classList.add("bt-velha", "bt-some"); trocar("atHoraLin", "bt-at"); }
+    var obs = new MutationObserver(function(){ lista.forEach(function(B){ if(B.el.offsetParent) B.atualizar(); else B.parar(); }); });
+    ["mvBar", "atBar"].forEach(function(id){ var e = $(id); if(e) obs.observe(e, { attributes: true, attributeFilter: ["class"] }); });
+  }
+  return { wire: wire, Barra: Barra, _lista: lista };
+})();
+function wireBarraTempo(){ try{ BarraTempo.wire(); }catch(e){} }
+
+var ChuvaDir = (function(){
+  var C = { dados: null, ts: 0, buscando: null }, CH = "cf_chuvadir1";
+  var REG = [{ id: "Norte", la: -23.37, lo: -44.93 }, { id: "Centro", la: -23.45, lo: -45.06 }, { id: "Sul", la: -23.52, lo: -45.17 }];
+  try{ var c0 = JSON.parse(localStorage.getItem(CH) || "null"); if(c0){ C.dados = c0.d; C.ts = c0.ts; } }catch(e){}
+  function num(x){ return typeof x === "number" && isFinite(x); }
+  function p2(n){ return String(n).padStart(2, "0"); }
+  function chave(t){ var d = new Date(t); return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + "T" + p2(d.getHours()) + ":00"; }
+  function V(){ return CF.marVivo; }
+  function tempo(){ return V() ? V().tempo() : Date.now(); }
+  var ROSA = ["norte", "nordeste", "leste", "sudeste", "sul", "sudoeste", "oeste", "noroeste"], SIG = ["N", "NE", "L", "SE", "S", "SO", "O", "NO"];
+  function ri(g){ return Math.round((((g % 360) + 360) % 360) / 45) % 8; }
+  function carregar(forcar){
+    if(!forcar && C.dados && Date.now() - C.ts < 3600000) return Promise.resolve(C.dados);
+    if(C.buscando) return C.buscando;
+    var u = "https://api.open-meteo.com/v1/forecast?latitude=" + REG.map(function(r){ return r.la; }).join(",") + "&longitude=" + REG.map(function(r){ return r.lo; }).join(",") +
+      "&hourly=wind_speed_700hPa,wind_direction_700hPa,precipitation&forecast_days=7&timezone=America%2FSao_Paulo";
+    C.buscando = fetch(u).then(function(r){ if(!r.ok) throw new Error("http"); return r.json(); }).then(function(j){
+      if(!Array.isArray(j)) j = [j];
+      C.dados = { time: j[0].hourly.time, r: j.map(function(x){ var h = x.hourly; return { v: h.wind_speed_700hPa, d: h.wind_direction_700hPa, p: h.precipitation }; }) };
+      C.ts = Date.now(); C.buscando = null;
+      try{ localStorage.setItem(CH, JSON.stringify({ d: C.dados, ts: C.ts })); }catch(e){}
+      if(V()) V().definirTempo(V()._D.t || null);
+      return C.dados;
+    }, function(e){ C.buscando = null; throw e; });
+    return C.buscando;
+  }
+  /* movimento da mancha de chuva no mapa entre uma hora e a seguinte */
+  function movimentoMapa(t){
+    try{
+      var D = V()._D, G = V().GRADE || { la0: -23.66, la1: -23.24, lo0: -45.34, lo1: -44.68, nx: 9, ny: 7 };
+      if(!D.dados) return null;
+      var i = D.dados.tempos.indexOf(chave(t)); if(i < 0 || i + 1 >= D.dados.tempos.length) return null;
+      var cen = function(h){ var s = 0, x = 0, y = 0; D.dados.pts.forEach(function(p, k){ var v = p.ch ? p.ch[h] : null; if(!num(v) || v < 0.2) return; var ii = k % G.nx, jj = Math.floor(k / G.nx); s += v; x += v * (G.lo0 + ii / (G.nx - 1) * (G.lo1 - G.lo0)); y += v * (G.la1 - jj / (G.ny - 1) * (G.la1 - G.la0)); }); return s > 1.5 ? { s: s, lo: x / s, la: y / s } : null; };
+      var a = cen(i), b = cen(i + 1); if(!a || !b) return null;
+      var dx = (b.lo - a.lo) * 111.32 * Math.cos(23.45 * Math.PI / 180), dy = (b.la - a.la) * 110.57, km = Math.sqrt(dx * dx + dy * dy);
+      if(km < 1.5) return null;
+      return { para: (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360, kmh: km };
+    }catch(e){ return null; }
+  }
+  function chuvaEm(la, lo, t){ try{ var x = V().amostra("chuva", la, lo, V().posTempoEm(t)); return x && num(x.v) ? x.v : null; }catch(e){ return null; } }
+  function medir(k, t){
+    if(!C.dados) return null;
+    var i = C.dados.time.indexOf(chave(t)); if(i < 0) return null;
+    var R = REG[k], X = C.dados.r[k], de = X.d[i], v = X.v[i];
+    if(!num(de) || !num(v)) return null;
+    var prox = 0; for(var j = i; j < Math.min(i + 3, X.p.length); j++) prox += X.p[j] || 0;
+    var mv = movimentoMapa(t), concorda = null;
+    if(mv){ var dif = Math.abs((((mv.para - (de + 180)) % 360) + 540) % 360 - 180); concorda = dif <= 60; }
+    var agora = chuvaEm(R.la, R.lo, t), chega = null;
+    if(!(agora >= 0.3) && v >= 5){
+      var rad = de * Math.PI / 180;
+      for(var km = 2; km <= 50; km += 2){
+        var la = R.la + Math.cos(rad) * km / 110.57, lo = R.lo + Math.sin(rad) * km / (111.32 * Math.cos(R.la * Math.PI / 180));
+        var c = chuvaEm(la, lo, t); if(c === null) break;
+        if(c >= 0.5){ chega = { km: km, min: Math.round(km / v * 60 / 5) * 5 }; break; }
+      }
+    }
+    return { reg: R.id, de: de, kmh: v, prox: prox, agora: agora, chega: chega, mapa: mv, concorda: concorda };
+  }
+  function medidor(x, tam){
+    tam = tam || 64; var r = tam / 2 - 4, c = tam / 2, ang = x ? x.de + 180 : 0;
+    var forte = x && (x.prox >= 5 || (x.agora || 0) >= 2), tem = x && (x.prox >= 0.5 || (x.agora || 0) >= 0.3 || x.chega);
+    var s = "<svg class='cd-dial" + (tem ? " tem" : "") + (forte ? " forte" : "") + "' viewBox='0 0 " + tam + " " + tam + "' width='" + tam + "' height='" + tam + "'>";
+    s += "<circle class='cd-aro' cx='" + c + "' cy='" + c + "' r='" + r + "'/>";
+    for(var g = 0; g < 360; g += 30){ var a = g * Math.PI / 180, l = g % 90 ? 3 : 6; s += "<line class='cd-tk' x1='" + (c + Math.sin(a) * r) + "' y1='" + (c - Math.cos(a) * r) + "' x2='" + (c + Math.sin(a) * (r - l)) + "' y2='" + (c - Math.cos(a) * (r - l)) + "'/>"; }
+    if(tam >= 56) [["N", 0], ["L", 90], ["S", 180], ["O", 270]].forEach(function(q){ var a = q[1] * Math.PI / 180; s += "<text class='cd-ct' x='" + (c + Math.sin(a) * (r - 11)) + "' y='" + (c - Math.cos(a) * (r - 11) + 3) + "'>" + q[0] + "</text>"; });
+    if(x){
+      var L = r - 6;
+      s += "<g transform='rotate(" + ang.toFixed(0) + " " + c + " " + c + ")'><path class='cd-seta' d='M" + c + " " + (c - L) + " L" + (c + 6) + " " + (c - L + 11) + " L" + (c + 2) + " " + (c - L + 10) + " L" + (c + 2) + " " + (c + L - 6) + " L" + (c - 2) + " " + (c + L - 6) + " L" + (c - 2) + " " + (c - L + 10) + " L" + (c - 6) + " " + (c - L + 11) + " Z'/>" +
+        "<g transform='translate(" + c + " " + (c + L - 2) + ") rotate(" + (-ang).toFixed(0) + ")'><path class='cd-nuvem' d='M-7 2 a4 4 0 0 1 1 -7 a5 5 0 0 1 9 -1 a4 4 0 0 1 4 8 z'/></g></g>";
+    }
+    return s + "</svg>";
+  }
+  function frase(x){
+    if(!x) return "Sem dados da chuva.";
+    var de = ROSA[ri(x.de)];
+    if((x.agora || 0) >= 0.3) return "Chovendo agora · indo para " + ROSA[ri(x.de + 180)];
+    if(x.chega) return "Chuva a " + x.km + " km · chega em ~" + (x.chega.min < 60 ? x.chega.min + " min" : Math.round(x.chega.min / 60 * 10) / 10 + " h");
+    if(x.prox >= 0.5) return fmtNum(x.prox, 1) + " mm nas próximas 3 h, vindo do " + de;
+    return "Sem chuva perto · nuvens vêm do " + de;
+  }
+  function bloco(x, nome){
+    if(!x) return "";
+    var ch = x.chega ? "Chega em ~" + (x.chega.min < 60 ? x.chega.min + " min" : fmtNum(x.chega.min / 60, 1) + " h") : (x.agora || 0) >= 0.3 ? "Chovendo" : x.prox >= 0.5 ? fmtNum(x.prox, 1) + " mm/3 h" : "Sem chuva";
+    return "<div class='cd-reg'>" + medidor(x, 64) + "<b>" + esc(nome || x.reg) + "</b><span>vem do " + SIG[ri(x.de)] + " · " + Math.round(x.kmh) + " km/h</span><em class='" + ((x.agora || 0) >= 0.3 || x.chega ? "on" : "") + "'>" + ch + "</em></div>";
+  }
+  function regiaoDe(la, lo){ var b = 1, d = 1e9; REG.forEach(function(r, k){ var q = Math.pow(r.la - la, 2) + Math.pow((r.lo - lo) * 0.92, 2); if(q < d){ d = q; b = k; } }); return b; }
+  function htmlPainel(){
+    var t = tempo(), L = REG.map(function(_, k){ return medir(k, t); });
+    if(!L.some(Boolean)) return C.buscando ? "<p class='at-car'>Buscando o vento que carrega a chuva…</p>" : "";
+    var m = L.filter(Boolean)[0].mapa;
+    return "<div class='cd-titulo'>" + I("rain", "i-xs") + "Para onde a chuva vai</div><div class='cd-regs'>" + L.map(function(x){ return bloco(x); }).join("") + "</div>" +
+      "<p class='at-nota'>A seta mostra para onde as nuvens de chuva andam, pelo vento lá no alto (3 km), que é o que as carrega." + (m ? " No mapa, a mancha de chuva está indo para " + ROSA[ri(m.para)] + (L[1] && L[1].concorda === false ? " (diferente do vento lá no alto: a chuva pode estar se formando no lugar)" : "") + "." : "") + "</p>";
+  }
+  function linhaMapa(){
+    var pl = CFPrev.place(), x = medir(regiaoDe(pl.lat, pl.lon), tempo());
+    if(!x) return "";
+    return "<div class='cd-lin'>" + medidor(x, 44) + "<span><b>" + frase(x) + "</b><small>Nuvens de chuva vêm do " + ROSA[ri(x.de)] + " a " + Math.round(x.kmh) + " km/h (vento a 3 km de altura)</small></span></div>";
+  }
+  function item(){
+    try{
+      var pl = CFPrev.place(), x = medir(regiaoDe(pl.lat, pl.lon), Date.now()); if(!x) return null;
+      if(x.chega && x.chega.min <= 120) return { n: 1, ic: "rain", tit: "Chuva chegando em ~" + (x.chega.min < 60 ? x.chega.min + " min" : fmtNum(x.chega.min / 60, 1) + " h"), txt: "Vem do " + ROSA[ri(x.de)] + " a " + Math.round(x.kmh) + " km/h e está a uns " + x.chega.km + " km. Abra o mapa em Chuva para ver." };
+      if((x.agora || 0) >= 0.3) return { n: 0, ic: "rain", tit: "Chovendo agora aqui", txt: "A chuva anda para " + ROSA[ri(x.de + 180)] + " a " + Math.round(x.kmh) + " km/h." + (x.prox >= 3 ? " Ainda deve cair " + fmtNum(x.prox, 0) + " mm nas próximas 3 h." : "") };
+    }catch(e){}
+    return null;
+  }
+  function uiMapa(){
+    var bar = $("mvBar"); if(!bar) return;
+    var el = $("cdMv");
+    if(!el){ el = document.createElement("div"); el.id = "cdMv"; var ref = $("mvAlerta"); if(ref) ref.parentNode.insertBefore(el, ref.nextSibling); else bar.appendChild(el); }
+    var on = bar.classList.contains("on") && !!bar.querySelector("[data-mv='chuva'].on");
+    el.style.display = on ? "" : "none";
+    if(on){ el.innerHTML = linhaMapa() || (C.buscando ? "<div class='cd-lin'><span>Buscando o vento que carrega a chuva…</span></div>" : ""); if(!C.dados && !C.buscando) carregar(false).catch(function(){}); }
+  }
+  function wire(){
+    if(!V()) return;
+    V().ouvir(function(){ try{ uiMapa(); }catch(e){} });
+    var bar = $("mvBar"); if(bar) new MutationObserver(function(){ uiMapa(); }).observe(bar, { attributes: true, subtree: true, attributeFilter: ["class"] });
+    setTimeout(function(){ carregar(false).catch(function(){}); }, 5000);
+  }
+  return { wire: wire, carregar: carregar, medir: medir, medidor: medidor, htmlPainel: htmlPainel, item: item, REG: REG, _C: C, frase: frase };
+})();
+CF.chuvaDir = ChuvaDir;
+function wireChuvaDir(){ try{ ChuvaDir.wire(); }catch(e){} }
 
 var LEGAL_DATA = "dezembro de 2026";
 var LEGAL_NIVEL = {

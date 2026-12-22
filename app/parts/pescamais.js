@@ -235,7 +235,7 @@ var PescaMais = (function(){
   }
   function itens(){
     var L0 = [], add = function(g, f){ try{ var x = f(); if(x){ x.g = g; L0.push(x); } }catch(e){} };
-    add("seg", avisoMarinha); add("seg", ressaca); add("seg", frenteFria); add("seg", neblina); add("seg", horaVoltar); add("seg", uvCalor); add("seg", incerteza);
+    add("seg", avisoMarinha); add("seg", ressaca); add("seg", frenteFria); add("seg", neblina); add("seg", function(){ return CF.chuvaDir && CF.chuvaDir.item(); }); add("seg", horaVoltar); add("seg", uvCalor); add("seg", incerteza);
     add("px", terral); add("px", forcaMare); add("px", melhorPesqueiro); add("px", repetirDia); add("px", function(){ return CF.ferramentas && CF.ferramentas.iscaAgora(); }); add("px", function(){ return CF.ferramentas && CF.ferramentas.itemRelato(); }); add("px", temporada);
     return L0;
   }
