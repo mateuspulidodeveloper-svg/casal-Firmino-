@@ -42,6 +42,7 @@ var LuaMapa = (function(){
       if(I.map === m) return; I.map = m;
       var el = m.getContainer(), s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       s.setAttribute("class", "lua-svg" + (op.peq ? " peq" : "")); el.appendChild(s); I.svg = s;
+      ["mousedown", "touchstart", "pointerdown", "dblclick", "click"].forEach(function(ev){ s.addEventListener(ev, function(e){ if(e.target.closest && e.target.closest(".lua-g")){ e.stopPropagation(); if(ev === "click" && CF.luaEspaco) CF.luaEspaco.abrir(); } }, { passive: true }); });
       m.on("resize", function(){ I.desenhar(); });
     };
     I.mostrar = function(v){ I.on = v; if(I.svg) I.svg.style.display = v ? "" : "none"; if(v) I.desenhar(); };
@@ -71,7 +72,7 @@ var LuaMapa = (function(){
       var rL = op.peq ? 7 : 10, lua = P.agora, ql = P.acima ? pt(lua.alt, lua.az) : pt(0, P.nasce ? posLua(P.nasce, pl.lat, pl.lon).az : lua.az);
       var espelha = (f > 0.5) !== sul;
       o += "<g class='lua-g" + (P.acima ? "" : " baixo") + "' transform='translate(" + ql[0].toFixed(1) + "," + ql[1].toFixed(1) + ")'>" +
-        "<circle r='" + (rL * 3.2) + "' fill='url(#luaBrilho" + (op.peq ? "P" : "G") + ")'/>" +
+        "<circle class='lua-toq' r='" + (rL * 2.6) + "'/><circle r='" + (rL * 3.2) + "' fill='url(#luaBrilho" + (op.peq ? "P" : "G") + ")'/>" +
         "<circle class='lua-esc' r='" + rL + "'/>" +
         "<path class='lua-luz' d='" + fasePath(rL, f) + "'" + (espelha ? " transform='scale(-1,1)'" : "") + "/>" +
         "<circle class='lua-borda' r='" + rL + "'/></g>";
@@ -126,7 +127,15 @@ var LuaMapa = (function(){
       }, true);
     }
   }
-  return { wire: wire, posLua: posLua, passagem: passagem, fase: fase, get G(){ return G; }, get C(){ return C; } };
+  function espaco(t, lo){
+    var d = dias(t), L = RAD * (218.316 + 13.176396 * d), M = RAD * (134.963 + 13.064993 * d), F = RAD * (93.272 + 13.229350 * d);
+    var lm = L + RAD * 6.289 * Math.sin(M), bm = RAD * 5.128 * Math.sin(F), dist = 385001 - 20905 * Math.cos(M);
+    var g = RAD * (357.5291 + 0.98560028 * d), ls = g + RAD * (1.9148 * Math.sin(g) + 0.02 * Math.sin(2 * g) + 0.0003 * Math.sin(3 * g)) + RAD * 102.9372 + Math.PI;
+    var st = RAD * (280.16 + 360.9856235 * d) + RAD * lo;
+    var hs = st - ra(ls, 0), hm = st - ra(lm, bm);
+    return { elong: lm - ls, hSol: hs, hLua: hm, dist: dist, dec: dec(lm, bm) / RAD };
+  }
+  return { wire: wire, posLua: posLua, espaco: espaco, passagem: passagem, fase: fase, get G(){ return G; }, get C(){ return C; } };
 })();
 CF.luaMapa = LuaMapa;
 function wireLuaMapa(){ try{ LuaMapa.wire(); }catch(e){} }

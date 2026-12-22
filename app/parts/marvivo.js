@@ -527,6 +527,7 @@ var MarVivo = (function(){
     ae.innerHTML = al ? I("alert") + "<span>" + al.txt + "</span>" : ""; ae.className = "mv-alerta" + (al ? " on n" + al.n : "");
     var sl = solDia();
     if(D.ts && Date.now() - D.ts > 3 * 3600000){ var dt = new Date(D.ts); sl += "<span class='mv-salva'>" + I("download") + "previsão salva " + (horaLocal(dt).slice(0, 10) === horaLocal(new Date()).slice(0, 10) ? "hoje" : "em " + ("0" + dt.getDate()).slice(-2) + "/" + ("0" + (dt.getMonth() + 1)).slice(-2)) + " às " + hmTxt(D.ts) + "</span>"; }
+    if(!$("mvSol").__lua){ $("mvSol").__lua = 1; $("mvSol").addEventListener("click", function(e){ if(e.target.closest("[data-mvlua]") && CF.luaEspaco) CF.luaEspaco.abrir(tempo()); }); }
     $("mvSol").innerHTML = sl; $("mvSol").style.display = sl ? "" : "none";
     var r = $("mvHora");
     if(r && D.dados){
@@ -549,7 +550,7 @@ var MarVivo = (function(){
       if(dl && dl.time){ var k = dl.time.indexOf(dia); if(k >= 0){ partes.push(I("sun") + "nasce " + dl.sunrise[k].slice(11, 16) + " · põe " + dl.sunset[k].slice(11, 16)); } }
       var mz = (CFPrev.mares() || []).filter(function(e){ return horaLocal(new Date(e.t)).slice(0, 10) === dia; });
       if(mz.length) partes.push(I("tide") + mz.map(function(e){ return (e.tipo === "alta" ? "cheia " : "baixa ") + hmTxt(e.t); }).join(" · "));
-      var lu = CFPrev.moon(d); if(lu) partes.push(I("moon") + lu.name + " " + Math.round(lu.illum * 100) + "%");
+      var lu = CFPrev.moon(d); if(lu) partes.push("<a class='mv-lua' data-mvlua='1'>" + I("moon") + lu.name + " " + Math.round(lu.illum * 100) + "% · ver no espaço</a>");
       return partes.map(function(x){ return "<span>" + x + "</span>"; }).join("");
     }catch(e){ return ""; }
   }

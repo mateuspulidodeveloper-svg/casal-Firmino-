@@ -1574,3 +1574,32 @@ html.economia *,html.economia *::before,html.economia *::after{animation-duratio
 
 .lua-rot.leg text{font-size:9.5px;fill:#eef3ff}
 #mvBar.on~#atAbrir{display:none}
+.lua-toq{fill:transparent;pointer-events:all;cursor:pointer}
+.lua-g{pointer-events:none}
+.mv-lua{color:inherit;text-decoration:underline dotted rgba(255,244,214,.6);text-underline-offset:3px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.le-body{padding-top:4px}
+.le-esp{position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+.le-esp canvas{display:block;width:100%;height:min(300px,62vw)}
+.le-hora{position:absolute;right:8px;top:8px;background:rgba(3,9,15,.75);border:1px solid rgba(255,244,214,.25);color:#fff4d6;font-weight:800;font-size:12px;border-radius:10px;padding:4px 9px}
+.le-ctl{display:flex;gap:8px;align-items:center;margin:10px 0 4px}
+.le-ctl .btn{flex:0 0 auto;width:auto;padding:9px 13px;margin:0}
+.le-ctl .btn .i{width:15px;height:15px}
+.le-ctl .btn.ghost{background:rgba(255,255,255,.06);color:var(--text);box-shadow:none}
+.le-vel{margin:0 0 0 auto!important;flex-wrap:nowrap!important;gap:4px!important}
+.le-vel .pchip{padding:6px 9px;min-width:0}
+#leTempo{width:100%;margin:6px 0 2px;accent-color:#ffd36b}
+.le-cap{font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;margin-top:6px}
+#leCm{display:block;width:100%;height:110px}
+.le-forca{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.le-forca>div{display:flex;justify-content:space-between;font-size:12.5px}
+.le-forca span{color:#ffe39a;font-weight:800}
+.le-forca i{display:block;height:7px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+.le-forca em{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#5fd3ff,#ffe39a)}
+.le-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.le-g>div{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:9px 10px;display:flex;flex-direction:column;gap:2px}
+.le-g small{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:800}
+.le-g b{font-size:14px}
+.le-g span{font-size:11px;color:var(--muted);line-height:1.35}
+.le-exp{margin-top:14px;font-size:12px;line-height:1.5;color:var(--muted)}
+.le-exp b{color:var(--text);font-size:13px}
+.le-exp p{margin:6px 0}
