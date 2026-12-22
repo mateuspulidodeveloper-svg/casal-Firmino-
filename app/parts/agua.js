@@ -15,8 +15,8 @@ var PRAIAS_AGUA = [
 ];
 
 var Agua = (function(){
-  var CH = "cf_agua_chuva1", REL = "cf_agua_rel", SATK = "cf_agua_sat1";
-  var A = { dados: null, carregando: null, on: false, aba: "praias", per: "48", sat: null, satBusca: null, satData: "", camada: null, satLay: null, origem: {} };
+  var CH = "cf_agua_chuva1", REL = "cf_agua_rel";
+  var A = { dados: null, carregando: null, on: false, aba: "praias", per: "48", camada: null, origem: {} };
   var NIV = [{ t: "Limpa", c: "#3fd28a", k: "limpa" }, { t: "Meio turva", c: "#f2c45a", k: "turva" }, { t: "Suja", c: "#b9773c", k: "suja" }];
   function V(){ return CF.marVivo; }
   function num(x){ return typeof x === "number" && isFinite(x); }
@@ -267,67 +267,13 @@ var Agua = (function(){
     return soma(s, k - 47, k);
   }
 
-  /* satelite */
-  var SAT_URL = "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/{L}_Nadir_BRDF_Adjusted_Reflectance/default/{d}/GoogleMapsCompatible_Level12/{z}/{y}/{x}.png";
-  function dataIso(d){ return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()); }
-  function analisar(url){
-    return new Promise(function(ok){
-      var im = new Image(); im.crossOrigin = "anonymous";
-      var fim = setTimeout(function(){ ok(null); }, 15000);
-      im.onload = function(){
-        clearTimeout(fim);
-        try{
-          var cv = document.createElement("canvas"); cv.width = 64; cv.height = 64; var cx = cv.getContext("2d"); cx.drawImage(im, 0, 0, 64, 64);
-          var d = cx.getImageData(0, 0, 64, 64).data, vis = 0, nuv = 0;
-          for(var k = 0; k < d.length; k += 4){ if(d[k + 3] > 10){ vis++; if(Math.min(d[k], d[k + 1], d[k + 2]) > 165) nuv++; } }
-          ok({ cob: vis / 4096, nuv: vis ? nuv / vis : 1 });
-        }catch(e){ ok(null); }
-      };
-      im.onerror = function(){ clearTimeout(fim); ok(null); };
-      im.src = url;
-    });
-  }
-  function buscarSat(){
-    if(A.satBusca) return A.satBusca;
-    var c = null; try{ c = JSON.parse(localStorage.getItem(SATK) || "null"); }catch(e){}
-    if(c && Date.now() - c.ts < 6 * 3600000 && c.lista){ A.sat = c.lista; return Promise.resolve(A.sat); }
-    var cand = [], hoje = new Date();
-    for(var k = 1; k <= 40; k++){ var d = new Date(hoje.getTime() - k * 86400000); ["HLS_L30", "HLS_S30"].forEach(function(L0){ cand.push({ d: dataIso(d), L: L0 }); }); }
-    var achou = [], i = 0;
-    A.satBusca = new Promise(function(ok){
-      function prox(){
-        if(achou.length >= 5 || i >= cand.length){ ok(achou); return; }
-        var lote = cand.slice(i, i + 6); i += 6;
-        Promise.all(lote.map(function(x){ return analisar(SAT_URL.replace("{L}", x.L).replace("{d}", x.d).replace("{z}", 10).replace("{y}", 580).replace("{x}", 383)).then(function(r){ x.r = r; return x; }); })).then(function(rs){
-          rs.forEach(function(x){ if(x.r && x.r.cob > 0.8 && x.r.nuv < 0.4 && achou.length < 5 && !achou.some(function(a){ return a.d === x.d; })) achou.push({ d: x.d, L: x.L, nuv: Math.round(x.r.nuv * 100) }); });
-          renderSat(); prox();
-        });
-      }
-      prox();
-    }).then(function(l){
-      A.sat = l; A.satBusca = null;
-      try{ localStorage.setItem(SATK, JSON.stringify({ ts: Date.now(), lista: l })); }catch(e){}
-      return l;
-    });
-    A.satParcial = achou;
-    return A.satBusca;
-  }
-  function mostrarSat(x){
-    var m = M() && M().map; if(!m) return;
-    if(A.satLay){ m.removeLayer(A.satLay); A.satLay = null; }
-    A.satData = x ? x.d : "";
-    if(!x) return;
-    A.satLay = L.tileLayer(SAT_URL.replace("{L}", x.L).replace("{d}", x.d), { maxNativeZoom: 12, maxZoom: 19, opacity: 1, attribution: "NASA GIBS · HLS (Landsat e Sentinel-2)", zIndex: 5 }).addTo(m);
-  }
-  function fmtDia(iso){ var p = iso.split("-"); return p[2] + "/" + p[1]; }
-
   /* painel */
   function montarMapa(){
     var cm = $("cfMap"), wrap = cm ? cm.parentNode : null; if(!wrap || $("atAbrir")) return;
     var b = document.createElement("button"); b.id = "atAbrir"; b.className = "mv-abrir at-abrir"; b.innerHTML = I("drop") + "<span>Água turva</span>";
     wrap.appendChild(b);
     var bar = document.createElement("div"); bar.id = "atBar"; bar.className = "mv-bar at-bar";
-    bar.innerHTML = "<div class='mv-tabs'><button data-ata='praias'>" + I("drop") + "Praias</button><button data-ata='chuva'>" + I("rain") + "Chuva</button><button data-ata='sat'>" + I("sat") + "Satélite</button><button class='mv-x' data-atx='1' aria-label='Fechar'>" + I("close") + "</button></div>" +
+    bar.innerHTML = "<div class='mv-tabs'><button data-ata='praias'>" + I("drop") + "Praias</button><button data-ata='chuva'>" + I("rain") + "Chuva</button><button class='mv-x' data-atx='1' aria-label='Fechar'>" + I("close") + "</button></div>" +
       "<div class='at-corpo' id='atCorpo'></div>" +
       "<div class='mv-lin at-hora' id='atHoraLin'><span class='mv-h' id='atHoraTxt'>Agora</span><input type='range' id='atHora' min='0' max='96' step='3' value='0'></div>";
     wrap.appendChild(bar);
@@ -335,11 +281,10 @@ var Agua = (function(){
     b.addEventListener("click", function(){ abrir(); });
     var mvb = $("mvAbrir"); if(mvb) mvb.addEventListener("click", function(){ if(A.on) fechar(); });
     bar.addEventListener("click", function(e){
-      var x = e.target.closest("[data-ata],[data-atx],[data-atp],[data-ats],[data-atir]"); if(!x) return;
+      var x = e.target.closest("[data-ata],[data-atx],[data-atp],[data-atir]"); if(!x) return;
       if(x.hasAttribute("data-atx")){ fechar(); return; }
-      if(x.hasAttribute("data-ata")){ A.aba = x.getAttribute("data-ata"); haptic(6); if(A.aba !== "sat") mostrarSat(null); atualizar(); if(A.aba === "sat") buscarSat().then(function(l){ if(l.length && !A.satData && A.aba === "sat") mostrarSat(l[0]); renderSat(); }); return; }
+      if(x.hasAttribute("data-ata")){ A.aba = x.getAttribute("data-ata"); haptic(6); atualizar(); return; }
       if(x.hasAttribute("data-atp")){ A.per = x.getAttribute("data-atp"); atualizar(); return; }
-      if(x.hasAttribute("data-ats")){ var d = x.getAttribute("data-ats"), it = (A.sat || A.satParcial || []).filter(function(s){ return s.d === d; })[0]; mostrarSat(it); renderSat(); return; }
       if(x.hasAttribute("data-atir")){ var P = PRAIAS_AGUA[+x.getAttribute("data-atir")]; try{ M().map.setView([P.la, P.lo], 13); }catch(er){} return; }
     });
     $("atHora").addEventListener("input", function(){ var v = +this.value; V().definirTempo(v === 0 ? null : Date.now() + v * 3600000); });
@@ -355,23 +300,13 @@ var Agua = (function(){
     A.on = false; var m = M() && M().map;
     $("atBar").classList.remove("on"); $("atAbrir").style.display = ""; var mb = $("mvAbrir"); if(mb) mb.style.visibility = "";
     if(m){ if(A.camada) m.removeLayer(A.camada); if(A.manchas) m.removeLayer(A.manchas); }
-    A.camada = null; A.manchas = null; mostrarSat(null);
-  }
-  function renderSat(){
-    if(!A.on || A.aba !== "sat") return;
-    var l = A.sat || A.satParcial || [], h = "";
-    h += "<p class='at-txt'>Foto real do satélite (Landsat e Sentinel-2, 30 m). Água <b>marrom ou verde-clara</b> perto da costa é água turva; azul-escuro é água limpa. Sai uma foto a cada 2 a 5 dias e nuvens podem cobrir.</p>";
-    if(!l.length) h += "<p class='at-car'>" + (A.satBusca ? "Procurando fotos recentes sem nuvem…" : "Nenhuma foto sem nuvem nos últimos 40 dias.") + "</p>";
-    else h += "<div class='at-chips'>" + l.map(function(x){ return "<button data-ats='" + x.d + "' class='" + (x.d === A.satData ? "on" : "") + "'>" + fmtDia(x.d) + "<small>" + (x.L === "HLS_L30" ? "Landsat" : "Sentinel") + (x.nuv > 10 ? " · " + x.nuv + "% nuvem" : "") + "</small></button>"; }).join("") + "</div>";
-    $("atCorpo").innerHTML = h;
+    A.camada = null; A.manchas = null;
   }
   function atualizar(){
     if(A.on){
       $("atHoraTxt").textContent = V() ? V().rotulo() : "Agora";
       [].forEach.call(document.querySelectorAll("#atBar [data-ata]"), function(b){ b.classList.toggle("on", b.getAttribute("data-ata") === A.aba); });
-      $("atHoraLin").style.display = A.aba === "sat" ? "none" : "";
-      if(A.aba === "sat"){ var m = M() && M().map; if(m){ if(A.camada){ m.removeLayer(A.camada); A.camada = null; } if(A.manchas){ m.removeLayer(A.manchas); A.manchas = null; } } renderSat(); }
-      else if(A.dados){
+      if(A.dados){
         var t = t0(), lista = avaliarTodas(t);
         desenharManchas(lista); desenharPraias(lista);
         $("atCorpo").innerHTML = A.aba === "chuva" ? htmlChuva() : htmlPraias(lista, t);
@@ -440,7 +375,7 @@ var Agua = (function(){
       };
     }
   }
-  return { wire: wire, avaliar: avaliar, avaliarTodas: avaliarTodas, carregar: carregar, abrir: abrir, fechar: fechar, buscarSat: buscarSat, _A: A, previsao: previsao, raio: raio };
+  return { wire: wire, avaliar: avaliar, avaliarTodas: avaliarTodas, carregar: carregar, abrir: abrir, fechar: fechar, _A: A, previsao: previsao, raio: raio };
 })();
 CF.agua = Agua;
 function wireAgua(){ try{ Agua.wire(); }catch(e){} }
