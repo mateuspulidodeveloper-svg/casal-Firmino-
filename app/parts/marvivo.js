@@ -10,6 +10,8 @@ var MarVivo = (function(){
       cores: [[0, "#5a8dff"], [0.4, "#4fd2ff"], [0.75, "#b6f3ff"], [1, "#ffffff"]] },
     agua: { nome: "Água", un: "°C", min: 18, max: 30, escalar: true,
       cores: [[0, "#2b4cd6"], [0.3, "#2bb3e6"], [0.55, "#43c5b0"], [0.75, "#f2d35a"], [1, "#ff6b3d"]] },
+    dagua: { nome: "Água mudando", un: "°C/24h", min: -2, max: 2, escalar: true,
+      cores: [[0, "#2b4cd6"], [0.3, "#4fa8ff"], [0.5, "rgba(200,220,230,.35)"], [0.7, "#ffb347"], [1, "#ff4d3d"]] },
     chuva: { nome: "Chuva", un: "mm", min: 0, max: 8, escalar: true, deTerra: true, vazio: 0.1,
       cores: [[0, "rgba(120,190,255,0.35)"], [0.25, "#4f9bff"], [0.6, "#3d4fe0"], [1, "#b04dff"]] }
   };
@@ -85,6 +87,7 @@ var MarVivo = (function(){
   function bruto(p, modo, i){
     if(modo === "vento") return { v: p.vs[i], d: p.vd[i], raj: p.vg ? p.vg[i] : null };
     if(modo === "agua") return { v: p.ag ? p.ag[i] : null, d: 0 };
+    if(modo === "dagua"){ if(!p.ag) return { v: null, d: 0 }; var j = Math.min(p.ag.length - 1, i + 24), a0 = p.ag[i], a1 = p.ag[j]; return { v: j - i >= 18 && num(a0) && num(a1) ? (a1 - a0) * 24 / (j - i) : null, d: 0 }; }
     if(modo === "chuva") return { v: p.ch ? p.ch[i] : null, d: 0 };
     if(modo === "ondas") return { v: p.oh[i], d: p.od[i], per: p.op[i] };
     return { v: p.cs[i], d: p.cd[i] };
@@ -104,7 +107,7 @@ var MarVivo = (function(){
     var para = (MODOS[modo].de ? x.d + 180 : x.d) * Math.PI / 180;
     return [x.v * Math.sin(para), x.v * Math.cos(para)];
   }
-  var COSTA = null, MASC = { ondas: 1, corr: 1, agua: 1 };
+  var COSTA = null, MASC = { ondas: 1, corr: 1, agua: 1, dagua: 1 };
   function carregarCosta(){
     if(COSTA || typeof COSTA_UBA === "undefined") return;
     COSTA = { pronto: false };
@@ -217,13 +220,14 @@ var MarVivo = (function(){
   }
   var ROSA = ["N", "NE", "L", "SE", "S", "SO", "O", "NO"];
   function rosa(g){ return ROSA[Math.round(((g % 360) + 360) % 360 / 45) % 8]; }
-  function fmt(modo, v){ var M = MODOS[modo]; if(M.un === "°C") return fmtNum(v, 1) + " °C"; if(M.un === "mm") return fmtNum(v, 1) + " mm"; return M.un === "m" ? fmtNum(v, 1) + " m" : (v < 10 ? fmtNum(v, 1) : Math.round(v)) + " km/h"; }
+  function fmt(modo, v){ var M = MODOS[modo]; if(M.un === "°C/24h") return (v > 0.05 ? "+" : v < -0.05 ? "−" : "") + fmtNum(Math.abs(v), 1) + " °C"; if(M.un === "°C") return fmtNum(v, 1) + " °C"; if(M.un === "mm") return fmtNum(v, 1) + " mm"; return M.un === "m" ? fmtNum(v, 1) + " m" : (v < 10 ? fmtNum(v, 1) : Math.round(v)) + " km/h"; }
   function corDe(modo, v){ var M = MODOS[modo], s = Math.max(0, Math.min(1, (v - (M.min || 0)) / (M.max - (M.min || 0)))), c = M.cores, i = 1; while(i < c.length - 1 && c[i][0] < s) i++; return c[i][1]; }
   function seta(graus, cor){ return "<svg viewBox='0 0 24 24' style='transform:rotate(" + Math.round(graus) + "deg)'><path d='M12 3l6 9h-4v9h-4v-9H6z' fill='" + cor + "' stroke='rgba(0,0,0,.55)' stroke-width='1.2' stroke-linejoin='round'/></svg>"; }
   function angPara(modo, x){ return MODOS[modo].de ? x.d + 180 : x.d; }
   function legenda(modo){
     var M = MODOS[modo]; if(!M) return "";
     var g = "linear-gradient(90deg," + M.cores.map(function(c){ return c[1] + " " + Math.round(c[0] * 100) + "%"; }).join(",") + ")";
+    if(M.un === "°C/24h") return "<div class='mv-leg'><i style='background:" + g + "'></i><span>−2 °C</span><span>+2 °C</span></div>";
     var fim = M.un === "m" ? fmtNum(M.max, 1) + " m+" : M.un === "°C" ? M.max + " °C" : M.un === "mm" ? M.max + " mm+" : M.max + " km/h+";
     return "<div class='mv-leg'><i style='background:" + g + "'></i><span>" + (M.min ? M.min + (M.un === "°C" ? " °C" : "") : "0") + "</span><span>" + fim + "</span></div>";
   }
@@ -476,7 +480,7 @@ var MarVivo = (function(){
         if(MODOS[md].escalar){
           if(md === "chuva" && x.v < 0.1) continue;
           L.marker([la, lo], { interactive: false, keyboard: false, icon: L.divIcon({ className: "", iconSize: [44, 18], iconAnchor: [22, 9],
-            html: "<div class='mv-val" + (op.setaPequena ? " peq" : "") + "'>" + (md === "agua" ? fmtNum(x.v, 0) + "°" : fmtNum(x.v, 1)) + "</div>" }) }).addTo(I.setas);
+            html: "<div class='mv-val" + (op.setaPequena ? " peq" : "") + "'>" + (md === "agua" ? fmtNum(x.v, 0) + "°" : md === "dagua" ? (x.v > 0.05 ? "+" : x.v < -0.05 ? "−" : "") + fmtNum(Math.abs(x.v), 1) + "°" : fmtNum(x.v, 1)) + "</div>" }) }).addTo(I.setas);
           continue;
         }
         var tam = op.setaPequena ? 20 : 58;
@@ -540,6 +544,7 @@ var MarVivo = (function(){
     if(modo === "vento") return "Vento de <b>" + rosa(x.d) + "</b> · " + fmt(modo, x.v) + (num(x.raj) ? " · rajadas " + Math.round(x.raj) : "");
     if(modo === "ondas") return "Ondas de <b>" + rosa(x.d) + "</b> · " + fmt(modo, x.v) + (num(x.per) ? " · " + Math.round(x.per) + " s" : "");
     if(modo === "agua") return "Água do mar a <b>" + fmt(modo, x.v) + "</b>";
+    if(modo === "dagua") return Math.abs(x.v) < 0.3 ? "Água <b>estável</b> nas próximas 24 h" : "Água vai <b>" + (x.v < 0 ? "esfriar " : "esquentar ") + fmt(modo, Math.abs(x.v)).replace("+", "") + "</b> em 24 h" + (x.v <= -1 ? " · frente fria na água: peixe para de comer até acostumar" : "");
     if(modo === "chuva") return x.v >= 0.1 ? "Chuva: <b>" + fmt(modo, x.v) + "</b> nesta hora" : "Sem chuva nesta hora aqui";
     return "Correnteza para <b>" + rosa(x.d) + "</b> · " + fmt(modo, x.v);
   }
@@ -569,7 +574,7 @@ var MarVivo = (function(){
     b.innerHTML = I("wind") + "<span>Vento e ondas</span>";
     wrap.appendChild(b);
     var bar = document.createElement("div"); bar.id = "mvBar"; bar.className = "mv-bar";
-    bar.innerHTML = "<div class='mv-tabs'><button data-mv='vento'>" + I("wind") + "Vento</button><button data-mv='ondas'>" + I("wave") + "Ondas</button><button data-mv='corr'>" + I("route") + "Correnteza</button><button data-mv='agua'>" + I("thermo") + "Água</button><button data-mv='chuva'>" + I("rain") + "Chuva</button><button class='mv-x' data-mvx='1' aria-label='Fechar'>" + I("close", "i-xs") + "</button></div>" +
+    bar.innerHTML = "<div class='mv-tabs'><button data-mv='vento'>" + I("wind") + "Vento</button><button data-mv='ondas'>" + I("wave") + "Ondas</button><button data-mv='corr'>" + I("route") + "Correnteza</button><button data-mv='agua'>" + I("thermo") + "Água</button><button data-mv='dagua'>" + I("thermo") + "Esfriando</button><button data-mv='chuva'>" + I("rain") + "Chuva</button><button class='mv-x' data-mvx='1' aria-label='Fechar'>" + I("close", "i-xs") + "</button></div>" +
       "<div class='mv-lin'><span id='mvInfo'></span><button id='mvSetas' class='mv-chip'>Setas</button></div>" +
       "<div class='mv-alerta' id='mvAlerta'></div>" +
       "<div class='mv-lin mv-mare' id='mvMare'></div>" +

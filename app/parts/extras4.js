@@ -244,6 +244,7 @@ function desenharWidgetP(){
   c.lineWidth = 14; c.strokeStyle = "rgba(255,255,255,.1)"; c.beginPath(); c.arc(366, 262, 44, 0, 7); c.stroke();
   if(isFinite(n)){ c.strokeStyle = cor; c.lineCap = "round"; c.beginPath(); c.arc(366, 262, 44, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * n / 100); c.stroke(); }
   t(isFinite(n) ? String(Math.round(n)) : "--", 366, 275, 34, "#fff", 900, "center");
+  try{ var fm = CF.ferramentas.luaWidget(c, 390, 74, 24); if(fm !== null){ t("MARÉ", 390, 124, 14, "rgba(143,214,203,.9)", 800, "center"); t(fm + "%", 390, 146, 18, "#ffe39a", 900, "center"); } }catch(e){}
   t("PESCA AGORA", 36, 250, 18, "rgba(143,214,203,.9)", 800);
   t(C.notaTxt || "sem previsão", 36, 292, C.notaTxt ? 34 : 26, cor, 900);
   rr(c, 28, 336, W - 56, 76, 38); c.fillStyle = ab ? "rgba(255,90,79,.9)" : "#e9b949"; c.fill();

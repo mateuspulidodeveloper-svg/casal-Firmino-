@@ -21,9 +21,9 @@ var PescaMais = (function(){
   function angDif(a, b){ var d = Math.abs(((a - b) % 360 + 360) % 360); return d > 180 ? 360 - d : d; }
 
   /* dados extras: dois modelos e UV */
-  function baixarExtra(){
+  function baixarExtra(forcar){
     var pl = CFPrev.place(), lugar = pl.lat.toFixed(2) + "," + pl.lon.toFixed(2);
-    if(X.extra && X.extraLugar === lugar && Date.now() - X.extraTs < 3 * 3600000) return Promise.resolve(X.extra);
+    if(!forcar && X.extra && X.extraLugar === lugar && Date.now() - X.extraTs < 3 * 3600000) return Promise.resolve(X.extra);
     if(X.buscando) return X.buscando;
     var u = "https://api.open-meteo.com/v1/forecast?latitude=" + pl.lat.toFixed(3) + "&longitude=" + pl.lon.toFixed(3) + "&hourly=wind_speed_10m,precipitation,uv_index&models=best_match,ecmwf_ifs025,gfs_seamless&forecast_days=7&timezone=America%2FSao_Paulo";
     X.buscando = fetch(u).then(function(r){ if(!r.ok) throw new Error("http"); return r.json(); }).then(function(j){
@@ -236,7 +236,7 @@ var PescaMais = (function(){
   function itens(){
     var L0 = [], add = function(g, f){ try{ var x = f(); if(x){ x.g = g; L0.push(x); } }catch(e){} };
     add("seg", avisoMarinha); add("seg", ressaca); add("seg", frenteFria); add("seg", neblina); add("seg", horaVoltar); add("seg", uvCalor); add("seg", incerteza);
-    add("px", terral); add("px", forcaMare); add("px", melhorPesqueiro); add("px", repetirDia); add("px", temporada);
+    add("px", terral); add("px", forcaMare); add("px", melhorPesqueiro); add("px", repetirDia); add("px", function(){ return CF.ferramentas && CF.ferramentas.iscaAgora(); }); add("px", function(){ return CF.ferramentas && CF.ferramentas.itemRelato(); }); add("px", temporada);
     return L0;
   }
 
@@ -251,6 +251,7 @@ var PescaMais = (function(){
       var d = new Date(t), h = d.getHours(), ms = d.getTime(); if(ms < Date.now() + 3600000 || h < faixa[0] || h > faixa[1]) return;
       if(a.fds && d.getDay() !== 0 && d.getDay() !== 6) return;
       var v = w.wind_speed_10m[k], km = m ? m.time.indexOf(t) : -1, o = km >= 0 ? m.wave_height[km] : null;
+      try{ var fo = CF.ferramentas.fator("onda"), fv = CF.ferramentas.fator("vento"); if(fo && num(o)) o *= fo.f; if(fv && num(v)) v *= fv.f; }catch(e){}
       if(!num(v) || v > a.vento || (num(o) && o > a.onda)) return;
       var dd = dia(d); if(usado[dd]) return; usado[dd] = 1;
       out.push({ t: ms, v: v, o: o });
@@ -371,7 +372,7 @@ var PescaMais = (function(){
     setTimeout(function(){ baixarExtra().catch(function(){}); pedirMarinha(false); try{ render(); }catch(e){} }, 3000);
     setInterval(function(){ try{ if(telaAtiva("screen-home")) render(); }catch(e){} }, 60000);
   }
-  return { wire: wire, itens: itens, render: render, abrirFolha: abrirFolha, _X: X, lerMarinha: lerMarinha, avisosNovos: avisosNovos, normalCosta: normalCosta };
+  return { wire: wire, baixarExtra: baixarExtra, pedirMarinha: pedirMarinha, itens: itens, render: render, abrirFolha: abrirFolha, _X: X, lerMarinha: lerMarinha, avisosNovos: avisosNovos, normalCosta: normalCosta };
 })();
 CF.pescaMais = PescaMais;
 function wirePescaMais(){ try{ PescaMais.wire(); }catch(e){} }

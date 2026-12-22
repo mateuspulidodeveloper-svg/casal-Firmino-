@@ -279,6 +279,25 @@ sp.edit().putString("chave", chave).putString("uri", uri.toString()).apply();
 return uri;
 }
 @android.webkit.JavascriptInterface
+public String discar(final String numero) {
+final String n = numero == null ? "" : numero.replaceAll("[^0-9+]", "");
+if (n.length() < 3 || n.length() > 16) return "err:numero";
+runOnUiThread(new Runnable() { public void run() {
+try { android.content.Intent it = new android.content.Intent(android.content.Intent.ACTION_DIAL, android.net.Uri.parse("tel:" + n)); it.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(it); }
+catch (Exception e) { js("window.CF&&CF.toast&&CF.toast('Não achei o discador do celular.')"); }
+} });
+return "ok";
+}
+@android.webkit.JavascriptInterface
+public String sms(final String numero, final String texto) {
+final String n = numero == null ? "" : numero.replaceAll("[^0-9+]", "");
+runOnUiThread(new Runnable() { public void run() {
+try { android.content.Intent it = new android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:" + n)); it.putExtra("sms_body", texto == null ? "" : texto); it.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(it); }
+catch (Exception e) { js("window.CF&&CF.toast&&CF.toast('Não achei o app de SMS.')"); }
+} });
+return "ok";
+}
+@android.webkit.JavascriptInterface
 public String marinhaAvisos() {
 new Thread(new Runnable() { public void run() {
 String res = "";

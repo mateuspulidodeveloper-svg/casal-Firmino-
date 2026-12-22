@@ -1895,6 +1895,8 @@ function makeCard(r){
       y += 62;
     });
     if((r.capturas || []).length > 4){ ctx.fillStyle = "#9bb3ba"; ctx.font = "600 30px sans-serif"; ctx.fillText("+ " + ((r.capturas.length) - 4) + " espécies", 100, y); }
+    var cd = r.cond || {}, chips = [cd.mare ? "Maré " + String(cd.mare).toLowerCase() : "", cd.lua ? String(cd.lua) + (isFinite(cd.luaIlum) ? " " + Math.round(cd.luaIlum) + "%" : "") : "", isFinite(cd.onda) && cd.onda !== null ? fmtNum(cd.onda, 1) + " m de onda" : "", isFinite(cd.vento) && cd.vento !== null ? Math.round(cd.vento) + " km/h" : "", isFinite(cd.temp) && cd.temp !== null ? Math.round(cd.temp) + " °C" : ""].filter(Boolean).slice(0, 4);
+    if(chips.length && y < H - 280){ ctx.font = "700 26px sans-serif"; var cxp = 60, cyp = H - 232; chips.forEach(function(ch){ var wch = ctx.measureText(ch).width + 36; if(cxp + wch > W - 60){ cxp = 60; cyp += 52; } ctx.fillStyle = "rgba(67,197,176,.16)"; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(cxp, cyp - 30, wch, 42, 21); else ctx.rect(cxp, cyp - 30, wch, 42); ctx.fill(); ctx.fillStyle = "#bfeee5"; ctx.fillText(ch, cxp + 18, cyp); cxp += wch + 12; }); }
     if(r.nota) for(var i=0;i<5;i++) estrela(ctx, 84 + i * 56, H - 150, 24, i < r.nota);
     if(foto && casal) ctx.drawImage(casal, W - 190, H - 190, 130, 130);
     ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.font = "700 30px sans-serif"; ctx.fillText("Casal Firmino · Siga @firminocasal", 60, H - 78);
@@ -2425,7 +2427,7 @@ function wire(){
     closeSheet("sheetMapFilter"); MapC.render(); MapC.fit();
   });
   $("mfClear").addEventListener("click", function(){ MapC.f = { tipo: "todos", pessoa: "", ano: "", esp: "", fav: false, spots: true, cluster: true }; closeSheet("sheetMapFilter"); MapC.render(); MapC.fit(); });
-  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6(); wireExtras7(); wireExtras8(); wireMarVivo(); wireMapaMais(); wireAgua(); wirePescaMais(); wireLuaMapa(); wireLegal(); wireTermos(); wireUbatuba();
+  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6(); wireExtras7(); wireExtras8(); wireMarVivo(); wireMapaMais(); wireAgua(); wirePescaMais(); wireLuaMapa(); wireFerramentas(); wireLegal(); wireTermos(); wireUbatuba();
   $("diaryView").addEventListener("click", function(e){ var b = e.target.closest("[data-dv]"); if(b){ diaryView = b.getAttribute("data-dv"); renderDiary(); } });
   $("diaryFish").addEventListener("click", function(e){ var b = e.target.closest("[data-fp]"); if(b){ diaryPeixe = b.getAttribute("data-fp"); renderDiary(); } });
   var pvOpen = document.createElement("button"); pvOpen.className = "pv-open"; pvOpen.id = "pvOpen"; pvOpen.innerHTML = I("book") + "<span>Ver pescaria</span>";
