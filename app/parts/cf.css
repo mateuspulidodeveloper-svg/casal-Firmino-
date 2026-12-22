@@ -1448,3 +1448,24 @@ html.economia *,html.economia *::before,html.economia *::after{animation-duratio
 .mm-li span{display:inline-flex;align-items:center;gap:3px}
 .mm-li .i{width:12px;height:12px;color:var(--accent)}
 .mv-sol .mv-salva{color:#f2c45a}
+.hdr-actions #btnEnviarApp{width:auto;min-width:34px;padding:0 8px;border-radius:17px;background:linear-gradient(135deg,#ffd76a,#f0a63a);border-color:rgba(255,226,150,.9);color:#2a1a02;box-shadow:0 3px 12px rgba(240,166,58,.45);position:relative;z-index:2;transition:padding .6s cubic-bezier(.68,-0.6,.32,1.6),transform .14s ease}
+.hdr-actions #btnEnviarApp .i{flex:0 0 auto}
+#btnEnviarApp .ea-txt{display:inline-block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;font-size:12.5px;font-weight:900;letter-spacing:.2px;margin-left:0;transition:max-width .75s cubic-bezier(.68,-0.6,.32,1.6),opacity .35s ease,margin-left .6s ease}
+#btnEnviarApp.ea-grande{padding:0 14px}
+#btnEnviarApp.ea-grande .ea-txt{max-width:170px;opacity:1;margin-left:7px}
+#btnEnviarApp.ea-entra{animation:eaEntra .7s cubic-bezier(.3,1.6,.5,1)}
+#btnEnviarApp.ea-mola{animation:eaMola .9s ease}
+@keyframes eaEntra{0%{transform:scale(.55)}55%{transform:scale(1.14,.9)}75%{transform:scale(.95,1.05)}100%{transform:scale(1)}}
+@keyframes eaMola{0%{transform:scale(1)}30%{transform:scale(1.25,.8)}50%{transform:scale(.88,1.12)}68%{transform:scale(1.08,.95)}84%{transform:scale(.97,1.02)}100%{transform:scale(1)}}
+@media (max-width:374px){.hdr-actions #btnEnviarApp{min-width:31px;padding:0 7px}}
+.rd-acoes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 14px 2px}
+.rd-acoes button{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;border:1px solid rgba(95,182,255,.35);background:rgba(95,182,255,.08);color:#bfe0ff;border-radius:12px;padding:8px 6px;font-size:10.5px;font-weight:800;white-space:nowrap;overflow:hidden}
+.rd-acoes button span{overflow:hidden;text-overflow:ellipsis}
+.rd-acoes .i{width:14px;height:14px;flex:0 0 auto}
+.rd-acoes button.on{background:#5fb6ff;border-color:#5fb6ff;color:#04213a}
+.rd-vol svg{cursor:pointer}
+#cfRadioCard.rd-mudo .rd-vol svg{color:#ff8a8a}
+#cfRadioCard.rd-mudo .rd-vol input{opacity:.4}
+#rdStatus{cursor:default}
+#cfRadioFab.rd-com-timer::after{content:"";position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#5fb6ff;border:2px solid #04213a}
+#rdTimer{grid-column:1/-1;font-size:11.5px}

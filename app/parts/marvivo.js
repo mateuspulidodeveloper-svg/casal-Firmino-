@@ -104,11 +104,80 @@ var MarVivo = (function(){
     var para = (MODOS[modo].de ? x.d + 180 : x.d) * Math.PI / 180;
     return [x.v * Math.sin(para), x.v * Math.cos(para)];
   }
+  var COSTA = null, MASC = { ondas: 1, corr: 1, agua: 1 };
+  function carregarCosta(){
+    if(COSTA || typeof COSTA_UBA === "undefined") return;
+    COSTA = { pronto: false };
+    var im = new Image();
+    im.onload = function(){
+      var C = COSTA_UBA, cv = document.createElement("canvas"); cv.width = C.w; cv.height = C.h;
+      var cx = cv.getContext("2d"); cx.drawImage(im, 0, 0);
+      var px = cx.getImageData(0, 0, C.w, C.h).data, d = new Uint8Array(C.w * C.h);
+      for(var k = 0; k < d.length; k++) d[k] = px[k * 4];
+      COSTA = { pronto: true, cv: cv, d: d, w: C.w, h: C.h };
+      CACHE_G = {}; avisar();
+    };
+    im.src = COSTA_UBA.png;
+  }
+  function marEm(la, lo){
+    if(!COSTA || !COSTA.pronto) return null;
+    var C = COSTA_UBA, x = (lo - C.lo0) / (C.lo1 - C.lo0) * C.w, y = (C.la1 - la) / (C.la1 - C.la0) * C.h;
+    if(x < 0 || y < 0 || x >= C.w || y >= C.h) return null;
+    return COSTA.d[Math.floor(y) * C.w + Math.floor(x)] / 255;
+  }
+  var CACHE_G = {};
+  function grade(modo, pt){
+    pt = pt || posTempo(); if(!pt || !D.dados) return null;
+    var chave = modo + "|" + pt.i + "|" + pt.f.toFixed(3) + "|" + D.dados.tempos[0] + "|" + D.dados.tempos.length;
+    if(CACHE_G[chave]) return CACHE_G[chave];
+    var nx = GRADE.nx, ny = GRADE.ny, n = nx * ny, M = MODOS[modo], G = [];
+    for(var k = 0; k < n; k++){
+      var x = valor(D.dados.pts[k], modo, pt);
+      if(!num(x.v)){ G.push(null); continue; }
+      var w = M.escalar ? null : vetor(modo, x); if(!M.escalar && !w){ G.push(null); continue; }
+      var s = w ? Math.sqrt(w[0] * w[0] + w[1] * w[1]) || 1e-6 : 0;
+      G.push({ s: x.v, ux: w ? w[0] / s : 0, uy: w ? w[1] / s : 0, per: x.per, raj: x.raj, orig: true });
+    }
+    for(var it = 0; it < 12; it++){
+      var falta = 0, novo = G.slice();
+      for(var j = 0; j < ny; j++) for(var i = 0; i < nx; i++){
+        var kk = j * nx + i; if(G[kk]) continue;
+        var sm = 0, ux = 0, uy = 0, c = 0, per = null, raj = null;
+        for(var dj = -1; dj <= 1; dj++) for(var di = -1; di <= 1; di++){
+          var a = i + di, b = j + dj; if((!di && !dj) || a < 0 || b < 0 || a >= nx || b >= ny) continue;
+          var g = G[b * nx + a]; if(!g) continue;
+          var pw = di && dj ? 0.7 : 1;
+          sm += g.s * pw; ux += g.ux * pw; uy += g.uy * pw; c += pw; if(per === null) per = g.per; if(raj === null) raj = g.raj;
+        }
+        if(c){ var l = Math.sqrt(ux * ux + uy * uy) || 1; novo[kk] = { s: sm / c, ux: ux / l, uy: uy / l, per: per, raj: raj, orig: false }; } else falta++;
+      }
+      G = novo; if(!falta) break;
+    }
+    CACHE_G = {}; CACHE_G[chave] = G;
+    return G;
+  }
+  function amostra(modo, la, lo){
+    var G = grade(modo); if(!G) return null;
+    var M = MODOS[modo], fx = (lo - GRADE.lo0) / (GRADE.lo1 - GRADE.lo0) * (GRADE.nx - 1), fy = (GRADE.la1 - la) / (GRADE.la1 - GRADE.la0) * (GRADE.ny - 1);
+    if(fx < -0.5 || fy < -0.5 || fx > GRADE.nx - 0.5 || fy > GRADE.ny - 0.5) return null;
+    fx = Math.max(0, Math.min(GRADE.nx - 1.0001, fx)); fy = Math.max(0, Math.min(GRADE.ny - 1.0001, fy));
+    var i0 = Math.floor(fx), j0 = Math.floor(fy), ax = fx - i0, ay = fy - j0, s = 0, ux = 0, uy = 0, sw = 0, per = null, raj = 0, rw = 0;
+    [[i0, j0, (1 - ax) * (1 - ay)], [i0 + 1, j0, ax * (1 - ay)], [i0, j0 + 1, (1 - ax) * ay], [i0 + 1, j0 + 1, ax * ay]].forEach(function(c){
+      var g = G[c[1] * GRADE.nx + c[0]]; if(!g || c[2] <= 0) return;
+      s += g.s * c[2]; ux += g.ux * c[2]; uy += g.uy * c[2]; sw += c[2];
+      if(num(g.per) && (per === null || c[2] > 0.25)) per = g.per; if(num(g.raj)){ raj += g.raj * c[2]; rw += c[2]; }
+    });
+    if(!sw) return null;
+    var out = { v: s / sw, d: 0, per: per, raj: rw ? raj / rw : null };
+    if(!M.escalar){ var para = Math.atan2(ux, uy) * 180 / Math.PI; out.d = ((M.de ? para + 180 : para) + 360) % 360; }
+    return out;
+  }
   function campo(modo){
     var pt = posTempo(), M = MODOS[modo], nx = GRADE.nx, ny = GRADE.ny;
     var px = new Uint8Array(nx * ny * 4), lim = M.max;
+    var GG = grade(modo, pt) || [];
     for(var k = 0; k < nx * ny; k++){
-      var w = vetor(modo, valor(D.dados.pts[k], modo, pt)), o = k * 4;
+      var g = GG[k], w = g ? [g.ux * g.s, g.uy * g.s] : null, o = k * 4;
       if(w){
         px[o] = Math.max(0, Math.min(255, Math.round((w[0] / lim * 0.5 + 0.5) * 255)));
         px[o + 1] = Math.max(0, Math.min(255, Math.round((w[1] / lim * 0.5 + 0.5) * 255)));
@@ -120,6 +189,7 @@ var MarVivo = (function(){
   }
   function maisPerto(modo, la, lo){
     if(!D.dados) return null;
+    var am = amostra(modo, la, lo); if(am && num(am.v)) return am;
     var pt = posTempo(), melhor = null, dm = 1e9;
     D.dados.pts.forEach(function(p, k){
       var x = valor(p, modo, pt); if(!num(x.v) || !num(x.d)) return;
@@ -129,6 +199,8 @@ var MarVivo = (function(){
     return melhor;
   }
   function maisPertoLim(modo, la, lo){
+    if(MASC[modo]){ var em = marEm(la, lo); if(em !== null && em < 0.5) return null; }
+    var am = amostra(modo, la, lo); if(am) return am;
     var pt = posTempo(), melhor = null, dm = 0.07 * 0.07;
     D.dados.pts.forEach(function(p, k){
       var x = valor(p, modo, pt); if(!num(x.v)) return;
@@ -187,7 +259,8 @@ var MarVivo = (function(){
   var VS_QUAD = "precision mediump float;attribute vec2 a;varying vec2 t;void main(){t=a;gl_Position=vec4(2.0*a-1.0,0.0,1.0);}";
   var FS_TELA = "precision mediump float;uniform sampler2D s;uniform float op;varying vec2 t;void main(){vec4 c=texture2D(s,t);gl_FragColor=vec4(floor(255.0*c*op)/255.0);}";
   var FS_COPIA = "precision mediump float;uniform sampler2D s;varying vec2 t;void main(){gl_FragColor=texture2D(s,t);}";
-  var GEO = "uniform vec4 geo;uniform vec2 gn;" +
+  var GEO = "uniform vec4 geo;uniform vec2 gn;uniform sampler2D cm;uniform vec4 mk;uniform float usaM;" +
+    "float terra(vec2 r){return usaM*step(texture2D(cm,mk.xy+r*mk.zw).r,0.5);}" +
     "vec2 uvc(vec2 p){vec2 r=geo.xy+p*geo.zw;return r;}" +
     "vec2 ajusta(vec2 r){return r*(gn-1.0)/gn+0.5/gn;}";
   var FS_MOVE = PREC + "uniform sampler2D pt;uniform sampler2D cp;uniform vec2 res;uniform float vel;uniform float sem;uniform float troca;" + GEO +
@@ -198,14 +271,14 @@ var MarVivo = (function(){
     "vec4 f=texture2D(cp,ajusta(clamp(r,0.0,1.0)));vec2 w=(f.rg-0.5)*2.0;" +
     "p+=vec2(w.x,-w.y)*vel/res;" +
     "vec2 sd=(p+t)*sem;float cai=step(1.0-troca-length(w)*troca*2.0,rnd(sd));" +
-    "cai=max(cai,step(0.5,fora));cai=max(cai,step(f.b,0.5));cai=max(cai,step(1.0,p.x)+step(p.x,0.0)+step(1.0,p.y)+step(p.y,0.0));" +
+    "cai=max(cai,step(0.5,fora));cai=max(cai,step(f.b,0.5));cai=max(cai,terra(clamp(r,0.0,1.0)));cai=max(cai,step(1.0,p.x)+step(p.x,0.0)+step(1.0,p.y)+step(p.y,0.0));" +
     "vec2 nv=vec2(rnd(sd+1.3),rnd(sd+2.1));p=mix(p,nv,min(cai,1.0));p=clamp(p,0.0,0.99999);" +
     "gl_FragColor=vec4(fract(p*255.0),floor(p*255.0)/255.0);}";
   var VS_PONTO = "precision highp float;attribute float i;uniform sampler2D pt;uniform float pr;uniform float tam;varying vec2 v;" +
     "void main(){vec4 c=texture2D(pt,vec2((mod(i,pr)+0.5)/pr,(floor(i/pr)+0.5)/pr));v=vec2(c.r/255.0+c.b,c.g/255.0+c.a);" +
     "gl_PointSize=tam;gl_Position=vec4(2.0*v.x-1.0,1.0-2.0*v.y,0.0,1.0);}";
   var FS_PONTO = "precision mediump float;uniform sampler2D cp;uniform sampler2D rampa;" + GEO + "varying vec2 v;" +
-    "void main(){vec2 q=gl_PointCoord-0.5;if(dot(q,q)>0.25)discard;vec4 f=texture2D(cp,ajusta(clamp(uvc(v),0.0,1.0)));if(f.b<0.5)discard;" +
+    "void main(){vec2 q=gl_PointCoord-0.5;if(dot(q,q)>0.25)discard;vec2 r=clamp(uvc(v),0.0,1.0);vec4 f=texture2D(cp,ajusta(r));if(f.b<0.5||terra(r)>0.5)discard;" +
     "float s=clamp(length((f.rg-0.5)*2.0),0.0,1.0);gl_FragColor=vec4(texture2D(rampa,vec2(s,0.5)).rgb,1.0);}";
 
   function sh(gl, tipo, src){ var s = gl.createShader(tipo); gl.shaderSource(s, src); gl.compileShader(s); if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
@@ -257,7 +330,26 @@ var MarVivo = (function(){
   function liga(G, P){ var gl = G.gl; gl.useProgram(P.p); var a = gl.getAttribLocation(P.p, "a"); gl.bindBuffer(gl.ARRAY_BUFFER, G.bq); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); }
   function unid(gl, u, nome, t, n){ gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u[nome], n); }
   function alvo(G, t, w, h){ var gl = G.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, t ? G.fb : null); if(t) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.viewport(0, 0, w, h); }
-  function geoUni(G, P){ var gl = G.gl; gl.uniform4f(P.u.geo, G.geo[0], G.geo[1], G.geo[2], G.geo[3]); gl.uniform2f(P.u.gn, GRADE.nx, GRADE.ny); }
+  function geoUni(G, P, modo, n){
+    var gl = G.gl; gl.uniform4f(P.u.geo, G.geo[0], G.geo[1], G.geo[2], G.geo[3]); gl.uniform2f(P.u.gn, GRADE.nx, GRADE.ny);
+    var C = COSTA_UBA_OK(), usa = C && MASC[modo] && G.cm ? 1 : 0;
+    if(!G.cm) G.cm = tex(gl, gl.NEAREST, 1, 1, new Uint8Array([255, 255, 255, 255]));
+    unid(gl, P.u, "cm", G.cm, n);
+    gl.uniform1f(P.u.usaM, usa && G.cmReal ? 1 : 0);
+    if(C){ var CW = C.lo1 - C.lo0, CH = C.la1 - C.la0;
+      gl.uniform4f(P.u.mk, (GRADE.lo0 - C.lo0) / CW, (C.la1 - GRADE.la1) / CH, (GRADE.lo1 - GRADE.lo0) / CW, (GRADE.la1 - GRADE.la0) / CH); }
+    else gl.uniform4f(P.u.mk, 0, 0, 1, 1);
+  }
+  function COSTA_UBA_OK(){ return COSTA && COSTA.pronto ? COSTA_UBA : null; }
+  function subirCosta(G){
+    if(G.cmReal || !COSTA || !COSTA.pronto) return;
+    var gl = G.gl; if(G.cm) gl.deleteTexture(G.cm);
+    var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, COSTA.cv);
+    G.cm = t; G.cmReal = true;
+  }
 
   function Camada(op){
     var I = { op: op, modo: "", G: null, mapa: null, setas: null, parado: true, raf: 0, desloc: null, mostrarSetas: true };
@@ -291,6 +383,7 @@ var MarVivo = (function(){
     I.subirCampo = function(){
       var G = I.G; if(!G || !D.dados || !I.modo || MODOS[I.modo].escalar) return;
       var gl = G.gl;
+      subirCosta(G);
       if(G.campo) gl.deleteTexture(G.campo); G.campo = tex(gl, gl.LINEAR, GRADE.nx, GRADE.ny, campo(I.modo));
       if(G.rampaModo !== I.modo){ if(G.rampa) gl.deleteTexture(G.rampa); G.rampa = tex(gl, gl.LINEAR, 256, 1, rampa(MODOS[I.modo].cores)); G.rampaModo = I.modo; }
     };
@@ -305,7 +398,7 @@ var MarVivo = (function(){
       var P = G.ponto; gl.useProgram(P.p);
       var ai = gl.getAttribLocation(P.p, "i"); gl.bindBuffer(gl.ARRAY_BUFFER, G.bi); gl.enableVertexAttribArray(ai); gl.vertexAttribPointer(ai, 1, gl.FLOAT, false, 0, 0);
       unid(gl, P.u, "pt", G.p0, 0); unid(gl, P.u, "cp", G.campo, 1); unid(gl, P.u, "rampa", G.rampa, 2);
-      gl.uniform1f(P.u.pr, G.pr); gl.uniform1f(P.u.tam, (I.modo === "ondas" ? 2.8 : 2.2) * G.dpr); geoUni(G, P);
+      gl.uniform1f(P.u.pr, G.pr); gl.uniform1f(P.u.tam, (I.modo === "ondas" ? 2.8 : 2.2) * G.dpr); geoUni(G, P, I.modo, 3);
       gl.drawArrays(gl.POINTS, 0, G.n);
       alvo(G, null, G.w, G.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       liga(G, G.copia); unid(gl, G.copia.u, "s", G.t1, 0); gl.drawArrays(gl.TRIANGLES, 0, 6);
@@ -314,7 +407,7 @@ var MarVivo = (function(){
       var Q = G.move; liga(G, Q);
       unid(gl, Q.u, "pt", G.p0, 0); unid(gl, Q.u, "cp", G.campo, 1);
       gl.uniform2f(Q.u.res, G.w, G.h); gl.uniform1f(Q.u.vel, M.max * M.vel * G.dpr); gl.uniform1f(Q.u.sem, Math.random() + 1.0); gl.uniform1f(Q.u.troca, 0.004);
-      geoUni(G, Q); gl.drawArrays(gl.TRIANGLES, 0, 6);
+      geoUni(G, Q, I.modo, 2); gl.drawArrays(gl.TRIANGLES, 0, 6);
       var tp = G.p0; G.p0 = G.p1; G.p1 = tp;
     };
     I.pausar = function(){ I.parado = true; cancelAnimationFrame(I.raf); };
@@ -323,24 +416,23 @@ var MarVivo = (function(){
       var m = I.mapa; if(!m) return;
       if(I.img){ m.removeLayer(I.img); I.img = null; }
       if(!I.modo || !MODOS[I.modo].escalar || !D.dados) return;
-      var M = MODOS[I.modo], pt = posTempo(), nx = GRADE.nx, ny = GRADE.ny, F = 12, W = (nx - 1) * F + 1, H = (ny - 1) * F + 1;
-      var vals = [], cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-      for(var k = 0; k < nx * ny; k++){ var x = valor(D.dados.pts[k], I.modo, pt); vals.push(num(x.v) ? x.v : null); }
-      var cx = cv.getContext("2d"), img = cx.createImageData(W, H), rp = rampa(M.cores);
-      for(var y = 0; y < H; y++) for(var xx = 0; xx < W; xx++){
-        var gx = xx / F, gy = y / F, i0 = Math.floor(gx), j0 = Math.floor(gy), i1 = Math.min(nx - 1, i0 + 1), j1 = Math.min(ny - 1, j0 + 1), fx = gx - i0, fy = gy - j0;
-        var cs = [[i0, j0, (1 - fx) * (1 - fy)], [i1, j0, fx * (1 - fy)], [i0, j1, (1 - fx) * fy], [i1, j1, fx * fy]], sv = 0, sw = 0;
-        cs.forEach(function(c){ var v = vals[c[1] * nx + c[0]]; if(v !== null && c[2] > 0){ sv += v * c[2]; sw += c[2]; } });
-        var o = (y * W + xx) * 4;
-        if(sw < 0.5){ img.data[o + 3] = 0; continue; }
-        var v = sv / sw;
-        if(M.vazio !== undefined && v < M.vazio){ img.data[o + 3] = 0; continue; }
-        var s = Math.max(0, Math.min(1, (v - (M.min || 0)) / (M.max - (M.min || 0)))), q = Math.round(s * 255) * 4;
-        img.data[o] = rp[q]; img.data[o + 1] = rp[q + 1]; img.data[o + 2] = rp[q + 2]; img.data[o + 3] = Math.round(Math.min(1, sw) * (I.modo === "chuva" ? 150 + 90 * s : 165));
+      var M = MODOS[I.modo], md = I.modo, W = 444, H = 300, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+      var cx = cv.getContext("2d"), img = cx.createImageData(W, H), rp = rampa(M.cores), usa = MASC[md] && COSTA_UBA_OK();
+      var la0 = GRADE.la0, la1 = GRADE.la1, lo0 = GRADE.lo0, lo1 = GRADE.lo1;
+      for(var y = 0; y < H; y++){
+        var la = la1 - (la1 - la0) * (y + 0.5) / H;
+        for(var xx = 0; xx < W; xx++){
+          var lo = lo0 + (lo1 - lo0) * (xx + 0.5) / W, o = (y * W + xx) * 4, a = 1;
+          if(usa){ a = marEm(la, lo); if(a === null) a = 1; if(a < 0.02){ img.data[o + 3] = 0; continue; } }
+          var x = amostra(md, la, lo); if(!x){ img.data[o + 3] = 0; continue; }
+          var v = x.v;
+          if(M.vazio !== undefined && v < M.vazio){ img.data[o + 3] = 0; continue; }
+          var t = Math.max(0, Math.min(1, (v - (M.min || 0)) / (M.max - (M.min || 0)))), q = Math.round(t * 255) * 4;
+          img.data[o] = rp[q]; img.data[o + 1] = rp[q + 1]; img.data[o + 2] = rp[q + 2]; img.data[o + 3] = Math.round(a * (md === "chuva" ? 150 + 90 * t : 175));
+        }
       }
       cx.putImageData(img, 0, 0);
-      var dla = (GRADE.la1 - GRADE.la0) / (ny - 1) / 2, dlo = (GRADE.lo1 - GRADE.lo0) / (nx - 1) / 2;
-      I.img = L.imageOverlay(cv.toDataURL(), [[GRADE.la0 - dla * 0, GRADE.lo0 - dlo * 0], [GRADE.la1 + dla * 0, GRADE.lo1 + dlo * 0]], { opacity: 0.85, interactive: false, className: "mv-esc" }).addTo(m);
+      I.img = L.imageOverlay(cv.toDataURL(), [[la0, lo0], [la1, lo1]], { opacity: 0.85, interactive: false, className: "mv-esc" }).addTo(m);
     };
     I.desenharSetas = function(){
       var m = I.mapa; if(!m) return;
@@ -349,28 +441,33 @@ var MarVivo = (function(){
       if(!I.modo || !D.dados) return;
       I.setas = L.layerGroup().addTo(m);
       var pt = posTempo(), passo = op.passo ? op.passo(m.getZoom()) : 1;
-      if(I.modo === "vento" || I.modo === "ondas"){
+      var md = I.modo, usa = MASC[md] && COSTA_UBA_OK();
+      var celula = Math.abs(m.latLngToContainerPoint([GRADE.la0, loDe(1)]).x - m.latLngToContainerPoint([GRADE.la0, loDe(0)]).x);
+      var alvoPx = op.setaPequena ? 30 : MODOS[md].escalar ? 72 : 64, div = Math.max(1, Math.round(celula / alvoPx));
+      passo = celula < alvoPx * 0.6 ? 2 : 1;
+      var nI = (GRADE.nx - 1) * div, nJ = (GRADE.ny - 1) * div, b = m.getBounds().pad(0.1);
+      if(md === "vento" || md === "ondas"){
         for(var kk = 0; kk < D.dados.pts.length; kk++){
           var pg = perigoPonto(kk, pt); if(pg.n < 2 || !pg.mar) continue;
-          L.circle([laDe(Math.floor(kk / GRADE.nx)), loDe(kk % GRADE.nx)], { radius: 3800, color: "#ff4d4d", weight: 1.5, dashArray: "5 5", fillColor: "#ff4d4d", fillOpacity: 0.13, interactive: false }).addTo(I.setas);
+          var pla = laDe(Math.floor(kk / GRADE.nx)), plo = loDe(kk % GRADE.nx), em = marEm(pla, plo); if(em !== null && em < 0.5) continue;
+          L.circle([pla, plo], { radius: 3800, color: "#ff4d4d", weight: 1.5, dashArray: "5 5", fillColor: "#ff4d4d", fillOpacity: 0.13, interactive: false }).addTo(I.setas);
         }
       }
       if(!I.mostrarSetas) return;
-      if(MODOS[I.modo].escalar){
-        for(var j2 = 0; j2 < GRADE.ny; j2 += passo) for(var i2 = 0; i2 < GRADE.nx; i2 += passo){
-          var x2 = valor(D.dados.pts[j2 * GRADE.nx + i2], I.modo, pt);
-          if(!num(x2.v) || (I.modo === "chuva" && x2.v < 0.1)) continue;
-          L.marker([laDe(j2), loDe(i2)], { interactive: false, keyboard: false, icon: L.divIcon({ className: "", iconSize: [44, 18], iconAnchor: [22, 9],
-            html: "<div class='mv-val" + (op.setaPequena ? " peq" : "") + "'>" + (I.modo === "agua" ? fmtNum(x2.v, 0) + "°" : fmtNum(x2.v, 1)) + "</div>" }) }).addTo(I.setas);
+      for(var j = 0; j <= nJ; j += passo) for(var i = 0; i <= nI; i += passo){
+        var la = GRADE.la1 - (GRADE.la1 - GRADE.la0) * j / nJ, lo = GRADE.lo0 + (GRADE.lo1 - GRADE.lo0) * i / nI;
+        if(div > 1 && !b.contains([la, lo])) continue;
+        if(usa){ var mm = marEm(la, lo); if(mm !== null && mm < 0.6) continue; }
+        var x = amostra(md, la, lo); if(!x || !num(x.v)) continue;
+        if(MODOS[md].escalar){
+          if(md === "chuva" && x.v < 0.1) continue;
+          L.marker([la, lo], { interactive: false, keyboard: false, icon: L.divIcon({ className: "", iconSize: [44, 18], iconAnchor: [22, 9],
+            html: "<div class='mv-val" + (op.setaPequena ? " peq" : "") + "'>" + (md === "agua" ? fmtNum(x.v, 0) + "°" : fmtNum(x.v, 1)) + "</div>" }) }).addTo(I.setas);
+          continue;
         }
-        return;
-      }
-      for(var j = 0; j < GRADE.ny; j += passo) for(var i = 0; i < GRADE.nx; i += passo){
-        var x = valor(D.dados.pts[j * GRADE.nx + i], I.modo, pt);
-        if(!num(x.v) || !num(x.d)) continue;
         var tam = op.setaPequena ? 20 : 58;
-        L.marker([laDe(j), loDe(i)], { interactive: false, keyboard: false, icon: L.divIcon({ className: "", iconSize: [tam, op.setaPequena ? 20 : 46], iconAnchor: [tam / 2, op.setaPequena ? 10 : 23],
-          html: "<div class='mv-seta" + (op.setaPequena ? " peq" : "") + "'>" + seta(angPara(I.modo, x), corDe(I.modo, x.v)) + (op.setaPequena ? "" : "<b>" + fmt(I.modo, x.v) + "</b>") + "</div>" }) }).addTo(I.setas);
+        L.marker([la, lo], { interactive: false, keyboard: false, icon: L.divIcon({ className: "", iconSize: [tam, op.setaPequena ? 20 : 46], iconAnchor: [tam / 2, op.setaPequena ? 10 : 23],
+          html: "<div class='mv-seta" + (op.setaPequena ? " peq" : "") + "'>" + seta(angPara(md, x), corDe(md, x.v)) + (op.setaPequena ? "" : "<b>" + fmt(md, x.v) + "</b>") + "</div>" }) }).addTo(I.setas);
       }
     };
     I.ligar = function(modo){
@@ -547,6 +644,7 @@ var MarVivo = (function(){
   }
 
   function wire(){
+    carregarCosta();
     montarGrande();
     montarCasa();
     document.addEventListener("cf:hora", function(e){ var t = e.detail && e.detail.t; definirTempo(t && Math.abs(t - Date.now()) > 20 * 60000 ? t : null); });
@@ -560,7 +658,7 @@ var MarVivo = (function(){
       var pt = posTempo(), out = {};
       ["vento", "ondas", "corr", "agua", "chuva"].forEach(function(m){ var x = maisPertoLim(m, la, lo); if(x) out[m] = x; });
       return out;
-    }, fmt: fmt, rosa: rosa, alertaMar: alertaMar, PERIGO: PERIGO, ATENCAO: ATENCAO, get GR(){ return GR; }, get CS(){ return CS; } };
+    }, fmt: fmt, rosa: rosa, alertaMar: alertaMar, marEm: marEm, amostra: amostra, costa: function(){ return typeof COSTA_UBA !== "undefined" ? COSTA_UBA : null; }, PERIGO: PERIGO, ATENCAO: ATENCAO, get GR(){ return GR; }, get CS(){ return CS; } };
 })();
 CF.marVivo = MarVivo;
 function wireMarVivo(){ try{ MarVivo.wire(); }catch(e){} }

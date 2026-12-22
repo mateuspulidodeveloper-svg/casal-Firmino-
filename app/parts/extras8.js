@@ -54,7 +54,7 @@ function radioAudio(){
   if(RADIO.audio) return RADIO.audio;
   var a = new Audio(); a.preload = "none";
   try{ a.volume = +(localStorage.getItem("cf_radio_vol") || 0.9); }catch(e){}
-  a.addEventListener("playing", function(){ RADIO.tentativas = 0; radioEstado("tocando"); radioLigarVigia(); radioVoltarFundo(); });
+  a.addEventListener("playing", function(){ RADIO.tentativas = 0; if(!RADIO.desde) RADIO.desde = Date.now(); radioFadeIn(); radioEstado("tocando"); radioLigarVigia(); radioVoltarFundo(); });
   a.addEventListener("waiting", function(){ if(RADIO.quer) radioEstado("carregando"); });
   a.addEventListener("pause", function(){ if(!RADIO.quer) radioEstado("parado"); });
   var caiu = function(){ if(RADIO.quer) radioReconectar(); };
@@ -72,7 +72,7 @@ function radioTocar(){
   radioSessao();
 }
 function radioPausar(){
-  RADIO.quer = false; clearTimeout(RADIO.timer);
+  RADIO.quer = false; clearTimeout(RADIO.timer); RADIO.desde = 0; clearInterval(RADIO.fadeT); radioTimerParar(true);
   radioDesligarVigia();
   if(RADIO.audio){ try{ RADIO.audio.pause(); RADIO.audio.removeAttribute("src"); RADIO.audio.load(); }catch(e){} }
   radioEstado("parado");
@@ -96,12 +96,72 @@ function radioSessao(){
   }catch(e){}
 }
 
+function radioVolAlvo(){ var v = 0.9; try{ v = +(localStorage.getItem("cf_radio_vol") || 0.9); }catch(e){} return isFinite(v) ? v : 0.9; }
+function radioFadeIn(){
+  var a = RADIO.audio; if(!a || RADIO.mudo) return;
+  clearInterval(RADIO.fadeT);
+  var alvo = radioVolAlvo(), v = Math.min(a.volume, 0.05); a.volume = v;
+  RADIO.fadeT = setInterval(function(){ v = Math.min(alvo, v + alvo / 15); try{ a.volume = v; }catch(e){} if(v >= alvo) clearInterval(RADIO.fadeT); }, 100);
+}
+function radioMudo(){
+  var a = radioAudio(), c = $("cfRadioCard");
+  RADIO.mudo = !RADIO.mudo; a.muted = RADIO.mudo;
+  if(c) c.classList.toggle("rd-mudo", RADIO.mudo);
+  haptic(8); toast(RADIO.mudo ? "Rádio no mudo" : "Som ligado");
+}
+function radioTempoTxt(ms){ var m = Math.max(1, Math.round(ms / 60000)); return m < 60 ? m + " min" : Math.floor(m / 60) + "h" + (m % 60 ? String(m % 60).padStart(2, "0") : ""); }
+function radioDados(){ try{ var c = navigator.connection; return c && c.type === "cellular"; }catch(e){ return false; } }
+function radioStatusTxt(){
+  var e = RADIO.estado, t = RADIO_TXT[e] || "";
+  if(e === "tocando" && RADIO.desde && Date.now() - RADIO.desde > 60000) t += " · ouvindo há " + radioTempoTxt(Date.now() - RADIO.desde);
+  if(e === "tocando" && radioDados()) t += " · dados móveis";
+  if(e === "reconectando" || e === "fora" || e === "offline") t += " · tocar para tentar agora";
+  return t;
+}
+var RADIO_TIMER = [0, 15, 30, 60, 90];
+function radioTimerCiclo(){
+  var i = RADIO_TIMER.indexOf(RADIO.timerMin || 0), prox = RADIO_TIMER[(i + 1) % RADIO_TIMER.length];
+  haptic(8);
+  if(!prox){ radioTimerParar(false); toast("Timer desligado"); return; }
+  RADIO.timerMin = prox; RADIO.timerFim = Date.now() + prox * 60000;
+  if(!RADIO.quer) radioTocar();
+  toast("A rádio desliga sozinha em " + prox + " min");
+  radioTimerUi();
+}
+function radioTimerParar(silencioso){
+  RADIO.timerMin = 0; RADIO.timerFim = 0;
+  if(RADIO.audio && RADIO.fadeOut){ RADIO.fadeOut = false; try{ RADIO.audio.volume = radioVolAlvo(); }catch(e){} }
+  radioTimerUi();
+}
+function radioTimerUi(){
+  var b = $("rdTimer"), t = $("rdTimerTxt"); if(!b || !t) return;
+  var on = !!RADIO.timerFim;
+  b.classList.toggle("on", on);
+  t.textContent = on ? "Desliga em " + radioTempoTxt(RADIO.timerFim - Date.now()) : "Timer";
+  var f = $("cfRadioFab"); if(f) f.classList.toggle("rd-com-timer", on);
+}
+function radioTimerTick(){
+  if(RADIO.timerFim){
+    var falta = RADIO.timerFim - Date.now(), a = RADIO.audio;
+    if(falta <= 0){ radioPausar(); toast("Timer: rádio desligada. Bom descanso!"); }
+    else if(falta < 45000 && a && !RADIO.mudo){ RADIO.fadeOut = true; clearInterval(RADIO.fadeT); try{ a.volume = Math.max(0, radioVolAlvo() * falta / 45000); }catch(e){} }
+    radioTimerUi();
+  }
+  if(RADIO.estado === "tocando"){ var st = $("rdStatus"); if(st) st.textContent = radioStatusTxt(); }
+}
+function radioIndicar(){
+  haptic(8);
+  var t = "Estou ouvindo a *Costa Azul FM 103.1*, a rádio de Ubatuba e região, pelo app Pesca CF (Casal Firmino).\n\nOuça também: " + RADIO.site + "\nInstagram da rádio: instagram.com/" + IG_RADIO.user;
+  if(APP && APP.shareText){ try{ APP.shareText(t); return; }catch(e){} }
+  if(navigator.share){ navigator.share({ text: t }).catch(function(){}); return; }
+  try{ navigator.clipboard.writeText(t); toast("Texto copiado."); }catch(e){ toast(t); }
+}
 var RADIO_TXT = { parado: "Toque para ouvir", carregando: "Conectando…", tocando: "Ao vivo", reconectando: "Sinal caiu, reconectando…", offline: "Sem internet, aguardando…", fora: "Rádio fora do ar, tentando de novo…" };
 function radioEstado(e){
   RADIO.estado = e;
   var f = $("cfRadioFab"), c = $("cfRadioCard");
   [f, c].forEach(function(el){ if(!el) return; ["parado", "carregando", "tocando", "reconectando", "offline", "fora"].forEach(function(k){ el.classList.toggle("rd-" + k, k === e); }); });
-  var st = $("rdStatus"); if(st) st.textContent = RADIO_TXT[e] || "";
+  var st = $("rdStatus"); if(st) st.textContent = radioStatusTxt();
   var bt = $("rdPlay"); if(bt){ var on = RADIO.quer; bt.innerHTML = on ? "<svg viewBox='0 0 24 24'><rect x='6' y='5' width='4' height='14' rx='1.2' fill='currentColor'/><rect x='14' y='5' width='4' height='14' rx='1.2' fill='currentColor'/></svg>" : "<svg viewBox='0 0 24 24'><path d='M8 5.5v13l11-6.5z' fill='currentColor'/></svg>"; bt.setAttribute("aria-label", on ? "Pausar a rádio" : "Tocar a rádio"); }
 }
 function radioMontar(){
@@ -116,12 +176,22 @@ function radioMontar(){
     "<button class='rd-play' id='rdPlay' aria-label='Tocar a rádio'></button></div>" +
     "<div class='rd-status'><span class='rd-ponto'></span><span id='rdStatus'>Toque para ouvir</span></div>" +
     "<label class='rd-vol'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M4 9v6h4l5 4V5L8 9z'/><path d='M16 9a4 4 0 0 1 0 6'/></svg><input type='range' id='rdVol' min='0' max='1' step='0.05' value='" + vol + "' aria-label='Volume'></label>" +
-    "<div class='rd-pe'><button id='rdSite'>Site da rádio</button><span id='rdNota'></span></div>";
+    "<div class='rd-acoes'>" +
+      "<button id='rdTimer'>" + I("clock", "i-xs") + "<span id='rdTimerTxt'>Timer</span></button>" +
+      "<button id='rdShare'>" + I("share", "i-xs") + "<span>Indicar</span></button>" +
+      "<button id='rdInsta'>" + igIcone() + "<span>Instagram</span></button>" +
+      "<button id='rdSite'>" + I("nav", "i-xs") + "<span>Site</span></button></div>" +
+    "<div class='rd-pe'><span id='rdNota'></span></div>";
   document.body.appendChild(c);
   $("rdPlay").addEventListener("click", function(){ haptic(12); if(RADIO.quer) radioPausar(); else radioTocar(); });
   $("rdFechar").addEventListener("click", radioFechar);
-  $("rdVol").addEventListener("input", function(){ var v = +this.value; if(RADIO.audio) RADIO.audio.volume = v; try{ localStorage.setItem("cf_radio_vol", v); }catch(e){} });
+  $("rdVol").addEventListener("input", function(){ var v = +this.value; RADIO.mudo = false; c.classList.remove("rd-mudo"); clearInterval(RADIO.fadeT); if(RADIO.audio){ RADIO.audio.muted = false; RADIO.audio.volume = v; } try{ localStorage.setItem("cf_radio_vol", v); }catch(e){} });
   $("rdSite").addEventListener("click", function(){ abrirLink(RADIO.site); });
+  $("rdInsta").addEventListener("click", function(){ abrirLink(IG_RADIO.url); });
+  $("rdShare").addEventListener("click", radioIndicar);
+  $("rdTimer").addEventListener("click", radioTimerCiclo);
+  c.querySelector(".rd-vol svg").addEventListener("click", radioMudo);
+  $("rdStatus").addEventListener("click", function(){ if(RADIO.quer && RADIO.estado !== "tocando" && RADIO.estado !== "carregando"){ RADIO.tentativas = 0; radioTocar(); } });
   document.addEventListener("click", function(e){ if(RADIO.aberto && !c.contains(e.target) && !f.contains(e.target)) radioFechar(); }, true);
   radioArrastar(f);
   radioEstado("parado");
@@ -184,7 +254,7 @@ function wireExtras8(){
     d.addEventListener("change", function(e){ if(e.target.id !== "swRadio") return; try{ localStorage.setItem("cf_radio", e.target.checked ? "1" : "0"); }catch(er){} radioAplicar(); toast(e.target.checked ? "Rádio ligada: toque no botão flutuante." : "Rádio desligada."); });
   }
   radioAplicar();
-  if(!RADIO.conferindo){ RADIO.conferindo = setInterval(radioVigiaConferir, 2000); }
+  if(!RADIO.conferindo){ RADIO.conferindo = setInterval(function(){ radioVigiaConferir(); radioTimerTick(); }, 2000); }
 }
 function radioOuvir(){
   try{ localStorage.setItem("cf_radio", "1"); }catch(e){}

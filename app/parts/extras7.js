@@ -166,12 +166,31 @@ CF.apkPronto = function(r){
   else toast("Não consegui preparar o app. Tente de novo.");
 };
 
+function elasticoCompartilhar(b){
+  var tentativas = 0;
+  function livre(){ return !document.querySelector("#cfSplash, .cfs.show, #cfConfirm.show, #cfWelcome.show, #cfTour.on") && !document.hidden && telaAtivaHome(); }
+  function telaAtivaHome(){ var h = document.getElementById("screen-home"); return !h || h.classList.contains("active") || h.offsetParent !== null; }
+  (function esperar(){
+    if(++tentativas > 120) return;
+    if(!livre()){ setTimeout(esperar, 500); return; }
+    setTimeout(function(){
+      b.classList.add("ea-grande", "ea-entra");
+      setTimeout(function(){ b.classList.remove("ea-entra"); }, 700);
+      setTimeout(function(){
+        b.classList.remove("ea-grande"); b.classList.add("ea-mola");
+        setTimeout(function(){ b.classList.remove("ea-mola"); }, 900);
+      }, 2800);
+    }, 600);
+  })();
+}
+
 function botoesInicio(){
   var at = $("btnAtualizar");
   if(at && !$("btnEnviarApp")){
-    var b = document.createElement("button"); b.className = "hdr-btn"; b.id = "btnEnviarApp"; b.setAttribute("aria-label", "Enviar o app para um amigo"); b.innerHTML = I("share");
+    var b = document.createElement("button"); b.className = "hdr-btn"; b.id = "btnEnviarApp"; b.setAttribute("aria-label", "Enviar o app para um amigo"); b.innerHTML = I("share") + "<span class='ea-txt'>Compartilhar o app</span>";
     at.parentNode.insertBefore(b, at.nextSibling);
     b.addEventListener("click", function(){ haptic(10); enviarApk(); });
+    elasticoCompartilhar(b);
   }
   var sc = $("screen-home");
   if(sc && !$("homeAtuApp")){
