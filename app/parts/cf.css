@@ -1780,3 +1780,78 @@ html.economia *,html.economia *::before,html.economia *::after{animation-duratio
 .cd-reg em.on{color:#7fb6ff}
 #mvBar:not(.mais) #mvSol,#mvBar:not(.mais) #mvMare{display:none!important}
 #mvMais{margin-left:4px}
+/* água turva: filtros, rios e linha do tempo */
+.at-fl{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin:2px 0 6px;padding-bottom:1px}
+.at-fl::-webkit-scrollbar{display:none}
+.at-fl button,.at-fr button{flex:0 0 auto;display:flex;align-items:center;gap:4px;border:1px solid var(--bg4);background:var(--bg2);color:var(--text);border-radius:999px;padding:4px 9px;font-size:11px;font-weight:800;white-space:nowrap}
+.at-fl button.on,.at-fr button.on{background:rgba(67,197,176,.18);border-color:#43c5b0;color:#bff3e8}
+.at-fl button>i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.at-fl button.mais b{background:#43c5b0;color:#04131a;border-radius:999px;padding:0 5px;font-size:10px}
+.at-fl .i-xs,.at-fr .i-xs{width:12px;height:12px}
+.at-fx{background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:6px 7px;margin:0 0 6px}
+.at-fr{display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:none;padding:3px 0}
+.at-fr::-webkit-scrollbar{display:none}
+.at-fr small{flex:0 0 74px;font-size:10px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.02em}
+.at-fnota{font-size:10.5px;color:var(--muted);margin:4px 2px 0;line-height:1.35}
+.at-st{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;color:rgba(255,255,255,.28)}
+.at-st.on{color:#f2c45a}
+.at-st .i-xs{width:14px;height:14px}
+.at-it b .at-ok{width:11px;height:11px;color:#43c5b0;margin-left:3px;vertical-align:-1px}
+.at-cmp{display:flex;align-items:center;gap:3px}
+.at-cmp i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.at-cmp .i-xs{width:10px;height:10px;color:var(--muted)}
+.at-cmp b{font-size:10.5px}
+.at-cmp-cab{display:flex;justify-content:flex-end;gap:10px;font-size:9.5px;color:var(--muted);font-weight:800;text-transform:uppercase;padding:0 2px}
+.at-cmp-cab em{font-style:normal}
+.at-tl{margin:6px 0 4px}
+.at-tl svg{width:100%;height:54px;display:block;background:rgba(0,0,0,.22);border-radius:8px}
+.at-tl span{display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;margin-top:4px;color:#e8f4f2}
+.at-conf{display:flex;align-items:center;gap:4px;font-size:11px;color:#7fe3cf;margin:3px 0 0;font-weight:700}
+.at-fav{margin-left:auto;border:0;background:none;color:rgba(255,255,255,.35);padding:2px 4px}
+.at-fav.on{color:#f2c45a}
+.at-pt.fav{box-shadow:0 0 0 2px #f2c45a,0 2px 8px rgba(0,0,0,.5)}
+.at-pt.conf::after{content:"";position:absolute;right:-2px;bottom:-2px;width:9px;height:9px;border-radius:50%;background:#43c5b0;border:2px solid #04131a}
+.at-pt{position:relative}
+.at-rio-flui{animation:atFlui 1.1s linear infinite}
+@keyframes atFlui{to{stroke-dashoffset:-13}}
+.at-foz.pulsa{animation:atFoz 1.8s ease-in-out infinite}
+@keyframes atFoz{50%{stroke-opacity:.35}}
+.at-rio-nome{display:inline-block;background:rgba(4,19,26,.86);color:#d6eef3;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;white-space:nowrap;border:1px solid rgba(127,183,201,.35)}
+.at-campo{image-rendering:auto;filter:blur(1.5px)}
+.fx-pd{width:100%;border:0;background:none;color:inherit;text-align:left;font-family:inherit;font-size:12px;padding:3px 0;border-radius:8px}
+.fx-pd.on{background:rgba(67,197,176,.1)}
+.fx-pdl{display:none;flex-direction:column;gap:3px;margin:2px 0 8px 6px;border-left:2px solid #43c5b0;padding-left:8px}
+.fx-pdl.on{display:flex}
+.fx-pdl button{display:flex;align-items:center;gap:8px;border:0;background:var(--bg2);color:var(--text);border-radius:8px;padding:6px 8px;font-size:12px;text-align:left}
+.fx-pdl button b{font-size:11px;color:var(--muted);flex:0 0 auto}
+.fx-pdl button span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx-pdl button em{font-style:normal;font-weight:800;font-size:11px;color:#7fe3cf}
+.fx-dica{display:flex;align-items:center;gap:5px}
+/* filtros do mapa */
+.fl-box{margin-top:10px;border-top:1px solid var(--bg4);padding-top:6px}
+.fl-sec{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;color:#7fe3cf;margin:12px 0 6px}
+.fl-row{display:flex;flex-wrap:wrap;gap:6px}
+.fl-nota{font-size:11.5px;color:var(--muted);margin:6px 0 0;line-height:1.4}
+.fl-lim{display:flex;flex-direction:column;gap:3px;margin:8px 0 0;font-size:12px}
+.fl-lim span{display:flex;align-items:center;gap:6px}
+.fl-lim i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.fl-lim i.at{background:#f2c45a}.fl-lim i.pe{background:#ff6b6b}
+.fl-pers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.fl-pers label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted)}
+.fl-pers input{background:var(--bg2);border:1px solid var(--bg4);color:var(--text);border-radius:8px;padding:7px 8px;font-size:14px;width:100%}
+.fl-combos{display:flex;flex-direction:column;gap:6px}
+.fl-combo{display:flex;gap:6px}
+.fl-combo>button:first-child{flex:1;display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:1px solid var(--bg4);background:var(--bg2);color:var(--text);border-radius:10px;padding:8px 10px}
+.fl-combo b{font-size:13px}.fl-combo small{font-size:11px;color:var(--muted)}
+.fl-del{border:1px solid var(--bg4);background:var(--bg2);color:var(--muted);border-radius:10px;width:38px;display:flex;align-items:center;justify-content:center}
+.fl-salvar{width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:6px}
+.fl-vento{display:flex;flex-direction:column;align-items:center;opacity:.9;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
+.fl-vento b{font-size:9.5px;color:#eef6fa;font-weight:900;line-height:1}
+.fl-chuva{display:flex;flex-direction:column;align-items:center;gap:1px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
+.fl-chuva b{font-size:10.5px;font-weight:900;color:#dff0ff;background:rgba(10,30,60,.85);padding:1px 7px;border-radius:999px;white-space:nowrap}
+.fl-chuva small{font-size:9.5px;color:#bcd9f2;background:rgba(10,30,60,.7);padding:0 6px;border-radius:999px}
+.fl-chuva.forte svg{animation:atFoz 1.6s ease-in-out infinite}
+.at-corpo>*{flex-shrink:0}
+#atBar.mini .at-corpo,#atBar.mini .bt-dias{display:none}
+#atBar.mini .mv-tabs{margin-bottom:0}
+.at-mini-ok{display:none}

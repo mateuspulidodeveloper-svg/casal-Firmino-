@@ -158,8 +158,8 @@ var Ferramentas = (function(){
       { t: "Pressão", f: function(r){ var p = r.cond.pressao; return !num(p) ? null : p < 1010 ? "baixa (tempo mudando)" : p > 1018 ? "alta (tempo firme)" : "normal"; } }
     ];
     var res = G.map(function(g){
-      var b = {}; L.forEach(function(r){ var k = g.f(r); if(!k) return; var x = b[k] || (b[k] = { n: 0, p: 0, z: 0 }); x.n++; var q = totalPeixes(r); x.p += q; if(!q) x.z++; });
-      var it = Object.keys(b).map(function(k){ var x = b[k]; return { k: k, n: x.n, m: x.p / x.n, z: x.z }; }).filter(function(x){ return x.n >= 1; }).sort(function(a, c){ return c.m - a.m; });
+      var b = {}; L.forEach(function(r){ var k = g.f(r); if(!k) return; var x = b[k] || (b[k] = { n: 0, p: 0, z: 0, ids: [] }); x.n++; x.ids.push(r.id); var q = totalPeixes(r); x.p += q; if(!q) x.z++; });
+      var it = Object.keys(b).map(function(k){ var x = b[k]; return { k: k, n: x.n, m: x.p / x.n, z: x.z, ids: x.ids }; }).filter(function(x){ return x.n >= 1; }).sort(function(a, c){ return c.m - a.m; });
       return { t: g.t, it: it };
     }).filter(function(g){ return g.it.length >= 2; });
     var esp = {}; L.forEach(function(r){ (r.capturas || []).forEach(function(c){ var e = c.esp; if(!e) return; var x = esp[e] || (esp[e] = { q: 0, mare: {}, per: {} }); x.q += +c.qtd || 1; var m = G[0].f(r); if(m) x.mare[m] = (x.mare[m] || 0) + (+c.qtd || 1); var h = G[2].f(r); if(h) x.per[h] = (x.per[h] || 0) + (+c.qtd || 1); }); });
@@ -175,13 +175,26 @@ var Ferramentas = (function(){
       P.grupos.forEach(function(g){ var a = g.it[0]; if(a.n >= 2 && a.m >= P.media * 1.4) dest.push(g.t.toLowerCase() + " " + a.k); });
       if(dest.length) h += "<div class='fx-box ok'><b>" + I("sparkle") + "O que mais funcionou</b><p>" + dest.slice(0, 3).map(function(x){ return x.charAt(0).toUpperCase() + x.slice(1); }).join(" · ") + "</p></div>";
       (P.esp || []).forEach(function(x){ var p = []; if(x.mare && x.mare.p >= 50) p.push(x.mare.p + "% com a maré " + x.mare.k); if(x.per && x.per.p >= 50) p.push(x.per.p + "% de " + x.per.k); if(p.length) h += "<div class='fx-esp'>" + I("fish") + "<span><b>" + esc(x.e) + "</b> (" + x.q + "): " + p.join(", ") + "</span></div>"; });
-      P.grupos.forEach(function(g){
+      P.grupos.forEach(function(g, gi){
         var mx = Math.max.apply(null, g.it.map(function(x){ return x.m; })) || 1;
-        h += "<div class='fx-sec'>" + g.t + "</div>" + g.it.map(function(x){ return "<div class='fx-bar'><span>" + esc(x.k) + "</span><i><em style='width:" + Math.max(4, x.m / mx * 100) + "%'></em></i><b>" + fmtNum(x.m, 1) + "</b><small>" + x.n + " saída" + (x.n > 1 ? "s" : "") + "</small></div>"; }).join("");
+        h += "<div class='fx-sec'>" + g.t + "</div>" + g.it.map(function(x, xi){ return "<button class='fx-bar fx-pd' data-fxpd='" + gi + ":" + xi + "'><span>" + esc(x.k) + "</span><i><em style='width:" + Math.max(4, x.m / mx * 100) + "%'></em></i><b>" + fmtNum(x.m, 1) + "</b><small>" + x.n + " saída" + (x.n > 1 ? "s" : "") + "</small></button><div class='fx-pdl' id='fxpd" + gi + "_" + xi + "'></div>"; }).join("");
       });
+      h = "<p class='fx-nota fx-dica'>" + I("filter", "i-xs") + "Toque numa barra para ver as pescarias daquela condição.</p>" + h;
       h += "<p class='fx-nota'>Com poucas pescarias o resultado pode ser sorte. Fica mais certeiro a cada registro.</p>";
     }
     folha("sheetPadroes", "O que suas pescarias mostram", h);
+    var corpo = $("sheetPadroes").querySelector(".sheet-body");
+    if(corpo && !corpo._pd){ corpo._pd = 1; corpo.addEventListener("click", function(e){
+      var v = e.target.closest("[data-fxver]");
+      if(v){ closeSheet("sheetPadroes"); var id = v.getAttribute("data-fxver"); setTimeout(function(){ try{ openView(id); }catch(er){} }, 250); return; }
+      var b = e.target.closest("[data-fxpd]"); if(!b) return;
+      var q = b.getAttribute("data-fxpd").split(":"), g = (corpo._P.grupos[+q[0]] || {}).it, x = g && g[+q[1]], box = $("fxpd" + q[0] + "_" + q[1]); if(!x || !box) return;
+      var aberto = box.classList.toggle("on"); b.classList.toggle("on", aberto);
+      if(!aberto){ box.innerHTML = ""; return; }
+      var fonte = corpo._L || listRegs(), regs = x.ids.map(function(id){ return fonte.filter(function(r){ return r.id === id; })[0]; }).filter(Boolean).sort(function(a, c){ return (c.data || "").localeCompare(a.data || ""); });
+      box.innerHTML = regs.map(function(r){ var n = totalPeixes(r), d = (r.data || "").split("-"); return "<button data-fxver='" + esc(r.id) + "'><b>" + (d.length === 3 ? d[2] + "/" + d[1] + "/" + d[0].slice(2) : "") + "</b><span>" + esc(r.local || "Sem local") + "</span><em>" + n + " peixe" + (n === 1 ? "" : "s") + "</em>" + I("right", "i-xs") + "</button>"; }).join("") || "<p class='fx-nota'>Nenhuma pescaria encontrada.</p>";
+    }); }
+    if(corpo){ corpo._P = P; corpo._L = lista || null; }
   }
 
   /* 6. isca para agora */

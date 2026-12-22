@@ -48,6 +48,7 @@ var MapaMais = (function(){
       L.marker([a.lat, a.lon], { interactive: false, icon: L.divIcon({ className: "", iconSize: [120, 22], iconAnchor: [60, 11], html: "<div class='mm-proib'>" + I("alert", "i-xs") + "Pesca proibida</div>" }) }).addTo(camada);
     });
     if(op.lugares) LUGARES_UBA.forEach(function(l){
+      if(CF.filtros && !CF.filtros.passaLugar(l)) return;
       if(l.r && l.ap) L.circle([l.lat, l.lon], { radius: l.r, color: "#f2c45a", weight: 1, dashArray: "4 5", fillOpacity: 0.04, interactive: false }).addTo(camada);
       var mk = L.marker([l.lat, l.lon], { icon: icone(l), zIndexOffset: -50 }).addTo(camada);
       mk.bindPopup(popLugar(l), { maxWidth: 260, minWidth: 220 });
@@ -172,7 +173,7 @@ var MapaMais = (function(){
   }
   CAMADAS.oce = { url: "https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}", pre: "o/", attr: "Fundo do mar &copy; Esri, GEBCO, NOAA", max: 12 };
   CAMADAS.ocr = { url: "https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Reference/MapServer/tile/{z}/{y}/{x}", pre: "or/", attr: "", max: 12 };
-  return { wire: wire, nota: nota, bloco: blocoNota, _op: op, _M: function(){ return MapC; } };
+  return { wire: wire, nota: nota, bloco: blocoNota, desenhar: desenhar, salvar: salvar, _op: op, _M: function(){ return MapC; } };
 })();
 CF.mapaMais = MapaMais;
 function wireMapaMais(){ try{ MapaMais.wire(); }catch(e){} }

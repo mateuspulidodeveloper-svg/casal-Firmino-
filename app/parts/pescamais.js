@@ -285,7 +285,9 @@ var PescaMais = (function(){
     if(num(c.onda)) p.push("ondas " + fmtNum(c.onda, 1) + " m");
     if(c.mare) p.push("maré " + c.mare);
     try{ var mz = CFPrev.mares().filter(function(e){ return e.t > t6 - 2 * 3600000 && e.t < t6 + 8 * 3600000; })[0]; if(mz) p.push((mz.tipo === "alta" ? "cheia" : "baixa") + " às " + hm(mz.t)); }catch(e){}
-    try{ if(CF.agua){ var l = CF.agua.avaliarTodas(t6), su = l.filter(function(x){ return x.nv === 2; }).length; if(su) p.push(su + " praia" + (su > 1 ? "s" : "") + " com água suja"); } }catch(e){}
+    try{ if(CF.agua){ var l = CF.agua.avaliarTodas(t6), fv = CF.agua.favoritas ? CF.agua.favoritas() : [];
+      if(fv.length){ var mp = l.filter(function(x){ return fv.indexOf(PRAIAS_AGUA[x.i].id) >= 0; }); if(mp.length) p.push("suas praias: " + mp.map(function(x){ return PRAIAS_AGUA[x.i].n.split(" e ")[0].split(" (")[0] + " " + CF.agua.NIV[x.nv].t.toLowerCase(); }).join(", ")); }
+      else { var su = l.filter(function(x){ return x.nv === 2; }).length; if(su) p.push(su + " praia" + (su > 1 ? "s" : "") + " com água suja"); } } }catch(e){}
     try{ var j = CFPrev.janelas().filter(function(x){ return x.tipo === "pesca" && x.ini > t6 - 3 * 3600000 && x.ini < t6 + 8 * 3600000; })[0]; if(j) p.push("melhor janela às " + hm(j.ini) + " (nota " + j.nota + ")"); }catch(e){}
     return p.join(", ") + ".";
   }

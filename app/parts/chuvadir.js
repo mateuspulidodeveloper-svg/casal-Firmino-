@@ -75,7 +75,7 @@ var ChuvaDir = (function(){
     if(!x) return "Sem dados da chuva.";
     var de = ROSA[ri(x.de)];
     if((x.agora || 0) >= 0.3) return "Chovendo agora · indo para " + ROSA[ri(x.de + 180)];
-    if(x.chega) return "Chuva a " + x.km + " km · chega em ~" + (x.chega.min < 60 ? x.chega.min + " min" : Math.round(x.chega.min / 60 * 10) / 10 + " h");
+    if(x.chega) return "Chuva a " + x.chega.km + " km · chega em ~" + (x.chega.min < 60 ? x.chega.min + " min" : Math.round(x.chega.min / 60 * 10) / 10 + " h");
     if(x.prox >= 0.5) return fmtNum(x.prox, 1) + " mm nas próximas 3 h, vindo do " + de;
     return "Sem chuva perto · nuvens vêm do " + de;
   }

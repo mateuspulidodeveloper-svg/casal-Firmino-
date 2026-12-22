@@ -16,6 +16,7 @@ var MarVivo = (function(){
       cores: [[0, "rgba(120,190,255,0.35)"], [0.25, "#4f9bff"], [0.6, "#3d4fe0"], [1, "#b04dff"]] }
   };
   var PERIGO = { rajada: 35, onda: 2.0 }, ATENCAO = { rajada: 25, onda: 1.5 };
+  var TXT_ALERTA = { pe: "Mar perigoso para barco pequeno e caiaque: ", at: "Atenção no mar aberto: " };
   var D = { dados: null, carregando: null, t: null, ouvintes: [] };
 
   function num(x){ return typeof x === "number" && isFinite(x); }
@@ -256,7 +257,7 @@ var MarVivo = (function(){
     var partes = [];
     if(pior.raj >= ATENCAO.rajada) partes.push("rajadas até " + Math.round(pior.raj) + " km/h");
     if(pior.onda >= ATENCAO.onda) partes.push("ondas até " + fmtNum(pior.onda, 1) + " m");
-    return { n: pior.n, txt: (pior.n === 2 ? "Mar perigoso para barco pequeno e caiaque: " : "Atenção no mar aberto: ") + partes.join(" e ") };
+    return { n: pior.n, txt: (pior.n === 2 ? TXT_ALERTA.pe : TXT_ALERTA.at) + partes.join(" e ") };
   }
   function rotuloTempo(){
     var t = tempo(), d = new Date(t), hoje = horaLocal(new Date()).slice(0, 10), dia = horaLocal(d).slice(0, 10);
@@ -687,7 +688,7 @@ var MarVivo = (function(){
       for(var k = 0; k < COSTA.d.length; k++){ im.data[k * 4 + 3] = COSTA.d[k]; }
       cx.putImageData(im, 0, 0); COSTA.alfa = cv; return cv;
     },
-    fecharGrande: function(){ if(GR && GR.modo){ try{ localStorage.setItem("cf_mar_modo", ""); }catch(e){} GR.desligar(); try{ uiGrande(); }catch(e){} } }, costa: function(){ return typeof COSTA_UBA !== "undefined" ? COSTA_UBA : null; }, PERIGO: PERIGO, ATENCAO: ATENCAO, get GR(){ return GR; }, get CS(){ return CS; } };
+    fecharGrande: function(){ if(GR && GR.modo){ try{ localStorage.setItem("cf_mar_modo", ""); }catch(e){} GR.desligar(); try{ uiGrande(); }catch(e){} } }, costa: function(){ return typeof COSTA_UBA !== "undefined" ? COSTA_UBA : null; }, PERIGO: PERIGO, ATENCAO: ATENCAO, TXT_ALERTA: TXT_ALERTA, get GR(){ return GR; }, get CS(){ return CS; } };
 })();
 CF.marVivo = MarVivo;
 function wireMarVivo(){ try{ MarVivo.wire(); }catch(e){} }
