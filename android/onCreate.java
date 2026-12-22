@@ -279,6 +279,42 @@ sp.edit().putString("chave", chave).putString("uri", uri.toString()).apply();
 return uri;
 }
 @android.webkit.JavascriptInterface
+public String marinhaAvisos() {
+new Thread(new Runnable() { public void run() {
+String res = "";
+java.net.HttpURLConnection c = null;
+try {
+java.net.URL u = new java.net.URL("https://www.marinha.mil.br/chm/dados-do-smm-avisos-de-mau-tempo/avisos-de-mau-tempo");
+c = (java.net.HttpURLConnection) u.openConnection();
+c.setConnectTimeout(15000); c.setReadTimeout(20000); c.setInstanceFollowRedirects(true);
+c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) PescaCF");
+c.setRequestProperty("Accept", "text/html");
+int code = c.getResponseCode();
+if (code != 200) { res = "err:http " + code; }
+else {
+java.io.InputStream in = c.getInputStream();
+java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+byte[] buf = new byte[16384]; int n; int tot = 0;
+while ((n = in.read(buf)) > 0 && tot < 6000000) { bo.write(buf, 0, n); tot += n; }
+in.close();
+String h = new String(bo.toByteArray(), "UTF-8");
+h = h.replaceAll("(?is)<script.*?</script>|<style.*?</style>", " ").replaceAll("<[^>]+>", " ");
+h = android.text.Html.fromHtml(h).toString().replaceAll("\\s+", " ");
+int i = h.indexOf("ÁREA BRAVO");
+if (i < 0) res = "ok:";
+else {
+int f = h.length();
+for (String fim : new String[]{"ÁREA CHARLIE", "ÁREA SUL OCEÂNICA", "ÁREA NORTE OCEÂNICA", "ÁREA DELTA", "ALPHA AREA", "BRAVO AREA"}) { int k = h.indexOf(fim, i + 10); if (k > 0 && k < f) f = k; }
+res = "ok:" + h.substring(i, Math.min(f, i + 6000));
+}
+}
+} catch (Throwable e) { res = "err:" + e.getClass().getSimpleName(); }
+finally { if (c != null) try { c.disconnect(); } catch (Throwable e) { } }
+js("window.CF&&CF.marinhaRes&&CF.marinhaRes(" + jsStr(res) + ")");
+} }).start();
+return "ok";
+}
+@android.webkit.JavascriptInterface
 public String compartilharApp(final String texto, final String modo) {
 String[] sp = getApplicationInfo().splitSourceDirs;
 if (sp != null && sp.length > 0) return "err:split";

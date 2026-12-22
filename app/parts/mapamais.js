@@ -102,6 +102,7 @@ var MapaMais = (function(){
     if(!regua.on) return;
     var d = 0; for(var i = 1; i < regua.pts.length; i++) d += regua.pts[i - 1].distanceTo(regua.pts[i]);
     var km = d / 1000, mn = d / 1852;
+    if(regua.pts.length >= 2) try{ localStorage.setItem("cf_regua_km", km.toFixed(2)); }catch(e){}
     var t = regua.pts.length < 2 ? "Toque no mapa para marcar o caminho" :
       "<b>" + fmtNum(km, km < 10 ? 2 : 1) + " km</b> · " + fmtNum(mn, 1) + " milhas náuticas · rumo " + Math.round(rumo(regua.pts[regua.pts.length - 2], regua.pts[regua.pts.length - 1])) + "° " + CF.marVivo.rosa(rumo(regua.pts[regua.pts.length - 2], regua.pts[regua.pts.length - 1]));
     $("mmReguaTxt").innerHTML = t;
