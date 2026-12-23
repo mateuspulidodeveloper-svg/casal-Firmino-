@@ -701,6 +701,129 @@ var Stories = (function(){
       rodape(o, { aviso: "Marés aproximadas, calculadas pelo app. A nota soma maré, lua, mar e vento.", cta: "Previsão de 16 dias no app Pesca CF" });
     } };
 
+  /* ---------- feriado e fim de semana ---------- */
+  var SEMC = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"];
+  function altas(r){ return (r.mares || []).filter(function(x){ return x.tipo === "alta"; }).map(function(x){ return hh(x.t); }); }
+  M.feriado = { nome: "Feriado", ic: "calendar", desc: "Como vai estar o mar no feriado, dia a dia.",
+    pode: function(){ var b = CF.feriados && Feriados.proximo(); return !!(st() && st().weather && b && Feriados.emDias(b) <= 15); },
+    prep: function(op){ var L = Feriados.proximos(8), b = L[+op.fi || 0] || L[0]; return Feriados.previsao(b); },
+    est: function(D){ return D.bi >= 0 && D.dias[D.bi].r.nota >= 55 ? "bom" : "info"; },
+    titulo: function(){ return "Feriado em Ubatuba: como vai estar o mar"; },
+    frases: function(D){ return ["Feriado em Ubatuba: como vai estar o mar", D.b.n + ": previsão de pesca", D.bi >= 0 ? "Melhor dia: " + DIAS[new Date(D.dias[D.bi].t).getDay()] : "Partiu feriado"]; },
+    vivo: function(D){ var q = Feriados.quandoTxt(D.b); return q === "é agora" ? "Feriado agora" : "Feriado " + q; },
+    texto: function(op, D){ return D.b.n + " (" + Feriados.periodo(D.b) + "): previsão de pesca, maré e água das praias em Ubatuba, dia a dia. Qual dia você vai?"; },
+    cont: function(o, D){
+      var c = o.c, P = o.P, L = o.L, y = titulo(o, L.top); y = gancho(o, D.b.n.split(" e ")[0] + " · " + Feriados.periodo(D.b), y, 1);
+      var nd = Math.max(1, D.dias.length), hr = Math.min(210, Math.floor((L.fim - y - 20) / nd));
+      entra(c, 1.5, function(){ vidro(o, 80, y, W - 160, hr * nd + 20); });
+      D.dias.forEach(function(q, i){
+        var yy = y + 10 + i * hr, d = new Date(q.t), r = q.r, mid = yy + hr / 2;
+        entra(c, 2 + i * 0.6, function(){
+          if(i === D.bi){ c.fillStyle = P.pilF; rr(c, 96, yy + 6, W - 192, hr - 12, 30); c.fill(); }
+          tx(c, SEMC[d.getDay()], 130, mid - 6, 40, i === D.bi ? P.at : P.fg, 900);
+          tx(c, d.getDate() + "/" + (d.getMonth() + 1) + (q.ponte ? " · ponte" : ""), 130, mid + 30, 22, P.f3, 700);
+          if(!r){ tx(c, "previsão sai mais perto", 330, mid + 10, 26, P.f3, 700); return; }
+          tx(c, fmtNum(r.chuva, 0) + " mm  ·  " + (n(r.oMax) ? fmtNum(r.oMax, 1) : "--") + " m  ·  " + (n(r.vMax) ? Math.round(r.vMax) : "--") + " km/h", 330, mid - 6, 27, P.f2, 700);
+          tx(c, "cheia " + (altas(r).join(" · ") || "--") + (q.ag ? "   água " + q.ag.limpas + "/" + q.ag.total + " limpas" : ""), 330, mid + 30, 23, P.f3, 700);
+          if(i === D.bi) tx(c, "MELHOR DIA", W - 130, yy + 40, 18, P.at, 900, "right", null, 2);
+          if(n(r.nota)){ c.fillStyle = corNota(r.nota); c.beginPath(); c.arc(W - 186, mid + 10, 9, 0, TAU); c.fill(); tx(c, String(Math.round(r.nota)), W - 130, mid + 24, 46, P.fg, 300, "right"); }
+        });
+      });
+      rodape(o, { aviso: "Nota da pesca de 0 a 100 (maré, lua, mar e vento). Chuva do dia, onda e vento máximos.", cta: "Feriado completo no app Pesca CF" });
+    } };
+  function fdsOffs(){ var w = new Date().getDay(); return w === 0 ? [0] : w === 6 ? [0, 1] : [6 - w, 7 - w]; }
+  function maxDia(){ try{ return st().weather.daily.time.length - 1; }catch(e){ return 0; } }
+  M.fds = { nome: "Fim de semana", ic: "calendar", desc: "Sábado ou domingo? Os dois dias lado a lado.",
+    pode: function(){ var l = fdsOffs(); return !!(st() && st().weather) && l[l.length - 1] <= maxDia(); },
+    prep: function(){ var l = fdsOffs().map(function(off){ return { off: off, a: dia0(off), r: resumoDia(off) }; }), bi = -1, bn = -1; l.forEach(function(q, i){ if(n(q.r.nota) && q.r.nota > bn){ bn = q.r.nota; bi = i; } }); return { l: l, bi: l.length > 1 ? bi : -1 }; },
+    est: function(D){ return D.l.some(function(q){ return n(q.r.nota) && q.r.nota >= 55; }) ? "bom" : "info"; },
+    titulo: function(D){ return D.l.length > 1 ? "Sábado ou domingo? O mar decide" : "Domingo de pesca em Ubatuba"; },
+    frases: function(D){ return [M.fds.titulo(D), "Fim de semana de pesca", D.bi >= 0 ? "Melhor: " + DIAS[new Date(D.l[D.bi].a).getDay()] : "Bora pescar?"]; },
+    texto: function(){ return "Fim de semana em Ubatuba: nota da pesca, melhor hora, chuva, onda e maré de cada dia."; },
+    cont: function(o, D){
+      var c = o.c, P = o.P, L = o.L, y = titulo(o, L.top) + 10, nc = D.l.length, gap = 30, cw = (W - 160 - gap * (nc - 1)) / nc, ch = Math.min(L.fim - y - 10, 860);
+      D.l.forEach(function(q, i){
+        var x = 80 + i * (cw + gap), r = q.r, d = new Date(q.a), cx = x + cw / 2, bom = i === D.bi;
+        entra(c, 1.5 + i * 0.5, function(){
+          vidro(o, x, y, cw, ch);
+          if(bom){ c.strokeStyle = P.at; c.lineWidth = 5; rr(c, x + 3, y + 3, cw - 6, ch - 6, 38); c.stroke(); tx(c, "MELHOR DIA", cx, y + 54, 20, P.at, 900, "center", null, 2); }
+          tx(c, DIAS[d.getDay()].toUpperCase(), cx, y + 110, 38, P.fg, 900, "center");
+          tx(c, d.getDate() + "/" + (d.getMonth() + 1), cx, y + 148, 24, P.f3, 700, "center");
+          if(n(r.nota)){ tx(c, String(Math.round(r.nota)), cx, y + 320, 170, corNota(r.nota), 300, "center"); tx(c, "nota da pesca", cx, y + 362, 22, P.f3, 700, "center"); }
+          var it = [["melhor hora", r.notaH ? hh(r.notaH) : "--"], ["chuva", fmtNum(r.chuva, 0) + " mm"], ["onda", n(r.oMax) ? fmtNum(r.oMax, 1) + " m" : "--"], ["vento", n(r.vMax) ? Math.round(r.vMax) + " km/h" : "--"], ["maré cheia", altas(r).join(" · ") || "--"]];
+          it.forEach(function(p, k){ var yy = y + 440 + k * 82; c.fillStyle = P.lin; c.fillRect(x + 30, yy - 44, cw - 60, 2); tx(c, p[0], x + 34, yy, 22, P.f3, 700); tx(c, p[1], x + cw - 34, yy, nc > 1 ? 30 : 34, P.fg, 800, "right"); });
+        });
+      });
+      rodape(o, { cta: "Previsão de 16 dias no app Pesca CF" });
+    } };
+
+  /* ---------- a pescaria inteira (colagem) ---------- */
+  function saidaCom(rid){ var l = listRegs(); if(rid) return l.filter(function(r){ return r.id === rid; })[0] || null; return l.filter(function(r){ return (r.capturas || []).length || (r.fotos || []).length || (r.paisagem || []).length; })[0] || null; }
+  M.pescaria = { nome: "A pescaria inteira", ic: "image", desc: "Colagem com as fotos, os peixes, o lugar e o dia.", feed: true,
+    pode: function(){ return !!saidaCom(); },
+    opcoes: [["lugar", "Mostrar o nome do lugar"]],
+    prep: function(op){
+      var r = saidaCom(op.rid); if(!r) return Promise.reject("sem");
+      var ids = (r.paisagem || []).concat(r.fotos || []); (r.capturas || []).forEach(function(k){ (k.fotos || []).forEach(function(f){ if(ids.indexOf(f) < 0) ids.push(f); }); });
+      var px = {}; (r.capturas || []).forEach(function(k){ var id = pidDe(k) || k.esp || "peixe"; px[id] = (px[id] || 0) + (+k.qtd || 1); });
+      return Promise.all(ids.slice(0, 4).map(function(id){ return fotoGet(id).then(function(f){ return img(f ? f.data : null); }, function(){ return null; }); })).then(function(ims){
+        ims = ims.filter(Boolean);
+        var pids = Object.keys(px), sem = !ims.length && pids.length ? Promise.all(pids.slice(0, 4).map(function(p){ return CFPeixes.porId[p] ? fotoPeixe(p) : Promise.resolve(null); })) : Promise.resolve([]);
+        return sem.then(function(ps){ return { r: r, ims: ims, ps: (ps || []).filter(Boolean), px: px, total: pids.reduce(function(s, p){ return s + px[p]; }, 0) }; });
+      });
+    },
+    est: function(D){ return D.total ? "ouro" : "info"; },
+    titulo: function(D){ var d = new Date(D.r.data || D.r.ts); return "Pescaria de " + DIAS[d.getDay()]; },
+    frases: function(D){ return [M.pescaria.titulo(D), D.total ? D.total + (D.total > 1 ? " peixes no balde" : " peixe no balde") : "Dia de mar", "Que dia!"]; },
+    texto: function(op, D){ return M.pescaria.titulo(D) + (D.total ? ": " + D.total + (D.total > 1 ? " peixes" : " peixe") : "") + " em " + lugarTxt(D.r, op) + ". Registrado no app Pesca CF."; },
+    cont: function(o, D){
+      var c = o.c, P = o.P, L = o.L, y = titulo(o, L.top), lista = D.ims.length ? D.ims : D.ps, nI = lista.length;
+      var gh = Math.max(300, Math.min(o.feed ? 560 : 760, L.fim - y - 250)), x0 = 80, gw = W - 160, g = 14;
+      var cel = function(im, x, yy, w, h){ c.save(); rr(c, x, yy, w, h, 30); c.clip(); c.fillStyle = P.claro ? "#dfe8ea" : "#0d2730"; c.fillRect(x, yy, w, h); if(D.ims.length) capa(c, im, x, yy, w, h); else { var k = Math.min(w * 0.8 / im.width, h * 0.8 / im.height); c.drawImage(im, x + (w - im.width * k) / 2, yy + (h - im.height * k) / 2, im.width * k, im.height * k); } c.restore(); };
+      entra(c, 1.2, function(){
+        if(nI === 1) cel(lista[0], x0, y, gw, gh);
+        else if(nI === 2){ var w2 = (gw - g) / 2; cel(lista[0], x0, y, w2, gh); cel(lista[1], x0 + w2 + g, y, w2, gh); }
+        else if(nI === 3){ var wa = gw * 0.6, wb = gw - wa - g, hb = (gh - g) / 2; cel(lista[0], x0, y, wa, gh); cel(lista[1], x0 + wa + g, y, wb, hb); cel(lista[2], x0 + wa + g, y + hb + g, wb, hb); }
+        else if(nI >= 4){ var w4 = (gw - g) / 2, h4 = (gh - g) / 2; for(var i = 0; i < 4; i++) cel(lista[i], x0 + (i % 2) * (w4 + g), y + Math.floor(i / 2) * (h4 + g), w4, h4); }
+        else { vidro(o, x0, y, gw, gh); tx(c, "Dia de mar, sem foto", W / 2, y + gh / 2, 34, P.f2, 800, "center"); }
+      });
+      y += gh + 30;
+      var ch = Object.keys(D.px).map(function(p){ return D.px[p] + " " + (CFPeixes.porId[p] ? CFPeixes.porId[p].nome : p); });
+      chipsUma(o, ch.slice(0, 4), y, 2.2); if(ch.length) y += 76;
+      var lg = lugarTxt(D.r, o.op), cd = condTxt(D.r), d = new Date(D.r.data || D.r.ts);
+      entra(c, 2.6, function(){ tx(c, lg + " · " + d.getDate() + "/" + (d.getMonth() + 1), 80, y + 30, 30, P.fg, 800); if(cd) tx(c, cd, 80, y + 72, 24, P.f2, 700); });
+      rodape(o, { cta: "Registre as suas no app Pesca CF" });
+    } };
+
+  /* ---------- novidades do app e cartaz para lojas ---------- */
+  var NOVIDADES = { v: "5.1", l: ["Mapa que gira com a bússola do celular", "Feriados com a previsão de cada dia", "Água mais escura perto de píer e marina", "Visual novo, mais leve e rápido", "Posts novos para story e feed"] };
+  function listaChecks(o, l, y, k, tam){
+    var c = o.c, P = o.P, lh = tam * 2.3;
+    entra(c, k, function(){ vidro(o, 80, y, W - 160, l.length * lh + 40); });
+    l.forEach(function(s, i){ var yy = y + 20 + i * lh + lh / 2; entra(c, k + 0.4 + i * 0.35, function(){ c.fillStyle = P.a; c.beginPath(); c.arc(140, yy, 22, 0, TAU); c.fill(); c.strokeStyle = P.sobre; c.lineWidth = 5; c.lineCap = "round"; c.beginPath(); c.moveTo(130, yy + 1); c.lineTo(138, yy + 9); c.lineTo(151, yy - 8); c.stroke(); tx(c, s, 186, yy + tam * 0.36, tam, P.fg, 700); }); });
+    return y + l.length * lh + 40;
+  }
+  M.novidades = { nome: "Novidades do app", ic: "sparkle", desc: "Conte o que tem de novo no Pesca CF.", pode: function(){ return true; },
+    prep: function(){ return Promise.resolve({ v: NOVIDADES.v, l: NOVIDADES.l }); },
+    est: function(){ return "info"; },
+    titulo: function(D){ return "Pesca CF " + D.v + " chegou"; },
+    frases: function(D){ return [M.novidades.titulo(D), "Novidades no app", "Atualizei o app"]; },
+    texto: function(op, D){ return "Pesca CF " + D.v + ": " + D.l.join(", ") + "."; },
+    cont: function(o, D){ var y = titulo(o, o.L.top); y = gancho(o, "Grátis · atualize pelo site", y, 1); listaChecks(o, D.l, y, 1.5, 32); rodape(o, { cta: "Baixe ou atualize no site do Pesca CF" }); } };
+  M.cartaz = { nome: "Cartaz para lojas", ic: "tag", desc: "Para lojas de pesca e marinas divulgarem o app.", tema0: "claro", pode: function(){ return true; },
+    prep: function(op){ return Promise.resolve({ loja: (op.loja || "").trim() }); },
+    est: function(){ return "info"; },
+    titulo: function(){ return "Previsão de pesca grátis para Ubatuba"; },
+    frases: function(){ return ["Previsão de pesca grátis para Ubatuba", "Pescador, baixe grátis", "O app do pescador caiçara"]; },
+    texto: function(op, D){ return "App grátis de previsão de pesca para Ubatuba" + (D.loja ? ", indicado por " + D.loja : "") + ". Baixe pelo site."; },
+    cont: function(o, D){
+      var c = o.c, P = o.P, y = titulo(o, o.L.top); y = gancho(o, D.loja ? "Indicado por " + D.loja : "Feito em Ubatuba", y, 1);
+      y = listaChecks(o, ["Nota da pesca hora a hora", "Maré, ondas e vento", "Água limpa ou turva nas praias", "Hora de tatuí e corrupto", "Diário das suas pescarias"], y, 1.5, 30) + 50;
+      var host = SITE.replace("https://", "").replace(/\/$/, ""), p1 = host.split("/")[0], p2 = host.split("/")[1] || "";
+      entra(c, 3.5, function(){ tx(c, "Baixe grátis:", W / 2, y, 30, P.f2, 800, "center"); tx(c, p1, W / 2, y + 58, 38, P.fg, 900, "center"); if(p2) tx(c, "/" + p2, W / 2, y + 108, 38, P.fg, 900, "center"); });
+      rodape(o, {});
+    } };
+
   /* ---------- conquistas (também em 4:5 para o feed) ---------- */
   function raios(c, cx, cy, r, cor, nR){ nR = nR || 24; for(var i = 0; i < nR; i++){ var a = i * TAU / nR + AN.ph * TAU / nR * 2; c.fillStyle = rgba(cor, i % 2 ? 0.04 : 0.09); c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, r, a, a + TAU / nR / 2); c.closePath(); c.fill(); } }
   function chipsUma(o, l, y, k){
@@ -900,7 +1023,7 @@ var Stories = (function(){
     prep: function(){ return img(CF.radio && CF.radio.logo).then(function(im){ return { im: im }; }); },
     est: function(){ return "radio"; },
     titulo: function(){ return "Ouvindo Costa Azul"; },
-    frases: function(){ return ["Ouvindo Costa Azul", "Pescando com som", "Rádio boa no mar"]; },
+    frases: function(){ var b = CF.feriados && Feriados.proximo(), l = ["Ouvindo Costa Azul", "Pescando com som", "Rádio boa no mar"]; if(b && Feriados.emDias(b) <= 3) l.splice(1, 0, "Ouça a Costa Azul na estrada"); return l; },
     vivo: function(){ return "Ao vivo"; },
     texto: function(){ return "Ouvindo a Costa Azul FM 103.1, a rádio de Ubatuba e região, no app Pesca CF."; },
     cont: function(o, D){
@@ -912,7 +1035,7 @@ var Stories = (function(){
       entra(c, 4, function(){ tx(c, "@costaazulfm", cx, yb + 150, 56, P.fg, 800, "center"); });
       rodape(o, { cta: "Ouça no app Pesca CF" });
     } };
-  var ORDEM = ["mar", "agua", "alerta", "chuva", "antes", "semana", "tainha", "trofeu", "recorde", "colecao", "lugar", "mes", "duelo", "convite", "agora", "radio"];
+  var ORDEM = ["mar", "feriado", "fds", "agua", "alerta", "chuva", "antes", "semana", "tainha", "pescaria", "trofeu", "recorde", "colecao", "lugar", "mes", "duelo", "convite", "agora", "radio", "novidades", "cartaz"];
 
   /* ---------- desenho de um quadro ---------- */
   function preparar(){ return LOGO ? Promise.resolve() : svg(LOGO_CF, 256).then(function(i){ LOGO = i; }); }
@@ -945,7 +1068,7 @@ var Stories = (function(){
   function chaveDe(tipo, op){ var o = {}; Object.keys(op || {}).forEach(function(k){ if(VIS.indexOf(k) < 0) o[k] = k === "e" && op.e ? (op.e.L ? op.e.L.n : "") : op[k]; }); return tipo + JSON.stringify(o); }
   function grupo(rot2, itens, cls){ return "<div class='st-rot'>" + rot2 + "</div><div class='st-chips" + (cls ? " " + cls : "") + "'>" + itens.join("") + "</div>"; }
   function chip(attr, val, txt, on){ return "<button class='pchip" + (on ? " on" : "") + "' " + attr + "='" + val + "'>" + txt + "</button>"; }
-  var ADESIVOS = ["Partiu pesca", "Hoje não", "Quem vem?", "Bora!"];
+  var ADESIVOS = ["Partiu pesca", "Hoje não", "Quem vem?", "Bora!", "Feriado de pesca", "Fui!", "Peguei!", "Água limpa"];
   function opcoesHtml(){
     var m = M[S.tipo], op = S.op, h = "", D = S.D || {};
     if(S.tipo === "mar"){
@@ -953,6 +1076,8 @@ var Stories = (function(){
       h += grupo("Quanto mostrar", [["simples", "Simples"], ["completo", "Completo"], ["ceu", "Só o céu"]].map(function(x){ return chip("data-stos", "detalhe:" + x[0], x[1], (op.detalhe || "completo") === x[0]); }));
       h += grupo("Lugar", [["", (CFPrev.place() || {}).nome || "Ubatuba"]].concat(PRAIAS_AGUA.map(function(p){ return [p.id, p.n.split(" e ")[0]]; })).map(function(x){ return chip("data-stos", "lugar:" + x[0], esc(x[1]), (op.lugar || "") === x[0]); }), "st-rola");
     }
+    if(S.tipo === "cartaz") h += "<div class='st-rot'>Nome da loja ou marina</div><input class='st-onde' id='stLoja' maxlength='34' placeholder='Ex.: Loja do Pescador' value='" + esc(op.loja || "") + "'><div class='note' style='font-style:normal;font-size:11px'>Salve na galeria e imprima em A4, ou mande para a loja postar.</div>";
+    if(S.tipo === "feriado"){ var FL = Feriados.proximos(6).filter(function(b){ return Feriados.emDias(b) <= 15; }); if(FL.length > 1) h += grupo("Qual feriado", FL.map(function(b, i){ return chip("data-sto", "fi:" + i, esc(b.n.split(" e ")[0]), (+op.fi || 0) === i); }), "st-rola"); }
     if(S.tipo === "convite"){
       var dd = op.dia === undefined ? 1 : op.dia, hr = op.hora === undefined ? 6 : op.hora;
       h += grupo("Quando", [0, 1, 2, 3].map(function(d){ return chip("data-sto", "dia:" + d, cap(nomeDia(d)), dd === d); }));
@@ -1010,7 +1135,8 @@ var Stories = (function(){
     pararAnim();
     if(op.video) animar(cv, tipo, D, op, function(){ return aberto; }); else desenhaEm(cv, tipo, D, op, 99, false);
   }
-  function legendaTxt(){ var t = ""; try{ t = M[S.tipo].texto(S.op, S.D || {}); }catch(e){} return t + "\n\nApp grátis Pesca CF (Casal Firmino): " + SITE; }
+  var TAGS = { base: ["#ubatuba", "#pescaubatuba", "#pescaria", "#litoralnorte"], feriado: ["#feriado"], fds: ["#fimdesemana"], agua: ["#praiasdeubatuba"], tainha: ["#tainha"], trofeu: ["#pescaesportiva"], recorde: ["#pescaesportiva"], radio: ["#costaazulfm"], alerta: ["#previsaodotempo"] };
+  function legendaTxt(){ var t = ""; try{ t = M[S.tipo].texto(S.op, S.D || {}); }catch(e){} var tg = TAGS.base.concat(TAGS[S.tipo] || []); return t + "\n\nApp grátis Pesca CF (Casal Firmino): " + SITE + "\n@firminocasal\n\n" + tg.join(" "); }
   var PRONTA = { k: "", d: "", t: 0 };
   function chaveFinal(){ return chaveDe(S.tipo, S.op) + "|" + VIS.map(function(k){ return String(S.op[k] === undefined ? "" : S.op[k]); }).join(","); }
   function preparaFinal(){
@@ -1097,12 +1223,65 @@ var Stories = (function(){
   }
 
   /* ---------- galeria de modelos (botão Compartilhar do topo) ---------- */
+  /* ---------- post sugerido para hoje ---------- */
+  function pesoSug(k){
+    try{
+      if(k === "alerta") return 100;
+      if(k === "trofeu" || k === "pescaria"){ var r = listRegs()[0]; if(r && Date.now() - (r.ts || 0) < 36 * 3600000 && (r.capturas || []).length) return k === "trofeu" ? 92 : 88; return 0; }
+      if(k === "feriado"){ var b = Feriados.proximo(); return b && Feriados.emDias(b) <= 7 ? 90 : 30; }
+      if(k === "fds"){ var w = new Date().getDay(); return w === 4 || w === 5 ? 80 : w === 6 ? 70 : 10; }
+      if(k === "tainha") return 75;
+      if(k === "mar") return 60;
+      if(k === "agua"){ var A = agua() && agua()._A; return A && A.dados ? 55 : 0; }
+    }catch(e){}
+    return 0;
+  }
+  function ordenarSug(l){ return l.map(function(k, i){ return { k: k, i: i, p: pesoSug(k) }; }).sort(function(a, b){ return a.p >= 60 || b.p >= 60 ? (b.p - a.p) || (a.i - b.i) : a.i - b.i; }).map(function(x){ return x.k; }); }
+  /* ---------- sequência de 3 stories ---------- */
+  function sequencia(){
+    var d = disponiveis(), pega = function(l){ for(var i = 0; i < l.length; i++) if(d.indexOf(l[i]) >= 0) return l[i]; return null; };
+    var seq = [pega(["alerta", "mar"]), pega(["agua", "chuva", "semana"]), pega(["feriado", "fds", "semana", "convite"])].filter(function(x, i, a){ return x && a.indexOf(x) === i; });
+    if(!seq.length){ toast("Abra a previsão com internet para montar os posts."); return; }
+    closeSheet("sheetCompart"); toast("Montando " + seq.length + " stories…");
+    var b = $("cpSeq"); if(b) b.classList.add("st-ocupado");
+    seq.reduce(function(p, k){ return p.then(function(l){ return carregarAgua().then(function(){ return gerar(k, {}); }).then(function(x){ l.push(x); return l; }, function(){ return l; }); }); }, Promise.resolve([])).then(function(l){
+      if(b) b.classList.remove("st-ocupado");
+      if(!l.length){ toast("Não deu para montar agora."); return; }
+      S.tipo = seq[0]; var tx2 = legendaTxt();
+      toast("No Instagram, escolha Story: as " + l.length + " imagens entram em sequência.");
+      enviarFotos(l, tx2, false);
+    });
+  }
+  /* ---------- copiar e lembrar de postar ---------- */
+  function copiar(t, msg){
+    var ok = false; try{ if(APP && APP.copiarTexto){ APP.copiarTexto(t); ok = true; } }catch(e){}
+    if(!ok) try{ navigator.clipboard.writeText(t).then(function(){}, function(){}); ok = true; }catch(e){}
+    if(!ok){ var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); }catch(e){} ta.remove(); }
+    toast(msg);
+  }
+  var LK = "cf_st_lemb";
+  function lembs(){ try{ var l = JSON.parse(localStorage.getItem(LK) || "[]"); return Array.isArray(l) ? l : []; }catch(e){ return []; } }
+  function salvarLembs(l){ try{ localStorage.setItem(LK, JSON.stringify(l.filter(function(x){ return x.t > Date.now() - 12 * 3600000; }).slice(-10))); }catch(e){} }
+  function quandoLemb(k){ var d = new Date(); if(k === 0){ d.setHours(18, 0, 0, 0); if(d.getTime() < Date.now() + 10 * 60000) d.setDate(d.getDate() + 1); } else if(k === 1){ d.setDate(d.getDate() + 1); d.setHours(7, 0, 0, 0); } else if(k === 2){ d.setDate(d.getDate() + 1); d.setHours(18, 0, 0, 0); } else { var b = CF.feriados && Feriados.proximo(); d = new Date((b ? b.ini : Date.now()) - 86400000); d.setHours(19, 0, 0, 0); } return d.getTime(); }
+  function lembrar(k){
+    var t = quandoLemb(k); if(t < Date.now() + 5 * 60000){ toast("Esse horário já passou."); return; }
+    var l = lembs(); l.push({ t: t, tipo: S.tipo, fi: S.op.fi || 0, feito: false }); salvarLembs(l);
+    try{ agendarAvisos(true); }catch(e){}
+    var d = new Date(t); toast("Vou te lembrar " + (new Date().toDateString() === d.toDateString() ? "hoje" : DIAS[d.getDay()]) + " às " + hh(t) + ". O post sai com os dados da hora.");
+  }
+  function lembretes(){ return lembs().filter(function(x){ return !x.feito && x.t > Date.now(); }).map(function(x){ return { id: "stl" + x.t, t: x.t, titulo: "Hora de postar o story", texto: (M[x.tipo] ? M[x.tipo].nome : "Post") + ": abra o Pesca CF, ele já monta com os dados de agora." }; }); }
+  function lembreteVencido(){
+    var l = lembs(), v = l.filter(function(x){ return !x.feito && x.t <= Date.now() && x.t > Date.now() - 6 * 3600000; })[0]; if(!v) return;
+    v.feito = true; salvarLembs(l);
+    setTimeout(function(){ toast("Hora de postar: " + (M[v.tipo] ? M[v.tipo].nome : "story"), "Abrir", function(){ abrir(v.tipo, v.tipo === "feriado" ? { fi: v.fi } : {}); }); }, 2500);
+  }
   var GAL = { raf: 0, vis: {}, D: {} };
   function opPadrao(k){ return k === "convite" ? { dia: 1, hora: 6, onde: (CFPrev.place() || {}).nome || "" } : {}; }
   function menu(){
     var f = $("sheetCompart"); if(!f) return;
-    var tipos = disponiveis(); GAL.vis = {}; GAL.D = {};
-    $("cpGrade").innerHTML = tipos.map(function(k){ return "<button class='cp-post' data-cpt='" + k + "'><canvas id='cpc_" + k + "' width='216' height='384'></canvas><div class='cp-txt'><b>" + M[k].nome + "</b><small>" + (M[k].desc || "") + "</small><em>Usar este" + I("right", "i-xs") + "</em></div></button>"; }).join("");
+    var tipos = ordenarSug(disponiveis()); GAL.vis = {}; GAL.D = {};
+    var top = tipos.length && pesoSug(tipos[0]) >= 60 ? tipos[0] : "";
+    $("cpGrade").innerHTML = tipos.map(function(k){ return "<button class='cp-post" + (k === top ? " sug" : "") + "' data-cpt='" + k + "'>" + (k === top ? "<span class='cp-sug'>" + I("star", "i-xs") + "Sugerido hoje</span>" : "") + "<canvas id='cpc_" + k + "' width='216' height='384'></canvas><div class='cp-txt'><b>" + M[k].nome + "</b><small>" + (M[k].desc || "") + "</small><em>Usar este" + I("right", "i-xs") + "</em></div></button>"; }).join("");
     openSheet("sheetCompart");
     var io = null; try{ io = new IntersectionObserver(function(es){ es.forEach(function(e){ GAL.vis[e.target.id.slice(4)] = e.isIntersecting; }); }, { threshold: 0.5 }); }catch(e){}
     tipos.forEach(function(k){ var cv = $("cpc_" + k); if(io) io.observe(cv); else GAL.vis[k] = false; });
@@ -1130,23 +1309,29 @@ var Stories = (function(){
       if((b = e.target.closest("[data-sto]"))){ haptic(6); var kv2 = b.getAttribute("data-sto").split(":"); S.op[kv2[0]] = +kv2[1]; $("stOpc").innerHTML = opcoesHtml(); desenhar(); return; }
       if((b = e.target.closest("[data-stfr]"))){ haptic(6); var fr = b.getAttribute("data-stfr"); if(fr) S.op.frase = fr; else delete S.op.frase; $("stOpc").innerHTML = opcoesHtml(); desenhar(); return; }
       if(e.target.closest("#stCel")){ telaCheia(); return; }
+      if(e.target.closest("#stLeg")){ haptic(8); copiar(legendaTxt(), "Legenda com hashtags copiada. Cole no post."); return; }
+      if(e.target.closest("#stLemb")){ haptic(6); var lb = $("stLembOp"); if(lb) lb.hidden = !lb.hidden; return; }
+      if((b = e.target.closest("[data-stlemb]"))){ haptic(10); lembrar(+b.getAttribute("data-stlemb")); var lb2 = $("stLembOp"); if(lb2) lb2.hidden = true; return; }
       if(e.target.closest("#stIg")) enviar("ig"); else if(e.target.closest("#stWa")) enviar("wa"); else if(e.target.closest("#stOutros")) enviar("out"); else if(e.target.closest("#stGal")) enviar("gal");
     });
     f.addEventListener("change", function(e){ var k = e.target.getAttribute("data-stck"); if(k){ S.op[k] = e.target.checked; desenhar(); } });
     var tmr = 0;
     f.addEventListener("input", function(e){
-      if(e.target.id === "stOnde"){ S.op.onde = e.target.value.trim(); clearTimeout(tmr); tmr = setTimeout(desenhar, 600); }
+      if(e.target.id === "stLoja"){ S.op.loja = e.target.value.trim(); clearTimeout(tmr); tmr = setTimeout(desenhar, 500); }
+      else if(e.target.id === "stOnde"){ S.op.onde = e.target.value.trim(); clearTimeout(tmr); tmr = setTimeout(desenhar, 600); }
       else if(e.target.id === "stFrase"){ var v = e.target.value.trim(); if(v) S.op.frase = v; else delete S.op.frase; clearTimeout(tmr); tmr = setTimeout(desenhar, 250); }
     });
     document.addEventListener("click", function(e){ var b = e.target.closest("[data-story]"); if(!b) return; e.stopPropagation(); var t = b.getAttribute("data-story"), op = {}; if(b.hasAttribute("data-strid")) op.rid = b.getAttribute("data-strid"); abrir(t, op); }, true);
+    lembreteVencido(); document.addEventListener("visibilitychange", function(){ if(!document.hidden) lembreteVencido(); });
     var cp = $("sheetCompart");
     if(cp) cp.addEventListener("click", function(e){
       var b = e.target.closest("[data-cpt]"); if(b){ haptic(8); var t = b.getAttribute("data-cpt"); closeSheet("sheetCompart"); setTimeout(function(){ abrir(t, t === "convite" ? undefined : { video: "1" }); }, 220); return; }
+      if(e.target.closest("#cpSeq")){ haptic(10); sequencia(); return; }
       if(e.target.closest("#cpApp")){ haptic(10); closeSheet("sheetCompart"); enviarApk(); }
       else if(e.target.closest("#cpMsg")){ haptic(10); closeSheet("sheetCompart"); indicarApp(); }
     });
   }
-  return { wire: wire, abrir: abrir, menu: menu, gerar: gerar, disponiveis: disponiveis, desenhaEm: desenhaEm, prep: prep, M: M, _S: S, _AN: AN };
+  return { wire: wire, abrir: abrir, menu: menu, gerar: gerar, disponiveis: disponiveis, desenhaEm: desenhaEm, prep: prep, M: M, _S: S, _AN: AN, _resumoDia: resumoDia, lembretes: lembretes, sugestao: function(){ return ordenarSug(disponiveis()); } };
 })();
 CF.stories = Stories;
 function wireStories(){ try{ Stories.wire(); }catch(e){} }

@@ -25,6 +25,9 @@ var BARCOS_AGUA = [
   { id: "picinguaba", n: "Vila de Picinguaba", pe: "na vila de Picinguaba", p: "fazenda", la: -23.3772, lo: -44.8382, r: 350, b: 8, o: "barcos da vila de pescadores" }
 ];
 
+/* quanto cada praia suja a mais quando está lotada (0 a 10): praias de cidade e de muito turista sujam mais */
+var CHEIAS = { iperoig: 8, itagua: 8, pereque: 6, enseada: 8, lazaro: 6, lagoinha: 5, maranduba: 7, tabatinga: 4, itamambuca: 3 };
+
 var Agua = (function(){
   var CH = "cf_agua_chuva1", REL = "cf_agua_rel";
   var A = { dados: null, carregando: null, on: false, aba: "praias", per: "48", camada: null, origem: {} };
@@ -135,7 +138,9 @@ var Agua = (function(){
     var O = Hs === null ? 0 : Math.max(0, Math.min(1, (Hs - 0.7) / 1.3)) * 70;
     var vz = vazante(t), mare = vz ? 8 * R / 100 : vz === false ? -4 * R / 100 : 0;
     var vs = vies(P.id), bc = barcoDa(P), nau = bc ? bc.b : 0;
-    var risco = Math.max(R, O) + 0.35 * Math.min(R, O) + mare + vs + nau;
+    /* praia cheia (feriado, temporada): mais gente, mais barcos e mais esgoto nas praias da cidade */
+    var lot = 0; try{ if(CF.feriados && CHEIAS[P.id]) lot = Math.round(Feriados.lotacao(t) * CHEIAS[P.id]); }catch(e){}
+    var risco = Math.max(R, O) + 0.35 * Math.min(R, O) + mare + vs + nau + lot;
     risco = Math.max(0, Math.min(100, Math.round(risco)));
     var nv = risco < lim1() ? 0 : risco < lim2() ? 1 : 2;
     var conf = relatos().filter(function(r){ return r.p === P.id && r.n !== "viva" && Date.now() - r.t < 7 * 86400000; }).length;
@@ -145,12 +150,13 @@ var Agua = (function(){
     if(O >= 20) mot.push("ondas de " + fmtNum(Hs, 1) + " m revirando o fundo");
     if(vz && R >= 25) mot.push("maré vazante levando a água do rio");
     if(bc) mot.push("muitos barcos " + bc.pe + ": água mais escura por óleo e combustível");
+    if(lot >= 4) mot.push(Feriados.emFeriado(t) ? "praia cheia no feriado: mais gente e barcos turvam a água" : "praia cheia na temporada: a água turva mais");
     if(vs >= 8) mot.push("seus avisos indicam água mais suja aqui");
     if(vs <= -8) mot.push("seus avisos indicam água mais limpa aqui");
-    if(mot.length === (bc ? 1 : 0)) mot.push(c72 < 2 ? "sem chuva forte nos últimos dias" : "pouca chuva na serra e mar calmo");
+    if(mot.length === (bc ? 1 : 0) + (lot >= 4 ? 1 : 0)) mot.push(c72 < 2 ? "sem chuva forte nos últimos dias" : "pouca chuva na serra e mar calmo");
     var limpaEm = C > 12 ? Math.round(36 * Math.log(C / 12)) : 0;
     var vis = risco < 25 && (Hs === null || Hs < 0.8) ? "boa" : risco < 45 && (Hs === null || Hs < 1.2) ? "média" : "ruim";
-    return { i: i, risco: risco, nv: nv, nau: nau, bc: bc, R: R, O: O, Hs: Hs, C: C, c24: c24, c48: c48, c72: c72, mot: mot, limpaEm: limpaEm, vis: vis, vz: vz, conf: conf };
+    return { i: i, risco: risco, nv: nv, nau: nau, lot: lot, bc: bc, R: R, O: O, Hs: Hs, C: C, c24: c24, c48: c48, c72: c72, mot: mot, limpaEm: limpaEm, vis: vis, vz: vz, conf: conf };
   }
   function avaliarTodas(t){ var o = []; for(var i = 0; i < PRAIAS_AGUA.length; i++){ var x = avaliar(i, t); if(x) o.push(x); } return o; }
   function passa(x){

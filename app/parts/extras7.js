@@ -143,6 +143,16 @@ function renderSobre(){
 }
 function indicarApp(){
   var t = "Conheci o app *Casal Firmino*: maré, ondas, vento e os melhores horários para pescar e pegar isca em Ubatuba. É de graça!\n\nSiga o casal que inspirou o app: instagram.com/" + IG_CASAL.user + "\nNovidades do app: instagram.com/" + IG_DEV.user;
+  /* com a previsão baixada, a mensagem vai com a imagem do mar de hoje: quem recebe já vê para que serve */
+  var ok = false; try{ ok = !!(CF.stories && CFPrev._t.state.weather && APP && APP.compartilharFotos); }catch(e){}
+  if(ok){
+    toast("Montando a prévia do mar de hoje…");
+    CF.stories.gerar("mar", { detalhe: "simples" }).then(function(d){ enviarFotos([d], t + "\n\nBaixe: " + "https://mateuspulidodeveloper-svg.github.io/casal-Firmino-/", true); }, function(){ indicarTexto(t); });
+    return;
+  }
+  indicarTexto(t);
+}
+function indicarTexto(t){
   if(APP && APP.whatsTexto){ try{ var r = APP.whatsTexto(t); if(r && r.indexOf("ok") === 0) return; }catch(e){} }
   if(APP && APP.shareText){ try{ APP.shareText(t); return; }catch(e){} }
   if(navigator.share){ navigator.share({ text: t }).catch(function(){}); return; }

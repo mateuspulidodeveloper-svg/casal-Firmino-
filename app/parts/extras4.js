@@ -109,6 +109,8 @@ function avisosExtras(){
     if(ab.volta && ab.volta > agora) out.push({ id: "vt" + ab.volta, t: ab.volta - 15 * 60000, titulo: "Hora de voltar", texto: "Vocês combinaram voltar às " + hmTxt(ab.volta) + ". Se for atrasar, avisem quem está esperando." });
   }
   try{ out = out.concat(avisosPlanos(), avisosLembranca()); }catch(e){}
+  try{ if(CF.feriados) out = out.concat(Feriados.avisos()); }catch(e){}
+  try{ if(CF.stories && CF.stories.lembretes) out = out.concat(CF.stories.lembretes()); }catch(e){}
   return out;
 }
 
