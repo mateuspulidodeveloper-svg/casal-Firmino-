@@ -13241,7 +13241,7 @@ var LuaMapa = (function(){
 
   /* bússola: o círculo da Lua gira com o celular */
   var BUS = { on: false, h: null, sx: 0, sy: 0, t: 0, nativo: false, ouv: null, inst: [] };
-  try{ BUS.on = localStorage.getItem("cf_lua_bus") === "1"; }catch(e){}
+  try{ BUS.on = localStorage.getItem("cf_lua_bus") !== "0"; }catch(e){}
   function rumo(){ return BUS.on && BUS.h !== null && Date.now() - BUS.t < 4000 ? BUS.h : null; }
   function novoRumo(h){
     var a = h * RAD, k = BUS.h === null ? 1 : 0.35;
