@@ -355,7 +355,7 @@ var Agua = (function(){
   }
   function popPraia(x){
     var P = PRAIAS_AGUA[x.i], N = NIV[x.nv];
-    var h = "<div class='mm-pop at-pop'><small>Água nesta praia · estimativa</small><b>" + esc(P.n) + "</b>" +
+    var h = "<div class='mm-pop at-pop'>" + (CF.fotosLugar ? CF.fotosLugar.html({ id: P.id, praia: P.id, n: P.n }, "pop-foto") : "") + "<small>Água nesta praia · estimativa</small><b>" + esc(P.n) + "</b>" +
       "<div class='at-nv'><i style='background:" + N.c + "'></i><span>" + N.t + "</span><em>" + x.risco + "/100</em><button class='at-fav" + (ehFav(P.id) ? " on" : "") + "' data-atfavp='" + P.id + "' aria-label='Minha praia'>" + I("star", "i-xs") + "</button></div>" +
       (x.conf >= 2 ? "<p class='at-conf'>" + I("check", "i-xs") + "Confirmado por você (" + x.conf + " avisos nesta semana)</p>" : "") +
       linhaTempo(x.i) +

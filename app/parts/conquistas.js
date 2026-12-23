@@ -327,7 +327,7 @@ var Conquistas = (function(){
   }
   function ficha(id){
     var E = estado(), e = E[id]; if(!e) return; var L = e.L;
-    var h = "<div class='cq-fic-top'>" + medalha(e.nivel, L.tipo, 64, e.juntos) + "<div><small>" + TIPO[L.tipo].n + (L.reg ? " · " + L.reg : "") + "</small><b>" + esc(L.n) + "</b><span>" + (e.nivel ? NIVEL[e.nivel].n + " · " + e.vis + " pescaria" + (e.vis > 1 ? "s" : "") + " · " + e.qtd + " peixe" + (e.qtd === 1 ? "" : "s") : "Ainda não desbloqueado: registre uma pescaria aqui (com o local no mapa)") + "</span></div></div>";
+    var h = (CF.fotosLugar ? CF.fotosLugar.html(L, "cq-capa") : "") + "<div class='cq-fic-top'>" + medalha(e.nivel, L.tipo, 64, e.juntos) + "<div><small>" + TIPO[L.tipo].n + (L.reg ? " · " + L.reg : "") + "</small><b>" + esc(L.n) + "</b><span>" + (e.nivel ? NIVEL[e.nivel].n + " · " + e.vis + " pescaria" + (e.vis > 1 ? "s" : "") + " · " + e.qtd + " peixe" + (e.qtd === 1 ? "" : "s") : "Ainda não desbloqueado: registre uma pescaria aqui (com o local no mapa)") + "</span></div></div>";
     if(e.juntos) h += "<p class='cq-casal'>" + I("heart", "i-xs") + "Desbloqueado pelo casal</p>";
     h += "<div class='fl-sec'>Peixes deste lugar</div><div class='cq-col'>" + L.peixes.map(function(pid){ var pego = !!e.peixes[pid]; return "<div class='cq-pe" + (pego ? " ok" : "") + "'>" + CFPeixes.desenho(pid) + "<span>" + esc(nomeP(pid)) + "</span>" + (pego ? "<em>" + e.peixes[pid] + "</em>" : "") + "</div>"; }).join("") + "</div>";
     var nPeg = L.peixes.filter(function(p){ return e.peixes[p]; }).length;
