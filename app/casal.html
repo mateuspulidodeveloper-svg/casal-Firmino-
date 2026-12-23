@@ -1144,7 +1144,7 @@ function renderTidePanel(){
     ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(xs, padT - 6); ctx.lineTo(xs, H - padB); ctx.stroke();
     if(vs !== null){ ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(xs, Y(vs), 5.5, 0, 7); ctx.fill(); ctx.fillStyle = "#43C5B0"; ctx.beginPath(); ctx.arc(xs, Y(vs), 3, 0, 7); ctx.fill(); }
   }
-  canvas._tide = { ini: ini, fim: fim, X0: padL, X1: W - padR };
+  canvas._tide = { ini: ini, fim: fim, X0: padL, X1: W - padR, mn: mn, mx: mx, Y: Y };
   var rd = resumoDoDia(state.selectedDay);
   if(resumo){
     var ch = function(cls, rot, v, sub){ return "<div class='tr-ch " + cls + "'><small>" + rot + "</small><b>" + v + "</b>" + (sub ? "<em>" + sub + "</em>" : "") + "</div>"; };
