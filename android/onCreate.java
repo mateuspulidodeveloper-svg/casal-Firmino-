@@ -221,6 +221,45 @@ runOnUiThread(new Runnable() { public void run() {
 try { if (gpsOuv != null) { ((android.location.LocationManager) getSystemService(android.content.Context.LOCATION_SERVICE)).removeUpdates(gpsOuv); gpsOuv = null; } } catch (Throwable e) { }
 } });
 }
+android.hardware.SensorEventListener busOuv = null;
+long busUlt = 0;
+@android.webkit.JavascriptInterface
+public String bussolaIniciar() {
+runOnUiThread(new Runnable() { public void run() {
+try {
+final android.hardware.SensorManager sm = (android.hardware.SensorManager) getSystemService(android.content.Context.SENSOR_SERVICE);
+android.hardware.Sensor rv = sm.getDefaultSensor(android.hardware.Sensor.TYPE_ROTATION_VECTOR);
+if (rv == null) rv = sm.getDefaultSensor(android.hardware.Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR);
+if (rv == null) { js("window.CF&&CF.bussolaErro&&CF.bussolaErro()"); return; }
+if (busOuv != null) { try { sm.unregisterListener(busOuv); } catch (Throwable e) { } }
+busOuv = new android.hardware.SensorEventListener() {
+public void onSensorChanged(android.hardware.SensorEvent ev) {
+long ag = System.currentTimeMillis(); if (ag - busUlt < 60) return; busUlt = ag;
+float[] R = new float[9], R2 = new float[9], o = new float[3];
+android.hardware.SensorManager.getRotationMatrixFromVector(R, ev.values);
+int rot = 0; try { rot = getWindowManager().getDefaultDisplay().getRotation(); } catch (Throwable e) { }
+int ax = android.hardware.SensorManager.AXIS_X, ay = android.hardware.SensorManager.AXIS_Y;
+if (rot == android.view.Surface.ROTATION_90) { ax = android.hardware.SensorManager.AXIS_Y; ay = android.hardware.SensorManager.AXIS_MINUS_X; }
+else if (rot == android.view.Surface.ROTATION_180) { ax = android.hardware.SensorManager.AXIS_MINUS_X; ay = android.hardware.SensorManager.AXIS_MINUS_Y; }
+else if (rot == android.view.Surface.ROTATION_270) { ax = android.hardware.SensorManager.AXIS_MINUS_Y; ay = android.hardware.SensorManager.AXIS_X; }
+android.hardware.SensorManager.remapCoordinateSystem(R, ax, ay, R2);
+android.hardware.SensorManager.getOrientation(R2, o);
+double h = Math.toDegrees(o[0]); if (h < 0) h += 360;
+js("window.CF&&CF.bussola&&CF.bussola(" + Math.round(h * 10) / 10.0 + "," + ev.accuracy + ")");
+}
+public void onAccuracyChanged(android.hardware.Sensor s, int a) { }
+};
+sm.registerListener(busOuv, rv, android.hardware.SensorManager.SENSOR_DELAY_UI);
+} catch (Throwable e) { js("window.CF&&CF.bussolaErro&&CF.bussolaErro()"); }
+} });
+return "ok";
+}
+@android.webkit.JavascriptInterface
+public void bussolaParar() {
+runOnUiThread(new Runnable() { public void run() {
+try { if (busOuv != null) { ((android.hardware.SensorManager) getSystemService(android.content.Context.SENSOR_SERVICE)).unregisterListener(busOuv); busOuv = null; } } catch (Throwable e) { }
+} });
+}
 @android.webkit.JavascriptInterface
 public String ouvirVoz(final String dica) {
 runOnUiThread(new Runnable() { public void run() {
