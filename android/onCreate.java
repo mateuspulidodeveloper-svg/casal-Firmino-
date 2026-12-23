@@ -61,6 +61,30 @@ try { getContentResolver().delete(cam, null, null); } catch (Exception e) { }
 if (cb != null) cb.onReceiveValue(out);
 }
 });
+final androidx.activity.result.ActivityResultLauncher<android.content.Intent> cfVoz = registerForActivityResult(
+new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
+new androidx.activity.result.ActivityResultCallback<androidx.activity.result.ActivityResult>() {
+@Override
+public void onActivityResult(androidx.activity.result.ActivityResult res) {
+String t = "";
+try {
+android.content.Intent d = res.getData();
+if (res.getResultCode() == RESULT_OK && d != null) {
+java.util.ArrayList<String> l = d.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
+if (l != null && !l.isEmpty() && l.get(0) != null) t = l.get(0);
+}
+} catch (Throwable e) { }
+StringBuilder q = new StringBuilder();
+for (int i = 0; i < t.length(); i++) {
+char c = t.charAt(i);
+if (c == '"' || c == '\\') q.append('\\').append(c);
+else if (c < 32 || c == '<' || c == '>' || c == '\u2028' || c == '\u2029') q.append(' ');
+else q.append(c);
+}
+final String js = res.getResultCode() == RESULT_OK ? "window.CF&&CF.vozRes&&CF.vozRes(\"" + q + "\")" : "0";
+try { binding.webview1.evaluateJavascript(js, null); } catch (Throwable e) { }
+}
+});
 
 binding.webview1.setWebChromeClient(new android.webkit.WebChromeClient() {
 @Override
@@ -152,6 +176,23 @@ abstract void got(android.net.Uri uri);
 }
 final String[] cfAcao = new String[]{ getIntent() != null ? getIntent().getStringExtra("cf_acao") : null };
 class CfPonte {
+@android.webkit.JavascriptInterface
+public String ouvirVoz(final String dica) {
+runOnUiThread(new Runnable() { public void run() {
+try {
+android.content.Intent it = new android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+it.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+it.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "pt-BR");
+it.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, dica == null ? "Fale a pescaria" : dica);
+it.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+cfVoz.launch(it);
+} catch (Throwable e) {
+try { binding.webview1.evaluateJavascript("window.CF&&CF.vozErro&&CF.vozErro()", null); } catch (Throwable e2) { }
+}
+} });
+return "ok";
+}
+
 void js(final String code) {
 new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() {
 public void run() {

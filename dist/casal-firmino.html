@@ -2731,6 +2731,153 @@ html.economia *,html.economia *::before,html.economia *::after{animation-duratio
 #atBar.mini .at-corpo,#atBar.mini .bt-dias{display:none}
 #atBar.mini .mv-tabs{margin-bottom:0}
 .at-mini-ok{display:none}
+/* ferramentas: mais */
+.fx-mais{width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:6px;border:1px dashed rgba(255,255,255,.14);background:none;color:var(--muted);border-radius:12px;padding:8px;font-size:11.5px;font-weight:800}
+.fx-mais .gira{transform:rotate(180deg)}
+.fx-treino{margin-top:6px;display:flex;align-items:center;gap:6px;width:100%;justify-content:center}
+.fx-tr-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.fx-tr-top b{font-size:16px}
+.fx-tr-svg{background:rgba(0,0,0,.25);border-radius:16px;padding:10px}
+.fx-tr-svg svg{width:100%;height:auto}
+.fx-tr-dots{display:flex;justify-content:center;gap:6px;margin:12px 0 6px}
+.fx-tr-dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.15)}
+.fx-tr-dots i.ok{background:#43c5b0}.fx-tr-dots i.on{background:#f2c45a;transform:scale(1.3)}
+.fx-tr-passo{text-align:center;min-height:96px}
+.fx-tr-passo small{font-size:11px;color:var(--muted);font-weight:800;text-transform:uppercase}
+.fx-tr-passo p{font-size:17px;line-height:1.45;margin:6px 4px 0;font-weight:600}
+.fx-tr-bt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}
+.fx-tr-bt .btn{display:flex;align-items:center;justify-content:center;gap:4px;padding-left:4px;padding-right:4px;font-size:12px}
+/* conquistas */
+.cq-card{cursor:pointer}
+.cq-ct{display:flex;align-items:center;justify-content:space-between}
+.cq-ct b{display:flex;align-items:center;gap:8px;font-size:14px}
+.cq-ct b .i{color:#f2c45a}
+.cq-ct em{font-style:normal;font-weight:900;color:#f2c45a}
+.cq-barra{height:7px;border-radius:999px;background:rgba(255,255,255,.08);margin:8px 0 6px;overflow:hidden}
+.cq-barra i{display:block;height:100%;background:linear-gradient(90deg,#c98b4f,#f2c45a);border-radius:999px}
+.cq-ln{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:4px}
+.cq-ln b{color:var(--text)}
+.cq-med{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.cq-med svg{position:absolute;inset:0;width:100%;height:100%}
+.cq-med>.i{position:relative;width:46%;height:46%;color:rgba(0,0,0,.6)}
+.cq-med.n0>.i{color:#8a9ba1}
+.cq-cor{position:absolute;right:-3px;bottom:-3px;width:42%;height:42%;border-radius:50%;background:#ff6f8d;display:flex;align-items:center;justify-content:center;border:2px solid #04131a}
+.cq-cor .i{width:62%;height:62%;color:#fff}
+.cq-mk{filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+.cq-mk.off{opacity:.8}
+.cq-prog{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;background:rgba(0,0,0,.2);border-radius:14px;padding:10px 12px}
+.cq-prog>div:first-child b{font-size:28px;font-weight:900;color:#f2c45a;display:block;line-height:1}
+.cq-prog>div:first-child span{font-size:11px;color:var(--muted)}
+.cq-prog>i{height:9px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.cq-prog>i em{display:block;height:100%;background:linear-gradient(90deg,#c98b4f,#f2c45a)}
+.cq-nv{grid-column:1/-1;display:flex;gap:14px;font-size:12px;font-weight:800}
+.cq-nv span{display:flex;align-items:center;gap:5px}
+.cq-rota{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;border:1px solid rgba(67,197,176,.4);background:rgba(67,197,176,.1);color:var(--text);border-radius:14px;padding:10px 12px;text-align:left}
+.cq-rota>.i:first-child{color:#43c5b0;width:22px;height:22px}
+.cq-rota span{flex:1;display:flex;flex-direction:column}
+.cq-rota small{font-size:10.5px;color:#7fe3cf;font-weight:900;text-transform:uppercase}
+.cq-rota b{font-size:15px}.cq-rota em{font-style:normal;font-size:12px;color:var(--muted)}
+.cq-des{display:flex;flex-direction:column;gap:6px}
+.cq-des>div{background:var(--bg2);border:1px solid var(--bg4);border-radius:12px;padding:8px 10px;display:grid;grid-template-columns:1fr auto;gap:2px 8px}
+.cq-des>div.ok{border-color:#43c5b0}
+.cq-des b{font-size:13px;display:flex;align-items:center;gap:4px;grid-column:1/-1}
+.cq-des b .i{color:#43c5b0}
+.cq-des span{font-size:11.5px;color:var(--muted);grid-column:1/-1}
+.cq-des i{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;align-self:center}
+.cq-des i em{display:block;height:100%;background:#43c5b0}
+.cq-des small{font-size:10.5px;color:var(--muted);font-weight:800}
+.cq-selos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.cq-selos>div{display:flex;flex-direction:column;align-items:center;text-align:center;background:var(--bg2);border-radius:12px;padding:8px 4px;opacity:.55}
+.cq-selos>div:not(.n0){opacity:1}
+.cq-selos i{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#3a4a52;margin-bottom:4px}
+.cq-selos .n1 i{background:#c98b4f}.cq-selos .n2 i{background:#cfd8dc}.cq-selos .n3 i{background:#f2c45a}
+.cq-selos i .i{width:18px;height:18px;color:rgba(0,0,0,.65)}
+.cq-selos .n0 i .i{color:#9aaab0}
+.cq-selos b{font-size:11.5px}.cq-selos span{font-size:10px;color:var(--muted)}.cq-selos small{font-size:9.5px;color:#7fe3cf}
+.cq-grade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 4px}
+.cq-grade button{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:var(--text);font-size:10.5px;font-weight:700;line-height:1.15;text-align:center;padding:2px}
+.cq-grade button.n0{color:var(--muted)}
+.cq-fbt{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.cq-fbt .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;padding-left:8px;padding-right:8px}
+.cq-fic-top{display:flex;gap:12px;align-items:center}
+.cq-fic-top>div{display:flex;flex-direction:column;min-width:0}
+.cq-fic-top small{font-size:10.5px;color:#7fe3cf;font-weight:900;text-transform:uppercase}
+.cq-fic-top b{font-size:17px}.cq-fic-top span{font-size:12px;color:var(--muted)}
+.cq-casal{display:flex;align-items:center;gap:5px;color:#ff8fa3;font-weight:800;font-size:12px;margin:6px 0 0}
+.cq-col{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cq-pe{position:relative;display:flex;flex-direction:column;align-items:center;background:var(--bg2);border-radius:12px;padding:6px 4px;font-size:10.5px;font-weight:700;text-align:center}
+.cq-pe .peixe-svg{width:100%;height:38px;object-fit:contain;filter:brightness(0) opacity(.35)}
+.cq-pe.ok .peixe-svg{filter:none}
+.cq-pe:not(.ok) span{color:var(--muted)}
+.cq-pe em{position:absolute;top:3px;right:5px;font-style:normal;font-size:10px;font-weight:900;color:#f2c45a}
+.cq-dica{display:flex;flex-direction:column;background:var(--bg2);border-radius:10px;padding:7px 10px;margin-bottom:5px;font-size:12px}
+.cq-dica span{color:var(--muted)}
+.cq-cui{display:flex;gap:6px;font-size:12.5px;line-height:1.4;margin:0}
+.cq-cui .i{color:#f2c45a;flex:0 0 auto;margin-top:2px}
+.cq-festa{position:fixed;inset:0;z-index:9000;background:rgba(2,10,14,.78);display:flex;align-items:center;justify-content:center;padding:24px;animation:cqIn .3s ease}
+.cq-fbox{position:relative;width:100%;max-width:340px;background:linear-gradient(180deg,#0e3d48,#06222a);border:1px solid rgba(242,196,90,.4);border-radius:24px;padding:28px 18px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.cq-raios{position:absolute;top:-60px;left:50%;width:300px;height:300px;margin-left:-150px;background:repeating-conic-gradient(rgba(242,196,90,.14) 0 10deg,transparent 10deg 20deg);border-radius:50%;animation:cqGira 12s linear infinite}
+.cq-fbox .cq-med{animation:cqPula .7s cubic-bezier(.2,1.6,.4,1)}
+.cq-fbox small{position:relative;margin-top:14px;color:#f2c45a;font-weight:900;text-transform:uppercase;font-size:12px;letter-spacing:.05em}
+.cq-fbox>b{position:relative;font-size:22px;margin-top:4px}
+.cq-fbox p{position:relative;color:var(--muted);font-size:13px;margin:4px 0 0}
+.cq-fbox .cq-fbt{position:relative;width:100%}
+.cq-fx{position:absolute;top:10px;right:10px;border:0;background:none;color:var(--muted)}
+@keyframes cqIn{from{opacity:0}}
+@keyframes cqGira{to{transform:rotate(360deg)}}
+@keyframes cqPula{from{transform:scale(.2)}}
+.cq-rec-top{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.cq-rec-top>div{background:var(--bg2);border-radius:12px;padding:8px;text-align:center}
+.cq-rec-top b{display:block;font-size:22px;font-weight:900;color:#f2c45a}
+.cq-rec-top span{font-size:10.5px;color:var(--muted)}
+.cq-rec{display:flex;flex-direction:column;gap:4px}
+.cq-rec button{display:grid;grid-template-columns:1fr auto;gap:0 8px;text-align:left;border:0;background:var(--bg2);color:var(--text);border-radius:10px;padding:7px 10px}
+.cq-rec b{font-size:13px}.cq-rec span{font-size:13px;font-weight:900;color:#f2c45a;text-align:right}
+.cq-rec em{font-style:normal;font-size:11px;color:var(--muted);grid-column:1/-1}
+.cq-mes-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cq-mes-nav b{font-size:15px}
+.cq-mes-img{width:100%;border-radius:14px;display:block}
+/* extras 9 */
+.e9-tf{display:flex;flex-direction:column;gap:5px}
+.e9-tf>div{display:flex;flex-direction:column;background:rgba(67,197,176,.1);border-left:3px solid #43c5b0;border-radius:8px;padding:6px 10px}
+.e9-tf b{font-size:13.5px}.e9-tf span{font-size:11.5px;color:var(--muted)}
+.e9-rio{display:flex;gap:6px;font-size:12px;line-height:1.4;background:rgba(185,119,60,.14);border-radius:10px;padding:7px 10px;margin:8px 0 0}
+.e9-rio .i{color:#e0a96a;flex:0 0 auto;margin-top:2px}
+.e9-fz{display:grid;grid-template-columns:1fr auto auto;gap:0 8px;align-items:center;width:100%;text-align:left;border:0;background:var(--bg2);color:var(--text);border-radius:12px;padding:9px 10px;margin-bottom:5px}
+.e9-fz b{font-size:13.5px}.e9-fz span{grid-column:1;font-size:11.5px;color:var(--muted)}.e9-fz em{grid-row:1/3;grid-column:2;font-style:normal;font-size:10.5px;font-weight:800;color:#e0a96a}
+.e9-fz>.i{grid-row:1/3;grid-column:3}
+.e9-cal{display:flex;flex-direction:column;gap:3px;font-size:11px}
+.e9-cr{display:grid;grid-template-columns:86px repeat(12,1fr);gap:2px;align-items:center}
+.e9-cr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.e9-cr i{height:14px;border-radius:3px;background:rgba(255,255,255,.07)}
+.e9-cr i.b{background:#43c5b0}.e9-cr i.m{background:rgba(67,197,176,.28)}.e9-cr i.r{background:rgba(255,107,107,.22)}
+.e9-cr i.at{outline:2px solid #f2c45a;outline-offset:-1px}
+.e9-cr.cab i{background:none;height:auto;text-align:center;font-style:normal;color:var(--muted);font-weight:800;outline:0}
+.e9-cr.cab i.at{color:#f2c45a}
+.e9-leg{display:flex;gap:12px;font-size:11px;color:var(--muted);margin:8px 0}
+.e9-leg span{display:flex;align-items:center;gap:4px}.e9-leg i{width:12px;height:12px;border-radius:3px}
+.e9-leg i.b{background:#43c5b0}.e9-leg i.m{background:rgba(67,197,176,.28)}.e9-leg i.r{background:rgba(255,107,107,.22)}
+.e9-ms{display:flex;flex-direction:column;background:var(--bg2);border-radius:12px;padding:8px 10px;margin-bottom:6px;border-left:4px solid #56656b}
+.e9-ms.good{border-left-color:#3fd28a}.e9-ms.mid{border-left-color:#f2c45a}
+.e9-ms b{font-size:14px}.e9-ms span,.e9-ms small{font-size:11.5px;color:var(--muted)}.e9-ms em{font-style:normal;font-size:12px;font-weight:800}
+.e9-w{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px}
+.e9-cod{word-break:break-all;font-family:monospace;font-size:11px;background:rgba(0,0,0,.3);border-radius:10px;padding:8px;margin-top:10px;user-select:all}
+.e9-err{color:#ff7a6e;font-weight:800;margin-top:8px}
+.e9-alvos{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.e9-alvos .pchip{flex:0 0 auto;white-space:nowrap}
+.e9-chk-top{display:flex;align-items:center;gap:10px;margin:10px 0 8px}
+.e9-chk-top b{font-size:13px;white-space:nowrap}
+.e9-chk-top i{flex:1;height:7px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.e9-chk-top i em{display:block;height:100%;background:#43c5b0}
+.e9-chk{display:flex;flex-direction:column;gap:4px}
+.e9-chk label{display:flex;align-items:flex-start;gap:10px;background:var(--bg2);border-radius:10px;padding:8px 10px;font-size:13px}
+.e9-chk label.on span{text-decoration:line-through;color:var(--muted)}
+.e9-chk label.base{background:rgba(255,255,255,.03)}
+.e9-chk input{width:18px;height:18px;flex:0 0 auto;accent-color:#43c5b0;margin-top:1px}
+.e9-lixo{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.e9-lixo button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--bg4);background:var(--bg2);color:var(--text);border-radius:14px;padding:12px 4px;font-size:11px;font-weight:700}
+.e9-lixo b{font-size:20px;color:#43c5b0}
+.e9-lixo em{position:absolute;top:5px;right:8px;font-style:normal;font-size:10px;color:var(--muted)}
 
 </style>
 </head>
@@ -8190,7 +8337,7 @@ function wire(){
     closeSheet("sheetMapFilter"); MapC.render(); MapC.fit();
   });
   $("mfClear").addEventListener("click", function(){ MapC.f = { tipo: "todos", pessoa: "", ano: "", esp: "", fav: false, spots: true, cluster: true }; closeSheet("sheetMapFilter"); MapC.render(); MapC.fit(); });
-  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6(); wireExtras7(); wireExtras8(); wireMarVivo(); wireMapaMais(); wireAgua(); wirePescaMais(); wireLuaMapa(); wireFerramentas(); wireBarraTempo(); wireChuvaDir(); wireFiltros(); wireLegal(); wireTermos(); wireUbatuba();
+  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6(); wireExtras7(); wireExtras8(); wireMarVivo(); wireMapaMais(); wireAgua(); wirePescaMais(); wireLuaMapa(); wireFerramentas(); wireBarraTempo(); wireChuvaDir(); wireFiltros(); wireExtras9(); wireConquistas(); wireLegal(); wireTermos(); wireUbatuba();
   $("diaryView").addEventListener("click", function(e){ var b = e.target.closest("[data-dv]"); if(b){ diaryView = b.getAttribute("data-dv"); renderDiary(); } });
   $("diaryFish").addEventListener("click", function(e){ var b = e.target.closest("[data-fp]"); if(b){ diaryPeixe = b.getAttribute("data-fp"); renderDiary(); } });
   var pvOpen = document.createElement("button"); pvOpen.className = "pv-open"; pvOpen.id = "pvOpen"; pvOpen.innerHTML = I("book") + "<span>Ver pescaria</span>";
@@ -13221,10 +13368,29 @@ var Ferramentas = (function(){
   function abrirNos(sel){
     var h = "<div class='pchips fx-nos-tab'><button class='pchip" + (sel !== "m" ? " on" : "") + "' data-nt='n'>Nós</button><button class='pchip" + (sel === "m" ? " on" : "") + "' data-nt='m'>Montagens</button></div>";
     if(sel === "m") h += MONT.map(function(m){ return "<div class='fx-mt'><div><b>" + esc(m.n) + "</b><span>" + esc(m.uso) + "</span></div>" + svgMont(m) + "</div>"; }).join("");
-    else h += NOS.map(function(n){ return "<div class='fx-no'><b>" + esc(n.n) + "</b><span>" + esc(n.uso) + "</span>" + svgNo(n) + "<ol>" + n.passos.map(function(p){ return "<li>" + esc(p) + "</li>"; }).join("") + "</ol></div>"; }).join("");
+    else h += NOS.map(function(n){ return "<div class='fx-no'><b>" + esc(n.n) + "</b><span>" + esc(n.uso) + "</span>" + svgNo(n) + "<ol>" + n.passos.map(function(p){ return "<li>" + esc(p) + "</li>"; }).join("") + "</ol><button class='btn btn-outline fx-treino' data-ntr='" + NOS.indexOf(n) + "'>" + I("play", "i-xs") + "Treinar passo a passo</button></div>"; }).join("");
     h += "<p class='fx-nota'>Desenhos simplificados. Sempre molhe a linha antes de apertar o nó e teste puxando forte.</p>";
     var b = folha("sheetNos", "Nós e montagens", h);
-    b.onclick = function(e){ var t = e.target.closest("[data-nt]"); if(t){ abrirNos(t.getAttribute("data-nt")); b.scrollTop = 0; } };
+    b.onclick = function(e){ var t = e.target.closest("[data-nt]"); if(t){ abrirNos(t.getAttribute("data-nt")); b.scrollTop = 0; return; } var r = e.target.closest("[data-ntr]"); if(r) treinoNo(+r.getAttribute("data-ntr"), 0); };
+  }
+  var treinoT = null;
+  function treinoNo(i, k, auto){
+    var n = NOS[i]; if(!n) return; clearTimeout(treinoT);
+    k = Math.max(0, Math.min(n.passos.length - 1, k));
+    var h = "<div class='fx-tr'><div class='fx-tr-top'><button class='pchip' data-trv='1'>" + I("left", "i-xs") + "Nós</button><b>" + esc(n.n) + "</b></div>" +
+      "<div class='fx-tr-svg'>" + svgNo(n) + "</div>" +
+      "<div class='fx-tr-dots'>" + n.passos.map(function(p, j){ return "<i class='" + (j < k ? "ok" : j === k ? "on" : "") + "'></i>"; }).join("") + "</div>" +
+      "<div class='fx-tr-passo'><small>Passo " + (k + 1) + " de " + n.passos.length + "</small><p>" + esc(n.passos[k]) + "</p></div>" +
+      "<div class='fx-tr-bt'><button class='btn btn-outline' data-trk='" + (k - 1) + "'" + (k ? "" : " disabled") + ">Anterior</button><button class='btn btn-outline' data-tra='1'>" + I(auto ? "pause" : "play", "i-xs") + (auto ? "Pausar" : "Automático") + "</button><button class='btn' data-trk='" + (k + 1) + "'>" + (k === n.passos.length - 1 ? "Concluir" : "Próximo") + "</button></div></div>";
+    var b = folha("sheetNos", "Treinar: " + n.n, h);
+    b.onclick = function(e){
+      if(e.target.closest("[data-trv]")){ clearTimeout(treinoT); abrirNos("n"); return; }
+      if(e.target.closest("[data-tra]")){ treinoNo(i, auto ? k : k, !auto); return; }
+      var x = e.target.closest("[data-trk]"); if(!x) return; var nk = +x.getAttribute("data-trk");
+      if(nk >= n.passos.length){ clearTimeout(treinoT); toast("Nó " + n.n + " treinado! Teste puxando forte."); haptic(20); abrirNos("n"); return; }
+      haptic(6); treinoNo(i, nk, false);
+    };
+    if(auto){ treinoT = setTimeout(function(){ if(k < n.passos.length - 1) treinoNo(i, k + 1, true); else treinoNo(i, k, false); }, 5000); }
   }
 
   /* 13. comparar previsão com o mar de verdade */
@@ -13318,7 +13484,9 @@ var Ferramentas = (function(){
   /* cartão da tela inicial */
   var BOT = [
     ["saida", "anchor", "Vou sair"], ["sos", "alert", "Emergência"], ["semana", "calendar", "Semana"], ["medir", "ruler", "Medir peixe"], ["nos", "tool", "Nós e montagens"],
-    ["padroes", "book", "Seus padrões"], ["relato", "wave", "Mar agora"], ["off", "download", "Sem sinal"], ["cams", "camera", "Câmeras"], ["noite", "moon", "Tela vermelha"]
+    ["padroes", "book", "Seus padrões"], ["relato", "wave", "Mar agora"], ["off", "download", "Sem sinal"], ["cams", "camera", "Câmeras"], ["noite", "moon", "Tela vermelha"],
+    ["lugares", "trophy", "Lugares"], ["voz", "mic", "Falar pescaria"], ["foz", "route", "Tábua da foz"], ["maresca", "tide", "Maré seca"], ["safras", "calendar", "Safras"],
+    ["alvo", "check", "Checklist"], ["recordes", "medal", "Recordes"], ["mes", "share", "Resumo do mês"], ["segredo", "lock", "Ponto secreto"], ["lixo", "heart", "Lixo recolhido"]
   ];
   function renderCard(){
     var home = $("screen-home"); if(!home) return;
@@ -13330,12 +13498,14 @@ var Ferramentas = (function(){
     }
     var p = plano(), noite = false; try{ noite = modos().noite; }catch(e){}
     card.innerHTML = "<div class='fx-top'><b>" + I("tool") + "Ferramentas de pesca</b>" + (p.ativo ? "<em>" + I("boat") + "no mar · volta " + hm(p.volta) + "</em>" : "") + "</div><div class='fx-grid'>" +
-      BOT.map(function(x){ return "<button data-fx='" + x[0] + "' class='" + (x[0] === "sos" ? "sos" : "") + (x[0] === "noite" && noite ? " on" : "") + (x[0] === "saida" && p.ativo ? " on" : "") + "'><i>" + I(x[1]) + "</i><span>" + x[2] + "</span></button>"; }).join("") + "</div>";
+      BOT.slice(0, ls("cf_fx_mais", false) ? BOT.length : 10).map(function(x){ return "<button data-fx='" + x[0] + "' class='" + (x[0] === "sos" ? "sos" : "") + (x[0] === "noite" && noite ? " on" : "") + (x[0] === "saida" && p.ativo ? " on" : "") + "'><i>" + I(x[1]) + "</i><span>" + x[2] + "</span></button>"; }).join("") + "</div><button class='fx-mais' data-fx='fxmais'>" + (ls("cf_fx_mais", false) ? "Menos ferramentas" : "Mais " + (BOT.length - 10) + " ferramentas: falar pescaria, lugares, tábua da foz…") + I("down", "i-xs " + (ls("cf_fx_mais", false) ? "gira" : "")) + "</button>";
   }
   function abrir(k){
     if(k === "saida") abrirSaida(); else if(k === "sos") abrirSos(); else if(k === "semana") abrirSemana(); else if(k === "medir") abrirMedir(); else if(k === "nos") abrirNos("n");
     else if(k === "padroes") abrirPadroes(); else if(k === "relato") abrirRelato(); else if(k === "off") abrirOffline(); else if(k === "cams") abrirCams();
     else if(k === "noite"){ alternarModo("noite"); renderCard(); }
+    else if(k === "fxmais"){ lsSet("cf_fx_mais", !ls("cf_fx_mais", false)); renderCard(); }
+    else if(CF.extras9) CF.extras9.abrir(k);
   }
   function wire(){
     var ae = avisosExtras;
@@ -13809,6 +13979,791 @@ var Filtros = (function(){
 })();
 CF.filtros = Filtros;
 function wireFiltros(){ try{ Filtros.wire(); }catch(e){} }
+
+/* Conquistas: lugares de pesca para desbloquear (praias, costões e ilhas, fozes de rio com peixe),
+   níveis, fichas, desafios da estação, rota da semana, conquistas do casal, cartões, selos,
+   recordes pessoais e resumo do mês. Tudo calculado a partir das pescarias registradas. */
+var Conquistas = (function(){
+  var KV = "cf_conq_vistos", KD = "cf_conq_des", KM = "cf_conq_mapa";
+  function num(x){ return typeof x === "number" && isFinite(x); }
+  function ls(k, d){ try{ var v = JSON.parse(localStorage.getItem(k) || "null"); return v === null ? d : v; }catch(e){ return d; } }
+  function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  var MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  var MESES_L = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  var NIVEL = [{ n: "Não visitado", c: "#56656b" }, { n: "Bronze", c: "#c98b4f", d: "Você pescou aqui" }, { n: "Prata", c: "#cfd8dc", d: "Pegou peixe aqui" }, { n: "Ouro", c: "#f2c45a", d: "Pegou 3 espécies aqui" }];
+  var TIPO = { praia: { n: "Praia", ic: "wave" }, costao: { n: "Costão e ilha", ic: "fish" }, foz: { n: "Foz de rio", ic: "route" } };
+
+  /* Fozes com peixe. Lista sugerida, a conferir com quem pesca na região.
+     Rios dentro do Parque Estadual da Serra do Mar (Núcleo Picinguaba) ficam fora. */
+  var FOZES = [
+    { id: "grande", rio: "Rio Grande", n: "Foz do Rio Grande", praia: "iperoig", peixes: ["robalo", "carapeba", "tainha", "parati", "bagre"], cuidado: "Foz no centro, com barcos passando. Depois de chuva forte a água do rio fica poluída: nesses dias prefira soltar o peixe." },
+    { id: "indaia", rio: "Rio Indaiá", n: "Foz do Rio Indaiá", praia: "pereque", peixes: ["robalo", "carapeba", "tainha", "parati"], cuidado: "A boca muda de lugar com as chuvas. Cuidado com o fundo mole na beira." },
+    { id: "acarau", rio: "Rio Acaraú", n: "Foz do Rio Acaraú", praia: "itagua", peixes: ["robalo", "carapeba", "parati", "bagre"], cuidado: "Perto do píer e dos barcos de passeio: atenção ao lançar." },
+    { id: "itamambuca", rio: "Rio Itamambuca", n: "Foz do Rio Itamambuca", praia: "itamambuca", peixes: ["robalo", "tainha", "parati", "carapeba"], cuidado: "Correnteza forte na boca na maré vazante e ondas de surfe por perto. Não entre na água funda." },
+    { id: "puruba", rio: "Rio Puruba", n: "Foz do Rio Puruba", praia: "puruba", peixes: ["robalo", "carapeba", "tainha", "caratinga"], cuidado: "Mangue e restinga preservados: não corte galhos, leve o lixo de volta e respeite os moradores." },
+    { id: "ubatumirim", rio: "Rio Ubatumirim e Iriri", n: "Foz do Rio Ubatumirim", praia: "ubatumirim", peixes: ["robalo", "carapeba", "tainha", "parati"], cuidado: "Comunidade tradicional de pescadores: peça licença e não atrapalhe as redes e canoas." },
+    { id: "maranduba", rio: "Rio Maranduba", n: "Foz do Rio Maranduba", praia: "maranduba", peixes: ["robalo", "carapeba", "parati"], cuidado: "Praia cheia no verão: pesque cedo ou no fim da tarde." },
+    { id: "tabatinga", rio: "Rio Tabatinga", n: "Foz do Rio Tabatinga", praia: "tabatinga", peixes: ["robalo", "carapeba", "tainha"], cuidado: "Divisa com Caraguatatuba. Barra estreita: cuidado com a correnteza." }
+  ];
+  var LUG = null;
+  function peixeOk(p){ try{ var lg = LEGAL_PEIXES[p.id]; if(lg && (lg.n === "proibido" || lg.n === "ameacado")) return false; }catch(e){} return p.tipo !== "outro" && p.r <= 2; }
+  function especiesHab(h, max){ return CFPeixes.lista.filter(function(p){ return p.hab.indexOf(h) >= 0 && peixeOk(p); }).sort(function(a, b){ return a.r - b.r; }).slice(0, max).map(function(p){ return p.id; }); }
+  function lugares(){
+    if(LUG) return LUG;
+    var out = [];
+    try{
+      PRAIAS_AGUA.forEach(function(P){ out.push({ id: "p_" + P.id, tipo: "praia", n: P.n, reg: P.reg, la: P.la, lo: P.lo, raio: 1300, praia: P.id, peixes: especiesHab("praia", 8), cuidado: "Fique de olho nas ondas e nas valas: a correnteza de retorno puxa para fora." }); });
+      LUGARES_UBA.filter(function(l){ return l.t === "pesqueiro"; }).forEach(function(l, i){
+        var ids = []; String(l.peixes || "").split(",").forEach(function(x){ var a = CFPeixes.achar(x.replace(/\(.*\)/, "").trim()); if(a && peixeOk(a) && ids.indexOf(a.id) < 0) ids.push(a.id); });
+        especiesHab("costao", 8).forEach(function(id){ if(ids.length < 8 && ids.indexOf(id) < 0) ids.push(id); });
+        out.push({ id: "c_" + i, tipo: "costao", n: l.n, la: l.lat, lo: l.lon, raio: (l.r || 500) + 400, peixes: ids, cuidado: l.dica || "Pedra molhada escorrega: use calçado com sola de borracha e nunca dê as costas para o mar.", ilha: /ilha/i.test(l.n) });
+      });
+      FOZES.forEach(function(f){
+        var r = (RIOS_UBA.r || []).filter(function(x){ return x.n === f.rio || (x.ns || []).indexOf(f.rio) >= 0 || (f.rio.indexOf(x.n) === 0 && x.n); }).sort(function(a, b){ return b.km - a.km; })[0];
+        if(!r){ var P = PRAIAS_AGUA.filter(function(x){ return x.id === f.praia; })[0]; r = P ? { foz: [P.la, P.lo] } : null; }
+        if(!r) return;
+        out.push({ id: "f_" + f.id, tipo: "foz", n: f.n, rio: f.rio, la: r.foz[0], lo: r.foz[1], raio: 700, praia: f.praia, peixes: f.peixes, cuidado: f.cuidado });
+      });
+    }catch(e){}
+    LUG = out; return out;
+  }
+
+  /* quem desbloqueou o quê */
+  function regsPesca(){ try{ return listRegs().filter(function(r){ return r.tipo !== "ponto" && !r.apagado && num(r.lat) && num(r.lon); }); }catch(e){ return []; } }
+  function lugarDe(r){
+    var best = null, bs = 1e9;
+    lugares().forEach(function(L){ var d = distM(r.lat, r.lon, L.la, L.lo), s = d / L.raio * (L.tipo === "foz" ? 0.7 : L.tipo === "costao" ? 0.85 : 1); if(d <= L.raio && s < bs){ bs = s; best = L; } });
+    return best;
+  }
+  function pidDe(c){ try{ var a = CFPeixes.achar(c.esp, c.pid); return a ? a.id : null; }catch(e){ return null; } }
+  function juntos(r){ return (r.pessoas || []).length >= 2; }
+  function estado(){
+    var E = {}; lugares().forEach(function(L){ E[L.id] = { L: L, vis: 0, peixes: {}, qtd: 0, ini: null, juntos: false, regs: [] }; });
+    regsPesca().forEach(function(r){
+      var L = lugarDe(r); if(!L) return;
+      var e = E[L.id]; e.vis++; e.regs.push(r.id); if(!e.ini || (r.data || "") < e.ini) e.ini = r.data || "";
+      if(juntos(r)) e.juntos = true;
+      (r.capturas || []).forEach(function(c){ var p = pidDe(c); e.qtd += +c.qtd || 1; if(p) e.peixes[p] = (e.peixes[p] || 0) + (+c.qtd || 1); });
+    });
+    Object.keys(E).forEach(function(k){ var e = E[k], ns = Object.keys(e.peixes).length; e.nivel = !e.vis ? 0 : ns >= 3 ? 3 : e.qtd > 0 ? 2 : 1; });
+    return E;
+  }
+  function resumo(E){
+    E = E || estado(); var t = 0, n = [0, 0, 0, 0], porTipo = {};
+    Object.keys(E).forEach(function(k){ var e = E[k]; t++; n[e.nivel]++; var pt = porTipo[e.L.tipo] || (porTipo[e.L.tipo] = { t: 0, d: 0 }); pt.t++; if(e.nivel) pt.d++; });
+    return { total: t, desbl: t - n[0], n: n, porTipo: porTipo };
+  }
+
+  /* medalhas */
+  function medalha(nv, tipo, tam, juntosC){
+    var c = NIVEL[nv].c, tr = nv ? "" : " stroke-dasharray='3 3'";
+    return "<span class='cq-med n" + nv + "' style='width:" + tam + "px;height:" + tam + "px'><svg viewBox='0 0 40 40'><circle cx='20' cy='20' r='17' fill='" + (nv ? c : "rgba(20,30,34,.85)") + "' fill-opacity='" + (nv ? 0.95 : 1) + "' stroke='" + (nv ? "rgba(0,0,0,.35)" : "#7a8b91") + "' stroke-width='2'" + tr + "/>" + (nv ? "<circle cx='20' cy='20' r='12.5' fill='none' stroke='rgba(255,255,255,.45)' stroke-width='1.2'/>" : "") + "</svg>" + I(nv ? TIPO[tipo].ic : "lock") + (juntosC ? "<b class='cq-cor'>" + I("heart") + "</b>" : "") + "</span>";
+  }
+
+  /* desafios */
+  var TODOS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  var DESAFIOS = [
+    { id: "tainhafoz", n: "Safra da tainha", txt: "Pegue uma tainha ou um parati numa foz de rio", meses: [5, 6, 7, 8], tipo: "foz", peixes: ["tainha", "parati"], meta: 1 },
+    { id: "nortelimpo", n: "Verão no Norte", txt: "Pesque numa praia da região Norte", meses: [12, 1, 2, 3], tipo: "praia", reg: "Norte", meta: 1 },
+    { id: "costaoinv", n: "Costão de inverno", txt: "Pegue sargo, marimbá ou salema num costão", meses: [6, 7, 8, 9], tipo: "costao", peixes: ["sargo", "marimba", "salema"], meta: 1 },
+    { id: "corvina", n: "Corvina do outono", txt: "Pegue uma corvina na praia", meses: [3, 4, 5, 6], tipo: "praia", peixes: ["corvina"], meta: 1 },
+    { id: "anchova", n: "Anchova do frio", txt: "Pegue uma anchova", meses: [6, 7, 8, 9], peixes: ["anchova"], meta: 1 },
+    { id: "pampo", n: "Pampo do verão", txt: "Pegue um pampo na praia", meses: [11, 12, 1, 2, 3], tipo: "praia", peixes: ["pampo"], meta: 1 },
+    { id: "robalofoz", n: "Robalo na boca do rio", txt: "Pegue um robalo numa foz neste mês", meses: TODOS, tipo: "foz", peixes: ["robalo"], meta: 1 },
+    { id: "explorador", n: "Explorador do mês", txt: "Pesque em 2 lugares onde você nunca tinha pescado", meses: TODOS, novos: 2 },
+    { id: "guardiao", n: "Guardião", txt: "Solte 5 peixes neste mês", meses: TODOS, soltos: 5 },
+    { id: "madruga", n: "Madrugador", txt: "Comece uma pescaria antes das 6h", meses: TODOS, antes: 6, meta: 1 },
+    { id: "variedade", n: "Três de uma vez", txt: "Pegue 3 espécies diferentes na mesma saída", meses: TODOS, especies: 3 }
+  ];
+  function janela(d, agora){
+    var m = agora.getMonth() + 1, y = agora.getFullYear();
+    if(d.meses.length === 12) return { ini: new Date(y, m - 1, 1).getTime(), fim: new Date(y, m, 1).getTime(), chave: y + "-" + m };
+    var k = m, voltas = 0; while(d.meses.indexOf(((k + 10) % 12) + 1) >= 0 && voltas < 12){ k = ((k + 10) % 12) + 1; voltas++; }
+    var anoIni = k > m ? y - 1 : y, ini = new Date(anoIni, k - 1, 1).getTime();
+    var f = m, v2 = 0; while(d.meses.indexOf((f % 12) + 1) >= 0 && v2 < 12){ f = (f % 12) + 1; v2++; }
+    var anoFim = f < m ? y + 1 : y;
+    return { ini: ini, fim: new Date(anoFim, f, 1).getTime(), chave: anoIni + "-" + k };
+  }
+  function tsReg(r){ var t = new Date((r.data || "1970-01-01") + "T" + (r.hora || "12:00")).getTime(); return isFinite(t) ? t : 0; }
+  function progresso(d, E, agora){
+    agora = agora || new Date(); var J = janela(d, agora), regs = regsPesca().filter(function(r){ var t = tsReg(r); return t >= J.ini && t < J.fim; }), v = 0, meta = d.meta || d.novos || d.soltos || d.especies || 1;
+    if(d.novos){
+      var antes = {}; regsPesca().forEach(function(r){ if(tsReg(r) < J.ini){ var L = lugarDe(r); if(L) antes[L.id] = 1; } });
+      var novos = {}; regs.forEach(function(r){ var L = lugarDe(r); if(L && !antes[L.id]) novos[L.id] = 1; }); v = Object.keys(novos).length;
+    } else if(d.soltos){ regs.forEach(function(r){ (r.capturas || []).forEach(function(c){ if(c.solto) v += +c.qtd || 1; }); }); }
+    else if(d.especies){ regs.forEach(function(r){ var s = {}; (r.capturas || []).forEach(function(c){ var p = pidDe(c) || c.esp; if(p) s[p] = 1; }); v = Math.max(v, Object.keys(s).length); }); }
+    else if(d.antes){ regs.forEach(function(r){ var h = +(String(r.hora || "").split(":")[0]); if(r.hora && h < d.antes) v++; }); }
+    else regs.forEach(function(r){
+      var L = lugarDe(r);
+      if(d.tipo && (!L || L.tipo !== d.tipo)) return;
+      if(d.reg && (!L || L.reg !== d.reg)) return;
+      if(!d.peixes){ v++; return; }
+      (r.capturas || []).forEach(function(c){ if(d.peixes.indexOf(pidDe(c)) >= 0) v += +c.qtd || 1; });
+    });
+    return { v: Math.min(v, meta), meta: meta, ok: v >= meta, J: J, fimTxt: new Date(J.fim - 86400000).getDate() + "/" + (new Date(J.fim - 86400000).getMonth() + 1) };
+  }
+  function desafiosAtivos(){ var m = new Date().getMonth() + 1; return DESAFIOS.filter(function(d){ return d.meses.indexOf(m) >= 0; }); }
+
+  /* rota da semana */
+  function rota(E){
+    E = E || estado();
+    var cand = Object.keys(E).map(function(k){ return E[k]; }).filter(function(e){ return e.nivel === 0; });
+    if(!cand.length) cand = Object.keys(E).map(function(k){ return E[k]; }).filter(function(e){ return e.nivel < 3; });
+    if(!cand.length || !window.CFPrev) return null;
+    var best = null, idxP = {}; PRAIAS_AGUA.forEach(function(P, i){ idxP[P.id] = i; });
+    for(var d = 0; d < 6; d++) [6, 16].forEach(function(h){
+      var t = new Date(); t.setDate(t.getDate() + d); t.setHours(h, 0, 0, 0); var ms = t.getTime(); if(ms < Date.now()) return;
+      var c = null; try{ c = CFPrev.conditions(ms); }catch(e){} if(!c || !num(c.nota)) return;
+      cand.forEach(function(e){
+        var L = e.L, s = c.nota, mot = [];
+        try{
+          if(L.praia && CF.agua && CF.agua._A.dados){ var x = CF.agua.avaliar(idxP[L.praia], ms); if(x){ if(L.tipo === "foz"){ if(x.nv === 1){ s += 6; mot.push("água meio turva, boa para robalo"); } else if(x.nv === 2) s -= 12; } else { s -= x.risco * 0.25; if(x.nv === 0) mot.push("água limpa"); } } }
+          if(L.tipo === "costao" && CF.marVivo){ var o = CF.marVivo.amostra("ondas", L.la, L.lo, CF.marVivo.posTempoEm(ms)); if(o && num(o.v)){ if(o.v > 1.4){ s -= 25; } else if(o.v < 0.9){ s += 5; mot.push("mar calmo no costão"); } } }
+        }catch(er){}
+        if(L.ilha) s -= 4;
+        if(!best || s > best.s) best = { e: e, t: ms, s: Math.round(Math.max(0, Math.min(100, s))), mot: mot, c: c };
+      });
+    });
+    return best;
+  }
+  function quandoTxt(ms){ var d = new Date(ms), h = new Date(); h.setHours(0, 0, 0, 0); var dd = Math.round((new Date(ms).setHours(0, 0, 0, 0) - h.getTime()) / 86400000); return (dd === 0 ? "hoje" : dd === 1 ? "amanhã" : ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"][d.getDay()]) + " às " + d.getHours() + "h"; }
+
+  /* cartões de imagem */
+  function cartao(e, tituloTop){
+    return new Promise(function(ok){
+      var W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H; var x = cv.getContext("2d");
+      var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0b3a46"); g.addColorStop(0.55, "#082a33"); g.addColorStop(1, "#04161c"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+      x.globalAlpha = 0.12; x.strokeStyle = "#43c5b0"; x.lineWidth = 3; for(var k = 0; k < 8; k++){ x.beginPath(); for(var i = 0; i <= W; i += 20){ var y = 980 + k * 42 + Math.sin(i / 70 + k) * 12; if(i) x.lineTo(i, y); else x.moveTo(i, y); } x.stroke(); } x.globalAlpha = 1;
+      var nv = e.nivel || 1, cor = NIVEL[nv].c;
+      x.fillStyle = "rgba(255,255,255,.55)"; x.font = "700 34px sans-serif"; x.textAlign = "center"; x.fillText((tituloTop || (nv === 1 ? "LUGAR DESBLOQUEADO" : "NÍVEL " + NIVEL[nv].n.toUpperCase())), W / 2, 150);
+      x.save(); x.translate(W / 2, 400); x.beginPath(); x.arc(0, 0, 175, 0, Math.PI * 2); x.fillStyle = cor; x.shadowColor = "rgba(0,0,0,.5)"; x.shadowBlur = 40; x.fill(); x.shadowBlur = 0;
+      x.lineWidth = 8; x.strokeStyle = "rgba(255,255,255,.5)"; x.beginPath(); x.arc(0, 0, 135, 0, Math.PI * 2); x.stroke();
+      x.fillStyle = "rgba(0,0,0,.55)"; x.font = "900 70px sans-serif"; x.textBaseline = "middle"; x.fillText(NIVEL[nv].n.toUpperCase(), 0, 0); x.restore();
+      x.textBaseline = "alphabetic"; x.fillStyle = "#fff"; x.font = "900 76px sans-serif";
+      var nome = e.L.n.split(" e ")[0].split(" (")[0], lin = [], pal = nome.split(" "), cur = "";
+      pal.forEach(function(p){ var t2 = cur ? cur + " " + p : p; if(x.measureText(t2).width > 920 && cur){ lin.push(cur); cur = p; } else cur = t2; }); lin.push(cur);
+      lin.slice(0, 2).forEach(function(l, i){ x.fillText(l, W / 2, 700 + i * 86); });
+      var y0 = 700 + Math.min(2, lin.length) * 86 + 10;
+      x.fillStyle = "#7fe3cf"; x.font = "700 40px sans-serif"; x.fillText(TIPO[e.L.tipo].n + (e.L.reg ? " · " + e.L.reg : ""), W / 2, y0);
+      var esp = Object.keys(e.peixes || {}).map(function(p){ return CFPeixes.porId[p] ? CFPeixes.porId[p].nome : p; });
+      x.fillStyle = "rgba(255,255,255,.88)"; x.font = "600 40px sans-serif";
+      if(esp.length) x.fillText(esp.slice(0, 4).join(" · "), W / 2, y0 + 80);
+      var c = null; try{ c = CFPrev.conditions(Date.now()); }catch(er){}
+      var dt = new Date(), info = dt.getDate() + " de " + MESES_L[dt.getMonth()] + " de " + dt.getFullYear() + (c && c.mare ? " · maré " + c.mare : "");
+      x.fillStyle = "rgba(255,255,255,.6)"; x.font = "500 34px sans-serif"; x.fillText(info, W / 2, y0 + 140);
+      if(e.juntos){ x.fillStyle = "#ff8fa3"; x.font = "800 36px sans-serif"; x.fillText("Desbloqueado pelo casal", W / 2, y0 + 200); }
+      x.fillStyle = "#f2c45a"; x.font = "900 44px serif"; x.fillText("Pesca CF", W / 2, H - 110);
+      x.fillStyle = "rgba(255,255,255,.55)"; x.font = "500 28px sans-serif"; x.fillText("Casal Firmino · Ubatuba", W / 2, H - 66);
+      ok(cv.toDataURL("image/jpeg", 0.9));
+    });
+  }
+  function compartilharLugar(e){
+    cartao(e).then(function(img){
+      var txt = (e.nivel === 1 ? "Desbloqueei " : "Cheguei no nível " + NIVEL[e.nivel].n.toLowerCase() + " em ") + e.L.n.split(" e ")[0] + " no app Pesca CF!";
+      try{ enviarFotos([img], txt, false); }catch(er){ toast("Não consegui compartilhar."); }
+    });
+  }
+
+  /* comemoração */
+  var fila = [];
+  function comemorar(){
+    if(!fila.length || $("cqFesta")) return;
+    var e = fila.shift(), sub = e.nivel === 1 ? "Lugar desbloqueado!" : "Subiu para " + NIVEL[e.nivel].n.toLowerCase() + "!";
+    var d = document.createElement("div"); d.id = "cqFesta"; d.className = "cq-festa";
+    d.innerHTML = "<div class='cq-fbox'><div class='cq-raios'></div>" + medalha(e.nivel, e.L.tipo, 110, e.juntos) + "<small>" + sub + "</small><b>" + esc(e.L.n.split(" e ")[0]) + "</b><p>" + esc(NIVEL[e.nivel].d || "") + (e.juntos ? " · com a dupla" : "") + "</p>" +
+      "<div class='cq-fbt'><button class='btn btn-outline' data-cqf='ver'>Ver ficha</button><button class='btn' data-cqf='comp'>" + I("share", "i-xs") + "Compartilhar</button></div><button class='cq-fx' data-cqf='x'>" + I("close") + "</button></div>";
+    document.body.appendChild(d); haptic(30);
+    d.addEventListener("click", function(ev){
+      var b = ev.target.closest("[data-cqf]"); if(!b && ev.target !== d) return;
+      var a = b ? b.getAttribute("data-cqf") : "x"; d.parentNode.removeChild(d);
+      if(a === "ver") ficha(e.L.id); else if(a === "comp") compartilharLugar(e);
+      setTimeout(comemorar, 300);
+    });
+  }
+  function verificar(){
+    var E = estado(), vis = ls(KV, null), novo = !vis;
+    vis = vis || {};
+    Object.keys(E).forEach(function(k){ var e = E[k]; if(e.nivel > (vis[k] || 0)){ if(!novo) fila.push(e); vis[k] = e.nivel; } });
+    lsSet(KV, vis);
+    var des = ls(KD, {}), mudou = false;
+    desafiosAtivos().forEach(function(d){ var p = progresso(d, E); var ch = d.id + "@" + p.J.chave; if(p.ok && !des[ch]){ des[ch] = Date.now(); mudou = true; if(!novo) toast("Desafio cumprido: " + d.n + "!"); } });
+    if(mudou) lsSet(KD, des);
+    renderCard(E); desenharMapa(E);
+    if(fila.length) setTimeout(comemorar, 600);
+  }
+
+  /* selos e recordes */
+  function selos(E){
+    E = E || estado(); var R = resumo(E), soltos = 0, juntosN = 0, lixo = 0;
+    regsPesca().forEach(function(r){ (r.capturas || []).forEach(function(c){ if(c.solto) soltos += +c.qtd || 1; }); });
+    Object.keys(E).forEach(function(k){ if(E[k].juntos) juntosN++; });
+    try{ lixo = CF.extras9 ? CF.extras9.lixoTotal() : 0; }catch(e){}
+    var mk = function(n, v, metas, ic, txt){ var nv = metas.filter(function(m){ return v >= m; }).length; return { n: n, v: v, metas: metas, nv: nv, ic: ic, txt: txt, prox: metas[nv] || null }; };
+    return [mk("Desbravador", R.desbl, [3, 10, 20], "map", "lugares desbloqueados"), mk("Guardião", soltos, [5, 20, 50], "heart", "peixes soltos"),
+      mk("Casal no mar", juntosN, [1, 5, 10], "heart", "lugares desbloqueados juntos"), mk("Praia limpa", lixo, [10, 50, 150], "check", "itens de lixo recolhidos"),
+      mk("Rio e mar", R.porTipo.foz ? R.porTipo.foz.d : 0, [1, 4, 8], "route", "fozes de rio desbloqueadas")];
+  }
+  function semanaDe(t){ var d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - d.getDay()); return d.getTime(); }
+  function recordes(){
+    var regs = (function(){ try{ return listRegs().filter(function(r){ return r.tipo !== "ponto" && !r.apagado; }); }catch(e){ return []; } })();
+    var maior = {}, mes = {}, semanas = {};
+    regs.forEach(function(r){
+      var t = tsReg(r); if(t) semanas[semanaDe(t)] = 1;
+      var k = (r.data || "").slice(0, 7); if(k) mes[k] = (mes[k] || 0) + totalPeixes(r);
+      (r.capturas || []).forEach(function(c){
+        var p = pidDe(c), nm = p && CFPeixes.porId[p] ? CFPeixes.porId[p].nome : c.esp; if(!nm) return;
+        var m = maior[nm] || (maior[nm] = { tam: null, peso: null, qtd: 0, rTam: null, rPeso: null });
+        m.qtd += +c.qtd || 1;
+        if(num(c.tam) && (m.tam === null || c.tam > m.tam)){ m.tam = c.tam; m.rTam = r; }
+        if(num(c.peso) && (m.peso === null || c.peso > m.peso)){ m.peso = c.peso; m.rPeso = r; }
+      });
+    });
+    var ws = Object.keys(semanas).map(Number).sort(function(a, b){ return a - b; }), seq = 0, melhorSeq = 0, ant = null;
+    ws.forEach(function(w){ seq = ant !== null && Math.round((w - ant) / (7 * 86400000)) === 1 ? seq + 1 : 1; melhorSeq = Math.max(melhorSeq, seq); ant = w; });
+    var atual = 0; if(ws.length){ var hoje = semanaDe(Date.now()), ult = ws[ws.length - 1]; var gap = Math.round((hoje - ult) / (7 * 86400000)); atual = gap <= 1 ? seq : 0; }
+    var mm = Object.keys(mes).sort(function(a, b){ return mes[b] - mes[a]; })[0];
+    return { maior: maior, mesTop: mm ? { k: mm, v: mes[mm] } : null, seqAtual: atual, seqMelhor: melhorSeq, saidas: regs.length };
+  }
+  function abrirRecordes(){
+    var R = recordes(), h = "";
+    h += "<div class='cq-rec-top'><div><b>" + R.saidas + "</b><span>saídas</span></div><div><b>" + R.seqAtual + "</b><span>semanas seguidas agora</span></div><div><b>" + R.seqMelhor + "</b><span>melhor sequência</span></div></div>";
+    if(R.mesTop){ var p = R.mesTop.k.split("-"); h += "<div class='fx-box ok'><b>" + I("trophy") + "Mês mais forte</b><p>" + MESES_L[+p[1] - 1] + " de " + p[0] + ": " + R.mesTop.v + " peixes</p></div>"; }
+    var ks = Object.keys(R.maior).sort(function(a, b){ return (R.maior[b].tam || 0) - (R.maior[a].tam || 0); });
+    h += "<div class='fl-sec'>Seu maior peixe de cada espécie</div>";
+    h += ks.length ? "<div class='cq-rec'>" + ks.map(function(k){ var m = R.maior[k], r = m.rTam || m.rPeso; return "<button data-cqrv='" + (r ? esc(r.id) : "") + "'><b>" + esc(k) + "</b><span>" + (num(m.tam) ? fmtNum(m.tam, 0) + " cm" : "") + (num(m.tam) && num(m.peso) ? " · " : "") + (num(m.peso) ? fmtNum(m.peso, 1) + " kg" : "") + (!num(m.tam) && !num(m.peso) ? "sem medida" : "") + "</span><em>" + m.qtd + " no total</em></button>"; }).join("") + "</div>" : "<p class='fx-nota'>Registre seus peixes com o tamanho (cm) ou o peso para aparecerem aqui.</p>";
+    h += "<p class='fx-nota'>A sequência conta semanas (domingo a sábado) com pelo menos uma pescaria registrada.</p>";
+    var b = folhaCq("sheetCqRec", "Seus recordes", h);
+    b.onclick = function(e){ var x = e.target.closest("[data-cqrv]"); if(x && x.getAttribute("data-cqrv")){ closeSheet("sheetCqRec"); var id = x.getAttribute("data-cqrv"); setTimeout(function(){ try{ openView(id); }catch(er){} }, 250); } };
+  }
+
+  /* resumo do mês */
+  function dadosMes(ano, mes){
+    var ini = new Date(ano, mes, 1).getTime(), fim = new Date(ano, mes + 1, 1).getTime();
+    var regs = regsPesca().concat([]).filter(function(r){ var t = tsReg(r); return t >= ini && t < fim; });
+    try{ regs = listRegs().filter(function(r){ var t = tsReg(r); return r.tipo !== "ponto" && !r.apagado && t >= ini && t < fim; }); }catch(e){}
+    var peixes = 0, esp = {}, melhor = null, soltos = 0;
+    regs.forEach(function(r){ var n = totalPeixes(r); peixes += n; if(!melhor || n > totalPeixes(melhor)) melhor = r; (r.capturas || []).forEach(function(c){ var p = pidDe(c), nm = p && CFPeixes.porId[p] ? CFPeixes.porId[p].nome : c.esp; if(nm) esp[nm] = (esp[nm] || 0) + (+c.qtd || 1); if(c.solto) soltos += +c.qtd || 1; }); });
+    var antes = {}; regsPesca().forEach(function(r){ if(tsReg(r) < ini){ var L = lugarDe(r); if(L) antes[L.id] = 1; } });
+    var novos = {}; regs.forEach(function(r){ if(!num(r.lat)) return; var L = lugarDe(r); if(L && !antes[L.id]) novos[L.id] = L.n.split(" e ")[0]; });
+    return { ano: ano, mes: mes, saidas: regs.length, peixes: peixes, esp: esp, melhor: melhor, soltos: soltos, novos: Object.keys(novos).map(function(k){ return novos[k]; }) };
+  }
+  function cartaoMes(D){
+    var W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H; var x = cv.getContext("2d");
+    var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#0d4552"); g.addColorStop(1, "#04161c"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.textAlign = "center"; x.fillStyle = "rgba(255,255,255,.6)"; x.font = "700 36px sans-serif"; x.fillText("RESUMO DO MÊS", W / 2, 130);
+    x.fillStyle = "#fff"; x.font = "900 96px sans-serif"; x.fillText(MESES_L[D.mes].replace(/^./, function(c){ return c.toUpperCase(); }) + " " + D.ano, W / 2, 245);
+    var box = function(cx, cy, v, t){ x.fillStyle = "rgba(255,255,255,.07)"; x.beginPath(); if(x.roundRect) x.roundRect(cx - 230, cy - 120, 460, 220, 36); else x.rect(cx - 230, cy - 120, 460, 220); x.fill(); x.fillStyle = "#f2c45a"; x.font = "900 110px sans-serif"; x.fillText(String(v), cx, cy + 20); x.fillStyle = "rgba(255,255,255,.75)"; x.font = "600 36px sans-serif"; x.fillText(t, cx, cy + 75); };
+    box(290, 470, D.saidas, D.saidas === 1 ? "pescaria" : "pescarias"); box(790, 470, D.peixes, D.peixes === 1 ? "peixe" : "peixes");
+    box(290, 730, Object.keys(D.esp).length, "espécies"); box(790, 730, D.novos.length, D.novos.length === 1 ? "lugar novo" : "lugares novos");
+    x.fillStyle = "#7fe3cf"; x.font = "700 40px sans-serif";
+    var y = 920, top = Object.keys(D.esp).sort(function(a, b){ return D.esp[b] - D.esp[a]; }).slice(0, 3);
+    if(top.length){ x.fillText("Mais pegos: " + top.join(", "), W / 2, y); y += 70; }
+    if(D.melhor && totalPeixes(D.melhor)){ var p = (D.melhor.data || "").split("-"); x.fillStyle = "rgba(255,255,255,.85)"; x.font = "600 38px sans-serif"; x.fillText("Melhor dia: " + (p[2] || "") + "/" + (p[1] || "") + (D.melhor.local ? " em " + D.melhor.local.slice(0, 28) : "") + " · " + totalPeixes(D.melhor) + " peixes", W / 2, y); y += 66; }
+    if(D.soltos){ x.fillStyle = "#9be7a8"; x.fillText(D.soltos + " peixe" + (D.soltos > 1 ? "s" : "") + " devolvido" + (D.soltos > 1 ? "s" : "") + " ao mar", W / 2, y); }
+    x.fillStyle = "#f2c45a"; x.font = "900 44px serif"; x.fillText("Pesca CF", W / 2, H - 110);
+    x.fillStyle = "rgba(255,255,255,.55)"; x.font = "500 28px sans-serif"; x.fillText("Casal Firmino · Ubatuba", W / 2, H - 66);
+    return cv.toDataURL("image/jpeg", 0.9);
+  }
+  function abrirMes(ano, mes){
+    var hoje = new Date(); if(ano === undefined){ ano = hoje.getFullYear(); mes = hoje.getMonth(); if(hoje.getDate() <= 5){ mes--; if(mes < 0){ mes = 11; ano--; } } }
+    var D = dadosMes(ano, mes), img = cartaoMes(D);
+    var h = "<div class='cq-mes-nav'><button class='pchip' data-cqm='-1'>" + I("left", "i-xs") + "</button><b>" + MESES_L[mes] + " de " + ano + "</b><button class='pchip' data-cqm='1'>" + I("right", "i-xs") + "</button></div>";
+    h += "<img class='cq-mes-img' src='" + img + "' alt='Resumo do mês'>";
+    h += "<div class='cq-fbt'><button class='btn' data-cqm='comp'>" + I("share", "i-xs") + "Compartilhar</button></div>";
+    var b = folhaCq("sheetCqMes", "Resumo do mês", h);
+    b.onclick = function(e){
+      var x = e.target.closest("[data-cqm]"); if(!x) return; var v = x.getAttribute("data-cqm");
+      if(v === "comp"){ try{ enviarFotos([img], "Meu mês de pesca: " + D.saidas + " pescarias e " + D.peixes + " peixes (app Pesca CF).", false); }catch(er){} return; }
+      var m = mes + (+v), a = ano; if(m < 0){ m = 11; a--; } if(m > 11){ m = 0; a++; } abrirMes(a, m);
+    };
+  }
+
+  /* folhas */
+  function folhaCq(id, titulo, corpo){
+    if(!$(id)){
+      var o = document.createElement("div"); o.className = "cfo z2"; o.id = "fo" + id; document.body.appendChild(o);
+      o.addEventListener("click", function(){ closeSheet(id); });
+      var s = document.createElement("div"); s.className = "cfs z2 tall"; s.id = id;
+      s.innerHTML = "<div class='sheet-handle'></div><div class='sheet-head'><div class='title'></div><button class='close' data-close>" + I("close") + "</button></div><div class='sheet-body fx-body'></div>";
+      document.body.appendChild(s);
+      s.querySelector("[data-close]").addEventListener("click", function(){ closeSheet(id); });
+    }
+    var sh = $(id); sh.querySelector(".title").textContent = titulo; var b = sh.querySelector(".sheet-body"); b.innerHTML = corpo; b.scrollTop = 0; openSheet(id); return b;
+  }
+  function nomeP(id){ var p = CFPeixes.porId[id]; return p ? p.nome : id; }
+  function infoEspecie(id){
+    var p = CFPeixes.porId[id]; if(!p) return null; var sp = null;
+    try{ var lista = CFPrev.species(); sp = lista.filter(function(s){ return s.id === (p.prev || p.id); })[0]; }catch(e){}
+    if(!sp) return { nome: p.nome };
+    var mares = sp.tide ? Object.keys(sp.tide).sort(function(a, b){ return sp.tide[b] - sp.tide[a]; })[0] : null;
+    return { nome: p.nome, mare: mares, meses: sp.meses ? sp.meses.map(function(m){ return MESES[m]; }) : null, isca: sp.how && sp.how.isca };
+  }
+  function ficha(id){
+    var E = estado(), e = E[id]; if(!e) return; var L = e.L;
+    var h = "<div class='cq-fic-top'>" + medalha(e.nivel, L.tipo, 64, e.juntos) + "<div><small>" + TIPO[L.tipo].n + (L.reg ? " · " + L.reg : "") + "</small><b>" + esc(L.n) + "</b><span>" + (e.nivel ? NIVEL[e.nivel].n + " · " + e.vis + " pescaria" + (e.vis > 1 ? "s" : "") + " · " + e.qtd + " peixe" + (e.qtd === 1 ? "" : "s") : "Ainda não desbloqueado: registre uma pescaria aqui (com o local no mapa)") + "</span></div></div>";
+    if(e.juntos) h += "<p class='cq-casal'>" + I("heart", "i-xs") + "Desbloqueado pelo casal</p>";
+    h += "<div class='fl-sec'>Peixes deste lugar</div><div class='cq-col'>" + L.peixes.map(function(pid){ var pego = !!e.peixes[pid]; return "<div class='cq-pe" + (pego ? " ok" : "") + "'>" + CFPeixes.desenho(pid) + "<span>" + esc(nomeP(pid)) + "</span>" + (pego ? "<em>" + e.peixes[pid] + "</em>" : "") + "</div>"; }).join("") + "</div>";
+    var nPeg = L.peixes.filter(function(p){ return e.peixes[p]; }).length;
+    h += "<p class='fx-nota'>" + nPeg + " de " + L.peixes.length + " espécies pegas aqui. As que faltam aparecem escuras.</p>";
+    var dicas = L.peixes.slice(0, 3).map(infoEspecie).filter(function(x){ return x && (x.mare || x.isca); });
+    if(dicas.length){
+      h += "<div class='fl-sec'>Como pescar aqui</div>";
+      h += dicas.map(function(x){ return "<div class='cq-dica'><b>" + esc(x.nome) + "</b><span>" + (x.mare ? "maré " + esc(x.mare) : "") + (x.meses ? " · melhor em " + esc(x.meses.join(", ")) : "") + "</span>" + (x.isca ? "<span>Isca: " + esc(x.isca) + "</span>" : "") + "</div>"; }).join("");
+    }
+    if(L.tipo === "foz" && CF.extras9 && CF.extras9.tabuaFozHtml) h += CF.extras9.tabuaFozHtml(L);
+    h += "<div class='fl-sec'>Cuidado</div><p class='cq-cui'>" + I("alert", "i-xs") + esc(L.cuidado) + "</p>";
+    if(L.tipo === "foz") h += "<p class='fx-nota'>Lista de fozes sugerida pelo app, a conferir com quem pesca na região. Rios dentro do Parque Estadual da Serra do Mar não entram no jogo: lá a pesca é proibida. Confira também a piracema e as regras de pesca em água doce.</p>";
+    h += "<div class='cq-fbt'><button class='btn btn-outline' data-cqa='mapa'>" + I("map", "i-xs") + "Ver no mapa</button><button class='btn btn-outline' data-cqa='prev'>" + I("wave", "i-xs") + "Previsão daqui</button>" + (e.nivel ? "<button class='btn' data-cqa='comp'>" + I("share", "i-xs") + "Cartão</button>" : "") + "</div>";
+    var b = folhaCq("sheetCqFic", TIPO[L.tipo].n, h);
+    b.onclick = function(ev){
+      var x = ev.target.closest("[data-cqa]"); if(!x) return; var a = x.getAttribute("data-cqa");
+      if(a === "comp") compartilharLugar(e);
+      else if(a === "prev"){ try{ CFPrev.setPlace(L.la, L.lo, L.n.split(" e ")[0]); }catch(er){} closeSheet("sheetCqFic"); go("home"); toast("Previsão para " + L.n.split(" e ")[0]); }
+      else if(a === "mapa"){ closeSheet("sheetCqFic"); verNoMapa(L); }
+    };
+  }
+  function verNoMapa(L){
+    lsSet(KM, true); go("mapa");
+    var n = 0; (function t(){ if(!MapC.map){ if(++n < 30) setTimeout(t, 200); return; } desenharMapa(); MapC.map.setView([L.la, L.lo], 14); })();
+  }
+  function abrir(aba){
+    var E = estado(), R = resumo(E), h = "";
+    h += "<div class='cq-prog'><div><b>" + R.desbl + "</b><span>de " + R.total + " lugares</span></div><i><em style='width:" + Math.round(R.desbl / R.total * 100) + "%'></em></i><div class='cq-nv'>" + [3, 2, 1].map(function(n){ return "<span>" + medalha(n, "praia", 20) + R.n[n] + "</span>"; }).join("") + "</div></div>";
+    var rt = rota(E);
+    if(rt) h += "<button class='cq-rota' data-cqid='" + rt.e.L.id + "'>" + I("route") + "<span><small>Rota da semana</small><b>" + esc(rt.e.L.n.split(" e ")[0]) + "</b><em>" + quandoTxt(rt.t) + " · nota " + rt.s + (rt.mot.length ? " · " + esc(rt.mot[0]) : "") + "</em></span>" + I("right", "i-xs") + "</button>";
+    var ds = desafiosAtivos();
+    h += "<div class='fl-sec'>Desafios da estação</div><div class='cq-des'>" + ds.map(function(d){ var p = progresso(d, E); return "<div class='" + (p.ok ? "ok" : "") + "'><b>" + (p.ok ? I("check", "i-xs") : "") + esc(d.n) + "</b><span>" + esc(d.txt) + "</span><i><em style='width:" + Math.round(p.v / p.meta * 100) + "%'></em></i><small>" + p.v + "/" + p.meta + " · até " + p.fimTxt + "</small></div>"; }).join("") + "</div>";
+    var S = selos(E);
+    h += "<div class='fl-sec'>Selos</div><div class='cq-selos'>" + S.map(function(s){ return "<div class='n" + s.nv + "'><i>" + I(s.ic) + "</i><b>" + esc(s.n) + "</b><span>" + s.v + " " + esc(s.txt) + "</span><small>" + (s.prox ? "próximo: " + s.prox : "completo") + "</small></div>"; }).join("") + "</div>";
+    ["foz", "costao", "praia"].forEach(function(tp){
+      var ls2 = Object.keys(E).map(function(k){ return E[k]; }).filter(function(e){ return e.L.tipo === tp; }).sort(function(a, b){ return b.nivel - a.nivel; });
+      var pt = R.porTipo[tp] || { d: 0, t: 0 };
+      h += "<div class='fl-sec'>" + (tp === "foz" ? "Fozes de rio com peixe" : tp === "costao" ? "Costões e ilhas" : "Praias") + " · " + pt.d + "/" + pt.t + "</div><div class='cq-grade'>" +
+        ls2.map(function(e){ return "<button data-cqid='" + e.L.id + "' class='n" + e.nivel + "'>" + medalha(e.nivel, e.L.tipo, 44, e.juntos) + "<span>" + esc(e.L.n.split(" e ")[0].replace(/^Foz do /, "").split(" (")[0]) + "</span></button>"; }).join("") + "</div>";
+    });
+    h += "<div class='cq-fbt'><button class='btn btn-outline' data-cqx='rec'>" + I("trophy", "i-xs") + "Recordes</button><button class='btn btn-outline' data-cqx='mes'>" + I("calendar", "i-xs") + "Resumo do mês</button><button class='btn btn-outline' data-cqx='mapa'>" + I("map", "i-xs") + "Mapa</button></div>";
+    h += "<p class='fx-nota'>Um lugar é desbloqueado quando você registra uma pescaria com o ponto no mapa perto dele. Bronze: pescou lá. Prata: pegou peixe. Ouro: pegou 3 espécies diferentes. O coração mostra os lugares desbloqueados pelo casal junto.</p>";
+    var b = folhaCq("sheetCq", "Seus lugares de pesca", h);
+    b.onclick = function(ev){
+      var x = ev.target.closest("[data-cqid]"); if(x){ ficha(x.getAttribute("data-cqid")); return; }
+      var y = ev.target.closest("[data-cqx]"); if(!y) return; var a = y.getAttribute("data-cqx");
+      if(a === "rec") abrirRecordes(); else if(a === "mes") abrirMes(); else if(a === "mapa"){ closeSheet("sheetCq"); lsSet(KM, true); go("mapa"); setTimeout(function(){ desenharMapa(); try{ MapC.map.setView([-23.45, -45.06], 11); }catch(er){} }, 500); }
+    };
+  }
+
+  /* cartão da tela inicial */
+  function renderCard(E){
+    var home = $("screen-home"); if(!home) return;
+    var card = $("cqCard");
+    if(!card){
+      card = document.createElement("div"); card.id = "cqCard"; card.className = "cf-card cq-card";
+      var fx = $("fxCard"), hc = $("hojeCard"); if(fx && fx.nextSibling) home.insertBefore(card, fx.nextSibling); else if(hc) home.insertBefore(card, hc); else home.appendChild(card);
+      card.addEventListener("click", function(ev){ var x = ev.target.closest("[data-cqid]"); haptic(8); if(x) ficha(x.getAttribute("data-cqid")); else abrir(); });
+    }
+    E = E || estado(); var R = resumo(E), ds = desafiosAtivos(), d0 = null, p0 = null;
+    for(var i = 0; i < ds.length; i++){ var p = progresso(ds[i], E); if(!p.ok){ d0 = ds[i]; p0 = p; break; } }
+    var rt = null; try{ rt = rota(E); }catch(er){}
+    card.innerHTML = "<div class='cq-ct'><b>" + I("trophy") + "Seus lugares de pesca</b><em>" + R.desbl + "/" + R.total + "</em></div>" +
+      "<div class='cq-barra'><i style='width:" + Math.round(R.desbl / R.total * 100) + "%'></i></div>" +
+      (rt ? "<div class='cq-ln' data-cqid='" + rt.e.L.id + "'>" + I("route", "i-xs") + "<span>Rota da semana: <b>" + esc(rt.e.L.n.split(" e ")[0]) + "</b> " + quandoTxt(rt.t) + "</span></div>" : "") +
+      (d0 ? "<div class='cq-ln'>" + I("flag", "i-xs") + "<span>Desafio: <b>" + esc(d0.n) + "</b> " + p0.v + "/" + p0.meta + "</span></div>" : "");
+  }
+
+  /* mapa */
+  var camada = null;
+  function mapaLigado(){ return ls(KM, true) !== false; }
+  function desenharMapa(E){
+    var m = typeof MapC !== "undefined" ? MapC.map : null; if(!m) return;
+    if(camada){ m.removeLayer(camada); camada = null; }
+    if(!mapaLigado()) return;
+    E = E || estado(); camada = L.layerGroup().addTo(m);
+    Object.keys(E).forEach(function(k){
+      var e = E[k];
+      L.marker([e.L.la, e.L.lo], { zIndexOffset: -80, icon: L.divIcon({ className: "", iconSize: [30, 30], iconAnchor: [15, 15], html: "<div class='cq-mk" + (e.nivel ? "" : " off") + "'>" + medalha(e.nivel, e.L.tipo, 30, e.juntos) + "</div>" }) })
+        .on("click", function(){ ficha(e.L.id); }).addTo(camada);
+    });
+  }
+  function ligarMenu(){
+    var menu = $("mapLayMenu"); if(!menu || $("cqSw")) return;
+    var ult = menu.querySelector("[data-lay='baixar']");
+    var b = document.createElement("button"); b.setAttribute("data-cqmapa", "1"); b.innerHTML = I("trophy") + "<span>Lugares para desbloquear</span><i class='mm-sw' id='cqSw'></i>";
+    menu.insertBefore(b, ult);
+    var sw = function(){ $("cqSw").classList.toggle("on", mapaLigado()); }; sw();
+    menu.addEventListener("click", function(e){ if(!e.target.closest("[data-cqmapa]")) return; e.stopPropagation(); lsSet(KM, !mapaLigado()); sw(); desenharMapa(); }, true);
+  }
+
+  function wire(){
+    ligarMenu();
+    var ra = refreshAll;
+    refreshAll = function(){ var r = ra.apply(this, arguments); try{ setTimeout(verificar, 50); }catch(e){} return r; };
+    document.addEventListener("cf:aba", function(e){ if(e.detail === "tabMapa") setTimeout(function(){ desenharMapa(); }, 300); });
+    var n = 0; (function t(){ if(typeof MapC === "undefined" || !MapC.map){ if(++n < 60) setTimeout(t, 500); return; } desenharMapa(); })();
+    setTimeout(verificar, 1500);
+  }
+  return { wire: wire, abrir: abrir, ficha: ficha, lugares: lugares, estado: estado, resumo: resumo, rota: rota, progresso: progresso, desafiosAtivos: desafiosAtivos, DESAFIOS: DESAFIOS,
+    selos: selos, recordes: recordes, abrirRecordes: abrirRecordes, abrirMes: abrirMes, dadosMes: dadosMes, cartao: cartao, verificar: verificar, lugarDe: lugarDe, FOZES: FOZES, medalha: medalha, janela: janela, renderCard: renderCard };
+})();
+CF.conquistas = Conquistas;
+function wireConquistas(){ try{ Conquistas.wire(); }catch(e){} }
+
+/* Extras 9: tábua da foz, pescaria falada, medida mínima e defeso ao salvar o peixe, calendário de safras,
+   aviso de mudança do vento no mar, maré seca, ponto secreto com código, checklist por alvo e lixo recolhido. */
+var Extras9 = (function(){
+  function num(x){ return typeof x === "number" && isFinite(x); }
+  function ls(k, d){ try{ var v = JSON.parse(localStorage.getItem(k) || "null"); return v === null ? d : v; }catch(e){ return d; } }
+  function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function nrm(s){ return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\(.*?\)/g, "").trim(); }
+  var DIAS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"], MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  function p2(n){ return (n < 10 ? "0" : "") + n; }
+  function hmT(ms){ var d = new Date(ms); return p2(d.getHours()) + ":" + p2(d.getMinutes()); }
+  function diaT(ms){ var d = new Date(ms), h = new Date(); h.setHours(0, 0, 0, 0); var dd = Math.round((new Date(ms).setHours(0, 0, 0, 0) - h.getTime()) / 86400000); return dd === 0 ? "hoje" : dd === 1 ? "amanhã" : DIAS[d.getDay()]; }
+  function folha(id, titulo, corpo){
+    if(!$(id)){
+      var o = document.createElement("div"); o.className = "cfo z2"; o.id = "fo" + id; document.body.appendChild(o);
+      o.addEventListener("click", function(){ closeSheet(id); });
+      var s = document.createElement("div"); s.className = "cfs z2 tall"; s.id = id;
+      s.innerHTML = "<div class='sheet-handle'></div><div class='sheet-head'><div class='title'></div><button class='close' data-close>" + I("close") + "</button></div><div class='sheet-body fx-body'></div>";
+      document.body.appendChild(s);
+      s.querySelector("[data-close]").addEventListener("click", function(){ closeSheet(id); });
+    }
+    var sh = $(id); sh.querySelector(".title").textContent = titulo; var b = sh.querySelector(".sheet-body"); b.innerHTML = corpo; b.scrollTop = 0; openSheet(id); return b;
+  }
+
+  /* altura do Sol (graus) */
+  function altSol(ms, la, lo){
+    var RAD = Math.PI / 180, d = (ms - Date.UTC(2000, 0, 1, 12)) / 86400000;
+    var g = (357.529 + 0.98560028 * d) * RAD, q = 280.459 + 0.98564736 * d, L = (q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * RAD, e = (23.439 - 0.00000036 * d) * RAD;
+    var ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L));
+    var H = ((280.46061837 + 360.98564736629 * d + lo) * RAD) - ra, f = la * RAD;
+    return Math.asin(Math.sin(f) * Math.sin(dec) + Math.cos(f) * Math.cos(dec) * Math.cos(H)) / RAD;
+  }
+
+  /* 11. tábua da foz */
+  function janelasFoz(L, horas){
+    var mares = []; try{ mares = CFPrev.mares() || []; }catch(e){}
+    if(!mares.length) return [];
+    var ini = Date.now(), fim = ini + (horas || 48) * 3600000, passo = 20 * 60000, pts = [];
+    for(var t = ini; t <= fim; t += passo){
+      var ult = null, prox = null;
+      for(var k = 0; k < mares.length; k++){ if(mares[k].t <= t) ult = mares[k]; else { prox = mares[k]; break; } }
+      if(!ult || !prox) continue;
+      var vaz = ult.tipo === "alta", frac = (t - ult.t) / (prox.t - ult.t), h = altSol(t, L.la, L.lo);
+      var s = vaz ? 2 : 1;
+      if(frac > 0.15 && frac < 0.7) s += 1;
+      if(h < 10 && h > -14) s += 1.5; else if(h <= -14) s += 0.7;
+      pts.push({ t: t, s: s, vaz: vaz, luz: h < 10 && h > -14 ? (h > -1 && new Date(t).getHours() < 12 ? "amanhecer" : h > -1 ? "entardecer" : new Date(t).getHours() < 12 ? "amanhecer" : "entardecer") : h <= -14 ? "noite" : "dia" });
+    }
+    var jan = [], cur = null;
+    pts.forEach(function(p){
+      if(p.s >= 3.5){ if(cur && p.t - cur.fim <= passo){ cur.fim = p.t; cur.s = Math.max(cur.s, p.s); if(cur.luz.indexOf(p.luz) < 0) cur.luz.push(p.luz); } else { cur = { ini: p.t, fim: p.t, s: p.s, vaz: p.vaz, luz: [p.luz] }; jan.push(cur); } }
+      else cur = null;
+    });
+    return jan.filter(function(j){ return j.fim - j.ini >= 40 * 60000; }).sort(function(a, b){ return b.s - a.s || a.ini - b.ini; }).slice(0, 3).sort(function(a, b){ return a.ini - b.ini; });
+  }
+  function aguaRio(L){
+    try{
+      if(!CF.agua || !CF.agua._A.dados) return null;
+      var i = -1; PRAIAS_AGUA.forEach(function(P, k){ if(P.id === L.praia) i = k; }); if(i < 0) return null;
+      var x = CF.agua.avaliar(i, Date.now()); if(!x) return null;
+      return x.R >= 45 ? "O rio está descendo com bastante água de chuva (" + Math.round(x.c48) + " mm na serra em 48 h). Água barrenta na boca: o robalo encosta na beira da mancha. Use isca de cheiro (camarão vivo, sardinha)."
+        : x.R >= 20 ? "O rio tem um pouco de água de chuva: a boca fica meio turva, bom para robalo e carapeba."
+        : "Pouca chuva na serra: o rio está baixo e a água limpa. Pesque com linha mais fina e capriche no silêncio.";
+    }catch(e){ return null; }
+  }
+  function tabuaFozHtml(L){
+    var J = janelasFoz(L, 48), h = "<div class='fl-sec'>Tábua da foz · próximas 48 h</div>";
+    if(!J.length) h += "<p class='fx-nota'>Sem dados de maré agora. Atualize a previsão na tela inicial.</p>";
+    else h += "<div class='e9-tf'>" + J.map(function(j){ return "<div><b>" + diaT(j.ini) + " " + hmT(j.ini) + "–" + hmT(j.fim + 20 * 60000) + "</b><span>" + (j.vaz ? "maré vazando" : "maré enchendo") + " · " + j.luz.join(" e ") + "</span></div>"; }).join("") + "</div>";
+    var ar = aguaRio(L); if(ar) h += "<p class='e9-rio'>" + I("drop", "i-xs") + esc(ar) + "</p>";
+    h += "<p class='fx-nota'>Na vazante a água do rio sai e leva camarão e peixinho para a boca: os predadores esperam ali. Na enchente o peixe entra no rio. Pouca luz (amanhecer, fim de tarde e noite) ajuda muito.</p>";
+    return h;
+  }
+  function abrirTabuaFoz(){
+    var fz = CF.conquistas ? CF.conquistas.lugares().filter(function(L){ return L.tipo === "foz"; }) : [], h = "";
+    if(!fz.length){ folha("sheetE9", "Tábua da foz", "<p class='fx-nota'>Sem dados das fozes.</p>"); return; }
+    var ar = aguaRio(fz[0]);
+    h += "<p class='fx-nota'>Melhores horas para pescar na boca dos rios nas próximas 48 h, juntando a maré (vazante é a melhor) e a luz.</p>";
+    h += fz.map(function(L){ var J = janelasFoz(L, 48), j = J[0]; var a = aguaRio(L); return "<button class='e9-fz' data-e9f='" + L.id + "'><b>" + esc(L.n.replace(/^Foz do /, "")) + "</b><span>" + (j ? diaT(j.ini) + " " + hmT(j.ini) + "–" + hmT(j.fim + 20 * 60000) + " · " + (j.vaz ? "vazante" : "enchente") : "sem janela boa") + "</span><em>" + (a ? (a.indexOf("bastante") > 0 ? "rio cheio" : a.indexOf("pouco") > 0 ? "rio meio turvo" : "rio baixo") : "") + "</em>" + I("right", "i-xs") + "</button>"; }).join("");
+    var b = folha("sheetE9", "Tábua da foz", h);
+    b.onclick = function(e){ var x = e.target.closest("[data-e9f]"); if(x){ closeSheet("sheetE9"); setTimeout(function(){ CF.conquistas.ficha(x.getAttribute("data-e9f")); }, 200); } };
+    void ar;
+  }
+
+  /* 12. pescaria falada */
+  var NUM = { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12, treze: 13, quatorze: 14, catorze: 14, quinze: 15, vinte: 20, trinta: 30 };
+  var ISCAS = ["camarao", "sardinha", "lula", "tatui", "corrupto", "minhoca", "marisco", "mexilhao", "manjuba", "caranguejo", "siri", "artificial", "jig", "shad", "colher", "zangarilho", "pao", "massa"];
+  function interpretar(texto){
+    var t = " " + nrm(texto).replace(/[.,;!?]/g, " ").replace(/\s+/g, " ") + " ", pal = t.trim().split(" ");
+    var nomes = [];
+    CFPeixes.lista.forEach(function(p){ [p.nome].concat(String(p.outros || "").split(",")).forEach(function(n){ n = nrm(n); if(n.length >= 3) nomes.push({ n: n, p: p }); }); });
+    nomes.sort(function(a, b){ return b.n.length - a.n.length; });
+    var usados = {}, caps = [];
+    nomes.forEach(function(x){
+      var re = new RegExp("(?:^|\\s)" + x.n.replace(/[-/]/g, "[- ]?") + "(?:s|es)?(?=\\s)", "g"), m;
+      while((m = re.exec(t))){
+        var pos = m.index; if(usados[pos]) continue; usados[pos] = 1;
+        var antes = t.slice(0, pos).trim().split(" ").slice(-2), q = 1;
+        antes.forEach(function(w){ if(NUM[w]) q = NUM[w]; else if(/^\d+$/.test(w) && +w < 200) q = +w; });
+        var depois = t.slice(pos + m[0].length, pos + m[0].length + 40), tam = null, peso = null, mt = depois.match(/(\d+[.,]?\d*)\s*(cm|centimetros?)/), mp = depois.match(/(\d+[.,]?\d*)\s*(kg|quilos?|kilos?)/);
+        if(mt) tam = parseFloat(mt[1].replace(",", ".")); if(mp) peso = parseFloat(mp[1].replace(",", "."));
+        var ja = caps.filter(function(c){ return c.pid === x.p.id; })[0];
+        if(ja) ja.qtd += q; else caps.push({ cid: newId("c"), esp: x.p.nome, pid: x.p.id, qtd: q, tam: tam, peso: peso, solto: false, isca: "", hora: hm(new Date()), obs: "", fotos: [] });
+      }
+    });
+    var solto = /\b(soltei|solto|soltamos|devolvi|devolvemos)\b/.test(t);
+    if(solto) caps.forEach(function(c){ c.solto = true; });
+    var isc = ISCAS.filter(function(i){ return t.indexOf(" " + i) >= 0; }).map(function(i){ return i === "camarao" ? "camarão" : i === "tatui" ? "tatuí" : i === "mexilhao" ? "mexilhão" : i === "pao" ? "pão" : i; });
+    if(isc.length) caps.forEach(function(c){ c.isca = isc[0]; });
+    var lugar = null;
+    if(CF.conquistas){
+      var best = 0;
+      CF.conquistas.lugares().forEach(function(L){
+        var nome = nrm(L.n.replace(/^Foz do /, "").replace(/^Rio /, "").split(" e ")[0].split(" (")[0]), chave = nome.split(" ").filter(function(w){ return w.length > 3 && ["praia", "ilha", "costao", "ponta"].indexOf(w) < 0; });
+        var ok = chave.length && chave.every(function(w){ return t.indexOf(w) >= 0; }); if(!ok) return;
+        var sc = chave.join(" ").length + (L.tipo === "foz" && /\b(foz|boca|barra|rio)\b/.test(t) ? 5 : 0) + (L.tipo === "praia" && /\bpraia\b/.test(t) ? 3 : 0);
+        if(sc > best){ best = sc; lugar = L; }
+      });
+    }
+    return { caps: caps, iscas: isc.join(", "), lugar: lugar, solto: solto };
+  }
+  function aplicarVoz(texto){
+    texto = String(texto || "").trim(); if(!texto){ toast("Não entendi. Tente de novo falando devagar."); return; }
+    var r = interpretar(texto), pre = { capturas: r.caps, iscas: r.iscas, obs: "Registrado falando: \"" + texto + "\"" };
+    if(r.lugar){ pre.lat = r.lugar.la; pre.lon = r.lugar.lo; pre.local = r.lugar.n.split(" e ")[0]; }
+    try{ openForm(null, pre); }catch(e){ return; }
+    if(!r.lugar) setTimeout(function(){ try{ gpsToForm(true); }catch(e){} }, 300);
+    var n = 0; r.caps.forEach(function(c){ n += c.qtd; });
+    toast((n ? n + " peixe" + (n > 1 ? "s" : "") + " (" + r.caps.map(function(c){ return c.qtd + " " + c.esp.toLowerCase(); }).join(", ") + ")" : "Nenhum peixe reconhecido") + (r.lugar ? " em " + r.lugar.n.split(" e ")[0] : "") + ". Confira e salve.");
+  }
+  function ouvir(){
+    CF.vozRes = function(t){ aplicarVoz(t); };
+    CF.vozErro = function(){ digitar(); };
+    var dica = "Ex.: dois robalos de 45 cm com camarão na foz do Indaiá";
+    if(APP && APP.ouvirVoz){ var r = ""; try{ r = APP.ouvirVoz(dica); }catch(e){ r = "err"; } if(r === "ok") return; }
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(SR){ try{ var s = new SR(); s.lang = "pt-BR"; s.interimResults = false; s.onresult = function(e){ aplicarVoz(e.results[0][0].transcript); }; s.onerror = function(){ digitar(); }; s.start(); toast("Pode falar…"); return; }catch(e){} }
+    digitar();
+  }
+  function digitar(){ ask("Escreva a pescaria do jeito que falaria. " + "Ex.: dois robalos de 45 cm com camarão na foz do Indaiá", function(v){ aplicarVoz(v); }, { input: true, yes: "Registrar", no: "Cancelar" }); }
+
+  /* 13. medida mínima e defeso ao salvar o peixe */
+  var liberado = null;
+  function minimoCm(txt){ var ns = String(txt || "").match(/\d+/g); return ns ? Math.max.apply(null, ns.map(Number)) : null; }
+  function checarPeixe(){
+    try{
+      if(!C) return null;
+      var dig = $("cEsp").value.trim(), a = CFPeixes.achar(C.esp || dig, C.pid); if(!a) return null;
+      var lg = LEGAL_PEIXES[a.id]; if(!lg) return null;
+      var tam = parseFloat(String($("cTam").value).replace(",", ".")), mes = new Date().getMonth() + 1;
+      if(lg.n === "proibido") return "A pesca de " + a.nome.toLowerCase() + " é proibida. " + (lg.obs || "") + " Marque como solto.";
+      if(lg.n === "ameacado") return a.nome + " é espécie ameaçada: a captura é proibida. Solte o peixe.";
+      if(lg.meses && lg.meses.indexOf(mes) >= 0) return a.nome + " está em defeso neste mês. " + (lg.obs || "");
+      var mn = lg.min ? minimoCm(lg.min) : null;
+      if(mn && isFinite(tam) && tam > 0 && tam < mn) return a.nome + " de " + fmtNum(tam, 0) + " cm está abaixo da medida mínima (" + lg.min + "). O certo é soltar.";
+      return null;
+    }catch(e){ return null; }
+  }
+  function ligarMedida(){
+    var b = $("cSave"); if(!b || b._e9) return; b._e9 = 1;
+    b.addEventListener("click", function(ev){
+      if(liberado && liberado === C){ liberado = null; return; }
+      if($("cSolto").checked) return;
+      var msg = checarPeixe(); if(!msg) return;
+      ev.stopImmediatePropagation(); ev.preventDefault();
+      var c0 = C;
+      ask(msg, function(){ $("cSolto").checked = true; liberado = c0; b.click(); }, { yes: "Marcar como solto", no: "Salvar assim", onNo: function(){ liberado = c0; setTimeout(function(){ b.click(); }, 30); } });
+    }, true);
+  }
+
+  /* 15. calendário de safras */
+  function especies(){ try{ return CFPrev.species() || []; }catch(e){ return []; } }
+  function inicioSafra(sp, m){ return sp.meses.indexOf(m) >= 0 && sp.meses.indexOf((m + 11) % 12) < 0; }
+  function abrirSafras(){
+    var S = especies(), mAt = new Date().getMonth();
+    var h = "<div class='e9-cal'><div class='e9-cr cab'><span></span>" + MESES.map(function(m, i){ return "<i class='" + (i === mAt ? "at" : "") + "'>" + m.charAt(0).toUpperCase() + "</i>"; }).join("") + "</div>";
+    S.forEach(function(sp){ h += "<div class='e9-cr'><span>" + esc(sp.nome.split(" / ")[0]) + "</span>" + MESES.map(function(m, i){ var c = sp.meses.indexOf(i) >= 0 ? "b" : (sp.ruins || []).indexOf(i) >= 0 ? "r" : "m"; return "<i class='" + c + (i === mAt ? " at" : "") + "'></i>"; }).join("") + "</div>"; });
+    h += "</div><div class='e9-leg'><span><i class='b'></i>safra</span><span><i class='m'></i>dá, mas menos</span><span><i class='r'></i>fraco</span></div>";
+    var ent = S.filter(function(sp){ return inicioSafra(sp, mAt); }), prox = S.filter(function(sp){ return inicioSafra(sp, (mAt + 1) % 12); });
+    if(ent.length) h += "<div class='fx-box ok'><b>" + I("sparkle") + "Começou a safra</b><p>" + ent.map(function(s){ return s.nome.split(" / ")[0]; }).join(", ") + "</p></div>";
+    if(prox.length) h += "<div class='fx-box'><b>" + I("calendar") + "No mês que vem</b><p>" + prox.map(function(s){ return s.nome.split(" / ")[0]; }).join(", ") + "</p></div>";
+    var on = ls("cf_safra_av", true) !== false;
+    h += "<div class='set-row'><div>Avisar quando começar uma safra</div><label class='switch'><input type='checkbox' id='e9SafraAv'" + (on ? " checked" : "") + "><i></i></label></div>";
+    h += "<p class='fx-nota'>Épocas aproximadas para Ubatuba, das fichas dos peixes do app. Variam de um ano para outro com a temperatura da água.</p>";
+    var b = folha("sheetE9", "Calendário de safras", h);
+    var sw = $("e9SafraAv"); if(sw) sw.onchange = function(){ lsSet("cf_safra_av", this.checked); try{ agendarAvisos(true); }catch(e){} };
+    void b;
+  }
+  function avisosSafra(){
+    if(ls("cf_safra_av", true) === false) return [];
+    var S = especies(), out = [], agora = new Date();
+    for(var k = 0; k <= 2; k++){
+      var d = new Date(agora.getFullYear(), agora.getMonth() + k, 1, 8, 37, 0, 0); if(d.getTime() <= Date.now() + 60000) continue;
+      var m = d.getMonth(), ent = S.filter(function(sp){ return inicioSafra(sp, m); });
+      if(ent.length) out.push({ id: "safra" + d.getTime(), t: d.getTime(), titulo: "Começou a safra", texto: ent.map(function(s){ return s.nome.split(" / ")[0]; }).join(", ") + ": veja no app as iscas e os lugares." });
+    }
+    return out;
+  }
+
+  /* 16. vento mudando durante a saída */
+  function avisosVento(){
+    try{
+      var p = cfg.plano || {}; if(!p.ativo || !p.volta || !CF.marVivo || !CF.marVivo.amostra) return [];
+      var pl = CFPrev.place(), mv = CF.marVivo, ini = Math.max(Date.now(), p.ini || Date.now()), v0 = mv.amostra("vento", pl.lat, pl.lon, mv.posTempoEm(ini));
+      if(!v0 || !num(v0.v)) return [];
+      var sul = function(d){ return d >= 165 && d <= 255; };
+      for(var t = ini + 3600000; t <= p.volta + 3600000; t += 3600000){
+        var v = mv.amostra("vento", pl.lat, pl.lon, mv.posTempoEm(t)); if(!v || !num(v.v)) continue;
+        var vira = sul(v.d) && !sul(v0.d) && v.v >= 15, sobe = v.v >= v0.v + 10 && v.v >= 20, raj = num(v.raj) && v.raj >= mv.PERIGO.rajada;
+        if(vira || sobe || raj){
+          var quando = Math.max(Date.now() + 5 * 60000, t - 90 * 60000);
+          return [{ id: "vento" + t, t: quando, titulo: vira ? "O vento vai virar para sul" : raj ? "Rajadas fortes chegando" : "O vento vai apertar", texto: (vira ? "Vento sul de " + Math.round(v.v) + " km/h" : raj ? "Rajadas de " + Math.round(v.raj) + " km/h" : "Vento de " + Math.round(v.v) + " km/h") + " por volta das " + hmT(t) + ". Comece a recolher e volte com calma." }];
+        }
+      }
+    }catch(e){}
+    return [];
+  }
+
+  /* 17. maré seca para corrupto e tatuí */
+  function abrirMareSeca(){
+    var mares = []; try{ mares = CFPrev.mares() || []; }catch(e){}
+    var bx = mares.filter(function(m){ return m.tipo === "baixa" && m.t > Date.now() - 3600000 && m.t < Date.now() + 4 * 86400000; });
+    var h = "<p class='fx-nota'>Quanto mais baixa a maré, mais areia fica de fora para pegar corrupto e tatuí. O bom é ir 1 hora antes da maré seca.</p>";
+    if(!bx.length) h += "<p class='fx-nota'>Sem dados de maré agora. Atualize a previsão.</p>";
+    var lim = 0.3; try{ var v = parseFloat(localStorage.getItem("cf_corrupto_mare")); if(isFinite(v)) lim = v; }catch(e){}
+    h += bx.map(function(m){
+      var c = null; try{ c = CFPrev.conditions(m.t); }catch(e){}
+      var onda = c && num(c.onda) ? c.onda : null, nv = m.nivel, dia = new Date(m.t).getHours() >= 6 && new Date(m.t).getHours() <= 18;
+      var nota = nv <= lim && (onda === null || onda <= 0.9) ? "good" : nv <= lim + 0.2 && (onda === null || onda <= 1.3) ? "mid" : "bad";
+      var tat = onda !== null && onda <= 0.3 ? "bom para tatuí" : onda !== null && onda <= 0.45 ? "tatuí razoável" : "mar mexido para tatuí";
+      return "<div class='e9-ms " + nota + "'><b>" + diaT(m.t) + " " + hmT(m.t) + "</b><span>maré " + fmtNum(nv, 2) + " m" + (onda !== null ? " · ondas " + fmtNum(onda, 1) + " m" : "") + (dia ? "" : " · de noite") + "</span><em>" + (nota === "good" ? "Ótima para corrupto" : nota === "mid" ? "Razoável para corrupto" : "Pouca areia de fora") + " · " + tat + "</em><small>Vá das " + hmT(m.t - 90 * 60000) + " às " + hmT(m.t + 45 * 60000) + "</small></div>";
+    }).join("");
+    try{
+      if(CF.agua && CF.agua._A.dados){
+        var l = CF.agua.avaliarTodas(Date.now()).sort(function(a, b){ return a.risco - b.risco; }).slice(0, 4);
+        h += "<div class='fl-sec'>Praias com a água mais limpa agora</div><p class='fx-nota'>" + l.map(function(x){ return PRAIAS_AGUA[x.i].n.split(" e ")[0]; }).join(", ") + ". Areia limpa e mar calmo ajudam a ver os buracos do corrupto.</p>";
+      }
+    }catch(e){}
+    h += "<p class='fx-nota'>Lembre: o corrupto e o tatuí são para isca. Pegue só o que vai usar e tampe os buracos.</p>";
+    folha("sheetE9", "Maré seca: corrupto e tatuí", h);
+  }
+
+  /* 18. ponto secreto com código */
+  function b64(u8){ var s = ""; for(var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function deB64(s){ s = s.replace(/-/g, "+").replace(/_/g, "/"); while(s.length % 4) s += "="; var b = atob(s), u = new Uint8Array(b.length); for(var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function chave(pin, sal){
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey("raw", enc.encode(pin), "PBKDF2", false, ["deriveKey"]).then(function(k){
+      return crypto.subtle.deriveKey({ name: "PBKDF2", salt: sal, iterations: 150000, hash: "SHA-256" }, k, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    });
+  }
+  function cifrar(obj, pin){
+    var sal = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    return chave(pin, sal).then(function(k){ return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, k, new TextEncoder().encode(JSON.stringify(obj))); })
+      .then(function(ct){ var c = new Uint8Array(ct), out = new Uint8Array(28 + c.length); out.set(sal, 0); out.set(iv, 16); out.set(c, 28); return "CF1." + b64(out); });
+  }
+  function decifrar(cod, pin){
+    var m = String(cod || "").match(/CF1\.([A-Za-z0-9_-]+)/); if(!m) return Promise.reject(new Error("codigo"));
+    var u = deB64(m[1]), sal = u.slice(0, 16), iv = u.slice(16, 28), ct = u.slice(28);
+    return chave(pin, sal).then(function(k){ return crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, k, ct); }).then(function(p){ return JSON.parse(new TextDecoder().decode(p)); });
+  }
+  function abrirSegredo(aba){
+    aba = aba || "criar";
+    var pts = []; try{ pts = listSpots().concat(listRegs().filter(function(r){ return r.tipo !== "ponto" && num(r.lat); }).slice(-30)); }catch(e){}
+    var h = "<div class='pchips'><button class='pchip" + (aba === "criar" ? " on" : "") + "' data-e9s='criar'>Mandar um ponto</button><button class='pchip" + (aba === "abrir" ? " on" : "") + "' data-e9s='abrir'>Abrir um código</button></div>";
+    if(aba === "criar"){
+      h += "<div class='field'><label>Ponto</label><select id='e9Pt'>" + (pts.length ? pts.map(function(r, i){ return "<option value='" + i + "'>" + esc((r.tipo === "ponto" ? r.titulo : r.local) || "Ponto sem nome") + (r.data ? " · " + r.data.split("-").reverse().join("/") : "") + "</option>"; }).join("") : "<option value=''>Nenhum ponto salvo</option>") + "</select></div>";
+      h += "<div class='field'><label>Senha combinada com a dupla (4 a 12 números ou letras)</label><input id='e9Pin' type='password' autocomplete='off' maxlength='12'></div>";
+      h += "<button class='btn e9-w' data-e9a='gerar'>" + I("lock", "i-xs") + "Gerar código</button><div id='e9Out'></div>";
+      h += "<p class='fx-nota'>O código leva o lugar trancado. Sem a senha ninguém vê as coordenadas, nem quem pegar a mensagem no meio do caminho. Mande a senha por outro meio (ao vivo ou numa ligação), não junto com o código.</p>";
+    } else {
+      h += "<div class='field'><label>Código recebido</label><textarea id='e9Cod' rows='3' placeholder='CF1.…'></textarea></div>";
+      h += "<div class='field'><label>Senha</label><input id='e9Pin2' type='password' autocomplete='off' maxlength='12'></div>";
+      h += "<button class='btn e9-w' data-e9a='abrir'>" + I("lock", "i-xs") + "Abrir</button><div id='e9Out'></div>";
+    }
+    var b = folha("sheetE9", "Ponto secreto", h);
+    b.onclick = function(e){
+      var t = e.target.closest("[data-e9s]"); if(t){ abrirSegredo(t.getAttribute("data-e9s")); return; }
+      var a = e.target.closest("[data-e9a]"); if(!a) return; var ac = a.getAttribute("data-e9a");
+      if(!window.crypto || !crypto.subtle){ toast("Este celular não tem a função de criptografia."); return; }
+      if(ac === "gerar"){
+        var r = pts[+$("e9Pt").value], pin = $("e9Pin").value.trim();
+        if(!r){ toast("Salve um ponto antes."); return; } if(pin.length < 4){ toast("Use uma senha com pelo menos 4 caracteres."); return; }
+        cifrar({ n: (r.tipo === "ponto" ? r.titulo : r.local) || "Ponto", la: Math.round(r.lat * 1e6) / 1e6, lo: Math.round(r.lon * 1e6) / 1e6, o: String(r.obs || r.peixes || "").slice(0, 140) }, pin).then(function(cod){
+          $("e9Out").innerHTML = "<div class='e9-cod'>" + esc(cod) + "</div><div class='cq-fbt'><button class='btn' data-e9a='zap'>" + I("share", "i-xs") + "Mandar no WhatsApp</button></div>";
+          $("e9Out").setAttribute("data-cod", cod);
+        }, function(){ toast("Não consegui gerar o código."); });
+      } else if(ac === "zap"){ var cod = $("e9Out").getAttribute("data-cod"); try{ mandarWhats("Ponto secreto do app Pesca CF. Abra em Ferramentas > Ponto secreto e use a senha combinada:\n" + cod); }catch(er){} }
+      else if(ac === "abrir"){
+        decifrar($("e9Cod").value.trim(), $("e9Pin2").value.trim()).then(function(o){
+          $("e9Out").innerHTML = "<div class='fx-box ok'><b>" + I("flag") + esc(o.n) + "</b><p>" + fmtNum(o.la, 5) + ", " + fmtNum(o.lo, 5) + (o.o ? "<br>" + esc(o.o) : "") + "</p></div><div class='cq-fbt'><button class='btn' data-e9a='salvar'>" + I("plus", "i-xs") + "Salvar nos meus pontos</button></div>";
+          $("e9Out")._o = o;
+        }, function(){ $("e9Out").innerHTML = "<p class='e9-err'>Código ou senha errados.</p>"; });
+      } else if(ac === "salvar"){ var o = $("e9Out")._o; if(!o) return; closeSheet("sheetE9"); try{ openSpot(null, { lat: o.la, lon: o.lo, titulo: o.n, obs: o.o || "" }); }catch(er){} }
+    };
+  }
+
+  /* 19. checklist por alvo */
+  var BASE = ["Licença de pesca amadora (no celular ou impressa)", "Água e lanche", "Protetor solar, boné e óculos", "Alicate de bico e faca", "Régua ou fita para medir o peixe", "Saco para o lixo", "Celular carregado e protegido da água"];
+  var ALVOS = [
+    { id: "robalo", n: "Robalo na foz", it: ["Vara de 7 a 8 pés, ação média", "Molinete 3000 a 4000", "Linha multifilamento 20 a 30 lb", "Líder de fluorcarbono 0,50 a 0,60 mm", "Anzóis 1/0 a 3/0", "Camarão vivo e um balde com aerador ou viveiro", "Boia ou chumbo leve tipo oliva", "Iscas artificiais de meia-água e shads", "Lanterna de cabeça e repelente", "Medida: robalo-flecha 50 cm, peva 30 cm"] },
+    { id: "costao", n: "Sargo e marimbá no costão", it: ["Vara de 9 a 12 pés", "Molinete 4000 a 5000", "Linha 0,35 a 0,40 mm", "Chumbadas baratas (o costão come muitas)", "Anzóis pequenos, nº 2 a 6", "Isca: camarão, caranguejo, marisco (mexilhão fica em defeso de setembro a dezembro)", "Calçado com sola de borracha", "Colete salva-vidas", "Pano para segurar o peixe"] },
+    { id: "praia", n: "Corvina e betara na praia", it: ["Vara de surf de 3,9 a 4,2 m", "Molinete 5000 ou maior", "Linha 0,30 a 0,35 mm com shock leader 0,50 a 0,60 mm", "Chumbadas pirâmide ou garatéia de 60 a 120 g", "Empates com 2 anzóis 1/0 a 2/0", "Iscas: camarão, tatuí, lula e sardinha", "Suporte de vara (cano na areia)", "Lanterna e cadeira"] },
+    { id: "lula", n: "Lula no píer", it: ["Vara leve e linha 0,25 mm", "Zangarilhos (egi) de vários tamanhos e cores", "Luz para atrair (lanterna ou luminária)", "Balde com água do mar", "Pano velho (a lula solta tinta)", "Roupa que pode manchar"] },
+    { id: "barco", n: "Pescada e corvina de barco", it: ["Colete salva-vidas para todos", "Plano de saída avisado a alguém (aba Vou sair)", "Vara de barco de 6 a 7 pés e carretilha ou molinete", "Linha multifilamento 20 lb", "Chumbos de 30 a 80 g conforme a correnteza", "Anzóis 1/0 e isca de camarão, manjuba ou lula", "Âncora com cabo", "Celular em saco estanque e bateria extra", "Conferir a previsão e o aviso da Marinha"] },
+    { id: "tainha", n: "Tainha e parati", it: ["Vara leve de 2,1 a 3 m", "Linha 0,25 a 0,30 mm", "Boia pequena", "Anzóis pequenos nº 8 a 12", "Isca: massa de pão, sardinha moída ou camarão em pedaço", "Ceva (farelo com sardinha)", "Puçá para tirar o peixe"] }
+  ];
+  function abrirAlvo(id){
+    var chk = ls("cf_alvo_chk", {}), A = ALVOS.filter(function(a){ return a.id === id; })[0] || ALVOS[0], marc = chk[A.id] || {};
+    var h = "<div class='pchips e9-alvos'>" + ALVOS.map(function(a){ return "<button class='pchip" + (a.id === A.id ? " on" : "") + "' data-e9al='" + a.id + "'>" + esc(a.n) + "</button>"; }).join("") + "</div>";
+    var it = A.it.concat(BASE), feitos = it.filter(function(x, i){ return marc[i]; }).length;
+    h += "<div class='e9-chk-top'><b>" + feitos + " de " + it.length + "</b><i><em style='width:" + Math.round(feitos / it.length * 100) + "%'></em></i><button class='pchip' data-e9lp='1'>Desmarcar tudo</button></div>";
+    h += "<div class='e9-chk'>" + it.map(function(x, i){ return "<label class='" + (marc[i] ? "on" : "") + (i >= A.it.length ? " base" : "") + "'><input type='checkbox' data-e9ck='" + i + "'" + (marc[i] ? " checked" : "") + "><span>" + esc(x) + "</span></label>"; }).join("") + "</div>";
+    h += "<p class='fx-nota'>Sugestões gerais. Ajuste ao seu equipamento e ao lugar.</p>";
+    var b = folha("sheetE9", "Checklist: " + A.n, h);
+    b.onclick = function(e){
+      var t = e.target.closest("[data-e9al]"); if(t){ abrirAlvo(t.getAttribute("data-e9al")); return; }
+      if(e.target.closest("[data-e9lp]")){ chk[A.id] = {}; lsSet("cf_alvo_chk", chk); abrirAlvo(A.id); }
+    };
+    b.onchange = function(e){ var c = e.target.closest("[data-e9ck]"); if(!c) return; marc[+c.getAttribute("data-e9ck")] = c.checked; chk[A.id] = marc; lsSet("cf_alvo_chk", chk); c.parentNode.classList.toggle("on", c.checked); var n = it.filter(function(x, i){ return marc[i]; }).length; b.querySelector(".e9-chk-top b").textContent = n + " de " + it.length; b.querySelector(".e9-chk-top em").style.width = Math.round(n / it.length * 100) + "%"; haptic(5); };
+  }
+
+  /* 22. lixo recolhido */
+  var LIXO = [["linha", "Linha de pesca"], ["plastico", "Plástico"], ["anzol", "Anzol e chumbo"], ["rede", "Rede ou corda"], ["lata", "Lata e vidro"], ["outro", "Outro"]];
+  function lixos(){ var l = ls("cf_lixo", []); return Array.isArray(l) ? l : []; }
+  function lixoTotal(){ var s = 0; lixos().forEach(function(x){ s += x.q || 1; }); return s; }
+  function abrirLixo(){
+    var l = lixos(), mes = new Date(); mes.setDate(1); mes.setHours(0, 0, 0, 0);
+    var tot = lixoTotal(), noMes = 0, porTipo = {}; l.forEach(function(x){ if(x.t >= mes.getTime()) noMes += x.q || 1; porTipo[x.k] = (porTipo[x.k] || 0) + (x.q || 1); });
+    var metas = [10, 50, 150], nv = metas.filter(function(m){ return tot >= m; }).length;
+    var h = "<div class='cq-rec-top'><div><b>" + tot + "</b><span>itens no total</span></div><div><b>" + noMes + "</b><span>neste mês</span></div><div><b>" + ["—", "Bronze", "Prata", "Ouro"][nv] + "</b><span>selo Praia limpa</span></div></div>";
+    h += "<p class='fx-nota'>Toque para somar cada item que você tirou da praia, do costão ou do mar.</p><div class='e9-lixo'>" + LIXO.map(function(x){ return "<button data-e9lx='" + x[0] + "'><b>+1</b><span>" + x[1] + "</span><em>" + (porTipo[x[0]] || 0) + "</em></button>"; }).join("") + "</div>";
+    if(l.length) h += "<div class='cq-fbt'><button class='btn btn-outline' data-e9lx='desfazer'>Desfazer o último</button></div>";
+    h += "<p class='fx-nota'>" + (metas[nv] ? "Faltam " + (metas[nv] - tot) + " para o próximo selo." : "Selo de ouro! Obrigado por cuidar do mar.") + " Linha de pesca na água prende tartaruga, ave e peixe: recolha sempre que vir.</p>";
+    var b = folha("sheetE9", "Lixo recolhido", h);
+    b.onclick = function(e){
+      var x = e.target.closest("[data-e9lx]"); if(!x) return; var k = x.getAttribute("data-e9lx"), L2 = lixos();
+      if(k === "desfazer") L2.pop(); else { L2.push({ t: Date.now(), k: k, q: 1 }); haptic(10); }
+      lsSet("cf_lixo", L2.slice(-3000)); abrirLixo(); try{ CF.conquistas.verificar(); }catch(er){}
+    };
+  }
+
+  function abrir(k){
+    if(k === "voz") ouvir(); else if(k === "foz") abrirTabuaFoz(); else if(k === "safras") abrirSafras(); else if(k === "maresca") abrirMareSeca();
+    else if(k === "segredo") abrirSegredo("criar"); else if(k === "alvo") abrirAlvo(); else if(k === "lixo") abrirLixo();
+    else if(k === "lugares" && CF.conquistas) CF.conquistas.abrir(); else if(k === "recordes" && CF.conquistas) CF.conquistas.abrirRecordes(); else if(k === "mes" && CF.conquistas) CF.conquistas.abrirMes();
+    else return false;
+    return true;
+  }
+  function wire(){
+    ligarMedida();
+    var ae = avisosExtras;
+    avisosExtras = function(){ var o = []; try{ o = ae(); }catch(e){} try{ o = o.concat(avisosSafra(), avisosVento()); }catch(e){} return o; };
+  }
+  return { wire: wire, abrir: abrir, interpretar: interpretar, aplicarVoz: aplicarVoz, ouvir: ouvir, janelasFoz: janelasFoz, tabuaFozHtml: tabuaFozHtml, altSol: altSol, checarPeixe: checarPeixe,
+    avisosSafra: avisosSafra, avisosVento: avisosVento, cifrar: cifrar, decifrar: decifrar, lixoTotal: lixoTotal, ALVOS: ALVOS };
+})();
+CF.extras9 = Extras9;
+function wireExtras9(){ try{ Extras9.wire(); }catch(e){} }
 
 var LEGAL_DATA = "dezembro de 2026";
 var LEGAL_NIVEL = {

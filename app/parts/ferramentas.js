@@ -342,10 +342,29 @@ var Ferramentas = (function(){
   function abrirNos(sel){
     var h = "<div class='pchips fx-nos-tab'><button class='pchip" + (sel !== "m" ? " on" : "") + "' data-nt='n'>Nós</button><button class='pchip" + (sel === "m" ? " on" : "") + "' data-nt='m'>Montagens</button></div>";
     if(sel === "m") h += MONT.map(function(m){ return "<div class='fx-mt'><div><b>" + esc(m.n) + "</b><span>" + esc(m.uso) + "</span></div>" + svgMont(m) + "</div>"; }).join("");
-    else h += NOS.map(function(n){ return "<div class='fx-no'><b>" + esc(n.n) + "</b><span>" + esc(n.uso) + "</span>" + svgNo(n) + "<ol>" + n.passos.map(function(p){ return "<li>" + esc(p) + "</li>"; }).join("") + "</ol></div>"; }).join("");
+    else h += NOS.map(function(n){ return "<div class='fx-no'><b>" + esc(n.n) + "</b><span>" + esc(n.uso) + "</span>" + svgNo(n) + "<ol>" + n.passos.map(function(p){ return "<li>" + esc(p) + "</li>"; }).join("") + "</ol><button class='btn btn-outline fx-treino' data-ntr='" + NOS.indexOf(n) + "'>" + I("play", "i-xs") + "Treinar passo a passo</button></div>"; }).join("");
     h += "<p class='fx-nota'>Desenhos simplificados. Sempre molhe a linha antes de apertar o nó e teste puxando forte.</p>";
     var b = folha("sheetNos", "Nós e montagens", h);
-    b.onclick = function(e){ var t = e.target.closest("[data-nt]"); if(t){ abrirNos(t.getAttribute("data-nt")); b.scrollTop = 0; } };
+    b.onclick = function(e){ var t = e.target.closest("[data-nt]"); if(t){ abrirNos(t.getAttribute("data-nt")); b.scrollTop = 0; return; } var r = e.target.closest("[data-ntr]"); if(r) treinoNo(+r.getAttribute("data-ntr"), 0); };
+  }
+  var treinoT = null;
+  function treinoNo(i, k, auto){
+    var n = NOS[i]; if(!n) return; clearTimeout(treinoT);
+    k = Math.max(0, Math.min(n.passos.length - 1, k));
+    var h = "<div class='fx-tr'><div class='fx-tr-top'><button class='pchip' data-trv='1'>" + I("left", "i-xs") + "Nós</button><b>" + esc(n.n) + "</b></div>" +
+      "<div class='fx-tr-svg'>" + svgNo(n) + "</div>" +
+      "<div class='fx-tr-dots'>" + n.passos.map(function(p, j){ return "<i class='" + (j < k ? "ok" : j === k ? "on" : "") + "'></i>"; }).join("") + "</div>" +
+      "<div class='fx-tr-passo'><small>Passo " + (k + 1) + " de " + n.passos.length + "</small><p>" + esc(n.passos[k]) + "</p></div>" +
+      "<div class='fx-tr-bt'><button class='btn btn-outline' data-trk='" + (k - 1) + "'" + (k ? "" : " disabled") + ">Anterior</button><button class='btn btn-outline' data-tra='1'>" + I(auto ? "pause" : "play", "i-xs") + (auto ? "Pausar" : "Automático") + "</button><button class='btn' data-trk='" + (k + 1) + "'>" + (k === n.passos.length - 1 ? "Concluir" : "Próximo") + "</button></div></div>";
+    var b = folha("sheetNos", "Treinar: " + n.n, h);
+    b.onclick = function(e){
+      if(e.target.closest("[data-trv]")){ clearTimeout(treinoT); abrirNos("n"); return; }
+      if(e.target.closest("[data-tra]")){ treinoNo(i, auto ? k : k, !auto); return; }
+      var x = e.target.closest("[data-trk]"); if(!x) return; var nk = +x.getAttribute("data-trk");
+      if(nk >= n.passos.length){ clearTimeout(treinoT); toast("Nó " + n.n + " treinado! Teste puxando forte."); haptic(20); abrirNos("n"); return; }
+      haptic(6); treinoNo(i, nk, false);
+    };
+    if(auto){ treinoT = setTimeout(function(){ if(k < n.passos.length - 1) treinoNo(i, k + 1, true); else treinoNo(i, k, false); }, 5000); }
   }
 
   /* 13. comparar previsão com o mar de verdade */
@@ -439,7 +458,9 @@ var Ferramentas = (function(){
   /* cartão da tela inicial */
   var BOT = [
     ["saida", "anchor", "Vou sair"], ["sos", "alert", "Emergência"], ["semana", "calendar", "Semana"], ["medir", "ruler", "Medir peixe"], ["nos", "tool", "Nós e montagens"],
-    ["padroes", "book", "Seus padrões"], ["relato", "wave", "Mar agora"], ["off", "download", "Sem sinal"], ["cams", "camera", "Câmeras"], ["noite", "moon", "Tela vermelha"]
+    ["padroes", "book", "Seus padrões"], ["relato", "wave", "Mar agora"], ["off", "download", "Sem sinal"], ["cams", "camera", "Câmeras"], ["noite", "moon", "Tela vermelha"],
+    ["lugares", "trophy", "Lugares"], ["voz", "mic", "Falar pescaria"], ["foz", "route", "Tábua da foz"], ["maresca", "tide", "Maré seca"], ["safras", "calendar", "Safras"],
+    ["alvo", "check", "Checklist"], ["recordes", "medal", "Recordes"], ["mes", "share", "Resumo do mês"], ["segredo", "lock", "Ponto secreto"], ["lixo", "heart", "Lixo recolhido"]
   ];
   function renderCard(){
     var home = $("screen-home"); if(!home) return;
@@ -451,12 +472,14 @@ var Ferramentas = (function(){
     }
     var p = plano(), noite = false; try{ noite = modos().noite; }catch(e){}
     card.innerHTML = "<div class='fx-top'><b>" + I("tool") + "Ferramentas de pesca</b>" + (p.ativo ? "<em>" + I("boat") + "no mar · volta " + hm(p.volta) + "</em>" : "") + "</div><div class='fx-grid'>" +
-      BOT.map(function(x){ return "<button data-fx='" + x[0] + "' class='" + (x[0] === "sos" ? "sos" : "") + (x[0] === "noite" && noite ? " on" : "") + (x[0] === "saida" && p.ativo ? " on" : "") + "'><i>" + I(x[1]) + "</i><span>" + x[2] + "</span></button>"; }).join("") + "</div>";
+      BOT.slice(0, ls("cf_fx_mais", false) ? BOT.length : 10).map(function(x){ return "<button data-fx='" + x[0] + "' class='" + (x[0] === "sos" ? "sos" : "") + (x[0] === "noite" && noite ? " on" : "") + (x[0] === "saida" && p.ativo ? " on" : "") + "'><i>" + I(x[1]) + "</i><span>" + x[2] + "</span></button>"; }).join("") + "</div><button class='fx-mais' data-fx='fxmais'>" + (ls("cf_fx_mais", false) ? "Menos ferramentas" : "Mais " + (BOT.length - 10) + " ferramentas: falar pescaria, lugares, tábua da foz…") + I("down", "i-xs " + (ls("cf_fx_mais", false) ? "gira" : "")) + "</button>";
   }
   function abrir(k){
     if(k === "saida") abrirSaida(); else if(k === "sos") abrirSos(); else if(k === "semana") abrirSemana(); else if(k === "medir") abrirMedir(); else if(k === "nos") abrirNos("n");
     else if(k === "padroes") abrirPadroes(); else if(k === "relato") abrirRelato(); else if(k === "off") abrirOffline(); else if(k === "cams") abrirCams();
     else if(k === "noite"){ alternarModo("noite"); renderCard(); }
+    else if(k === "fxmais"){ lsSet("cf_fx_mais", !ls("cf_fx_mais", false)); renderCard(); }
+    else if(CF.extras9) CF.extras9.abrir(k);
   }
   function wire(){
     var ae = avisosExtras;
