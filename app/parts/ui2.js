@@ -41,10 +41,6 @@ var UI2 = (function(){
     var home = document.getElementById("screen-home"), hero = home && home.querySelector(".panel-hero"); if(!hero || document.getElementById("uiResumo")) return;
     var d = document.createElement("div"); d.className = "ui-resumo"; d.id = "uiResumo"; d.innerHTML = resumoHtml(); home.insertBefore(d, hero);
     d.addEventListener("click", function(){ try{ var t = document.querySelector('[data-tab="tabAgora"]'); if(t){ t.click(); t.scrollIntoView({ behavior: "smooth", block: "start" }); } }catch(e){} });
-    /* detalhes do tempo recolhidos num botão */
-    var b = document.createElement("button"); b.className = "ui-mais"; b.innerHTML = "<span>Detalhes do tempo</span>" + I("down");
-    hero.appendChild(b); if(ap().hero !== "aberto") hero.classList.add("ui-fechado");
-    b.addEventListener("click", function(e){ e.stopPropagation(); var f = hero.classList.toggle("ui-fechado"), a = ap(); a.hero = f ? "" : "aberto"; salvaAp(a); haptic(6); });
     var n = 0; (function tenta(){ if(atualizarResumo() || ++n > 120) return; setTimeout(tenta, 1000); })();
     setInterval(atualizarResumo, 60000);
     document.addEventListener("visibilitychange", function(){ if(!document.hidden) atualizarResumo(); });

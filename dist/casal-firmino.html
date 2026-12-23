@@ -3147,6 +3147,16 @@ body.ui-rolou .uba-selo{opacity:0;transform:translateY(8px);pointer-events:none}
 .empty-big .ui-vazio-bt{display:flex;margin:16px auto 0}
 html.ui-txt #header .b-firmino{font-size:24px!important}
 html.ui-txt #header .b-casal{letter-spacing:4px!important}
+/* compartilhar: resposta na hora do toque */
+@keyframes stGira{to{transform:rotate(360deg)}}
+.st-ocupado{opacity:.85;pointer-events:none;position:relative}
+.st-ocupado .i{visibility:hidden}
+.st-ocupado::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:stGira .7s linear infinite}
+.st-post.st-ocupado::after{left:22px;margin-left:0}
+.st-post.st-ocupado .i{visibility:visible;opacity:0}
+.tide-coef{margin-top:12px}
+.st-mais .st-ocupado{color:transparent!important}
+.st-mais .st-ocupado::after{border-color:var(--text);border-right-color:transparent}
 
 </style>
 </head>
@@ -3293,9 +3303,9 @@ html.ui-txt #header .b-casal{letter-spacing:4px!important}
         <div class="panel tide-panel">
           <div class="tide-agora"><span>Nível no horário escolhido</span><b id="seaLevel">--</b></div>
           <div class="tide-resumo" id="tideResumo"></div>
-          <div class="tide-coef" id="tideCoef"></div>
           <div class="tide-graf"><canvas id="tideCurveCanvas"></canvas></div>
           <div class="tide-legenda"><span><i class="lg-alta"></i>preamar</span><span><i class="lg-baixa"></i>baixamar</span><span><i class="lg-isca"></i>bom p/ tatuí</span><span><i class="lg-cor"></i>bom p/ corrupto</span><span><i class="lg-noite"></i>noite</span><button class="ajuda" data-ajuda="grafico" aria-label="Como ler o gráfico">?</button></div>
+          <div class="tide-coef" id="tideCoef"></div>
           <div id="tideEvents" style="margin-top:10px;"></div>
           <div class="note">Modelo oceânico (Open-Meteo) ajustado para Ubatuba na escala da tábua da Marinha: comparado com o Nautide, erro médio de uns 5 cm. Para navegar, use a tábua oficial.</div>
         </div>
@@ -8164,7 +8174,7 @@ function wireShare(){
     if(!SH) return;
     fotosParaEnviar().then(function(fs){
       if(!fs.length){ toast("Nada para salvar."); return; }
-      if(APP && APP.salvarGaleria){ var r = APP.salvarGaleria(JSON.stringify({ fotos: fs.map(function(d){ return d.split(",")[1]; }) })); toast(r && r.indexOf("ok") === 0 ? "Salvo na galeria (pasta Casal Firmino)." : "Não consegui salvar (" + r + ")."); }
+      if(APP && APP.salvarGaleria){ var r = APP.salvarGaleria(JSON.stringify({ fotos: fs.map(function(d){ return d.split(",")[1]; }) })); toast(r && r.indexOf("ok:enviando") === 0 ? "Salvando na galeria…" : r && r.indexOf("ok") === 0 ? "Salvo na galeria (pasta Casal Firmino)." : "Não consegui salvar (" + r + ")."); }
       else fs.forEach(function(d, i){ var a = document.createElement("a"); a.href = d; a.download = "casal-firmino-" + (i+1) + ".jpg"; document.body.appendChild(a); a.click(); a.remove(); });
     });
   });
@@ -16513,7 +16523,7 @@ var Stories = (function(){
     pararAnim();
     var novo = !S.D || S.chave !== chaveDe(S.tipo, S.op), feed = ehFeed(S.tipo, S.op);
     if(novo) $("stPrev").innerHTML = "<div class='st-cel" + (feed ? " feed" : "") + "'><div class='st-carr'>" + I(M[S.tipo] ? M[S.tipo].ic : "share") + "Montando o post…</div></div>";
-    preparaD().then(function(){ if(novo){ var so = $("stOpc"); if(so && document.activeElement && document.activeElement.id !== "stFrase" && document.activeElement.id !== "stOnde") so.innerHTML = opcoesHtml(); } montarPrevia(); }, function(e){ if(e !== "velho") $("stPrev").innerHTML = "<div class='st-carr'>Não deu para montar agora. Abra a previsão e tente de novo.</div>"; });
+    preparaD().then(function(){ if(novo){ var so = $("stOpc"); if(so && document.activeElement && document.activeElement.id !== "stFrase" && document.activeElement.id !== "stOnde") so.innerHTML = opcoesHtml(); } montarPrevia(); preparaFinal(); }, function(e){ if(e !== "velho") $("stPrev").innerHTML = "<div class='st-carr'>Não deu para montar agora. Abra a previsão e tente de novo.</div>"; });
   }
   function montarPrevia(){
     var feed = ehFeed(S.tipo, S.op), vid = !!S.op.video;
@@ -16532,7 +16542,15 @@ var Stories = (function(){
     if(op.video) animar(cv, tipo, D, op, function(){ return aberto; }); else desenhaEm(cv, tipo, D, op, 99, false);
   }
   function legendaTxt(){ var t = ""; try{ t = M[S.tipo].texto(S.op, S.D || {}); }catch(e){} return t + "\n\nApp grátis Pesca CF (Casal Firmino): " + SITE; }
-  function imagemFinal(){ var cv = document.createElement("canvas"); cv.width = W; cv.height = ehFeed(S.tipo, S.op) ? 1350 : 1920; desenhaEm(cv, S.tipo, S.D, S.op, 99, false); return cv.toDataURL("image/jpeg", 0.92); }
+  var PRONTA = { k: "", d: "", t: 0 };
+  function chaveFinal(){ return chaveDe(S.tipo, S.op) + "|" + VIS.map(function(k){ return String(S.op[k] === undefined ? "" : S.op[k]); }).join(","); }
+  function preparaFinal(){
+    clearTimeout(PRONTA.t); if(!S.D || S.op.video) return;
+    var k = chaveFinal(); if(PRONTA.k === k) return;
+    PRONTA.t = setTimeout(function(){ if(!S.D || chaveFinal() !== k) return; try{ PRONTA.d = imagemCrua(); PRONTA.k = k; }catch(e){} }, 450);
+  }
+  function imagemFinal(){ var k = chaveFinal(); if(PRONTA.k === k && PRONTA.d) return PRONTA.d; PRONTA.d = imagemCrua(); PRONTA.k = k; return PRONTA.d; }
+  function imagemCrua(){ var cv = document.createElement("canvas"); cv.width = W; cv.height = ehFeed(S.tipo, S.op) ? 1350 : 1920; desenhaEm(cv, S.tipo, S.D, S.op, 99, false); return cv.toDataURL("image/jpeg", 0.92); }
   var VID = { on: false };
   function progresso(p, txt){ var el = $("stProg"); if(!el) return; el.style.display = p === null ? "none" : "flex"; el.innerHTML = p === null ? "" : "<b>" + (txt || "Gerando vídeo") + "</b><i><s style='width:" + Math.round(p * 100) + "%'></s></i>"; }
   function msgEnvio(onde, feed){ return onde === "gal" ? "Salvo na galeria (pasta Casal Firmino)." : onde === "ig" ? (feed ? "No Instagram, escolha Feed (publicação)." : "No Instagram, escolha Story.") : onde === "wa" ? "No WhatsApp, escolha Meu status ou o grupo." : ""; }
@@ -16574,13 +16592,21 @@ var Stories = (function(){
     var t0 = performance.now(); rec.start();
     (function q(t){ var p = (t - t0) / 1000 / DUR; if(p >= 1){ rec.stop(); return; } quadro(Math.floor(p * total)); progresso(p, "Gravando vídeo"); requestAnimationFrame(q); })(t0);
   }
+  var ENV = { on: 0 };
   function enviar(onde){
     if(!S.D){ toast("Espere o post ficar pronto."); return; }
     haptic(10);
     if(S.op.video){ enviarVideo(onde); return; }
+    if(ENV.on) return; ENV.on = 1;
+    var bt = $(onde === "ig" ? "stIg" : onde === "wa" ? "stWa" : onde === "gal" ? "stGal" : "stOutros");
+    if(bt) bt.classList.add("st-ocupado");
+    var solta = function(){ ENV.on = 0; if(bt) bt.classList.remove("st-ocupado"); };
+    requestAnimationFrame(function(){ setTimeout(function(){ try{ enviarJa(onde); }catch(e){ toast("Não consegui compartilhar."); } setTimeout(solta, 900); }, 20); });
+  }
+  function enviarJa(onde){
     var d = imagemFinal(), b64 = d.split(",")[1], tx2 = legendaTxt(), feed = ehFeed(S.tipo, S.op);
     if(onde === "gal"){
-      if(APP && APP.salvarGaleria){ var r = APP.salvarGaleria(JSON.stringify({ fotos: [b64] })); toast(r && r.indexOf("ok") === 0 ? "Salvo na galeria." : "Não consegui salvar (" + r + ")."); }
+      if(APP && APP.salvarGaleria){ var r = APP.salvarGaleria(JSON.stringify({ fotos: [b64] })); if(!(r && r.indexOf("ok:enviando") === 0)) toast(r && r.indexOf("ok") === 0 ? "Salvo na galeria." : "Não consegui salvar (" + r + ")."); else toast("Salvando na galeria…"); }
       else { var a = document.createElement("a"); a.href = d; a.download = "pesca-cf-post.jpg"; a.click(); }
       return;
     }
@@ -17220,10 +17246,6 @@ var UI2 = (function(){
     var home = document.getElementById("screen-home"), hero = home && home.querySelector(".panel-hero"); if(!hero || document.getElementById("uiResumo")) return;
     var d = document.createElement("div"); d.className = "ui-resumo"; d.id = "uiResumo"; d.innerHTML = resumoHtml(); home.insertBefore(d, hero);
     d.addEventListener("click", function(){ try{ var t = document.querySelector('[data-tab="tabAgora"]'); if(t){ t.click(); t.scrollIntoView({ behavior: "smooth", block: "start" }); } }catch(e){} });
-    /* detalhes do tempo recolhidos num botão */
-    var b = document.createElement("button"); b.className = "ui-mais"; b.innerHTML = "<span>Detalhes do tempo</span>" + I("down");
-    hero.appendChild(b); if(ap().hero !== "aberto") hero.classList.add("ui-fechado");
-    b.addEventListener("click", function(e){ e.stopPropagation(); var f = hero.classList.toggle("ui-fechado"), a = ap(); a.hero = f ? "" : "aberto"; salvaAp(a); haptic(6); });
     var n = 0; (function tenta(){ if(atualizarResumo() || ++n > 120) return; setTimeout(tenta, 1000); })();
     setInterval(atualizarResumo, 60000);
     document.addEventListener("visibilitychange", function(){ if(!document.hidden) atualizarResumo(); });

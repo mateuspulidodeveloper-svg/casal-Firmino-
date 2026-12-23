@@ -992,7 +992,7 @@ var Stories = (function(){
     pararAnim();
     var novo = !S.D || S.chave !== chaveDe(S.tipo, S.op), feed = ehFeed(S.tipo, S.op);
     if(novo) $("stPrev").innerHTML = "<div class='st-cel" + (feed ? " feed" : "") + "'><div class='st-carr'>" + I(M[S.tipo] ? M[S.tipo].ic : "share") + "Montando o post…</div></div>";
-    preparaD().then(function(){ if(novo){ var so = $("stOpc"); if(so && document.activeElement && document.activeElement.id !== "stFrase" && document.activeElement.id !== "stOnde") so.innerHTML = opcoesHtml(); } montarPrevia(); }, function(e){ if(e !== "velho") $("stPrev").innerHTML = "<div class='st-carr'>Não deu para montar agora. Abra a previsão e tente de novo.</div>"; });
+    preparaD().then(function(){ if(novo){ var so = $("stOpc"); if(so && document.activeElement && document.activeElement.id !== "stFrase" && document.activeElement.id !== "stOnde") so.innerHTML = opcoesHtml(); } montarPrevia(); preparaFinal(); }, function(e){ if(e !== "velho") $("stPrev").innerHTML = "<div class='st-carr'>Não deu para montar agora. Abra a previsão e tente de novo.</div>"; });
   }
   function montarPrevia(){
     var feed = ehFeed(S.tipo, S.op), vid = !!S.op.video;
@@ -1011,7 +1011,15 @@ var Stories = (function(){
     if(op.video) animar(cv, tipo, D, op, function(){ return aberto; }); else desenhaEm(cv, tipo, D, op, 99, false);
   }
   function legendaTxt(){ var t = ""; try{ t = M[S.tipo].texto(S.op, S.D || {}); }catch(e){} return t + "\n\nApp grátis Pesca CF (Casal Firmino): " + SITE; }
-  function imagemFinal(){ var cv = document.createElement("canvas"); cv.width = W; cv.height = ehFeed(S.tipo, S.op) ? 1350 : 1920; desenhaEm(cv, S.tipo, S.D, S.op, 99, false); return cv.toDataURL("image/jpeg", 0.92); }
+  var PRONTA = { k: "", d: "", t: 0 };
+  function chaveFinal(){ return chaveDe(S.tipo, S.op) + "|" + VIS.map(function(k){ return String(S.op[k] === undefined ? "" : S.op[k]); }).join(","); }
+  function preparaFinal(){
+    clearTimeout(PRONTA.t); if(!S.D || S.op.video) return;
+    var k = chaveFinal(); if(PRONTA.k === k) return;
+    PRONTA.t = setTimeout(function(){ if(!S.D || chaveFinal() !== k) return; try{ PRONTA.d = imagemCrua(); PRONTA.k = k; }catch(e){} }, 450);
+  }
+  function imagemFinal(){ var k = chaveFinal(); if(PRONTA.k === k && PRONTA.d) return PRONTA.d; PRONTA.d = imagemCrua(); PRONTA.k = k; return PRONTA.d; }
+  function imagemCrua(){ var cv = document.createElement("canvas"); cv.width = W; cv.height = ehFeed(S.tipo, S.op) ? 1350 : 1920; desenhaEm(cv, S.tipo, S.D, S.op, 99, false); return cv.toDataURL("image/jpeg", 0.92); }
   var VID = { on: false };
   function progresso(p, txt){ var el = $("stProg"); if(!el) return; el.style.display = p === null ? "none" : "flex"; el.innerHTML = p === null ? "" : "<b>" + (txt || "Gerando vídeo") + "</b><i><s style='width:" + Math.round(p * 100) + "%'></s></i>"; }
   function msgEnvio(onde, feed){ return onde === "gal" ? "Salvo na galeria (pasta Casal Firmino)." : onde === "ig" ? (feed ? "No Instagram, escolha Feed (publicação)." : "No Instagram, escolha Story.") : onde === "wa" ? "No WhatsApp, escolha Meu status ou o grupo." : ""; }
@@ -1053,13 +1061,21 @@ var Stories = (function(){
     var t0 = performance.now(); rec.start();
     (function q(t){ var p = (t - t0) / 1000 / DUR; if(p >= 1){ rec.stop(); return; } quadro(Math.floor(p * total)); progresso(p, "Gravando vídeo"); requestAnimationFrame(q); })(t0);
   }
+  var ENV = { on: 0 };
   function enviar(onde){
     if(!S.D){ toast("Espere o post ficar pronto."); return; }
     haptic(10);
     if(S.op.video){ enviarVideo(onde); return; }
+    if(ENV.on) return; ENV.on = 1;
+    var bt = $(onde === "ig" ? "stIg" : onde === "wa" ? "stWa" : onde === "gal" ? "stGal" : "stOutros");
+    if(bt) bt.classList.add("st-ocupado");
+    var solta = function(){ ENV.on = 0; if(bt) bt.classList.remove("st-ocupado"); };
+    requestAnimationFrame(function(){ setTimeout(function(){ try{ enviarJa(onde); }catch(e){ toast("Não consegui compartilhar."); } setTimeout(solta, 900); }, 20); });
+  }
+  function enviarJa(onde){
     var d = imagemFinal(), b64 = d.split(",")[1], tx2 = legendaTxt(), feed = ehFeed(S.tipo, S.op);
     if(onde === "gal"){
-      if(APP && APP.salvarGaleria){ var r = APP.salvarGaleria(JSON.stringify({ fotos: [b64] })); toast(r && r.indexOf("ok") === 0 ? "Salvo na galeria." : "Não consegui salvar (" + r + ")."); }
+      if(APP && APP.salvarGaleria){ var r = APP.salvarGaleria(JSON.stringify({ fotos: [b64] })); if(!(r && r.indexOf("ok:enviando") === 0)) toast(r && r.indexOf("ok") === 0 ? "Salvo na galeria." : "Não consegui salvar (" + r + ")."); else toast("Salvando na galeria…"); }
       else { var a = document.createElement("a"); a.href = d; a.download = "pesca-cf-post.jpg"; a.click(); }
       return;
     }

@@ -610,7 +610,8 @@ if (u != null) uris.add(u);
 return uris;
 }
 @android.webkit.JavascriptInterface
-public String compartilharFotos(String json) {
+public String compartilharFotos(final String json) {
+new Thread(new Runnable() { public void run() {
 try {
 org.json.JSONObject o = new org.json.JSONObject(json);
 final String texto = o.optString("texto", "");
@@ -647,8 +648,9 @@ js("window.CF&&CF.toast&&CF.toast('WhatsApp não encontrado. Escolha outro app.'
 }
 try { startActivity(android.content.Intent.createChooser(it, "Compartilhar pescaria")); } catch (Exception e) { js("window.CF&&CF.toast&&CF.toast('Nenhum aplicativo para compartilhar.')"); }
 } });
-return "ok:" + uris.size();
-} catch (Exception e) { return "err:" + e.getMessage(); }
+} catch (Exception e) { js("window.CF&&CF.toast&&CF.toast('Não consegui compartilhar.')"); }
+} }).start();
+return "ok:enviando";
 }
 @android.webkit.JavascriptInterface
 public String videoIniciar(int w, int h, int fps) {
@@ -718,11 +720,14 @@ return "ok:enviado";
 } catch (Throwable e) { return "err:" + e.getMessage(); }
 }
 @android.webkit.JavascriptInterface
-public String salvarGaleria(String json) {
+public String salvarGaleria(final String json) {
+new Thread(new Runnable() { public void run() {
 try {
 java.util.ArrayList<android.net.Uri> uris = salvarTodas(new org.json.JSONObject(json).optJSONArray("fotos"));
-return uris.isEmpty() ? "err:sem permissão" : "ok:" + uris.size();
-} catch (Exception e) { return "err:" + e.getMessage(); }
+js(uris.isEmpty() ? "window.CF&&CF.toast&&CF.toast('Não consegui salvar: falta permissão.')" : "window.CF&&CF.toast&&CF.toast('Salvo na galeria.')");
+} catch (Exception e) { js("window.CF&&CF.toast&&CF.toast('Não consegui salvar.')"); }
+} }).start();
+return "ok:enviando";
 }
 @android.webkit.JavascriptInterface
 public void abrirLink(final String url) {

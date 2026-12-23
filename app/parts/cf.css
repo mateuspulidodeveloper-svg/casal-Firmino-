@@ -2271,3 +2271,13 @@ body.ui-rolou .uba-selo{opacity:0;transform:translateY(8px);pointer-events:none}
 .empty-big .ui-vazio-bt{display:flex;margin:16px auto 0}
 html.ui-txt #header .b-firmino{font-size:24px!important}
 html.ui-txt #header .b-casal{letter-spacing:4px!important}
+/* compartilhar: resposta na hora do toque */
+@keyframes stGira{to{transform:rotate(360deg)}}
+.st-ocupado{opacity:.85;pointer-events:none;position:relative}
+.st-ocupado .i{visibility:hidden}
+.st-ocupado::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:stGira .7s linear infinite}
+.st-post.st-ocupado::after{left:22px;margin-left:0}
+.st-post.st-ocupado .i{visibility:visible;opacity:0}
+.tide-coef{margin-top:12px}
+.st-mais .st-ocupado{color:transparent!important}
+.st-mais .st-ocupado::after{border-color:var(--text);border-right-color:transparent}

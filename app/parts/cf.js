@@ -1949,7 +1949,7 @@ function wireShare(){
     if(!SH) return;
     fotosParaEnviar().then(function(fs){
       if(!fs.length){ toast("Nada para salvar."); return; }
-      if(APP && APP.salvarGaleria){ var r = APP.salvarGaleria(JSON.stringify({ fotos: fs.map(function(d){ return d.split(",")[1]; }) })); toast(r && r.indexOf("ok") === 0 ? "Salvo na galeria (pasta Casal Firmino)." : "Não consegui salvar (" + r + ")."); }
+      if(APP && APP.salvarGaleria){ var r = APP.salvarGaleria(JSON.stringify({ fotos: fs.map(function(d){ return d.split(",")[1]; }) })); toast(r && r.indexOf("ok:enviando") === 0 ? "Salvando na galeria…" : r && r.indexOf("ok") === 0 ? "Salvo na galeria (pasta Casal Firmino)." : "Não consegui salvar (" + r + ")."); }
       else fs.forEach(function(d, i){ var a = document.createElement("a"); a.href = d; a.download = "casal-firmino-" + (i+1) + ".jpg"; document.body.appendChild(a); a.click(); a.remove(); });
     });
   });
