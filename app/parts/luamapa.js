@@ -31,7 +31,7 @@ var LuaMapa = (function(){
     var a = h * RAD, k = BUS.h === null ? 1 : 0.35;
     BUS.sx = BUS.sx * (1 - k) + Math.sin(a) * k; BUS.sy = BUS.sy * (1 - k) + Math.cos(a) * k;
     BUS.h = (Math.atan2(BUS.sx, BUS.sy) / RAD + 360) % 360; BUS.t = Date.now();
-    if(!BUS.raf) BUS.raf = requestAnimationFrame(function(){ BUS.raf = 0; BUS.inst.forEach(function(I){ if(I.on) I.desenhar(); }); });
+    if(!BUS.raf) BUS.raf = requestAnimationFrame(function(){ BUS.raf = 0; BUS.inst.forEach(function(I){ if(I.on) I.desenhar(); }); if(CF.mapaGira) CF.mapaGira.rumo(BUS.h); });
   }
   CF.bussola = function(h, acc){ BUS.nativo = true; if(BUS.on && typeof h === "number" && isFinite(h)) novoRumo(h); };
   CF.bussolaErro = function(){ BUS.nativo = false; ligarWeb(); };
@@ -55,9 +55,12 @@ var LuaMapa = (function(){
   function busParar(){
     var A = window.CFApp; try{ if(A && A.bussolaParar) A.bussolaParar(); }catch(e){}
     if(BUS.ouv){ window.removeEventListener("deviceorientationabsolute", BUS.ouv); window.removeEventListener("deviceorientation", BUS.ouv); BUS.ouv = null; }
-    BUS.h = null;
+    BUS.h = null; if(CF.mapaGira) CF.mapaGira.rumo(null);
   }
-  function busPrecisa(){ return BUS.on && !document.hidden && BUS.inst.some(function(I){ return I.on && !I.op.peq; }); }
+  function busPrecisa(){ return BUS.on && !document.hidden && (BUS.inst.some(function(I){ return I.on && !I.op.peq; }) || !!(CF.mapaGira && CF.mapaGira.quer())); }
+  function busRedesenhar(){ BUS.inst.forEach(function(I){ if(I.on) I.desenhar(); }); }
+  CF.bus = { on: function(){ return BUS.on; }, h: function(){ return BUS.h; }, rumo: rumo, atualizar: function(){ busAtualizar(); },
+    set: function(v){ BUS.on = !!v; try{ localStorage.setItem("cf_lua_bus", BUS.on ? "1" : "0"); }catch(e){} busAtualizar(); busRedesenhar(); if(CF.mapaGira) CF.mapaGira.estado(); } };
   function busAtualizar(){ if(busPrecisa()){ if(!BUS.ativo){ BUS.ativo = true; busIniciar(); } } else if(BUS.ativo){ BUS.ativo = false; busParar(); } }
   document.addEventListener("visibilitychange", function(){ busAtualizar(); });
   function fase(t){ var f = ((t - Date.UTC(2000, 0, 6, 18, 14)) / DIA / 29.530588853) % 1; return f < 0 ? f + 1 : f; }
@@ -149,8 +152,8 @@ var LuaMapa = (function(){
         I.map.getContainer().appendChild(b); I.btn = b;
         ["mousedown", "touchstart", "pointerdown", "dblclick"].forEach(function(ev){ b.addEventListener(ev, function(e){ e.stopPropagation(); }, { passive: true }); });
         b.addEventListener("click", function(e){
-          e.stopPropagation(); BUS.on = !BUS.on; try{ localStorage.setItem("cf_lua_bus", BUS.on ? "1" : "0"); }catch(er){}
-          haptic(8); busAtualizar(); toast(BUS.on ? "Bússola ligada: segure o celular deitado e gire. O círculo da Lua acompanha." : "Bússola desligada: norte para cima, igual ao mapa."); I.desenhar();
+          e.stopPropagation(); haptic(8); CF.bus.set(!BUS.on);
+          toast(BUS.on ? "Bússola ligada: segure o celular deitado e gire. O mapa, a Lua e os pontos giram juntos." : "Bússola desligada: norte para cima.");
         });
       }
       var r = rumo();
