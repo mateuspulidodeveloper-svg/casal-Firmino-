@@ -238,6 +238,7 @@ var Agua = (function(){
     var W = 740, H = 500, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     var cx = cv.getContext("2d"), sx = W / (C.lo1 - C.lo0), sy = H / (C.la1 - C.la0);
     var kmX = sx / (111.32 * Math.cos(23.45 * Math.PI / 180)), kmY = sy / 110.6;
+    var plumas = [];
     filtrar(lista).forEach(function(x){
       var P = PRAIAS_AGUA[x.i], o = origem(P); if(!o) return;
       var forca = Math.max(x.R, x.O * 0.6) / 100; if(forca < 0.12) return;
@@ -250,6 +251,7 @@ var Agua = (function(){
       if(x.vz){ dx += o.ex * 0.4; dy += o.ny * 0.4; }
       var l = Math.sqrt(dx * dx + dy * dy) || 1; dx /= l; dy /= l;
       var compKm = 0.8 + 6 * (1 - Math.exp(-x.C / 25)) + (x.O > 20 ? 1 : 0), largKm = compKm * 0.7 + 0.4;
+      plumas.push({ x: x, o: o, dx: dx, dy: dy, comp: compKm, larg: largKm });
       var px = (o.lo - C.lo0) * sx, py = (C.la1 - o.la) * sy;
       var cxp = px + dx * compKm * 0.45 * kmX, cyp = py - dy * compKm * 0.45 * kmY;
       cx.save(); cx.translate(cxp, cyp); cx.rotate(Math.atan2(-dy * kmY, dx * kmX));
@@ -261,6 +263,7 @@ var Agua = (function(){
       cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, rx, 0, Math.PI * 2); cx.fill(); cx.restore();
     });
     cx.globalCompositeOperation = "destination-in"; cx.drawImage(alfa, 0, 0, W, H);
+    A.plumas = plumas;
     A.manchas = trocarImagem(m, A.manchas, cv, C, { opacity: 0.95, interactive: false });
   }
   /* põe a imagem nova por cima e só tira a antiga depois que a nova carregou: o mapa não pisca */
@@ -287,8 +290,7 @@ var Agua = (function(){
       var cor = chuva ? corChuva(mm) : x ? NIV[x.nv].c : "#7fb7c9", forte = chuva ? mm >= 15 : x && x.nv >= 1;
       var larg = r.km >= 8 ? 3.6 : r.km >= 3 ? 3 : 2.3;
       var pop = function(){
-        var kf = { "Rio Grande": "foz_grande", "Rio Indaiá": "foz_indaia", "Rio Acaraú": "foz_acarau", "Rio Itamambuca": "foz_itamambuca", "Rio Puruba": "foz_puruba", "Rio Iriri": "foz_ubatumirim", "Rio Maranduba": "foz_maranduba", "Rio Tabatinga": "foz_tabatinga", "Rio Picinguaba": "fazenda" }[r.n];
-        var h = "<div class='mm-pop at-pop'>" + (kf && CF.ilustra ? CF.ilustra.html(kf, "pop-foto", { agua: x ? x.nv : 0 }) : "") + "<small>Rio que chega ao mar</small><b>" + esc(r.n || "Riacho sem nome") + "</b>";
+        var h = "<div class='mm-pop at-pop'>" + "<small>Rio que chega ao mar</small><b>" + esc(r.n || "Riacho sem nome") + "</b>";
         if(r.ns && r.ns.length > 1) h += "<p class='mm-dica'>Junto com " + esc(r.ns.filter(function(n){ return n !== r.n; }).join(", ")) + "</p>";
         h += "<p class='mm-dica'>Deságua em " + esc(P.n) + " · uns " + fmtNum(r.km, r.km < 3 ? 1 : 0) + " km de leito</p>";
         if(x) h += "<div class='at-nv'><i style='background:" + NIV[x.nv].c + "'></i><span>Água na foz: " + NIV[x.nv].t.toLowerCase() + "</span><em>" + Math.round(x.c48) + " mm/48 h</em></div>";
@@ -373,11 +375,77 @@ var Agua = (function(){
       L.marker([P.la - 0.004, P.lo + 0.006], { interactive: false, icon: L.divIcon({ className: "", iconSize: [92, 20], iconAnchor: [46, 10], html: "<div class='at-viva'>" + I("alert", "i-xs") + "água-viva</div>" }) }).addTo(A.camada);
     });
   }
+  /* toque na mancha marrom: qual mancha (elipse) contém o ponto */
+  var KX = 111.32 * Math.cos(23.45 * Math.PI / 180), KY = 110.6;
+  function manchaEm(la, lo){
+    var best = null, bd = 1.25;
+    (A.plumas || []).forEach(function(p){
+      var cLo = p.o.lo + p.dx * p.comp * 0.45 / KX, cLa = p.o.la + p.dy * p.comp * 0.45 / KY;
+      var ex = (lo - cLo) * KX, ey = (la - cLa) * KY;
+      var u = ex * p.dx + ey * p.dy, v = -ex * p.dy + ey * p.dx;
+      var d = Math.sqrt(Math.pow(u / (p.comp * 0.6), 2) + Math.pow(v / (p.larg * 0.5), 2));
+      if(d < bd){ bd = d; best = p; }
+    });
+    return best;
+  }
+  function riosDa(P){ return typeof RIOS_UBA === "undefined" ? [] : RIOS_UBA.r.filter(function(r){ return r.p === P.id; }).sort(function(a, b){ return b.km - a.km; }); }
+  function barraMm(rot, mm, mx){ return "<div><span>" + rot + "</span><i><b style='width:" + Math.min(100, Math.round(mm / mx * 100)) + "%'></b></i><em>" + Math.round(mm) + " mm</em></div>"; }
+  function popMancha(pl, la, lo){
+    var x = avaliar(pl.x.i, t0()) || pl.x, P = PRAIAS_AGUA[x.i], N = NIV[x.nv], k = idxHora(t0()), s = A.dados.serra[x.i];
+    var rs = riosDa(P), perto = null, pd = 1e9;
+    rs.forEach(function(r){ var d = distM(la, lo, r.foz[0], r.foz[1]); if(d < pd){ pd = d; perto = r; } });
+    var nomeRio = perto && perto.n ? perto.n : P.rio;
+    var h = "<div class='mm-pop at-pop at-mancha'><small>Água turva · estimativa</small><b>Por que a água está suja aqui</b>" +
+      "<div class='at-nv'><i style='background:" + N.c + "'></i><span>" + N.t + " em " + esc(P.n.split(" e ")[0]) + "</span><em>" + x.risco + "/100</em></div>";
+    var causa = x.R >= x.O * 0.6
+      ? "A chuva na serra desceu pelo <b>" + esc(nomeRio) + "</b> e o rio está jogando barro e folhas no mar neste ponto."
+      : "As ondas estão revirando a areia e o barro do fundo perto de " + esc(P.n.split(" e ")[0]) + ".";
+    h += "<p class='at-causa'>" + causa + "</p>";
+    h += "<div class='sec-mini'>" + I("route", "i-xs") + "Rio que chega aqui</div><div class='at-rios-l'>" +
+      (rs.length ? rs.map(function(r){ return "<div class='" + (r === perto ? "on" : "") + "'><span>" + esc(r.n || "Riacho sem nome") + "</span><em>" + fmtNum(r.km, r.km < 3 ? 1 : 0) + " km de leito" + (r === perto ? " · deságua neste ponto" : "") + "</em></div>"; }).join("")
+        : "<div class='on'><span>" + esc(P.rio) + "</span><em>deságua neste ponto</em></div>") + "</div>";
+    var c24 = soma(s, k - 23, k), c48 = soma(s, k - 47, k), c72 = soma(s, k - 71, k), c7 = soma(s, k - 167, k), prox = soma(s, k + 1, k + 72);
+    var mx = Math.max(10, c7, prox);
+    h += "<div class='sec-mini'>" + I("drop", "i-xs") + "Chuva na serra acima do rio</div><div class='at-barras at-barras-mini'>" +
+      barraMm("24 h", c24, mx) + barraMm("48 h", c48, mx) + barraMm("3 dias", c72, mx) + barraMm("7 dias", c7, mx) + barraMm("Próx. 3 dias", prox, mx) + "</div>";
+    var extra = [];
+    if(x.O >= 20 && num(x.Hs)) extra.push("ondas de " + fmtNum(x.Hs, 1) + " m revirando o fundo");
+    if(x.vz) extra.push("maré vazante empurrando a água do rio para fora");
+    if(extra.length) h += "<p class='mm-dica'>Também: " + esc(extra.join(" · ")) + ".</p>";
+    if(x.limpaEm >= 12 && x.nv) h += "<p class='mm-dica'>" + I("clock", "i-xs") + " Se não chover mais, deve limpar em " + (x.limpaEm >= 36 ? "cerca de " + Math.round(x.limpaEm / 24) + " dias" : "cerca de " + x.limpaEm + " h") + ".</p>";
+    if(perto) h += "<button class='at-verio' data-atverio='1'>" + I("route", "i-xs") + "Ver o rio inteiro</button>";
+    h += "<p class='mm-ap'>Chuva medida por modelo do tempo, não é pluviômetro. Rios do OpenStreetMap.</p></div>";
+    return { h: h, rios: rs, perto: perto };
+  }
+  function abrirMancha(pl, ll){
+    var m = M() && M().map; if(!m) return;
+    var r = popMancha(pl, ll.lat, ll.lng);
+    if(A.destaque){ m.removeLayer(A.destaque); A.destaque = null; }
+    var g = L.layerGroup().addTo(m);
+    r.rios.forEach(function(rr){ rr.l.forEach(function(ln){
+      L.polyline(ln, { color: "#ff7b00", weight: rr === r.perto ? 11 : 8, opacity: 0.95, interactive: false, lineCap: "round", lineJoin: "round", className: "at-rio-dest" }).addTo(g);
+      L.polyline(ln, { color: "#fff", weight: rr === r.perto ? 4 : 3, opacity: 1, interactive: false, lineCap: "round", lineJoin: "round" }).addTo(g);
+    }); });
+    if(r.perto) L.circleMarker(r.perto.foz, { radius: 9, color: "#ff7b00", weight: 3, fillColor: "#04131a", fillOpacity: 0.7, interactive: false, className: "at-foz pulsa" }).addTo(g);
+    A.destaque = g;
+    var pop = L.popup({ maxWidth: 280, minWidth: 240, className: "qa-pop", autoPanPaddingTopLeft: L.point(10, barH() + 20), autoPanPaddingBottomRight: L.point(10, 60) }).setLatLng(ll).setContent(r.h).openOn(m);
+    pop.on("remove", function(){ if(A.destaque === g){ m.removeLayer(g); A.destaque = null; } });
+    var el = pop.getElement();
+    if(el) el.addEventListener("click", function(e){
+      if(!e.target.closest("[data-atverio]") || !r.perto) return;
+      var b = L.latLngBounds([r.perto.foz, ll]); r.perto.l.forEach(function(ln){ ln.forEach(function(p){ b.extend(p); }); });
+      m.closePopup(pop); A.destaque = g; g.addTo(m);
+      m.fitBounds(b.pad(0.15), { paddingTopLeft: [10, barH() + 10], paddingBottomRight: [10, 90] });
+      haptic(6);
+      setTimeout(function(){ var limpa = function(){ m.off("click", limpa); if(A.destaque === g){ m.removeLayer(g); A.destaque = null; } }; m.on("click", limpa); }, 400);
+    });
+    haptic(8);
+  }
   /* altura da barra do painel: medir força o navegador a refazer o layout, então só mede com a data parada */
   function barH(){ if(A._barH == null || !CF._btMov) A._barH = ($("atBar") && $("atBar").offsetHeight) || 0; return A._barH; }
   function popPraia(x){
     var P = PRAIAS_AGUA[x.i], N = NIV[x.nv];
-    var h = "<div class='mm-pop at-pop'>" + (CF.fotosLugar ? CF.fotosLugar.html({ id: P.id, praia: P.id, n: P.n }, "pop-foto", { agua: x.nv }) : "") + "<small>Água nesta praia · estimativa</small><b>" + esc(P.n) + "</b>" +
+    var h = "<div class='mm-pop at-pop'>" + "<small>Água nesta praia · estimativa</small><b>" + esc(P.n) + "</b>" +
       "<div class='at-nv'><i style='background:" + N.c + "'></i><span>" + N.t + "</span><em>" + x.risco + "/100</em><button class='at-fav" + (ehFav(P.id) ? " on" : "") + "' data-atfavp='" + P.id + "' aria-label='Minha praia'>" + I("star", "i-xs") + "</button></div>" +
       (x.conf >= 2 ? "<p class='at-conf'>" + I("check", "i-xs") + "Confirmado por você (" + x.conf + " avisos nesta semana)</p>" : "") +
       linhaTempo(x.i) +
@@ -463,7 +531,8 @@ var Agua = (function(){
     A.on = false; var m = M() && M().map;
     $("atBar").classList.remove("on", "mini"); $("atAbrir").style.display = ""; var mb = $("mvAbrir"); if(mb) mb.style.visibility = "";
     if(m){ if(A.camada) m.removeLayer(A.camada); if(A.manchas) m.removeLayer(A.manchas); if(A.rios) m.removeLayer(A.rios); if(A.campo) m.removeLayer(A.campo); }
-    A.camada = null; A.manchas = null; A.rios = null; A.campo = null; A._sigRP = A._sigCM = A._html = null;
+    if(m && A.destaque) m.removeLayer(A.destaque);
+    A.camada = null; A.manchas = null; A.rios = null; A.campo = null; A.destaque = null; A.plumas = null; A._sigRP = A._sigCM = A._html = null;
   }
   function atualizar(){
     if(A.on){
@@ -572,6 +641,7 @@ var Agua = (function(){
     if(MC){
       var t1 = MC.toque;
       MC.toque = function(ll){
+        if(A.on && A.dados){ var pl = manchaEm(ll.lat, ll.lng); if(pl){ abrirMancha(pl, ll); return; } }
         t1.apply(MC, arguments);
         try{
           if(!A.dados || !MC.toqueMk) return;
@@ -583,7 +653,7 @@ var Agua = (function(){
       };
     }
   }
-  return { wire: wire, favoritas: function(){ return favs().slice(); }, ehFav: ehFav, NIV: NIV, filtros: A.f, linhaTempo: linhaTempo, serie: serie, enquadrar: enquadrar, atualizar: atualizar, avaliar: avaliar, avaliarTodas: avaliarTodas, carregar: carregar, abrir: abrir, fechar: fechar, _A: A, previsao: previsao, raio: raio };
+  return { _plumas: function(){ return A.plumas || []; }, wire: wire, favoritas: function(){ return favs().slice(); }, ehFav: ehFav, NIV: NIV, filtros: A.f, linhaTempo: linhaTempo, serie: serie, enquadrar: enquadrar, atualizar: atualizar, avaliar: avaliar, avaliarTodas: avaliarTodas, carregar: carregar, abrir: abrir, fechar: fechar, _A: A, previsao: previsao, raio: raio };
 })();
 CF.agua = Agua;
 function wireAgua(){ try{ Agua.wire(); }catch(e){} }

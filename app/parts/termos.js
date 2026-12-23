@@ -37,7 +37,7 @@ var TERMOS = [
   ["Crianças",
    "O app pode ser usado por toda a família. Crianças devem pescar sempre com um adulto por perto."],
   ["Conteúdo de terceiros",
-   "As ilustrações das praias, rios e pontos de pesca são desenhadas pelo próprio app, a partir da geografia real de cada lugar. As fotos de peixes e iscas são só de domínio público ou CC0 (sem direito autoral), vindas do Wikimedia Commons; quando não há foto livre, o app mostra um desenho próprio do peixe. Os mapas mostram os créditos do OpenStreetMap e da Esri. O traçado dos rios vem do OpenStreetMap (licença ODbL), por meio do Overture Maps.",
+   "As fotos de peixes e iscas são só de domínio público ou CC0 (sem direito autoral), vindas do Wikimedia Commons; quando não há foto livre, o app mostra um desenho próprio do peixe. Os mapas mostram os créditos do OpenStreetMap e da Esri. O traçado dos rios vem do OpenStreetMap (licença ODbL), por meio do Overture Maps.",
    "Nomes e marcas de terceiros (como Costa Azul FM, Instagram e WhatsApp) pertencem aos seus donos. A rádio é a transmissão original da emissora."],
   ["Limites de responsabilidade",
    "O app é oferecido de graça, do jeito que está. Fazemos o possível para mantê-lo correto e atualizado, mas não garantimos que ele esteja sempre sem erros ou disponível.",

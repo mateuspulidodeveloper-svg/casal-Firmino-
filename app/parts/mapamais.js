@@ -29,7 +29,7 @@ var MapaMais = (function(){
   }
   function popLugar(l){
     var tipo = l.t === "servico" ? "Rampa, marina e serviços" : l.t === "praia" ? "Pesca de praia" : "Pesqueiro de costão e ilha";
-    var h = "<div class='mm-pop'>" + (l.t !== "servico" && CF.fotosLugar ? CF.fotosLugar.html({ n: l.n, tipo: l.t === "pesqueiro" ? "costao" : "praia" }, "pop-foto") : "") + "<small>" + tipo + "</small><b>" + esc(l.n) + "</b>";
+    var h = "<div class='mm-pop'>" + "<small>" + tipo + "</small><b>" + esc(l.n) + "</b>";
     if(l.peixes) h += "<p>" + I("fish", "i-xs") + "<span>" + esc(l.peixes) + "</span></p>";
     if(l.srv) h += "<p>" + I("boat", "i-xs") + "<span>" + esc(l.srv) + "</span></p>";
     if(l.dica) h += "<p class='mm-dica'>" + esc(l.dica) + "</p>";
