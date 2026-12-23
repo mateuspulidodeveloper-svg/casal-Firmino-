@@ -2066,3 +2066,25 @@ body.mapa-foco #cfRadioFab{translate:0 -125px;transition:translate .25s}
 .lua-bus svg path.n{fill:#ff6b6b;opacity:1}
 .lua-bus.on{border-color:rgba(255,209,102,.6);color:#ffd166}
 .lua-frente{fill:#ffd166;stroke:#04131a;stroke-width:1.5}
+/* stories */
+.st-tipos{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.st-tipos::-webkit-scrollbar{display:none}
+.st-tipo{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:9px 13px;border-radius:20px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);font-weight:800;font-size:12.5px;white-space:nowrap}
+.st-tipo.on{background:var(--accent);color:#04131a;border-color:var(--accent)}
+.st-chips{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
+.st-onde{width:100%;box-sizing:border-box;margin:2px 0 8px;padding:11px 13px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);font-size:14px}
+.st-prev{display:flex;justify-content:center;margin:6px 0 12px}
+.st-prev img{width:62%;max-width:300px;aspect-ratio:9/16;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.st-carr{width:62%;max-width:300px;aspect-ratio:9/16;border-radius:18px;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;box-sizing:border-box;color:var(--muted);font-size:13px}
+.btn.st-ig{background:linear-gradient(90deg,#f58529,#dd2a7b 55%,#8134af);color:#fff;border:0}
+.st-card{margin-top:12px}
+.st-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.st-top b{display:flex;align-items:center;gap:7px;font-size:14px}
+.st-top em{font-style:normal;font-size:11px;font-weight:800;color:var(--accent);background:rgba(67,197,176,.12);padding:3px 9px;border-radius:10px}
+.st-bts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.st-bts button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:11px 4px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);font-size:11.5px;font-weight:800;text-align:center}
+.st-bts button .i{width:22px;height:22px;color:var(--accent)}
+.st-bts button.al{border-color:rgba(255,107,107,.5)}
+.st-bts button.al .i{color:#ff6b6b}
+.at-story{display:flex;align-items:center;gap:4px}
+.px-story{display:inline-flex;align-items:center;gap:4px;margin-left:4px;padding:2px 9px;border-radius:10px;border:1px solid rgba(67,197,176,.5);background:transparent;color:var(--accent);font-size:11px;font-weight:800}

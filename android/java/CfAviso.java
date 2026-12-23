@@ -12,7 +12,7 @@ public class CfAviso extends android.content.BroadcastReceiver {
             reagendar(ctx);
             return;
         }
-        if (it != null) mostrar(ctx, it.getStringExtra("titulo"), it.getStringExtra("texto"), it.getIntExtra("nid", 1));
+        if (it != null) mostrar(ctx, it.getStringExtra("titulo"), it.getStringExtra("texto"), it.getIntExtra("nid", 1), it.getStringExtra("acao"), it.getStringExtra("botao"));
     }
 
     static android.app.PendingIntent pi(android.content.Context ctx, int cod, android.content.Intent it, boolean criar) {
@@ -57,6 +57,7 @@ public class CfAviso extends android.content.BroadcastReceiver {
                 it.putExtra("titulo", o.optString("titulo", "Casal Firmino"));
                 it.putExtra("texto", o.optString("texto", ""));
                 it.putExtra("nid", 7400 + (o.optString("id", "" + i).hashCode() & 0xffff));
+                if (o.optString("acao", "").length() > 0) { it.putExtra("acao", o.optString("acao", "")); it.putExtra("botao", o.optString("botao", "Abrir")); }
                 android.app.PendingIntent p = pi(ctx, BASE + n, it, true);
                 if (android.os.Build.VERSION.SDK_INT >= 23) {
                     if (exato) am.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, t, p);
@@ -73,7 +74,9 @@ public class CfAviso extends android.content.BroadcastReceiver {
         }
     }
 
-    static void mostrar(android.content.Context ctx, String titulo, String texto, int nid) {
+    static void mostrar(android.content.Context ctx, String titulo, String texto, int nid) { mostrar(ctx, titulo, texto, nid, null, null); }
+
+    static void mostrar(android.content.Context ctx, String titulo, String texto, int nid, String acao, String botao) {
         try {
             if (android.os.Build.VERSION.SDK_INT >= 33 && ctx.checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) return;
             android.app.NotificationManager nm = (android.app.NotificationManager) ctx.getSystemService(android.content.Context.NOTIFICATION_SERVICE);
@@ -94,6 +97,15 @@ public class CfAviso extends android.content.BroadcastReceiver {
                     .setStyle(new android.app.Notification.BigTextStyle().bigText(texto == null ? "" : texto));
             if (android.os.Build.VERSION.SDK_INT >= 21) b.setColor(android.graphics.Color.parseColor("#27A190"));
             if (android.os.Build.VERSION.SDK_INT < 26) b.setPriority(android.app.Notification.PRIORITY_HIGH).setDefaults(android.app.Notification.DEFAULT_ALL);
+            if (acao != null && acao.length() > 0) {
+                android.content.Intent ia = ctx.getPackageManager().getLaunchIntentForPackage(ctx.getPackageName());
+                if (ia != null) {
+                    ia.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                    ia.putExtra("cf_acao", acao);
+                    android.app.PendingIntent pb = android.app.PendingIntent.getActivity(ctx, 7280 + (acao.hashCode() & 0xf), ia, fl);
+                    b.addAction(0, botao == null ? "Abrir" : botao, pb);
+                }
+            }
             nm.notify(nid, b.build());
         } catch (Throwable e) {
         }

@@ -257,6 +257,8 @@ function acaoPendente(){
   var a = ""; try{ if(APP && APP.acaoPendente) a = APP.acaoPendente(); }catch(e){}
   if(a === "comecar"){ if(pescaAberta()) go("home"); else comecarPescaria(); }
   else if(a === "radio" && CF.radioWidget) CF.radioWidget();
+  else if(a === "story" && CF.stories) CF.stories.abrir("mar", { dia: new Date().getHours() >= 16 ? 1 : 0 });
+  else if(a === "story_alerta" && CF.stories) CF.stories.abrir("alerta");
 }
 CF.acaoPendente = acaoPendente;
 

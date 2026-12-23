@@ -273,6 +273,7 @@ window.CFPeixes = {
     var f = window.CFPeixesFotos && CFPeixesFotos[id];
     return f ? "<img class='peixe-svg peixe-foto' src='" + f + "' alt='" + p.nome + "' draggable='false'>" : desenho(p);
   },
+  desenhoSvg: function(id){ var p = porId[id]; return p ? desenho(p) : ""; },
   credito: function(id){ var c = window.CFPeixesCreditos && CFPeixesCreditos[id]; return c || null; },
   mais: function(novos, info){
     (novos || []).forEach(function(p){

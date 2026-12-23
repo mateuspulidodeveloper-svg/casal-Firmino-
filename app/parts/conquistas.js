@@ -176,6 +176,7 @@ var Conquistas = (function(){
     });
   }
   function compartilharLugar(e){
+    if(CF.stories){ CF.stories.abrir("lugar", { e: e }); return; }
     cartao(e).then(function(img){
       var txt = (e.nivel === 1 ? "Desbloqueei " : "Cheguei no nível " + NIVEL[e.nivel].n.toLowerCase() + " em ") + e.L.n.split(" e ")[0] + " no app Pesca CF!";
       try{ enviarFotos([img], txt, false); }catch(er){ toast("Não consegui compartilhar."); }

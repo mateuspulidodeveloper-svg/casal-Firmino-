@@ -1943,6 +1943,7 @@ function wireShare(){
     fotosParaEnviar().then(function(fs){ enviarFotos(fs, shareText(r), whats); closeSheet("sheetShare"); });
   };
   $("shWhats").addEventListener("click", function(){ go2(true); });
+  $("shStory").addEventListener("click", function(){ if(!SH || !CF.stories) return; var rid = SH.r.id; closeSheet("sheetShare"); setTimeout(function(){ CF.stories.abrir("trofeu", { rid: rid }); }, 250); });
   $("shOutros").addEventListener("click", function(){ go2(false); });
   $("shGaleria").addEventListener("click", function(){
     if(!SH) return;
@@ -1986,7 +1987,7 @@ function renderPeixes(){
   var col = colecaoPids(), L = CFPeixes.lista, tem = L.filter(function(p){ return col[p.id]; });
   var porR = { 1: [0, 0], 2: [0, 0], 3: [0, 0] };
   L.forEach(function(p){ porR[p.r][1]++; if(col[p.id]) porR[p.r][0]++; });
-  $("pxProg").innerHTML = anelProgresso(tem.length, L.length) + "<div><b>" + tem.length + " de " + L.length + " na coleção</b><small>" + (tem.length ? "Cada espécie nova pescada entra aqui." : "Registre a primeira pescaria para começar a coleção.") + "</small><div class='tiers'><span class='tier t1'>Comuns " + porR[1][0] + "/" + porR[1][1] + "</span><span class='tier t2'>Menos comuns " + porR[2][0] + "/" + porR[2][1] + "</span><span class='tier t3'>Raros " + porR[3][0] + "/" + porR[3][1] + "</span></div></div>";
+  $("pxProg").innerHTML = anelProgresso(tem.length, L.length) + "<div><b>" + tem.length + " de " + L.length + " na coleção</b><small>" + (tem.length ? "Cada espécie nova pescada entra aqui. <button class='px-story' data-story='colecao'>" + I("share", "i-xs") + "Postar no story</button>" : "Registre a primeira pescaria para começar a coleção.") + "</small><div class='tiers'><span class='tier t1'>Comuns " + porR[1][0] + "/" + porR[1][1] + "</span><span class='tier t2'>Menos comuns " + porR[2][0] + "/" + porR[2][1] + "</span><span class='tier t3'>Raros " + porR[3][0] + "/" + porR[3][1] + "</span></div></div>";
   var tb = $("pxTabs").querySelectorAll("[data-pt]"); for(var i=0;i<tb.length;i++) tb[i].classList.toggle("on", tb[i].getAttribute("data-pt") === pxTab);
   $("pxBib").style.display = pxTab === "bib" ? "block" : "none";
   $("pxMetas").style.display = pxTab === "metas" ? "block" : "none";
@@ -2427,7 +2428,7 @@ function wire(){
     closeSheet("sheetMapFilter"); MapC.render(); MapC.fit();
   });
   $("mfClear").addEventListener("click", function(){ MapC.f = { tipo: "todos", pessoa: "", ano: "", esp: "", fav: false, spots: true, cluster: true }; closeSheet("sheetMapFilter"); MapC.render(); MapC.fit(); });
-  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6(); wireExtras7(); wireExtras8(); wireMarVivo(); wireMapaMais(); wireAgua(); wirePescaMais(); wireLuaMapa(); wireFerramentas(); wireBarraTempo(); wireChuvaDir(); wireFiltros(); wireExtras9(); wireConquistas(); wireMaisPrev(); wireGps(); wireLegal(); wireTermos(); wireUbatuba();
+  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6(); wireExtras7(); wireExtras8(); wireMarVivo(); wireMapaMais(); wireAgua(); wirePescaMais(); wireLuaMapa(); wireFerramentas(); wireBarraTempo(); wireChuvaDir(); wireFiltros(); wireExtras9(); wireConquistas(); wireMaisPrev(); wireStories(); wireGps(); wireLegal(); wireTermos(); wireUbatuba();
   $("diaryView").addEventListener("click", function(e){ var b = e.target.closest("[data-dv]"); if(b){ diaryView = b.getAttribute("data-dv"); renderDiary(); } });
   $("diaryFish").addEventListener("click", function(e){ var b = e.target.closest("[data-fp]"); if(b){ diaryPeixe = b.getAttribute("data-fp"); renderDiary(); } });
   var pvOpen = document.createElement("button"); pvOpen.className = "pv-open"; pvOpen.id = "pvOpen"; pvOpen.innerHTML = I("book") + "<span>Ver pescaria</span>";

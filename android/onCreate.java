@@ -615,6 +615,7 @@ try {
 org.json.JSONObject o = new org.json.JSONObject(json);
 final String texto = o.optString("texto", "");
 final boolean whats = o.optBoolean("whatsapp", false);
+final String pacote = o.optString("pacote", "");
 final java.util.ArrayList<android.net.Uri> uris = salvarTodas(o.optJSONArray("fotos"));
 runOnUiThread(new Runnable() { public void run() {
 android.content.Intent it;
@@ -632,6 +633,11 @@ it.setType("text/plain");
 }
 it.putExtra(android.content.Intent.EXTRA_TEXT, texto);
 it.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+if (pacote.length() > 0) {
+try { it.setPackage(pacote); startActivity(it); return; } catch (Exception e) { }
+it.setPackage(null);
+js("window.CF&&CF.toast&&CF.toast('App não encontrado. Escolha outro app.')");
+}
 if (whats) {
 for (String pk : new String[]{"com.whatsapp", "com.whatsapp.w4b"}) {
 try { it.setPackage(pk); startActivity(it); return; } catch (Exception e) { }

@@ -272,10 +272,10 @@ var PescaMais = (function(){
         var noite = new Date(); noite.setDate(noite.getDate() + d); noite.setHours(20, 0, 0, 0);
         if(noite.getTime() <= Date.now() + 60000) continue;
         var txt = resumoManha(noite.getTime() + 10 * 3600000); if(!txt) continue;
-        out.push({ id: "res" + noite.getTime(), t: noite.getTime(), titulo: "Amanhã cedo no mar", texto: txt });
+        out.push({ id: "res" + noite.getTime(), t: noite.getTime(), titulo: "Amanhã cedo no mar", texto: txt, acao: "story", botao: "Mandar pro grupo" });
       }
     }
-    try{ var r = ressaca(); if(r && r.n === 2) out.push({ id: "ress" + dia(new Date()), t: Date.now() + 5 * 60000, titulo: r.tit, texto: r.txt }); }catch(e){}
+    try{ var r = ressaca(); if(r && r.n === 2) out.push({ id: "ress" + dia(new Date()), t: Date.now() + 5 * 60000, titulo: r.tit, texto: r.txt, acao: "story_alerta", botao: "Avisar o grupo" }); }catch(e){}
     try{ var f = frenteFria(); if(f && f.n >= 1) out.push({ id: "fr" + f.tit, t: Date.now() + 6 * 60000, titulo: f.tit, texto: f.txt }); }catch(e){}
     return out;
   }

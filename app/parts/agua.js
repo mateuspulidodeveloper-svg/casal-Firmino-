@@ -485,7 +485,7 @@ var Agua = (function(){
     var b = document.createElement("button"); b.id = "atAbrir"; b.className = "mv-abrir at-abrir"; b.innerHTML = I("drop") + "<span>Água turva</span>";
     wrap.appendChild(b);
     var bar = document.createElement("div"); bar.id = "atBar"; bar.className = "mv-bar at-bar";
-    bar.innerHTML = "<div class='mv-tabs'><button data-ata='praias'>" + I("drop") + "Visibilidade da água</button><button data-ata='chuva'>" + I("route") + "Rios</button><button class='mv-x' data-atx='1' aria-label='Fechar'>" + I("close") + "</button></div>" +
+    bar.innerHTML = "<div class='mv-tabs'><button data-ata='praias'>" + I("drop") + "Visibilidade da água</button><button data-ata='chuva'>" + I("route") + "Rios</button><button class='at-story' data-story='agua'>" + I("share") + "Story</button><button class='mv-x' data-atx='1' aria-label='Fechar'>" + I("close") + "</button></div>" +
       "<div class='at-corpo' id='atCorpo'></div>" +
       "<div class='mv-lin at-hora' id='atHoraLin'><span class='mv-h' id='atHoraTxt'>Agora</span><input type='range' id='atHora' min='0' max='96' step='3' value='0'></div>";
     wrap.appendChild(bar);

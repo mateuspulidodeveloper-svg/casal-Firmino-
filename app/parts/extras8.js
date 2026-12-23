@@ -179,6 +179,7 @@ function radioMontar(){
     "<div class='rd-acoes'>" +
       "<button id='rdTimer'>" + I("clock", "i-xs") + "<span id='rdTimerTxt'>Timer</span></button>" +
       "<button id='rdShare'>" + I("share", "i-xs") + "<span>Indicar</span></button>" +
+      "<button data-story='radio'>" + I("camera", "i-xs") + "<span>Story</span></button>" +
       "<button id='rdInsta'>" + igIcone() + "<span>Instagram</span></button>" +
       "<button id='rdSite'>" + I("nav", "i-xs") + "<span>Site</span></button></div>" +
     "<div class='rd-pe'><span id='rdNota'></span></div>";
