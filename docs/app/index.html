@@ -3157,6 +3157,9 @@ html.ui-txt #header .b-casal{letter-spacing:4px!important}
 .tide-coef{margin-top:12px}
 .st-mais .st-ocupado{color:transparent!important}
 .st-mais .st-ocupado::after{border-color:var(--text);border-right-color:transparent}
+/* água turva: áreas de barcos */
+.at-barco{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#3a352b;border:2px solid #d8cfb8;color:#f1e9d4;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.at-barco .i{width:13px;height:13px;stroke-width:2.4}
 
 </style>
 </head>
@@ -12150,6 +12153,17 @@ var PRAIAS_AGUA = [
   { id: "tabatinga", n: "Tabatinga", reg: "Sul", rio: "Rio Tabatinga", la: -23.5751, lo: -45.2774, sla: -23.550, slo: -45.310 }
 ];
 
+/* Áreas com muitos barcos parados: óleo, combustível, tinta de casco e restos deixam a água mais escura
+   e a areia mais suja o tempo todo, mesmo sem chuva. Não impede a pesca, mas soma na sujeira da praia.
+   b = quanto soma no risco da praia (0 a 100); r = raio da área escura em metros. Posições aproximadas. */
+var BARCOS_AGUA = [
+  { id: "pier_itagua", n: "Píer do Itaguá", pe: "no píer do Itaguá", p: "itagua", la: -23.4512, lo: -45.0628, r: 550, b: 20, o: "barcos de passeio e de pesca ancorados no fim da praia" },
+  { id: "saco_ribeira", n: "Marinas do Saco da Ribeira", pe: "nas marinas do Saco da Ribeira", p: "enseada", la: -23.5020, lo: -45.1190, r: 800, b: 18, o: "marinas, rampa e posto de combustível de barcos" },
+  { id: "barra_grande", n: "Barra do Rio Grande", pe: "na barra do Rio Grande", p: "iperoig", la: -23.4372, lo: -45.0712, r: 450, b: 12, o: "barcos de pesca parados na boca do rio" },
+  { id: "barra_pereque", n: "Barra do Perequê-Açu", pe: "na barra do Perequê-Açu", p: "pereque", la: -23.4178, lo: -45.0612, r: 350, b: 8, o: "barcos de pesca na boca do rio" },
+  { id: "picinguaba", n: "Vila de Picinguaba", pe: "na vila de Picinguaba", p: "fazenda", la: -23.3772, lo: -44.8382, r: 350, b: 8, o: "barcos da vila de pescadores" }
+];
+
 var Agua = (function(){
   var CH = "cf_agua_chuva1", REL = "cf_agua_rel";
   var A = { dados: null, carregando: null, on: false, aba: "praias", per: "48", camada: null, origem: {} };
@@ -12242,6 +12256,16 @@ var Agua = (function(){
     m = m / r.length * Math.min(1, r.length / 3);
     return Math.max(-25, Math.min(25, m));
   }
+  function barcoDa(P){ var b = null; BARCOS_AGUA.forEach(function(x){ if(x.p === P.id && (!b || x.b > b.b)) b = x; }); return b; }
+  function popBarco(B){
+    var P = PRAIAS_AGUA.filter(function(p){ return p.id === B.p; })[0];
+    return "<div class='mm-pop at-pop'><small>Área de barcos · água escura</small><b>" + esc(B.n) + "</b>" +
+      "<div class='at-nv'><i style='background:#5b5548'></i><span>Escura perto dos barcos</span><em>o ano todo</em></div>" +
+      "<p class='at-causa'>Aqui ficam " + esc(B.o) + ". Óleo, combustível, tinta do casco e restos de peixe deixam a água mais escura e a areia mais suja, mesmo sem chuva.</p>" +
+      "<p class='mm-dica'>Dá para pescar: bagre, parati e carapeba costumam rondar os barcos atrás de restos. Evite nadar, tirar marisco ou isca viva da areia aqui.</p>" +
+      "<p class='mm-dica'>Isso já está somado na água de " + esc(P ? P.n.split(" e ")[0] : "") + ": sem chuva continua pescável, mas com pouca chuva já fica turva antes das praias vizinhas.</p>" +
+      "<p class='mm-ap'>Posição e tamanho aproximados.</p></div>";
+  }
   function avaliar(i, t){
     var P = PRAIAS_AGUA[i], k = idxHora(t); if(k < 0) return null;
     var C = cargaChuva(i, k), R = 100 * (1 - Math.exp(-C / 30));
@@ -12249,8 +12273,8 @@ var Agua = (function(){
     var on = V() ? V().amostra("ondas", P.la, P.lo, pt) : null, Hs = on && num(on.v) ? on.v : null;
     var O = Hs === null ? 0 : Math.max(0, Math.min(1, (Hs - 0.7) / 1.3)) * 70;
     var vz = vazante(t), mare = vz ? 8 * R / 100 : vz === false ? -4 * R / 100 : 0;
-    var vs = vies(P.id);
-    var risco = Math.max(R, O) + 0.35 * Math.min(R, O) + mare + vs;
+    var vs = vies(P.id), bc = barcoDa(P), nau = bc ? bc.b : 0;
+    var risco = Math.max(R, O) + 0.35 * Math.min(R, O) + mare + vs + nau;
     risco = Math.max(0, Math.min(100, Math.round(risco)));
     var nv = risco < lim1() ? 0 : risco < lim2() ? 1 : 2;
     var conf = relatos().filter(function(r){ return r.p === P.id && r.n !== "viva" && Date.now() - r.t < 7 * 86400000; }).length;
@@ -12259,12 +12283,13 @@ var Agua = (function(){
     if(R >= 25) mot.push(Math.round(c48 >= 1 ? c48 : c72) + " mm na serra em " + (c48 >= 1 ? "48 h" : "3 dias"));
     if(O >= 20) mot.push("ondas de " + fmtNum(Hs, 1) + " m revirando o fundo");
     if(vz && R >= 25) mot.push("maré vazante levando a água do rio");
+    if(bc) mot.push("muitos barcos " + bc.pe + ": água mais escura por óleo e combustível");
     if(vs >= 8) mot.push("seus avisos indicam água mais suja aqui");
     if(vs <= -8) mot.push("seus avisos indicam água mais limpa aqui");
-    if(!mot.length) mot.push(c72 < 2 ? "sem chuva forte nos últimos dias" : "pouca chuva na serra e mar calmo");
+    if(mot.length === (bc ? 1 : 0)) mot.push(c72 < 2 ? "sem chuva forte nos últimos dias" : "pouca chuva na serra e mar calmo");
     var limpaEm = C > 12 ? Math.round(36 * Math.log(C / 12)) : 0;
     var vis = risco < 25 && (Hs === null || Hs < 0.8) ? "boa" : risco < 45 && (Hs === null || Hs < 1.2) ? "média" : "ruim";
-    return { i: i, risco: risco, nv: nv, R: R, O: O, Hs: Hs, C: C, c24: c24, c48: c48, c72: c72, mot: mot, limpaEm: limpaEm, vis: vis, vz: vz, conf: conf };
+    return { i: i, risco: risco, nv: nv, nau: nau, bc: bc, R: R, O: O, Hs: Hs, C: C, c24: c24, c48: c48, c72: c72, mot: mot, limpaEm: limpaEm, vis: vis, vz: vz, conf: conf };
   }
   function avaliarTodas(t){ var o = []; for(var i = 0; i < PRAIAS_AGUA.length; i++){ var x = avaliar(i, t); if(x) o.push(x); } return o; }
   function passa(x){
@@ -12507,6 +12532,12 @@ var Agua = (function(){
       mk.bindPopup(function(){ return popPraia(x); }, opPop());
       mk.on("popupopen", function(e){ ligarPop(e.popup, x); });
     });
+    BARCOS_AGUA.forEach(function(B){
+      if(!filtrar(lista).some(function(x){ return PRAIAS_AGUA[x.i].id === B.p; })) return;
+      L.circle([B.la, B.lo], { radius: B.r, color: "#2b2a24", weight: 1.5, dashArray: "4 5", opacity: 0.7, fillColor: "#3a352b", fillOpacity: 0.38, interactive: false, className: "at-barco-area" }).addTo(A.camada);
+      var mb = L.marker([B.la, B.lo], { icon: L.divIcon({ className: "", iconSize: [24, 24], iconAnchor: [12, 12], html: "<div class='at-barco'>" + I("anchor") + "</div>" }), zIndexOffset: 400 }).addTo(A.camada);
+      mb.bindPopup(function(){ return popBarco(B); }, opPop());
+    });
     relatos().filter(function(r){ return r.n === "viva" && Date.now() - r.t < 3 * 86400000; }).forEach(function(r){
       var P = PRAIAS_AGUA.filter(function(p){ return p.id === r.p; })[0]; if(!P) return;
       L.marker([P.la - 0.004, P.lo + 0.006], { interactive: false, icon: L.divIcon({ className: "", iconSize: [92, 20], iconAnchor: [46, 10], html: "<div class='at-viva'>" + I("alert", "i-xs") + "água-viva</div>" }) }).addTo(A.camada);
@@ -12548,6 +12579,7 @@ var Agua = (function(){
     var extra = [];
     if(x.O >= 20 && num(x.Hs)) extra.push("ondas de " + fmtNum(x.Hs, 1) + " m revirando o fundo");
     if(x.vz) extra.push("maré vazante empurrando a água do rio para fora");
+    if(x.bc) extra.push("barcos parados " + x.bc.pe + " escurecendo a água");
     if(extra.length) h += "<p class='mm-dica'>Também: " + esc(extra.join(" · ")) + ".</p>";
     if(x.limpaEm >= 12 && x.nv) h += "<p class='mm-dica'>" + I("clock", "i-xs") + " Se não chover mais, deve limpar em " + (x.limpaEm >= 36 ? "cerca de " + Math.round(x.limpaEm / 24) + " dias" : "cerca de " + x.limpaEm + " h") + ".</p>";
     if(perto) h += "<button class='at-verio' data-atverio='1'>" + I("route", "i-xs") + "Ver o rio inteiro</button>";
@@ -12709,7 +12741,7 @@ var Agua = (function(){
       if(cmpL){ var y = cmpL.filter(function(z){ return z.i === x.i; })[0]; fim = "<em class='at-cmp'><i style='background:" + N.c + "'></i>" + I("right", "i-xs") + (y ? "<i style='background:" + NIV[y.nv].c + "'></i><b style='color:" + NIV[y.nv].c + "'>" + NIV[y.nv].t + "</b>" : "--") + "</em>"; }
       h += "<button class='at-it' data-atir='" + x.i + "'><span class='at-st" + (fav ? " on" : "") + "' data-atfav='" + P.id + "' role='button' aria-label='Minha praia'>" + I("star", "i-xs") + "</span><i style='background:" + N.c + "'></i><span><b>" + esc(P.n.split(" e ")[0].split(" (")[0]) + (x.conf >= 2 ? I("check", "i-xs at-ok") : "") + "</b><small>" + info + "</small></span>" + fim + "</button>";
     });
-    h += "</div><p class='at-nota'>Estimativa feita com a chuva na serra, as ondas e a maré. Toque numa praia no mapa para avisar como está a água: o app aprende com você.</p>";
+    h += "</div><p class='at-nota'>Estimativa feita com a chuva na serra, as ondas, a maré e os barcos parados perto dos píeres. Toque numa praia no mapa para avisar como está a água: o app aprende com você.</p>";
     return h;
   }
   function enquadrar(reg){

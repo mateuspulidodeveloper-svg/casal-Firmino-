@@ -2281,3 +2281,6 @@ html.ui-txt #header .b-casal{letter-spacing:4px!important}
 .tide-coef{margin-top:12px}
 .st-mais .st-ocupado{color:transparent!important}
 .st-mais .st-ocupado::after{border-color:var(--text);border-right-color:transparent}
+/* água turva: áreas de barcos */
+.at-barco{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#3a352b;border:2px solid #d8cfb8;color:#f1e9d4;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.at-barco .i{width:13px;height:13px;stroke-width:2.4}
