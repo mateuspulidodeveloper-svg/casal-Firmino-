@@ -793,6 +793,10 @@ public String agendarAvisos(String json) {
 try { return String.valueOf(cfChamar("CfAviso", "agendar", new Class<?>[]{android.content.Context.class, String.class}, new Object[]{getApplicationContext(), json})); } catch (Throwable e) { return "err:" + e.getMessage(); }
 }
 @android.webkit.JavascriptInterface
+public String widgetTam() {
+try { return String.valueOf(cfChamar("CfWidgetR", "tam", new Class<?>[]{android.content.Context.class}, new Object[]{getApplicationContext()})); } catch (Throwable e) { return "0,0"; }
+}
+@android.webkit.JavascriptInterface
 public String widget(String base64) {
 try {
 byte[] png = android.util.Base64.decode(base64, android.util.Base64.DEFAULT);

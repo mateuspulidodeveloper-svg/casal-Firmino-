@@ -183,17 +183,29 @@ function wireAvisos(){
 
 }
 
-var ultimoWidget = 0;
+var ultimoWidget = 0, tamWidgetUlt = "";
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(function(){ try{ atualizarWidget(false); }catch(e){} }, 1500); });
 function rr(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+/* tamanho real do widget na tela (o Android informa em dp): a imagem segue a mesma proporção para não sobrar espaço vazio */
+function tamWidget(){
+  var w = 0, h = 0;
+  try{ if(APP && APP.widgetTam){ var p = String(APP.widgetTam()).split(","); w = +p[0] - 8; h = +p[1] - 8 - 67; } }catch(e){}
+  if(!(w > 60 && h > 40)) return { W: 880, H: 440, k: "" };
+  var r = h / w;
+  if(r >= 0.5) return { W: 880, H: Math.min(1500, Math.round(880 * r)), k: w + "x" + h };
+  return { W: Math.min(1900, Math.round(440 / r)), H: 440, k: w + "x" + h };
+}
 function desenharWidget(){
   var R = null; try{ R = CFPrev.resumo(); }catch(e){}
-  var W = 880, H = 440, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  var T = tamWidget(), Wc = T.W, Hc = T.H, ox = Math.round((Wc - 880) / 2);
+  var W = 880, H = 440, cv = document.createElement("canvas"); cv.width = Wc; cv.height = Hc;
   var c = cv.getContext("2d"), F = "Inter, Roboto, 'Segoe UI', sans-serif";
-  rr(c, 0, 0, W, H, 44); c.save(); c.clip();
-  var g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#0f3b4a"); g.addColorStop(.55, "#0a2733"); g.addColorStop(1, "#061820"); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  var sol = c.createRadialGradient(W * .86, H * .1, 10, W * .86, H * .1, 300); sol.addColorStop(0, "rgba(255,190,110,.32)"); sol.addColorStop(1, "rgba(255,190,110,0)"); c.fillStyle = sol; c.fillRect(0, 0, W, H);
+  rr(c, 0, 0, Wc, Hc, 44); c.save(); c.clip();
+  var g = c.createLinearGradient(0, 0, Wc, Hc); g.addColorStop(0, "#0f3b4a"); g.addColorStop(.55, "#0a2733"); g.addColorStop(1, "#061820"); c.fillStyle = g; c.fillRect(0, 0, Wc, Hc);
+  var sol = c.createRadialGradient(Wc * .86, 44, 10, Wc * .86, 44, 300); sol.addColorStop(0, "rgba(255,190,110,.32)"); sol.addColorStop(1, "rgba(255,190,110,0)"); c.fillStyle = sol; c.fillRect(0, 0, Wc, Hc);
   c.strokeStyle = "rgba(120,220,205,.07)"; c.lineWidth = 3;
-  for(var k=0;k<4;k++){ c.beginPath(); for(var x=0;x<=W;x+=10){ var y = H - 26 - k * 18 + Math.sin(x / 70 + k) * 6; if(x) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke(); }
+  for(var k=0;k<4;k++){ c.beginPath(); for(var x=0;x<=Wc;x+=10){ var y = Hc - 26 - k * 18 + Math.sin(x / 70 + k) * 6; if(x) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke(); }
+  c.translate(ox, 0);
   var tx = function(t, x, y, sz, cor, peso, al, max){
     c.font = (peso || 600) + " " + sz + "px " + F;
     while(max && sz > 12 && c.measureText(t).width > max){ sz -= 1; c.font = (peso || 600) + " " + sz + "px " + F; }
@@ -251,13 +263,37 @@ function desenharWidget(){
   var hmj = function(ms){ return String(new Date(ms).getHours()).padStart(2, "0") + "h"; };
   tx(!j ? "Sem hora boa na previsão dos próximos dias" : j.ini <= Date.now() ? "Hora boa agora, até " + hmj(j.fim) + " (nota " + j.nota + ")" : "Próxima hora boa: " + quandoTxt(j.ini) + " (nota " + j.nota + ")", 268, H - 34, 20, j ? "#ffd58a" : "rgba(220,240,238,.5)", 700, "left", W - 300);
   tx("CASAL FIRMINO", 132, H - 34, 15, "rgba(220,240,238,.35)", 900, "center");
+  c.translate(-ox, 0);
+  if(Hc - H >= 110) painelHorasWidget(c, F, 36, H - 6, Wc - 72, Hc - H - 24);
   c.restore();
+  cv._tam = T.k;
   return cv;
+}
+/* espaço extra do widget alto: próximas horas */
+function painelHorasWidget(c, F, x, y, w, h){
+  var t = new Date(); t.setMinutes(0, 0, 0); var t0 = t.getTime() + 3600000, n = w >= 760 ? 6 : 4, cw = (w - (n - 1) * 12) / n;
+  rr(c, x - 4, y - 4, w + 8, h + 8, 26); c.fillStyle = "rgba(255,255,255,.035)"; c.fill();
+  var f = function(s, sz, cor, peso, xx, yy){ c.font = (peso || 700) + " " + sz + "px " + F; c.fillStyle = cor; c.textAlign = "center"; c.fillText(s, xx, yy); };
+  c.font = "800 16px " + F; c.fillStyle = "rgba(143,214,203,.85)"; c.textAlign = "left"; c.fillText("PRÓXIMAS HORAS", x + 16, y + 26);
+  var top = y + 40, alt = h - 48, k = Math.max(0.7, Math.min(1.5, alt / 170)), dy = Math.max(0, (alt - 160 * k) / 2);
+  for(var i = 0; i < n; i++){
+    var ms = t0 + i * 2 * 3600000, C = {}; try{ C = CFPrev.conditions(ms) || {}; }catch(e){}
+    var cx = x + i * (cw + 12), mx = cx + cw / 2, nota = C.nota, cor = !isFinite(nota) ? "#7b9aa3" : nota >= 75 ? "#43C5B0" : nota >= 55 ? "#8fd16a" : nota >= 35 ? "#E0B85C" : "#E0645A";
+    rr(c, cx, top, cw, alt, 20); c.fillStyle = "rgba(255,255,255,.06)"; c.fill(); var top0 = top; top = top0 + dy;
+    f(String(new Date(ms).getHours()).padStart(2, "0") + "h", 22 * k, "#fff", 800, mx, top + 34 * k);
+    c.fillStyle = cor; rr(c, cx + 16, top + 48 * k, cw - 32, 10 * k, 5 * k); c.fill();
+    f(isFinite(nota) ? String(Math.round(nota)) : "--", 30 * k, cor, 900, mx, top + 96 * k);
+    f(C.vento != null ? Math.round(C.vento) + " km/h" : "--", 17 * k, "rgba(220,240,238,.75)", 700, mx, top + 124 * k);
+    if(alt > 150) f(C.onda != null ? fmtNum(C.onda, 1) + " m" : "", 17 * k, "rgba(220,240,238,.6)", 700, mx, top + 148 * k);
+    top = top0;
+  }
+  c.textAlign = "left";
 }
 function atualizarWidget(forcar){
   if(!APP || !APP.widget) return;
-  if(!forcar && Date.now() - ultimoWidget < 5 * 60000) return;
-  ultimoWidget = Date.now();
+  var tk = ""; try{ tk = tamWidget().k; }catch(e){}
+  if(!forcar && tk === tamWidgetUlt && Date.now() - ultimoWidget < 5 * 60000) return;
+  ultimoWidget = Date.now(); tamWidgetUlt = tk;
   try{ var d = desenharWidget().toDataURL("image/png").split(",")[1]; APP.widget(d); }catch(e){}
 }
 CF.aoPrev = function(){

@@ -4,7 +4,36 @@ public class CfWidgetR extends android.appwidget.AppWidgetProvider {
 
     @Override
     public void onUpdate(android.content.Context ctx, android.appwidget.AppWidgetManager m, int[] ids) {
+        salvarTam(ctx, m, ids);
         atualizar(ctx);
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(android.content.Context ctx, android.appwidget.AppWidgetManager m, int id, android.os.Bundle op) {
+        salvarTam(ctx, m, new int[]{ id });
+        atualizar(ctx);
+    }
+
+    /* guarda o tamanho real do widget (em dp, celular em pé) para o app desenhar a imagem sem sobrar espaço */
+    static void salvarTam(android.content.Context ctx, android.appwidget.AppWidgetManager m, int[] ids) {
+        try {
+            if (ids == null || ids.length == 0) return;
+            android.os.Bundle o = m.getAppWidgetOptions(ids[0]);
+            int w = o.getInt(android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+            int h = o.getInt(android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
+            if (w > 0 && h > 0) ctx.getSharedPreferences("cf_widget", 0).edit().putInt("w", w).putInt("h", h).apply();
+        } catch (Throwable e) {
+        }
+    }
+
+    public static String tam(android.content.Context ctx) {
+        try {
+            android.appwidget.AppWidgetManager m = android.appwidget.AppWidgetManager.getInstance(ctx);
+            salvarTam(ctx, m, m.getAppWidgetIds(new android.content.ComponentName(ctx, CfWidgetR.class)));
+        } catch (Throwable e) {
+        }
+        android.content.SharedPreferences sp = ctx.getSharedPreferences("cf_widget", 0);
+        return sp.getInt("w", 0) + "," + sp.getInt("h", 0);
     }
 
     static int id(android.content.Context ctx, String nome, String tipo) {

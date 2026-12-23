@@ -190,9 +190,9 @@ function elasticoCompartilhar(b){
 function botoesInicio(){
   var at = $("btnAtualizar");
   if(at && !$("btnEnviarApp")){
-    var b = document.createElement("button"); b.className = "hdr-btn"; b.id = "btnEnviarApp"; b.setAttribute("aria-label", "Enviar o app para um amigo"); b.innerHTML = I("share") + "<span class='ea-txt'>Compartilhar o app</span>";
+    var b = document.createElement("button"); b.className = "hdr-btn"; b.id = "btnEnviarApp"; b.setAttribute("aria-label", "Compartilhar"); b.innerHTML = I("share") + "<span class='ea-txt'>Compartilhar</span>";
     at.parentNode.insertBefore(b, at.nextSibling);
-    b.addEventListener("click", function(){ haptic(10); enviarApk(); });
+    b.addEventListener("click", function(){ haptic(10); if(CF.stories) CF.stories.menu(); else enviarApk(); });
     elasticoCompartilhar(b);
   }
   var sc = $("screen-home");
