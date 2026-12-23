@@ -176,6 +176,51 @@ abstract void got(android.net.Uri uri);
 }
 final String[] cfAcao = new String[]{ getIntent() != null ? getIntent().getStringExtra("cf_acao") : null };
 class CfPonte {
+android.location.LocationListener gpsOuv = null;
+void gpsManda(android.location.Location l, String fonte) {
+if (l == null) return;
+long idade = 0;
+try { if (android.os.Build.VERSION.SDK_INT >= 17) idade = (android.os.SystemClock.elapsedRealtimeNanos() - l.getElapsedRealtimeNanos()) / 1000000L; else idade = System.currentTimeMillis() - l.getTime(); } catch (Throwable e) { }
+if (idade < 0) idade = 0;
+long t = System.currentTimeMillis() - idade;
+String prov = l.getProvider() == null ? fonte : l.getProvider();
+js("window.CF&&CF.gpsPos&&CF.gpsPos(" + l.getLatitude() + "," + l.getLongitude() + "," + (l.hasAccuracy() ? l.getAccuracy() : 999) + "," + t + ",\"" + prov.replaceAll("[^a-z]", "") + "\")");
+}
+@android.webkit.JavascriptInterface
+public String gpsIniciar() {
+if (android.os.Build.VERSION.SDK_INT >= 23 && checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED && checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+runOnUiThread(new Runnable() { public void run() { try { requestPermissions(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION}, 2131); } catch (Throwable e) { } } });
+return "perm";
+}
+if (!localLigada()) return "desligado";
+runOnUiThread(new Runnable() { public void run() {
+try {
+android.location.LocationManager lm = (android.location.LocationManager) getSystemService(android.content.Context.LOCATION_SERVICE);
+if (gpsOuv != null) { try { lm.removeUpdates(gpsOuv); } catch (Throwable e) { } }
+gpsOuv = new android.location.LocationListener() {
+public void onLocationChanged(android.location.Location l) { gpsManda(l, "gps"); }
+public void onStatusChanged(String p, int st, android.os.Bundle b) { }
+public void onProviderEnabled(String p) { }
+public void onProviderDisabled(String p) { }
+};
+String[] provs = new String[]{ android.location.LocationManager.GPS_PROVIDER, android.location.LocationManager.NETWORK_PROVIDER };
+for (String pv : provs) {
+try {
+if (!lm.isProviderEnabled(pv)) continue;
+gpsManda(lm.getLastKnownLocation(pv), pv);
+lm.requestLocationUpdates(pv, 1000L, 0f, gpsOuv, android.os.Looper.getMainLooper());
+} catch (SecurityException e) { } catch (Throwable e) { }
+}
+} catch (Throwable e) { }
+} });
+return "ok";
+}
+@android.webkit.JavascriptInterface
+public void gpsParar() {
+runOnUiThread(new Runnable() { public void run() {
+try { if (gpsOuv != null) { ((android.location.LocationManager) getSystemService(android.content.Context.LOCATION_SERVICE)).removeUpdates(gpsOuv); gpsOuv = null; } } catch (Throwable e) { }
+} });
+}
 @android.webkit.JavascriptInterface
 public String ouvirVoz(final String dica) {
 runOnUiThread(new Runnable() { public void run() {

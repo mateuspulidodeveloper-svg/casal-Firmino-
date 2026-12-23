@@ -36,7 +36,7 @@ var BarraTempo = (function(){
   function Barra(op){
     var el = document.createElement("div"); el.className = "bt" + (op.classe ? " " + op.classe : "");
     el.innerHTML = "<div class='bt-dias'></div>" +
-      "<div class='bt-ler'><b class='bt-h'>--:--</b><em class='bt-sel'></em><span class='bt-meta'></span></div>" +
+      "<div class='bt-ler'><button class='bt-diab' data-btdia='1'><span>Hoje</span>" + I("down", "i-xs") + "</button><b class='bt-h'>--:--</b><em class='bt-sel'></em><span class='bt-meta'></span></div>" +
       "<div class='bt-trilha'><div class='bt-q'></div><div class='bt-ticks'>" + Array.apply(null, Array(25)).map(function(_, i){ return "<i class='" + (i % 6 === 0 ? "alta" : "") + "' style='left:" + (i / 24 * 100) + "%'></i>"; }).join("") + "</div><div class='bt-agora'></div><div class='bt-pol'></div></div>" +
       "<div class='bt-base'><span>00h</span><div class='bt-ctrl'><button data-bt='-1' aria-label='20 minutos antes'>−20</button><button data-bt='0'>Agora</button><button data-bt='1' aria-label='20 minutos depois'>+20</button><button data-bt='play' class='bt-play' aria-label='Ver passar'>" + I("play") + "</button></div><span>23h</span></div>";
     var B = { el: el, play: 0 };
@@ -55,6 +55,8 @@ var BarraTempo = (function(){
       var t = atual(), d = new Date(t), dia = inicioDia(t);
       if(!dias.firstChild || +dias.getAttribute("data-a") !== inicioDia(Date.now()) || dias.getAttribute("data-f") !== String(fim())){ montarDias(); dias.setAttribute("data-a", inicioDia(Date.now())); dias.setAttribute("data-f", String(fim())); }
       [].forEach.call(dias.children, function(b){ var on = +b.getAttribute("data-btd") === dia; if(on !== b.classList.contains("on")){ b.classList.toggle("on", on); if(on && b.scrollIntoView) try{ dias.scrollTo({ left: b.offsetLeft - 40, behavior: "smooth" }); }catch(e){} } });
+      var ds = (function(){ var ch = dias.querySelector("[data-btd='" + dia + "'] b"); if(ch) return ch.textContent === "Hoje" || ch.textContent === "Amanhã" ? ch.textContent : ch.textContent + " " + p2(d.getDate()); return DS[d.getDay()] + " " + p2(d.getDate()); })();
+      el.querySelector(".bt-diab span").textContent = ds;
       el.querySelector(".bt-h").textContent = p2(d.getHours()) + ":" + p2(d.getMinutes());
       var m = meta(t), sel = el.querySelector(".bt-sel");
       el.querySelector(".bt-meta").innerHTML = m.txt;
@@ -74,8 +76,9 @@ var BarraTempo = (function(){
     tr.addEventListener("pointerup", solta); tr.addEventListener("pointercancel", solta);
     function parar(){ if(B.play){ clearInterval(B.play); B.play = 0; B.atualizar(); } }
     el.addEventListener("click", function(e){
+      if(e.target.closest("[data-btdia]")){ el.classList.toggle("dias"); haptic && haptic(5); return; }
       var d = e.target.closest("[data-btd]");
-      if(d){ parar(); var dd = +d.getAttribute("data-btd"), h = new Date(atual()).getHours(), alvo = dd + h * 3600000; if(dd === inicioDia(Date.now()) && alvo < Date.now()) alvo = Date.now(); definir(alvo); haptic && haptic(6); return; }
+      if(d){ el.classList.remove("dias"); parar(); var dd = +d.getAttribute("data-btd"), h = new Date(atual()).getHours(), alvo = dd + h * 3600000; if(dd === inicioDia(Date.now()) && alvo < Date.now()) alvo = Date.now(); definir(alvo); haptic && haptic(6); return; }
       var b = e.target.closest("[data-bt]"); if(!b) return;
       var k = b.getAttribute("data-bt");
       if(k === "play"){
@@ -96,7 +99,8 @@ var BarraTempo = (function(){
   function trocar(idLinha, classe){
     var lin = $(idLinha); if(!lin || lin.__bt) return null;
     var B = Barra({ classe: classe }); lin.__bt = B;
-    lin.parentNode.insertBefore(B.el, lin);
+    var bar = lin.closest(".mv-bar"), wrap = bar ? bar.parentNode : null;
+    if(wrap){ B.el.classList.add("bt-dock"); wrap.appendChild(B.el); } else lin.parentNode.insertBefore(B.el, lin);
     lista.push(B); setTimeout(B.atualizar, 50);
     return B;
   }
@@ -112,7 +116,19 @@ var BarraTempo = (function(){
       aplica();
     }
     var la = $("atHoraLin"); if(la){ la.classList.add("bt-velha", "bt-some"); trocar("atHoraLin", "bt-at"); }
-    var obs = new MutationObserver(function(){ lista.forEach(function(B){ if(B.el.offsetParent) B.atualizar(); else B.parar(); }); });
+    ["mvBar", "atBar"].forEach(function(id){
+      var bar = $(id), tabs = bar && bar.querySelector(".mv-tabs"); if(!tabs || bar.querySelector(".bt-rec")) return;
+      var k = "cf_rec_" + id, rb = document.createElement("button"); rb.className = "bt-rec"; rb.setAttribute("aria-label", "Recolher o painel");
+      var ap = function(){ var on = false; try{ on = localStorage.getItem(k) === "1"; }catch(e){} bar.classList.toggle("rec", on); rb.innerHTML = I("down", "i-xs"); rb.classList.toggle("on", on); };
+      rb.addEventListener("click", function(e){ e.stopPropagation(); var on = !bar.classList.contains("rec"); try{ localStorage.setItem(k, on ? "1" : "0"); }catch(er){} ap(); haptic && haptic(5); });
+      var x = tabs.querySelector(".mv-x"); tabs.insertBefore(rb, x); ap();
+    });
+    var obs = new MutationObserver(function(){
+      lista.forEach(function(B){ if(B.el.offsetParent) B.atualizar(); else { B.parar(); B.el.classList.remove("dias"); } });
+      var on = ["mvBar", "atBar"].some(function(id){ var e = $(id); return e && e.classList.contains("on"); });
+      document.body.classList.toggle("mapa-foco", on);
+      setTimeout(function(){ try{ MapC.map.invalidateSize(); }catch(e){} }, 260);
+    });
     ["mvBar", "atBar"].forEach(function(id){ var e = $(id); if(e) obs.observe(e, { attributes: true, attributeFilter: ["class"] }); });
   }
   return { wire: wire, Barra: Barra, _lista: lista };

@@ -2004,3 +2004,37 @@ html.economia *,html.economia *::before,html.economia *::after{animation-duratio
 .e9-lixo em{position:absolute;top:5px;right:8px;font-style:normal;font-size:10px;color:var(--muted)}
 .map-laymenu{max-height:calc(100% - 250px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:2px 2px 2px 0}
 .map-laymenu button{flex:0 0 auto}
+/* mapa mais limpo: barra de dia e hora embaixo, painel de cima recolhível */
+.bt.bt-dock{position:absolute;left:10px;right:62px;bottom:10px;z-index:1100;margin:0;display:none;padding:6px 10px 4px;background:rgba(7,20,27,.94);border:1px solid rgba(127,231,214,.3);border-radius:16px;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+#mvBar.on~.bt-dock.bt-mv,#atBar.on~.bt-dock.bt-at{display:block;animation:cfIn .18s ease both}
+.bt-dock .bt-dias{display:none;margin-bottom:5px}
+.bt-dock.dias .bt-dias{display:flex}
+.bt-dock .bt-ler{align-items:center;gap:6px;min-width:0}
+.bt-diab{display:flex;align-items:center;gap:3px;flex:0 0 auto;height:24px;border-radius:12px;border:1px solid rgba(127,231,214,.4);background:rgba(67,197,176,.12);color:var(--text);font-size:11px;font-weight:800;padding:0 7px 0 9px;text-transform:capitalize}
+.bt-diab .i{width:11px;height:11px;color:var(--accent);transition:transform .2s}
+.bt-dock.dias .bt-diab .i{transform:rotate(180deg)}
+.bt:not(.bt-dock) .bt-diab{display:none}
+.bt-dock .bt-h{font-size:17px}
+.bt-dock .bt-meta{font-size:10.5px;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bt-dock .bt-trilha{height:24px}
+.bt-dock .bt-ctrl button{height:24px;min-width:36px;font-size:10.5px;padding:0 7px}
+.bt-dock .bt-ctrl .bt-play{min-width:28px}
+#mvBar .bt-mv:not(.bt-dock),#atBar .bt-at:not(.bt-dock){display:none}
+body.mapa-foco #screen-mapa .cfmap-wrap .map-count{display:none}
+body.mapa-foco #screen-mapa .map-fabs #mapAddHere{display:none}
+.bt-rec{flex:0 0 30px!important;display:flex;align-items:center;justify-content:center;border:0;background:rgba(255,255,255,.06);color:var(--muted);border-radius:10px;transform:rotate(180deg)}
+.bt-rec.on{transform:none;color:var(--accent)}
+.mv-bar.rec>*:not(.mv-tabs){display:none!important}
+.mv-bar.rec .mv-tabs{margin-bottom:0}
+/* cabeçalho enxuto na tela do mapa e modo foco com os painéis abertos */
+body.tela-mapa #header .subtitle,body.tela-mapa #header .couple-names,body.tela-mapa #header .updated{display:none}
+body.mapa-foco #screen-mapa .map-top{display:none}
+body.mapa-foco #screen-mapa .cfmap-wrap{margin:0 6px}
+.map-dl{right:150px}
+.me-dot{position:relative;width:22px;height:22px}
+.me-dot i{position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#3aa0ff;border:2.5px solid #fff;box-shadow:0 0 10px rgba(58,160,255,.9)}
+.me-dot:before{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(58,160,255,.35);animation:meP 2s ease-out infinite}
+.me-dot.velho i{background:#8a9ba1;box-shadow:none}
+.me-dot.velho:before{display:none}
+@keyframes meP{from{transform:scale(.6);opacity:1}to{transform:scale(2.2);opacity:0}}
+body.mapa-foco #cfRadioFab{translate:0 -125px;transition:translate .25s}

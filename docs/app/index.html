@@ -2880,6 +2880,40 @@ html.economia *,html.economia *::before,html.economia *::after{animation-duratio
 .e9-lixo em{position:absolute;top:5px;right:8px;font-style:normal;font-size:10px;color:var(--muted)}
 .map-laymenu{max-height:calc(100% - 250px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:2px 2px 2px 0}
 .map-laymenu button{flex:0 0 auto}
+/* mapa mais limpo: barra de dia e hora embaixo, painel de cima recolhível */
+.bt.bt-dock{position:absolute;left:10px;right:62px;bottom:10px;z-index:1100;margin:0;display:none;padding:6px 10px 4px;background:rgba(7,20,27,.94);border:1px solid rgba(127,231,214,.3);border-radius:16px;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+#mvBar.on~.bt-dock.bt-mv,#atBar.on~.bt-dock.bt-at{display:block;animation:cfIn .18s ease both}
+.bt-dock .bt-dias{display:none;margin-bottom:5px}
+.bt-dock.dias .bt-dias{display:flex}
+.bt-dock .bt-ler{align-items:center;gap:6px;min-width:0}
+.bt-diab{display:flex;align-items:center;gap:3px;flex:0 0 auto;height:24px;border-radius:12px;border:1px solid rgba(127,231,214,.4);background:rgba(67,197,176,.12);color:var(--text);font-size:11px;font-weight:800;padding:0 7px 0 9px;text-transform:capitalize}
+.bt-diab .i{width:11px;height:11px;color:var(--accent);transition:transform .2s}
+.bt-dock.dias .bt-diab .i{transform:rotate(180deg)}
+.bt:not(.bt-dock) .bt-diab{display:none}
+.bt-dock .bt-h{font-size:17px}
+.bt-dock .bt-meta{font-size:10.5px;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bt-dock .bt-trilha{height:24px}
+.bt-dock .bt-ctrl button{height:24px;min-width:36px;font-size:10.5px;padding:0 7px}
+.bt-dock .bt-ctrl .bt-play{min-width:28px}
+#mvBar .bt-mv:not(.bt-dock),#atBar .bt-at:not(.bt-dock){display:none}
+body.mapa-foco #screen-mapa .cfmap-wrap .map-count{display:none}
+body.mapa-foco #screen-mapa .map-fabs #mapAddHere{display:none}
+.bt-rec{flex:0 0 30px!important;display:flex;align-items:center;justify-content:center;border:0;background:rgba(255,255,255,.06);color:var(--muted);border-radius:10px;transform:rotate(180deg)}
+.bt-rec.on{transform:none;color:var(--accent)}
+.mv-bar.rec>*:not(.mv-tabs){display:none!important}
+.mv-bar.rec .mv-tabs{margin-bottom:0}
+/* cabeçalho enxuto na tela do mapa e modo foco com os painéis abertos */
+body.tela-mapa #header .subtitle,body.tela-mapa #header .couple-names,body.tela-mapa #header .updated{display:none}
+body.mapa-foco #screen-mapa .map-top{display:none}
+body.mapa-foco #screen-mapa .cfmap-wrap{margin:0 6px}
+.map-dl{right:150px}
+.me-dot{position:relative;width:22px;height:22px}
+.me-dot i{position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#3aa0ff;border:2.5px solid #fff;box-shadow:0 0 10px rgba(58,160,255,.9)}
+.me-dot:before{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(58,160,255,.35);animation:meP 2s ease-out infinite}
+.me-dot.velho i{background:#8a9ba1;box-shadow:none}
+.me-dot.velho:before{display:none}
+@keyframes meP{from{transform:scale(.6);opacity:1}to{transform:scale(2.2);opacity:0}}
+body.mapa-foco #cfRadioFab{translate:0 -125px;transition:translate .25s}
 
 </style>
 </head>
@@ -8339,7 +8373,7 @@ function wire(){
     closeSheet("sheetMapFilter"); MapC.render(); MapC.fit();
   });
   $("mfClear").addEventListener("click", function(){ MapC.f = { tipo: "todos", pessoa: "", ano: "", esp: "", fav: false, spots: true, cluster: true }; closeSheet("sheetMapFilter"); MapC.render(); MapC.fit(); });
-  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6(); wireExtras7(); wireExtras8(); wireMarVivo(); wireMapaMais(); wireAgua(); wirePescaMais(); wireLuaMapa(); wireFerramentas(); wireBarraTempo(); wireChuvaDir(); wireFiltros(); wireExtras9(); wireConquistas(); wireLegal(); wireTermos(); wireUbatuba();
+  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6(); wireExtras7(); wireExtras8(); wireMarVivo(); wireMapaMais(); wireAgua(); wirePescaMais(); wireLuaMapa(); wireFerramentas(); wireBarraTempo(); wireChuvaDir(); wireFiltros(); wireExtras9(); wireConquistas(); wireGps(); wireLegal(); wireTermos(); wireUbatuba();
   $("diaryView").addEventListener("click", function(e){ var b = e.target.closest("[data-dv]"); if(b){ diaryView = b.getAttribute("data-dv"); renderDiary(); } });
   $("diaryFish").addEventListener("click", function(e){ var b = e.target.closest("[data-fp]"); if(b){ diaryPeixe = b.getAttribute("data-fp"); renderDiary(); } });
   var pvOpen = document.createElement("button"); pvOpen.className = "pv-open"; pvOpen.id = "pvOpen"; pvOpen.innerHTML = I("book") + "<span>Ver pescaria</span>";
@@ -13560,7 +13594,7 @@ var BarraTempo = (function(){
   function Barra(op){
     var el = document.createElement("div"); el.className = "bt" + (op.classe ? " " + op.classe : "");
     el.innerHTML = "<div class='bt-dias'></div>" +
-      "<div class='bt-ler'><b class='bt-h'>--:--</b><em class='bt-sel'></em><span class='bt-meta'></span></div>" +
+      "<div class='bt-ler'><button class='bt-diab' data-btdia='1'><span>Hoje</span>" + I("down", "i-xs") + "</button><b class='bt-h'>--:--</b><em class='bt-sel'></em><span class='bt-meta'></span></div>" +
       "<div class='bt-trilha'><div class='bt-q'></div><div class='bt-ticks'>" + Array.apply(null, Array(25)).map(function(_, i){ return "<i class='" + (i % 6 === 0 ? "alta" : "") + "' style='left:" + (i / 24 * 100) + "%'></i>"; }).join("") + "</div><div class='bt-agora'></div><div class='bt-pol'></div></div>" +
       "<div class='bt-base'><span>00h</span><div class='bt-ctrl'><button data-bt='-1' aria-label='20 minutos antes'>−20</button><button data-bt='0'>Agora</button><button data-bt='1' aria-label='20 minutos depois'>+20</button><button data-bt='play' class='bt-play' aria-label='Ver passar'>" + I("play") + "</button></div><span>23h</span></div>";
     var B = { el: el, play: 0 };
@@ -13579,6 +13613,8 @@ var BarraTempo = (function(){
       var t = atual(), d = new Date(t), dia = inicioDia(t);
       if(!dias.firstChild || +dias.getAttribute("data-a") !== inicioDia(Date.now()) || dias.getAttribute("data-f") !== String(fim())){ montarDias(); dias.setAttribute("data-a", inicioDia(Date.now())); dias.setAttribute("data-f", String(fim())); }
       [].forEach.call(dias.children, function(b){ var on = +b.getAttribute("data-btd") === dia; if(on !== b.classList.contains("on")){ b.classList.toggle("on", on); if(on && b.scrollIntoView) try{ dias.scrollTo({ left: b.offsetLeft - 40, behavior: "smooth" }); }catch(e){} } });
+      var ds = (function(){ var ch = dias.querySelector("[data-btd='" + dia + "'] b"); if(ch) return ch.textContent === "Hoje" || ch.textContent === "Amanhã" ? ch.textContent : ch.textContent + " " + p2(d.getDate()); return DS[d.getDay()] + " " + p2(d.getDate()); })();
+      el.querySelector(".bt-diab span").textContent = ds;
       el.querySelector(".bt-h").textContent = p2(d.getHours()) + ":" + p2(d.getMinutes());
       var m = meta(t), sel = el.querySelector(".bt-sel");
       el.querySelector(".bt-meta").innerHTML = m.txt;
@@ -13598,8 +13634,9 @@ var BarraTempo = (function(){
     tr.addEventListener("pointerup", solta); tr.addEventListener("pointercancel", solta);
     function parar(){ if(B.play){ clearInterval(B.play); B.play = 0; B.atualizar(); } }
     el.addEventListener("click", function(e){
+      if(e.target.closest("[data-btdia]")){ el.classList.toggle("dias"); haptic && haptic(5); return; }
       var d = e.target.closest("[data-btd]");
-      if(d){ parar(); var dd = +d.getAttribute("data-btd"), h = new Date(atual()).getHours(), alvo = dd + h * 3600000; if(dd === inicioDia(Date.now()) && alvo < Date.now()) alvo = Date.now(); definir(alvo); haptic && haptic(6); return; }
+      if(d){ el.classList.remove("dias"); parar(); var dd = +d.getAttribute("data-btd"), h = new Date(atual()).getHours(), alvo = dd + h * 3600000; if(dd === inicioDia(Date.now()) && alvo < Date.now()) alvo = Date.now(); definir(alvo); haptic && haptic(6); return; }
       var b = e.target.closest("[data-bt]"); if(!b) return;
       var k = b.getAttribute("data-bt");
       if(k === "play"){
@@ -13620,7 +13657,8 @@ var BarraTempo = (function(){
   function trocar(idLinha, classe){
     var lin = $(idLinha); if(!lin || lin.__bt) return null;
     var B = Barra({ classe: classe }); lin.__bt = B;
-    lin.parentNode.insertBefore(B.el, lin);
+    var bar = lin.closest(".mv-bar"), wrap = bar ? bar.parentNode : null;
+    if(wrap){ B.el.classList.add("bt-dock"); wrap.appendChild(B.el); } else lin.parentNode.insertBefore(B.el, lin);
     lista.push(B); setTimeout(B.atualizar, 50);
     return B;
   }
@@ -13636,7 +13674,19 @@ var BarraTempo = (function(){
       aplica();
     }
     var la = $("atHoraLin"); if(la){ la.classList.add("bt-velha", "bt-some"); trocar("atHoraLin", "bt-at"); }
-    var obs = new MutationObserver(function(){ lista.forEach(function(B){ if(B.el.offsetParent) B.atualizar(); else B.parar(); }); });
+    ["mvBar", "atBar"].forEach(function(id){
+      var bar = $(id), tabs = bar && bar.querySelector(".mv-tabs"); if(!tabs || bar.querySelector(".bt-rec")) return;
+      var k = "cf_rec_" + id, rb = document.createElement("button"); rb.className = "bt-rec"; rb.setAttribute("aria-label", "Recolher o painel");
+      var ap = function(){ var on = false; try{ on = localStorage.getItem(k) === "1"; }catch(e){} bar.classList.toggle("rec", on); rb.innerHTML = I("down", "i-xs"); rb.classList.toggle("on", on); };
+      rb.addEventListener("click", function(e){ e.stopPropagation(); var on = !bar.classList.contains("rec"); try{ localStorage.setItem(k, on ? "1" : "0"); }catch(er){} ap(); haptic && haptic(5); });
+      var x = tabs.querySelector(".mv-x"); tabs.insertBefore(rb, x); ap();
+    });
+    var obs = new MutationObserver(function(){
+      lista.forEach(function(B){ if(B.el.offsetParent) B.atualizar(); else { B.parar(); B.el.classList.remove("dias"); } });
+      var on = ["mvBar", "atBar"].some(function(id){ var e = $(id); return e && e.classList.contains("on"); });
+      document.body.classList.toggle("mapa-foco", on);
+      setTimeout(function(){ try{ MapC.map.invalidateSize(); }catch(e){} }, 260);
+    });
     ["mvBar", "atBar"].forEach(function(id){ var e = $(id); if(e) obs.observe(e, { attributes: true, attributeFilter: ["class"] }); });
   }
   return { wire: wire, Barra: Barra, _lista: lista };
@@ -13981,6 +14031,113 @@ var Filtros = (function(){
 })();
 CF.filtros = Filtros;
 function wireFiltros(){ try{ Filtros.wire(); }catch(e){} }
+
+/* Localização atual em tempo real: GPS nativo do Android (quando existe a ponte) ou o do navegador,
+   descartando posições antigas guardadas pelo celular e mostrando a precisão no mapa. */
+var GPS = (function(){
+  var G = { pos: null, ativo: false, watch: null, ouvintes: [], fonte: "", erro: "" };
+  var VELHA = 2 * 60000;
+  function salvar(p){ try{ localStorage.setItem("cf_ult_pos", JSON.stringify({ la: p.la, lo: p.lo, acc: p.acc, t: p.t })); }catch(e){} }
+  function avisar(){ G.ouvintes.forEach(function(f){ try{ f(G.pos); }catch(e){} }); }
+  function receber(la, lo, acc, t, prov){
+    if(!isFinite(la) || !isFinite(lo)) return;
+    acc = isFinite(acc) && acc > 0 ? acc : 999; t = isFinite(t) ? Math.min(t, Date.now()) : Date.now();
+    var n = { la: la, lo: lo, acc: acc, t: t, prov: prov || "" }, a = G.pos;
+    if(a){
+      if(t < a.t - 1000) return;
+      var idadeA = Date.now() - a.t, d = distM(a.la, a.lo, la, lo);
+      var aceita = acc <= a.acc * 1.3 || idadeA > 20000 || d > Math.max(acc, a.acc) || (prov === "gps" && a.prov !== "gps");
+      if(!aceita) return;
+    }
+    G.pos = n; if(Date.now() - t < VELHA) salvar(n); avisar();
+  }
+  CF.gpsPos = function(la, lo, acc, t, prov){ receber(+la, +lo, +acc, +t, prov); };
+  function iniciar(){
+    if(G.ativo) return; G.ativo = true; G.erro = "";
+    var r = "";
+    if(APP && APP.gpsIniciar){ try{ r = APP.gpsIniciar(); }catch(e){ r = "err"; } }
+    if(r === "ok"){ G.fonte = "nativo"; return; }
+    if(r === "desligado"){ G.erro = "desligado"; }
+    if(!navigator.geolocation){ G.erro = G.erro || "sem"; return; }
+    G.fonte = "web";
+    try{
+      G.watch = navigator.geolocation.watchPosition(function(p){ receber(p.coords.latitude, p.coords.longitude, p.coords.accuracy, p.timestamp || Date.now(), "web"); },
+        function(e){ G.erro = e && e.code === 1 ? "permissao" : "falha"; avisar(); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+    }catch(e){}
+  }
+  function parar(){
+    if(!G.ativo) return; G.ativo = false;
+    if(G.watch !== null){ try{ navigator.geolocation.clearWatch(G.watch); }catch(e){} G.watch = null; }
+    if(APP && APP.gpsParar) try{ APP.gpsParar(); }catch(e){}
+  }
+  function fresca(){ return G.pos && Date.now() - G.pos.t < VELHA ? G.pos : null; }
+  /* espera uma posição boa (precisão até 60 m) ou devolve a melhor que tiver depois de alguns segundos */
+  function agora(cb, max){
+    max = max || 10000; iniciar();
+    var ini = Date.now(), feito = false;
+    function tenta(){
+      if(feito) return;
+      var p = fresca();
+      if(p && (p.acc <= 60 || Date.now() - ini > max)){ feito = true; cb(p); return; }
+      if(Date.now() - ini > max){ feito = true; cb(p, G.erro || "tempo"); return; }
+      setTimeout(tenta, 400);
+    }
+    tenta();
+  }
+  document.addEventListener("visibilitychange", function(){ if(document.hidden){ G.retomar = G.ativo; parar(); } else if(G.retomar){ G.retomar = false; iniciar(); } });
+  return { iniciar: iniciar, parar: parar, agora: agora, fresca: fresca, ouvir: function(f){ G.ouvintes.push(f); }, _G: G, receber: receber };
+})();
+CF.gps = GPS;
+
+function wireGps(){
+  var acc = null, seguir = false, ultAviso = 0;
+  function icone(velho){ return L.divIcon({ className: "", html: "<div class='me-dot" + (velho ? " velho" : "") + "'><i></i></div>", iconSize: [22, 22], iconAnchor: [11, 11] }); }
+  function desenhar(p){
+    var m = MapC.map; if(!m || !p) return;
+    var ll = [p.la, p.lo], velho = Date.now() - p.t > 60000;
+    if(MapC.me){ MapC.me.setLatLng(ll); MapC.me.setIcon(icone(velho)); }
+    else MapC.me = L.marker(ll, { icon: icone(velho), zIndexOffset: 900, interactive: false }).addTo(m);
+    if(acc) acc.setLatLng(ll).setRadius(p.acc);
+    else acc = L.circle(ll, { radius: p.acc, color: "#3aa0ff", weight: 1, opacity: .6, fillColor: "#3aa0ff", fillOpacity: .12, interactive: false }).addTo(m);
+    if(seguir) m.panTo(ll, { animate: true });
+  }
+  GPS.ouvir(function(p){ if(screen === "mapa") desenhar(p); });
+  setInterval(function(){ var p = GPS.fresca() || GPS._G.pos; if(p && screen === "mapa" && MapC.me) MapC.me.setIcon(icone(Date.now() - p.t > 60000)); }, 15000);
+  /* liga o GPS só com o mapa aberto */
+  var goAnt = go;
+  go = function(n){ var r = goAnt.apply(this, arguments); try{ if(n === "mapa"){ GPS.iniciar(); if(GPS._G.pos) setTimeout(function(){ desenhar(GPS._G.pos); }, 300); } else { GPS.parar(); seguir = false; } }catch(e){} return r; };
+  MapC.locate = function(center, cb){
+    var p0 = GPS.fresca();
+    if(p0 && center && MapC.map){ desenhar(p0); MapC.map.setView([p0.la, p0.lo], Math.max(MapC.map.getZoom(), 15)); }
+    if(!p0 || p0.acc > 60) toast("Procurando o GPS…");
+    GPS.agora(function(p, erro){
+      if(screen !== "mapa" && !cb) GPS.parar();
+      if(!p){
+        toast(erro === "permissao" ? "Permita a localização para o app." : erro === "desligado" ? "Ligue a localização do celular." : "Não consegui achar sua localização. Ligue o GPS e tente em lugar aberto.");
+        return;
+      }
+      if(MapC.map){ desenhar(p); if(center){ MapC.map.setView([p.la, p.lo], Math.max(MapC.map.getZoom(), 15)); seguir = true; } }
+      if(p.acc > 100 && Date.now() - ultAviso > 30000){ ultAviso = Date.now(); toast("Localização aproximada (±" + Math.round(p.acc) + " m). Fique em lugar aberto para o GPS melhorar."); }
+      if(cb) cb(p.la, p.lo);
+    }, center ? 12000 : 8000);
+  };
+  /* formulário: usa a mesma posição atualizada, nunca uma guardada há muito tempo */
+  gpsToForm = function(quiet){
+    if(!quiet) $("fCoords").textContent = "Procurando sua localização...";
+    var p0 = GPS.fresca(), alvo = F;
+    var usa = function(p){ if(!F || F !== alvo || !p) return; F.lat = p.la; F.lon = p.lo; if(!$("fLocal").value){ var near = nearestPlace(F.lat, F.lon); if(near) $("fLocal").value = near; } renderLoc(); saveDraft(); };
+    if(p0) usa(p0);
+    GPS.agora(function(p, erro){
+      if(screen !== "mapa") GPS.parar();
+      if(p) usa(p); else { if(!quiet) toast(erro === "permissao" ? "Permita a localização para o app." : "Não achei o GPS. Escolha no mapa."); renderLoc(); }
+    }, 12000);
+  };
+  var goN = go;
+  go = function(n){ var r = goN.apply(this, arguments); document.body.classList.toggle("tela-mapa", n === "mapa"); return r; };
+  CF.go = go; try{ CF._debug.go = go; }catch(e){}
+  try{ var mz = MapC.map; if(mz) mz.on("dragstart", function(){ seguir = false; }); }catch(e){}
+  var tentaDrag = setInterval(function(){ if(MapC.map && !MapC._gpsDrag){ MapC._gpsDrag = 1; MapC.map.on("dragstart", function(){ seguir = false; }); clearInterval(tentaDrag); } }, 1000);
+}
 
 /* Conquistas: lugares de pesca para desbloquear (praias, costões e ilhas, fozes de rio com peixe),
    níveis, fichas, desafios da estação, rota da semana, conquistas do casal, cartões, selos,
