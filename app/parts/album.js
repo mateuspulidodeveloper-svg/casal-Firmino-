@@ -7,6 +7,77 @@ var Album = (function(){
   var KV = "cf_alb_vis", KD = "cf_alb_des", KP = "cf_placar";
   var MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 
+  /* ---------- grau de dificuldade (1 a 5 anzóis), revisado espécie por espécie ---------- */
+  var DIF = {"robalo": [4, "Desconfiado, fica colado na pedra e no mangue; pede isca viva ou artificial bem trabalhada"],
+    "corvina": [2, "Comum na praia, mas morde melhor à noite e na maré certa"],
+    "betara": [2, "Fácil com tatuí, mas precisa achar o canal da praia"],
+    "pampo": [2, "Anda em cardume na arrebentação; precisa ler a praia"],
+    "tainha": [3, "Come pouco no anzol: precisa de ceva e paciência, e só aparece no frio"],
+    "parati": [1, "Comum o ano todo na beira do rio e do píer"],
+    "carapeba": [1, "Comum e pega em isca simples"],
+    "caratinga": [2, "Arisca no mangue, mas aparece o ano todo"],
+    "xerelete": [3, "Passa rápido em cardume; briga forte para o tamanho"],
+    "espada": [2, "Morde fácil à noite com sardinha; o difícil é não perder a linha nos dentes"],
+    "pescada": [2, "Comum no fundo de areia e lama"],
+    "bagre": [1, "Pega em qualquer isca de fundo"],
+    "sargo": [3, "Fica na espuma do costão; pede mexilhão e pedra boa"],
+    "marimba": [2, "Comum no costão, mas belisca a isca"],
+    "salema": [3, "Arisca, anda em cardume no costão e aparece poucos meses"],
+    "cavala": [4, "Peixe de corrida, quase sempre de barco, e corta a linha"],
+    "sororoca": [3, "Passa em cardume rápido; dentes cortam a linha"],
+    "carapau": [1, "Comum em cardume no píer"],
+    "lula": [2, "Precisa de zangarilho e pescar à noite com luz"],
+    "baiacu": [1, "Morde qualquer isca, até quando você não quer"],
+    "linguado": [3, "Camuflado no fundo; pede isca viva arrastada devagar"],
+    "garoupa": [4, "Mora na toca da pedra funda; puxa para a loca e corta a linha"],
+    "anchova": [3, "Aparece em cardume no frio; briga forte e corta linha"],
+    "badejo": [4, "Peixe de pedra funda e água limpa; pede isca viva"],
+    "cacao": [3, "Grande e forte; aparece poucos meses"],
+    "olhete": [5, "Peixe grande de barco, briga muito e se esconde na pedra"],
+    "olhodeboi": [5, "Só de barco em água funda; um dos peixes mais fortes daqui"],
+    "peixegalo": [2, "Aparece no verão perto do píer"],
+    "enxada": [3, "Arisco, fica embaixo do píer e aparece pouco"],
+    "prejereba": [4, "Raro, desconfiado e de época curta"],
+    "roncador": [1, "Comum na praia e no costão"],
+    "corcoroca": [1, "Comum o ano todo"],
+    "miraguaia": [4, "Grande e raro; pede isca grande e muita espera"],
+    "bicuda": [3, "Rápida, pede isca artificial e aparece pouco"],
+    "agulha": [2, "Fica na superfície e escapa fácil do anzol"],
+    "dourado": [5, "Só de barco em mar aberto, no corrico, e salta muito"],
+    "bonito": [4, "Só de barco, passa rápido e briga muito"],
+    "sardinha": [1, "Pega fácil com sabiki no píer"],
+    "siri": [1, "Pega com puçá e isca simples"],
+    "polvo": [3, "Fica escondido na pedra; precisa de isca certa e paciência"],
+    "porquinho": [1, "Comum no costão e no píer"],
+    "voador": [5, "Quase nunca pega no anzol: é sorte rara"],
+    "coio": [2, "Pega no fundo de areia"],
+    "peixeporco": [3, "Fica na pedra e tem boca dura"],
+    "cabrinha": [2, "Pega no fundo de areia"],
+    "trilha": [2, "Pequena, no fundo, poucos meses"],
+    "peixerei": [1, "Comum, pequeno e fácil"],
+    "marialuisa": [1, "Comum no fundo de areia"],
+    "guaivira": [2, "Rápida na superfície, poucos meses"],
+    "palombeta": [1, "Comum em cardume"],
+    "ubarana": [3, "Arisca, briga e salta; época curta"],
+    "budiao": [4, "Quase não pega no anzol; mais visto no mergulho"],
+    "manjuba": [1, "Pega de tarrafa ou sabiki"],
+    "pargo": [3, "Só de barco, no fundo"],
+    "namorado": [4, "Fundo de barco, raro e de época curta"],
+    "cioba": [4, "Raro, de pedra funda e água limpa"],
+    "caranha": [5, "Grande, desconfiada e esconde na pedra funda"],
+    "dentao": [4, "Raro, de pedra e água limpa"],
+    "xareu": [4, "Muito forte, aparece em cardume de passagem"],
+    "atum": [5, "Mar aberto, longe da costa; briga por muito tempo"],
+    "cherne": [5, "Água muito funda, só de barco e raro"],
+    "agulhao": [5, "Mar aberto, gigante e salta; o troféu mais difícil"],
+    "raiamanteiga": [3, "Pega por acaso no fundo; manuseio perigoso"],
+    "raiaviola": [3, "Pega por acaso; protegida: solte"],
+    "moreia": [3, "Fica na toca e morde; manuseio perigoso"],
+    "mangaga": [2, "Fica na pedra; espinho venenoso"],
+    "niquim": [2, "Pega por acaso; espinho muito venenoso"],
+    "mero": [5, "Gigante e protegido: se fisgar, é para soltar"]};
+  var DIFN = ["", "Fácil", "Moderado", "Difícil", "Muito difícil", "Lendário"];
+  function dificuldade(pid){ var d = DIF[pid], p = CFPeixes.porId[pid]; if(!d && p){ var n = p.r + (p.hab.length === 1 && p.hab[0] === "barco" ? 1 : 0) + (p.meses.length <= 4 ? 1 : 0); d = [Math.max(1, Math.min(5, n)), ""]; } d = d || [1, ""]; return { n: d[0], nome: DIFN[d[0]], porque: d[1] }; }
   /* ---------- figurinhas ---------- */
   var NIVF = [{ n: "Figurinha", c: "#8fd9cb", min: 1 }, { n: "Bronze", c: "#c98b4f", min: 5 }, { n: "Prata", c: "#cfd8dc", min: 15 }, { n: "Ouro", c: "#f2c45a", min: 30 }];
   function nivF(q){ var i = 0; NIVF.forEach(function(x, k){ if(q >= x.min) i = k; }); return i; }
@@ -19,9 +90,11 @@ var Album = (function(){
       if(r.id === semId) return;
       (r.capturas || []).forEach(function(c){
         var pid = pidDe(c); if(!pid || !CFPeixes.porId[pid]) return;
-        var p = CFPeixes.porId[pid], f = F[pid] || (F[pid] = { pid: pid, q: 0, vezes: {}, ini: null, rIni: null, peso: null, tam: null, foto: null, fotoT: 0, br: false, brPor: "" });
+        var p = CFPeixes.porId[pid], f = F[pid] || (F[pid] = { pid: pid, q: 0, vezes: {}, ini: null, rIni: null, ult: 0, peso: null, tam: null, foto: null, fotoT: 0, br: false, brPor: "", quem: {}, melhor: null, mv: -1 });
         f.q += +c.qtd || 1; f.vezes[r.id] = 1;
-        var t = tsR(r); if(f.ini === null || t < f.ini){ f.ini = t; f.rIni = r; }
+        var t = tsR(r); if(f.ini === null || t < f.ini){ f.ini = t; f.rIni = r; } if(t > f.ult) f.ult = t;
+        var qm = c.quem || ""; if(qm) f.quem[qm] = (f.quem[qm] || 0) + (+c.qtd || 1);
+        var mv = (+c.peso || 0) * 1000 + (+c.tam || 0); if(mv > f.mv){ f.mv = mv; var cd = r.cond || {}; f.melhor = { hora: c.hora || r.hora || "", mare: cd.mare || "", lua: cd.lua || "", onda: cd.onda, data: r.data, peso: +c.peso || 0, tam: +c.tam || 0 }; }
         if(num(+c.peso) && +c.peso > 0 && (f.peso === null || +c.peso > f.peso)) f.peso = +c.peso;
         if(num(+c.tam) && +c.tam > 0 && (f.tam === null || +c.tam > f.tam)) f.tam = +c.tam;
         if((c.fotos || []).length && t >= f.fotoT){ f.foto = c.fotos[0]; f.fotoT = t; }
@@ -30,7 +103,8 @@ var Album = (function(){
         else if(nt !== null && nt < 35 && !f.br){ f.br = true; f.brPor = "pego num dia de nota baixa (" + Math.round(nt) + ")"; }
       });
     });
-    Object.keys(F).forEach(function(k){ var f = F[k]; f.n = Object.keys(f.vezes).length; f.nv = nivF(f.q); });
+    var ord = regs().filter(function(r){ return r.id !== semId; }).map(tsR).sort(function(a, b){ return a - b; });
+    Object.keys(F).forEach(function(k){ var f = F[k]; f.n = Object.keys(f.vezes).length; f.nv = nivF(f.q); f.dif = dificuldade(k); f.ate = ord.filter(function(t){ return t <= f.ini; }).length; });
     return F;
   }
 
@@ -141,7 +215,8 @@ var Album = (function(){
     { id: "t3esp", n: "Três espécies", txt: "Pegue 3 espécies diferentes", f: POOL[0].f, meta: 3 },
     { id: "t5sai", n: "Cinco saídas", txt: "Faça 5 pescarias", f: POOL[1].f, meta: 5 },
     { id: "t3reg", n: "Norte, Centro e Sul", txt: "Pesque nas 3 regiões da cidade", f: function(R){ var s = {}; R.forEach(function(r){ var g = regiaoDe(r); if(g) s[g] = 1; }); return Object.keys(s).length; }, meta: 3 },
-    { id: "traro", n: "Peixe diferente", txt: "Pegue um peixe menos comum ou raro", f: POOL[9].f, meta: 1 }
+    { id: "traro", n: "Peixe diferente", txt: "Pegue um peixe menos comum ou raro", f: POOL[9].f, meta: 1 },
+    { id: "tdif4", n: "Peixe difícil", txt: "Pegue um peixe de 4 anzóis ou mais", f: function(R){ var n = 0; R.forEach(function(r){ (r.capturas || []).forEach(function(c){ var p = pidDe(c); if(p && dificuldade(p).n >= 4) n++; }); }); return n; }, meta: 1 }
   ];
   function desafios(R){
     var h = new Date(), m0 = new Date(h.getFullYear(), h.getMonth(), 1).getTime(), m1 = new Date(h.getFullYear(), h.getMonth() + 1, 1).getTime(), es = estacao(Date.now());
@@ -167,7 +242,7 @@ var Album = (function(){
     if(mudou) lsSet(KD, feitos);
     var desbl = 0; try{ desbl = CF.conquistas.resumo().desbl; }catch(e){}
     var peixes = Fl.reduce(function(s, f){ return s + f.q; }, 0);
-    var xp = Fl.length * 10 + Math.min(peixes, 300) + Math.min(R.length * 5, 300) + desbl * 15 +
+    var xp = Fl.reduce(function(s, f){ return s + f.dif.n * 6; }, 0) + Math.min(peixes, 300) + Math.min(R.length * 5, 300) + desbl * 15 +
       Fl.reduce(function(s, f){ return s + f.nv * 10 + (f.br ? 15 : 0); }, 0) + S.reduce(function(s, x){ return s + x.nv * 20; }, 0) +
       G.filter(function(g){ return g.ok; }).length * 40 + Object.keys(ls(KD, {})).length * 25;
     var ini = R.reduce(function(m, r){ var t = tsR(r); return t && (!m || t < m) ? t : m; }, 0);
@@ -229,11 +304,11 @@ var Album = (function(){
   function nomeEu2(){ try{ return cfg.dono || nomeEu() || "Eu"; }catch(e){ return "Eu"; } }
   function codigo(){
     var D = dados(), top = D.Fl.filter(function(f){ return f.tam || f.peso; }).sort(function(a, b){ return (b.tam || 0) - (a.tam || 0) || (b.peso || 0) - (a.peso || 0); }).slice(0, 8).map(function(f){ return [f.pid, f.tam || 0, f.peso || 0]; });
-    return "PescaCF#" + b64(JSON.stringify({ v: 1, n: nomeEu2(), x: D.xp, lv: D.nv.i, e: D.especies, p: D.peixes, s: D.saidas, m: top }));
+    return "PescaCF#" + b64(JSON.stringify({ v: 2, n: nomeEu2(), x: D.xp, lv: D.nv.i, e: D.especies, p: D.peixes, s: D.saidas, m: top, a: Object.keys(D.F) }));
   }
   function lerCodigos(txt){
     var out = [], re = /PescaCF#([A-Za-z0-9_-]{10,})/g, m;
-    while((m = re.exec(txt))){ try{ var o = JSON.parse(unb64(m[1])); if(o && o.n && num(o.x)) out.push({ n: String(o.n).slice(0, 24), x: +o.x, lv: +o.lv || 0, e: +o.e || 0, p: +o.p || 0, s: +o.s || 0, m: Array.isArray(o.m) ? o.m.slice(0, 8) : [], t: Date.now() }); }catch(e){} }
+    while((m = re.exec(txt))){ try{ var o = JSON.parse(unb64(m[1])); if(o && o.n && num(o.x)) out.push({ n: String(o.n).slice(0, 24), x: +o.x, lv: +o.lv || 0, e: +o.e || 0, p: +o.p || 0, s: +o.s || 0, m: Array.isArray(o.m) ? o.m.slice(0, 8) : [], a: Array.isArray(o.a) ? o.a.filter(function(x){ return CFPeixes.porId[x]; }) : null, t: Date.now() }); }catch(e){} }
     return out;
   }
   function turma(){ return ls(KP, []); }
@@ -242,6 +317,30 @@ var Album = (function(){
     return [eu].concat(turma()).sort(function(a, b){ return b.x - a.x; });
   }
 
+  /* ---------- comparar álbum com um amigo ---------- */
+  function comparar(nome){
+    var D = dados(), a = turma().filter(function(x){ return x.n === nome; })[0] || turma()[0]; if(!a) return null;
+    var dele = {}; (a.a || a.m.map(function(x){ return x[0]; })).forEach(function(p){ dele[p] = 1; });
+    var meu = {}; Object.keys(D.F).forEach(function(p){ meu[p] = 1; });
+    var maior = {}; a.m.forEach(function(x){ maior[x[0]] = { tam: +x[1] || 0, peso: +x[2] || 0 }; });
+    var ambos = Object.keys(meu).filter(function(p){ return dele[p]; });
+    return { a: a, so_eu: Object.keys(meu).filter(function(p){ return !dele[p]; }), so_ele: Object.keys(dele).filter(function(p){ return !meu[p]; }), ambos: ambos,
+      duelos: ambos.filter(function(p){ return maior[p] && (D.F[p].tam || D.F[p].peso); }).map(function(p){ return { pid: p, eu: { tam: D.F[p].tam || 0, peso: D.F[p].peso || 0 }, ele: maior[p] }; }), completo: !!a.a };
+  }
+  /* ---------- figurinha do dia: um peixe da época, igual para todo mundo no dia ---------- */
+  function doDia(){
+    var m = new Date().getMonth() + 1, l = CFPeixes.lista.filter(function(p){ return p.meses.indexOf(m) >= 0 && p.meses.length < 12 && p.grupo !== "protegido"; });
+    if(!l.length) l = CFPeixes.lista; var d = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+    return l[(d * 7919) % l.length].id;
+  }
+  /* ---------- tenho repetida / preciso ---------- */
+  function trocas(){
+    var D = dados(), m = new Date().getMonth() + 1;
+    var rep = D.Fl.filter(function(f){ return f.q >= 2; }).sort(function(a, b){ return b.q - a.q; });
+    var falta = CFPeixes.lista.filter(function(p){ return !D.F[p.id] && p.meses.indexOf(m) >= 0 && p.grupo !== "protegido"; }).sort(function(a, b){ return dificuldade(a.id).n - dificuldade(b.id).n; });
+    return { rep: rep, falta: falta };
+  }
+  function dificeis(){ return dados().Fl.slice().sort(function(a, b){ return b.dif.n - a.dif.n || a.ini - b.ini; }); }
   /* ---------- linha do tempo e aniversário ---------- */
   function linhaTempo(){
     var D = dados(), l = D.Fl.slice().sort(function(a, b){ return a.ini - b.ini; }), meses = {};
@@ -290,8 +389,9 @@ var Album = (function(){
       var pg = PG[AB.pg] || PG[0], tem = pg.l.filter(function(p){ return D.F[p.id]; }).length;
       h += "<div class='alb-pgs'>" + PG.map(function(x, i){ var t = x.l.filter(function(p){ return D.F[p.id]; }).length; return "<button class='pchip" + (i === AB.pg ? " on" : "") + "' data-albp='" + i + "'>" + esc(x.n) + " <small>" + t + "/" + x.l.length + "</small></button>"; }).join("") + "</div>";
       h += "<div class='alb-pg-t'><b>Página " + esc(pg.n) + "</b><span>" + tem + " de " + pg.l.length + "</span></div><div class='alb-grade'>" + pg.l.map(function(p){ var f = D.F[p.id];
-        return "<button class='alb-fig r" + p.r + (f ? " tem n" + f.nv : " falta") + (f && f.br ? " br" : "") + "' data-albf='" + p.id + "'><i>" + fotoMini(p.id) + "</i><span>" + (f ? esc(p.nome) : "?") + "</span>" + (f ? "<em>×" + f.q + "</em>" : "") + "</button>"; }).join("") + "</div>";
-      h += "<div class='alb-bts'><button class='btn btn-primary' data-albpost='pagina'>" + I("share", "i-xs") + "Postar esta página</button><button class='btn btn-outline' data-albpost='todas'>" + I("layers", "i-xs") + "Álbum em 3 stories</button></div>";
+        return "<button class='alb-fig r" + p.r + (f ? " tem n" + f.nv : " falta") + (f && f.br ? " br" : "") + "' data-albf='" + p.id + "'><i>" + fotoMini(p.id) + "</i><span>" + (f ? esc(p.nome) : "?") + "</span>" + anzHtml(dificuldade(p.id).n) + (f ? "<em>×" + f.q + "</em>" : "") + "</button>"; }).join("") + "</div>";
+      h += "<div class='alb-bts'><button class='btn btn-primary' data-albpost='pagina'>" + I("share", "i-xs") + "Postar esta página</button><button class='btn btn-outline' data-albpost='todas'>" + I("layers", "i-xs") + "Álbum em 3 stories</button><button class='btn btn-outline' data-albx='carrossel'>" + I("grid", "i-xs") + "Carrossel do feed</button></div>";
+      h += "<div class='alb-mais'><button data-albpost='figdia'>" + I("sparkle", "i-xs") + "Figurinha do dia</button><button data-albpost='dificeis'>" + I("target", "i-xs") + "Mais difíceis</button><button data-albpost='trocas'>" + I("layers", "i-xs") + "Tenho e preciso</button></div>";
       h += "<div class='fl-sec'>Grupos para completar</div><div class='alb-grupos'>" + D.G.map(function(g){ return "<div class='" + (g.ok ? "ok" : "") + "'><b>" + (g.ok ? I("check", "i-xs") : "") + esc(g.n) + "</b><span>" + g.t + "/" + g.l.length + "</span>" + barra(g.t, g.l.length) + (g.ok ? "<button data-albsel='g:" + g.id + "'>" + I("share", "i-xs") + "Postar</button>" : "<small>" + g.l.filter(function(id){ return !D.F[id]; }).map(function(id){ return esc(CFPeixes.porId[id].nome); }).join(", ") + "</small>") + "</div>"; }).join("") + "</div>";
       h += "<p class='fx-nota'>Cada peixe pescado vira figurinha. Repetida soma no contador: com 5 vira bronze, 15 prata e 30 ouro. Brilhante: peixe acima do tamanho médio da espécie ou pego num dia de nota baixa.</p>";
     }else if(AB.aba === "des"){
@@ -304,7 +404,7 @@ var Album = (function(){
       h += "<div class='alb-bts'><button class='btn btn-outline' data-albpost='mapa'>" + I("map", "i-xs") + "Mapa do caiçara</button><button class='btn btn-outline' data-albpost='mural'>" + I("trophy", "i-xs") + "Mural de troféus</button><button class='btn btn-outline' data-albpost='linha'>" + I("chart", "i-xs") + "Linha do tempo</button></div>";
     }else{
       var pl = placar();
-      h += "<div class='alb-placar'>" + pl.map(function(p, i){ return "<div class='" + (p.eu ? "eu" : "") + "'><b>" + (i + 1) + "º</b><span>" + esc(p.n) + "<small>" + esc(NIVEIS[p.lv] ? NIVEIS[p.lv][0] : "") + " · " + p.e + " espécies · " + p.p + " peixes</small></span><em>" + p.x + "</em>" + (p.eu ? "" : "<button data-albdel='" + esc(p.n) + "' aria-label='Tirar'>" + I("close", "i-xs") + "</button>") + "</div>"; }).join("") + "</div>";
+      h += "<div class='alb-placar'>" + pl.map(function(p, i){ return "<div class='" + (p.eu ? "eu" : "") + "'><b>" + (i + 1) + "º</b><span>" + esc(p.n) + "<small>" + esc(NIVEIS[p.lv] ? NIVEIS[p.lv][0] : "") + " · " + p.e + " espécies · " + p.p + " peixes</small></span><em>" + p.x + "</em>" + (p.eu ? "" : "<button data-albcmp='" + esc(p.n) + "' aria-label='Comparar'>" + I("users", "i-xs") + "</button><button data-albdel='" + esc(p.n) + "' aria-label='Tirar'>" + I("close", "i-xs") + "</button>") + "</div>"; }).join("") + "</div>";
       h += "<div class='alb-bts'><button class='btn btn-primary' data-albpost='placar'>" + I("share", "i-xs") + "Postar o placar</button><button class='btn btn-outline' data-albx='cod'>" + I("copy", "i-xs") + "Copiar meu código</button><button class='btn btn-outline' data-albpost='carteira'>" + I("user", "i-xs") + "Minha carteirinha</button></div>";
       h += "<div class='fl-sec'>Adicionar amigo</div><textarea id='albCod' class='st-onde' rows='3' placeholder='Cole aqui a mensagem ou o código PescaCF# que o amigo mandou'></textarea><button class='btn btn-outline' data-albx='add' style='margin-top:8px;width:100%'>" + I("plus", "i-xs") + "Adicionar ao placar</button>";
       h += "<p class='fx-nota'>O app não tem servidor: cada amigo copia o código dele (aqui ou na legenda da carteirinha) e manda para você. O código leva só o nome, os pontos e os maiores peixes. Nada de lugar.</p>";
@@ -316,8 +416,9 @@ var Album = (function(){
     var b;
     if((b = e.target.closest("[data-alba]"))){ haptic(6); AB.aba = b.getAttribute("data-alba"); render(); return; }
     if((b = e.target.closest("[data-albp]"))){ haptic(6); AB.pg = +b.getAttribute("data-albp"); render(); return; }
-    if((b = e.target.closest("[data-albf]"))){ var p = b.getAttribute("data-albf"); haptic(8); if(dados().F[p]) CF.stories.abrir("figurinha", { pid: p }); else { try{ closeSheet("sheetAlbum"); openPeixe(p); }catch(er){ toast("Ainda falta pescar esse."); } } return; }
+    if((b = e.target.closest("[data-albf]"))){ var p = b.getAttribute("data-albf"); haptic(8); if(dados().F[p]) zoom(p); else { try{ closeSheet("sheetAlbum"); openPeixe(p); }catch(er){ toast("Ainda falta pescar esse."); } } return; }
     if((b = e.target.closest("[data-albsel]"))){ haptic(8); CF.stories.abrir("conquista", { sel: b.getAttribute("data-albsel") }); return; }
+    if((b = e.target.closest("[data-albcmp]"))){ haptic(8); CF.stories.abrir("compara", { amigo: b.getAttribute("data-albcmp") }); return; }
     if((b = e.target.closest("[data-albdel]"))){ var nm = b.getAttribute("data-albdel"); lsSet(KP, turma().filter(function(x){ return x.n !== nm; })); render(); return; }
     if((b = e.target.closest("[data-albpost]"))){
       haptic(8); var a = b.getAttribute("data-albpost");
@@ -328,6 +429,7 @@ var Album = (function(){
     }
     if((b = e.target.closest("[data-albx]"))){
       var x = b.getAttribute("data-albx");
+      if(x === "carrossel"){ carrossel(); return; }
       if(x === "cod"){ var t = "Meu placar no app Pesca CF. Cole no Álbum, aba Turma:\n" + codigo(); try{ if(APP && APP.copiarTexto) APP.copiarTexto(t); else navigator.clipboard.writeText(t); }catch(er){} toast("Código copiado. Mande para a turma."); }
       if(x === "add"){ var l = lerCodigos(($("albCod") || {}).value || ""); if(!l.length){ toast("Não achei nenhum código PescaCF# nesse texto."); return; } var T = turma(); l.forEach(function(n){ T = T.filter(function(y){ return y.n !== n.n; }); T.push(n); }); lsSet(KP, T.slice(-20)); toast(l.length > 1 ? l.length + " amigos no placar." : l[0].n + " entrou no placar."); render(); }
     }
@@ -340,6 +442,38 @@ var Album = (function(){
     PG.reduce(function(pr, x, j){ return pr.then(function(l){ return CF.stories.gerar("album", { pg: x.i, idx: j + 1, tot: PG.length }).then(function(d){ l.push(d); return l; }, function(){ return l; }); }); }, Promise.resolve([])).then(function(l){
       if(!l.length){ toast("Não deu para montar agora."); return; }
       enviarFotos(l, "Meu álbum de peixes de Ubatuba: " + D.especies + " de " + CFPeixes.lista.length + " figurinhas. Monte o seu no app Pesca CF.", false);
+    });
+  }
+  function anzHtml(n){ var h = "<b class='alb-anz d" + n + "'>"; for(var i = 0; i < 5; i++) h += "<i class='" + (i < n ? "on" : "") + "'></i>"; return h + "</b>"; }
+  /* figurinha grande que vira: frente com os dados, verso com as dicas */
+  function zoom(pid){
+    var el = $("albZoom"); if(el) el.remove();
+    el = document.createElement("div"); el.id = "albZoom"; el.className = "alb-zoom";
+    var p = CFPeixes.porId[pid], d = dificuldade(pid);
+    el.innerHTML = "<div class='alb-zc'><div class='alb-zcard'><img class='fr' alt=''><img class='vs' alt=''></div></div><p class='alb-zdica'>Toque na figurinha para virar</p>" +
+      "<div class='alb-zbts'><button class='btn btn-primary' data-zb='story'>" + I("share", "i-xs") + "Postar no story</button><button class='btn btn-outline' data-zb='fv'>" + I("layers", "i-xs") + "Frente e verso</button><button class='btn btn-outline' data-zb='png'>" + I("image", "i-xs") + "Adesivo</button><button class='btn btn-ghost' data-zb='x'>Fechar</button></div>";
+    document.body.appendChild(el); requestAnimationFrame(function(){ el.classList.add("show"); });
+    var card = el.querySelector(".alb-zcard");
+    Promise.all([CF.stories.cartaImg(pid, { lado: "frente" }), CF.stories.cartaImg(pid, { lado: "verso" })]).then(function(r){ el.querySelector(".fr").src = r[0]; el.querySelector(".vs").src = r[1]; el._png = r[0]; });
+    var fecha = function(){ el.classList.remove("show"); setTimeout(function(){ el.remove(); }, 250); };
+    el.addEventListener("click", function(e){
+      if(e.target.closest(".alb-zcard")){ haptic(8); card.classList.toggle("virada"); return; }
+      var b = e.target.closest("[data-zb]"); if(!b){ if(e.target === el) fecha(); return; }
+      var a = b.getAttribute("data-zb"), txt = "Figurinha de " + p.nome + " no meu álbum: dificuldade " + d.n + " de 5 (" + d.nome.toLowerCase() + "). App Pesca CF.";
+      if(a === "x"){ fecha(); return; }
+      if(a === "story"){ fecha(); CF.stories.abrir("figurinha", { pid: pid, lado: card.classList.contains("virada") ? "verso" : "frente" }); return; }
+      if(a === "fv"){ toast("Montando frente e verso…"); Promise.all([CF.stories.gerar("figurinha", { pid: pid, lado: "frente", idx: 1, tot: 2 }), CF.stories.gerar("figurinha", { pid: pid, lado: "verso", idx: 2, tot: 2 })]).then(function(l){ enviarFotos(l, txt, false); }); return; }
+      if(a === "png"){ if(!el._png){ toast("Ainda montando, toque de novo."); return; } toast("No Instagram, abra a figurinha como adesivo por cima da sua foto."); enviarFotos([el._png], txt, false); }
+    });
+  }
+  /* carrossel do feed: até 10 figurinhas em quadrado, uma por foto */
+  function carrossel(){
+    var l = dados().Fl.slice().sort(function(a, b){ return b.dif.n - a.dif.n || b.ult - a.ult; }).slice(0, 10);
+    if(!l.length){ toast("Pesque o primeiro peixe para começar o álbum."); return; }
+    toast("Montando " + l.length + (l.length > 1 ? " figurinhas…" : " figurinha…"));
+    l.reduce(function(pr, f){ return pr.then(function(out){ return CF.stories.cartaImg(f.pid, { fundo: "quadrado" }).then(function(d){ out.push(d); return out; }, function(){ return out; }); }); }, Promise.resolve([])).then(function(out){
+      toast("No Instagram, escolha Post: as " + out.length + " entram como carrossel.");
+      enviarFotos(out, "Meu álbum de peixes de Ubatuba: " + dados().especies + " figurinhas. Arraste para ver. App Pesca CF.\n\n#ubatuba #pescaubatuba #albumdepeixes " + l.map(function(f){ return "#" + CFPeixes.porId[f.pid].nome.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, ""); }).slice(0, 6).join(" "), false);
     });
   }
   function abrir(aba){ folha(); if(aba) AB.aba = aba; render(); openSheet("sheetAlbum"); }
@@ -357,7 +491,7 @@ var Album = (function(){
     var pr = $("pxProg"); if(pr && window.MutationObserver) new MutationObserver(function(){ setTimeout(botao, 0); }).observe(pr, { childList: true });
     botao();
   }
-  return { wire: wire, abrir: abrir, dados: dados, figs: figs, paginas: paginas, grupos: grupos, selos: function(){ return dados().S; }, desafios: function(){ return dados().Ds; }, NIVF: NIVF, NIVEIS: NIVEIS, nivelDe: nivelDe,
+  return { dificuldade: dificuldade, DIFN: DIFN, comparar: comparar, turma: turma, doDia: doDia, trocas: trocas, dificeis: dificeis, wire: wire, abrir: abrir, dados: dados, figs: figs, paginas: paginas, grupos: grupos, selos: function(){ return dados().S; }, desafios: function(){ return dados().Ds; }, NIVF: NIVF, NIVEIS: NIVEIS, nivelDe: nivelDe,
     pacote: pacote, novidades: novidades, avisarNovidades: avisarNovidades, codigo: codigo, lerCodigos: lerCodigos, placar: placar, linhaTempo: linhaTempo, aniversario: aniversario, avisos: avisos, estacao: estacao, regiaoDe: regiaoDe, medio: medio };
 })();
 CF.album = Album;

@@ -574,7 +574,7 @@ try {
 if (android.os.Build.VERSION.SDK_INT >= 29) {
 android.content.ContentValues cv = new android.content.ContentValues();
 cv.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, nome);
-cv.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "image/jpeg");
+cv.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, nome.endsWith(".png") ? "image/png" : "image/jpeg");
 cv.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_PICTURES + "/Casal Firmino");
 android.net.Uri uri = getContentResolver().insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
 if (uri == null) return null;
@@ -604,7 +604,9 @@ java.util.ArrayList<android.net.Uri> salvarTodas(org.json.JSONArray fs) throws E
 java.util.ArrayList<android.net.Uri> uris = new java.util.ArrayList<android.net.Uri>();
 long agora = System.currentTimeMillis();
 for (int i = 0; fs != null && i < fs.length(); i++) {
-android.net.Uri u = salvarImagem("casal_firmino_" + agora + "_" + (i + 1) + ".jpg", android.util.Base64.decode(fs.getString(i), android.util.Base64.DEFAULT));
+byte[] bs = android.util.Base64.decode(fs.getString(i), android.util.Base64.DEFAULT);
+boolean png = bs.length > 4 && (bs[0] & 0xff) == 0x89 && bs[1] == 0x50 && bs[2] == 0x4e && bs[3] == 0x47;
+android.net.Uri u = salvarImagem("casal_firmino_" + agora + "_" + (i + 1) + (png ? ".png" : ".jpg"), bs);
 if (u != null) uris.add(u);
 }
 return uris;
@@ -618,15 +620,16 @@ final String texto = o.optString("texto", "");
 final boolean whats = o.optBoolean("whatsapp", false);
 final String pacote = o.optString("pacote", "");
 final java.util.ArrayList<android.net.Uri> uris = salvarTodas(o.optJSONArray("fotos"));
+final String tipoImg = o.optBoolean("png", false) ? "image/png" : "image/jpeg";
 runOnUiThread(new Runnable() { public void run() {
 android.content.Intent it;
 if (uris.size() > 1) {
 it = new android.content.Intent(android.content.Intent.ACTION_SEND_MULTIPLE);
-it.setType("image/jpeg");
+it.setType(tipoImg);
 it.putParcelableArrayListExtra(android.content.Intent.EXTRA_STREAM, uris);
 } else if (uris.size() == 1) {
 it = new android.content.Intent(android.content.Intent.ACTION_SEND);
-it.setType("image/jpeg");
+it.setType(tipoImg);
 it.putExtra(android.content.Intent.EXTRA_STREAM, uris.get(0));
 } else {
 it = new android.content.Intent(android.content.Intent.ACTION_SEND);

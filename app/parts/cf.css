@@ -2435,3 +2435,23 @@ html.ui-txt #header .b-casal{letter-spacing:4px!important}
 .alb-pk-nov li{display:flex;align-items:center;gap:6px;font-size:12.5px;padding:7px 10px;border-radius:10px;background:rgba(242,196,90,.1);color:#f6dfa2}
 .alb-pk-bts{position:relative;display:flex;flex-direction:column;gap:6px}
 @media (prefers-reduced-motion:reduce){.alb-raios,.alb-fig.br::after,.alb-carta.br::after{animation:none}.alb-carta{animation-duration:.01s}}
+/* figurinhas: dificuldade, mais posts e figurinha grande que vira */
+.alb-anz{display:flex;gap:2px;justify-content:center}
+.alb-anz i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.18)}
+.alb-anz.d1 i.on{background:#8fd9cb}.alb-anz.d2 i.on{background:#7fd38a}.alb-anz.d3 i.on{background:#f2c45a}.alb-anz.d4 i.on{background:#ff9f43}.alb-anz.d5 i.on{background:#ff6b9a}
+.alb-mais{display:flex;gap:6px;overflow-x:auto;margin:-6px 0 14px}
+.alb-mais button{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:12px;border:1px solid var(--linha,rgba(255,255,255,.12));background:rgba(255,255,255,.04);color:var(--text);font-size:12px;font-weight:800}
+.alb-mais .i{color:var(--accent)}
+.alb-zoom{position:fixed;inset:0;z-index:9100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;background:rgba(2,10,14,.86);backdrop-filter:blur(6px);opacity:0;transition:opacity .25s}
+.alb-zoom.show{opacity:1}
+.alb-zc{perspective:1400px;width:min(78vw,340px);aspect-ratio:820/1148}
+.alb-zcard{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.2,.4,1);cursor:pointer}
+.alb-zcard.virada{transform:rotateY(180deg)}
+.alb-zcard img{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.alb-zcard img:not([src]){visibility:hidden}
+.alb-zcard .vs{transform:rotateY(180deg)}
+.alb-zdica{margin:0;font-size:12px;color:var(--muted)}
+.alb-zbts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%;max-width:380px}
+.alb-zbts .btn{flex:1 1 30%}
+.alb-zbts .btn-primary{flex-basis:100%}
+@media (prefers-reduced-motion:reduce){.alb-zcard{transition-duration:.01s}}

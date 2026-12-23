@@ -1925,12 +1925,12 @@ function fotosParaEnviar(){
 function enviarFotos(datas, texto, whats){
   var b64 = datas.map(function(d){ return d.split(",")[1]; });
   if(APP && APP.compartilharFotos){
-    var r = APP.compartilharFotos(JSON.stringify({ texto: texto, fotos: b64, whatsapp: !!whats }));
+    var r = APP.compartilharFotos(JSON.stringify({ texto: texto, fotos: b64, whatsapp: !!whats, png: datas.some(function(d){ return d.indexOf("data:image/png") === 0; }) }));
     if(r && r.indexOf("err") === 0) toast("Não consegui compartilhar (" + r + ").");
     return;
   }
   try{
-    var files = datas.map(function(d, i){ var bin = atob(d.split(",")[1]), u = new Uint8Array(bin.length); for(var k=0;k<bin.length;k++) u[k] = bin.charCodeAt(k); return new File([u], "casal-firmino-" + (i+1) + ".jpg", { type: "image/jpeg" }); });
+    var files = datas.map(function(d, i){ var bin = atob(d.split(",")[1]), u = new Uint8Array(bin.length); for(var k=0;k<bin.length;k++) u[k] = bin.charCodeAt(k); var png = d.indexOf("data:image/png") === 0; return new File([u], "casal-firmino-" + (i+1) + (png ? ".png" : ".jpg"), { type: png ? "image/png" : "image/jpeg" }); });
     if(navigator.canShare && navigator.canShare({ files: files })){ navigator.share({ files: files, text: texto }).catch(function(){}); return; }
   }catch(e){}
   if(navigator.share){ navigator.share({ text: texto }).catch(function(){}); return; }
