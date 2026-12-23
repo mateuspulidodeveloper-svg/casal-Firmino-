@@ -28,7 +28,7 @@ var TERMOS = [
    "Se você apagar o app ou limpar os dados dele, as informações são apagadas. Faça a cópia de segurança pelo próprio app (em Ajustes) se quiser guardar.",
    "Nada é compartilhado sozinho: PDFs, cartões e mensagens só saem do celular quando você manda (por exemplo, pelo WhatsApp)."],
   ["Internet e outros serviços",
-   "Para funcionar, o app busca informações em serviços públicos na internet: previsão do tempo e do mar (Open-Meteo), mapas (OpenStreetMap e Esri), fotos de peixes em domínio público (Wikimedia Commons) e a transmissão da rádio Costa Azul FM.",
+   "Para funcionar, o app busca informações em serviços públicos na internet: previsão do tempo e do mar (Open-Meteo), mapas (OpenStreetMap e Esri), fotos de peixes em domínio público (Wikimedia Commons), imagens de satélite da clorofila no mar (NASA GIBS, domínio público) e a transmissão da rádio Costa Azul FM.",
    "Nesses pedidos o celular informa o endereço de internet (IP) e o ponto do mapa consultado, como acontece ao abrir qualquer site. Esses serviços têm políticas próprias.",
    "O app não envia seu nome, suas fotos nem suas pescarias para esses serviços."],
   ["Permissões do celular",

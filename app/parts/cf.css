@@ -2050,3 +2050,12 @@ body.mapa-foco #cfRadioFab{translate:0 -125px;transition:translate .25s}
 .at-barras-mini div{grid-template-columns:70px 1fr 44px}
 .at-verio{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:8px 0 2px;padding:8px;border-radius:9px;border:1px solid rgba(255,209,102,.4);background:rgba(255,209,102,.1);color:#ffd166;font-weight:800;font-size:12px}
 .at-rio-dest{filter:drop-shadow(0 0 5px rgba(255,123,0,.9))}
+/* clorofila (satélite) */
+.clo-lay{image-rendering:auto}
+.clo-leg{position:absolute;left:10px;top:10px;z-index:640;background:rgba(6,22,28,.92);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 10px;width:170px;color:var(--text);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.clo-leg b{display:flex;align-items:center;gap:5px;font-size:11px;margin-bottom:6px}
+.clo-leg .clo-bar{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,#3600c9,#004aff,#00f5ff,#00ff0f,#f8ff00,#ff8300,#ff0300,#690000)}
+.clo-leg span{display:flex;justify-content:space-between;font-size:9.5px;color:var(--muted);margin-top:2px}
+.clo-leg em{font-style:normal}
+.clo-leg small{display:block;font-size:10.5px;margin-top:5px;font-weight:700}
+.clo-leg small.clo-x{font-weight:400;color:var(--muted);font-size:9px;margin-top:3px}

@@ -237,6 +237,7 @@ var PescaMais = (function(){
     var L0 = [], add = function(g, f){ try{ var x = f(); if(x){ x.g = g; L0.push(x); } }catch(e){} };
     add("seg", avisoMarinha); add("seg", ressaca); add("seg", frenteFria); add("seg", neblina); add("seg", function(){ return CF.chuvaDir && CF.chuvaDir.item(); }); add("seg", horaVoltar); add("seg", uvCalor); add("seg", incerteza);
     add("px", terral); add("px", forcaMare); add("px", melhorPesqueiro); add("px", repetirDia); add("px", function(){ return CF.ferramentas && CF.ferramentas.iscaAgora(); }); add("px", function(){ return CF.ferramentas && CF.ferramentas.itemRelato(); }); add("px", temporada);
+    try{ if(CF.maisPrev) L0 = L0.concat(CF.maisPrev.itens()); }catch(e){}
     return L0;
   }
 
@@ -318,7 +319,7 @@ var PescaMais = (function(){
   /* tela */
   var COR = ["var(--accent)", "#f2c45a", "#ff6b6b"];
   function linha(x){
-    return "<div class='pm-it n" + x.n + "'" + (x.rec ? " data-pmrec='" + x.rec + "'" : "") + (x.ic === "tide" ? " data-pmlua='1'" : "") + (num(x.la) ? " data-pmla='" + x.la + "' data-pmlo='" + x.lo + "'" : "") + "><div class='pm-ic' style='color:" + COR[x.n] + "'>" + I(x.ic) + "</div><div class='pm-tx'><b>" + esc(x.tit) + "</b><span>" + esc(x.txt) + "</span></div></div>";
+    return "<div class='pm-it n" + x.n + "'" + (x.rec ? " data-pmrec='" + x.rec + "'" : "") + (x.ic === "tide" ? " data-pmlua='1'" : "") + (x.clo ? " data-pmclo='1'" : "") + (num(x.la) ? " data-pmla='" + x.la + "' data-pmlo='" + x.lo + "'" : "") + "><div class='pm-ic' style='color:" + COR[x.n] + "'>" + I(x.ic) + "</div><div class='pm-tx'><b>" + esc(x.tit) + "</b><span>" + esc(x.txt) + "</span></div></div>";
   }
   function render(){
     var home = $("screen-home"); if(!home) return;
@@ -346,6 +347,7 @@ var PescaMais = (function(){
       s.innerHTML = "<div class='sheet-handle'></div><div class='sheet-head'><div class='title'>Antes de sair para pescar</div><button class='close' data-close>" + I("close") + "</button></div><div class='sheet-body' id='pmBody'></div>";
       document.body.appendChild(s);
       s.addEventListener("click", function(e){
+        if(e.target.closest("[data-pmclo]") && CF.maisPrev){ closeSheet("sheetPm"); go("mapa"); setTimeout(function(){ CF.maisPrev.ligarClo(true); try{ CF.mapaMais._M().map.setView([-23.47, -45.05], 11); }catch(er){} }, 350); return; }
         if(e.target.closest("[data-pmlua]") && CF.luaEspaco){ closeSheet("sheetPm"); CF.luaEspaco.abrir(Date.now()); return; }
         var r = e.target.closest("[data-pmrec]"); if(r){ closeSheet("sheetPm"); openView(r.getAttribute("data-pmrec")); return; }
         var p = e.target.closest("[data-pmla]"); if(p){ closeSheet("sheetPm"); go("mapa"); var la = +p.getAttribute("data-pmla"), lo = +p.getAttribute("data-pmlo"); setTimeout(function(){ MapC.flyTo(la, lo, 14); }, 350); return; }
