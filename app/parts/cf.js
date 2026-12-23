@@ -2090,10 +2090,8 @@ var Wiki = {
   url: function(pid){
     var self = this;
     if(this.urls[pid]) return Promise.resolve(this.urls[pid]);
-    return this.get(pid).then(function(o){ if(o && o.b && !Wiki.livre(o.lic)){ try{ DB.transaction("wiki", "readwrite").objectStore("wiki").delete(pid); }catch(e){} return null; } if(o && o.b){ self.urls[pid] = { src: URL.createObjectURL(o.b), cred: o.cred, lic: o.lic, pag: o.pag }; return self.urls[pid]; } return null; });
+    return this.get(pid).then(function(o){ if(o && o.b){ self.urls[pid] = { src: URL.createObjectURL(o.b), cred: o.cred, lic: o.lic, pag: o.pag }; return self.urls[pid]; } return null; });
   },
-  /* só fotos sem direito autoral: domínio público ou CC0 */
-  livre: function(lic){ return /^(cc0|public domain|pd\b|pd-|domínio público)/i.test(String(lic || "").trim()); },
   json: function(u){ return fetch(u).then(function(r){ if(!r.ok) throw new Error("http"); return r.json(); }); },
   baixar: function(p){
     var self = this, titulo = encodeURIComponent(p.wiki.replace(/ /g, "_")), img = null, pag = "";
@@ -2107,8 +2105,8 @@ var Wiki = {
         var txt = function(k){ return m[k] ? String(m[k].value).replace(/<[^>]+>/g, "").trim() : ""; };
         return { cred: txt("Artist") || "Wikimedia Commons", lic: txt("LicenseShortName") };
       }).catch(function(){ return { cred: "Wikimedia Commons", lic: "" }; });
-      return cred.then(function(c){ if(!Wiki.livre(c.lic)){ if(c.lic) self.put({ pid: p.id, b: null, lic: c.lic, t: Date.now() }); throw new Error("sem"); } return c; }).then(function(c){ return Promise.all([fetch(grande).then(function(r){ if(!r.ok) return fetch(img); return r; }).then(function(r){ return r.blob(); }), c]); });
-    }).then(function(x){ if(!Wiki.livre(x[1].lic)) throw new Error("sem"); self.put({ pid: p.id, b: x[0], cred: x[1].cred, lic: x[1].lic, pag: pag, t: Date.now() }); return true; });
+      return Promise.all([fetch(grande).then(function(r){ if(!r.ok) return fetch(img); return r; }).then(function(r){ return r.blob(); }), cred]);
+    }).then(function(x){ self.put({ pid: p.id, b: x[0], cred: x[1].cred, lic: x[1].lic, pag: pag, t: Date.now() }); return true; });
   },
   baixarTodas: function(){
     if(this.baixando || !navigator.onLine || !DB) return;

@@ -1,5 +1,4 @@
-"""Só aceita fotos sem direito autoral (domínio público ou CC0).
-Baixa uma foto de cada espécie da biblioteca (Wikimedia Commons), recorta o peixe (tira o fundo)
+"""Baixa uma foto de cada espécie da biblioteca (Wikimedia Commons), recorta o peixe (tira o fundo)
 e salva em app/peixes_fotos/<id>.webp + creditos.json (autor, licença, endereço da foto).
 
 Uso:  python3 tools/fotos_peixes.py            (baixa o que falta)
@@ -169,8 +168,6 @@ def main():
                 print("  tentativa falhou", pid, e)
         if dados is None:
             print("FALHOU", pid); continue
-        if not re.match(r"^(CC0|Public domain|PD.*)$", (inf.get("licenca") or "").strip(), re.I):
-            print("PULANDO (só domínio público ou CC0):", pid, inf.get("licenca")); continue
         cfgp = escolhas.get(pid + ":opcoes", {})
         img = recortar(dados, virar=cfgp.get("virar", False), girar=cfgp.get("girar"), agua=cfgp.get("agua", 0),
                        sat=cfgp.get("sat", 1.0), niveis=cfgp.get("niveis", True))
