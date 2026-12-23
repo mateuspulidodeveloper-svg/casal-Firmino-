@@ -134,6 +134,8 @@ function fakeBridge(meu) {
   check(((await B.textContent("#fPessoas")) || "").includes("Vovó") && !!(await B.$("#fPessoas .av-foto")), "pessoa nova entra na pescaria com apelido e miniatura da foto");
   await B.click("#fSave");
   await B.waitForTimeout(500);
+  await B.waitForTimeout(3500);
+  for (let i = 0; i < 5 && (await B.$("#cqFesta")); i++) { await B.click("#cqFesta [data-cqf=x]"); await B.waitForTimeout(400); }
   await B.evaluate(() => CF._debug.save({ id: "pteste", tipo: "ponto", titulo: "Pedra do robalo", spTipo: "costao", peixes: "robalo", obs: "Melhor na vazante", lat: -23.46, lon: -45.05, ts: Date.now() }));
   await B.click("#navAdd"); await B.waitForTimeout(300);
   await detalhes(B);
@@ -216,7 +218,8 @@ function fakeBridge(meu) {
   check((await vidB()) === videoBuf.length, "vídeo chegou inteiro no outro celular pelo Wi-Fi (" + videoBuf.length + " bytes)");
   check((await count(B)) === 1, "registro apagado na Stefani sumiu do Fernando");
 
-  // telas
+  // telas (fecha a comemoração de lugar desbloqueado, se aparecer)
+  for (const P of [A, B]) for (let i = 0; i < 3 && (await P.$("#cqFesta")); i++) { await P.click("#cqFesta [data-cqf=x]"); await P.waitForTimeout(300); }
   await A.click("#cfNav [data-go='diario']");
   await A.waitForTimeout(400);
   check((await A.$$("#diaryList .rec")).length === 1, "diário lista o registro");

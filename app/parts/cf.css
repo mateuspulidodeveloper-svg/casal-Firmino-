@@ -2002,3 +2002,5 @@ html.economia *,html.economia *::before,html.economia *::after{animation-duratio
 .e9-lixo button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--bg4);background:var(--bg2);color:var(--text);border-radius:14px;padding:12px 4px;font-size:11px;font-weight:700}
 .e9-lixo b{font-size:20px;color:#43c5b0}
 .e9-lixo em{position:absolute;top:5px;right:8px;font-style:normal;font-size:10px;color:var(--muted)}
+.map-laymenu{max-height:calc(100% - 250px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:2px 2px 2px 0}
+.map-laymenu button{flex:0 0 auto}

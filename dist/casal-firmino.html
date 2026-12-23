@@ -2878,6 +2878,8 @@ html.economia *,html.economia *::before,html.economia *::after{animation-duratio
 .e9-lixo button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--bg4);background:var(--bg2);color:var(--text);border-radius:14px;padding:12px 4px;font-size:11px;font-weight:700}
 .e9-lixo b{font-size:20px;color:#43c5b0}
 .e9-lixo em{position:absolute;top:5px;right:8px;font-style:normal;font-size:10px;color:var(--muted)}
+.map-laymenu{max-height:calc(100% - 250px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:2px 2px 2px 0}
+.map-laymenu button{flex:0 0 auto}
 
 </style>
 </head>
@@ -14168,7 +14170,12 @@ var Conquistas = (function(){
   var fila = [];
   function comemorar(){
     if(!fila.length || $("cqFesta")) return;
-    var e = fila.shift(), sub = e.nivel === 1 ? "Lugar desbloqueado!" : "Subiu para " + NIVEL[e.nivel].n.toLowerCase() + "!";
+    var cel = $("cfCelebra"), aberta = document.querySelector(".cfs.show,.cfs.on,.cfs.open");
+    if((cel && cel.classList.contains("show")) || aberta){ clearTimeout(comemorar.t); comemorar.t = setTimeout(comemorar, 1500); return; }
+    fila.sort(function(a, b){ return b.nivel - a.nivel; });
+    var e = fila.shift(), resto = fila.length; fila = [];
+    if(resto) setTimeout(function(){ toast("E mais " + resto + " lugar" + (resto > 1 ? "es" : "") + " subiu de nível. Veja em Lugares."); }, 2500);
+    var sub = e.nivel === 1 ? "Lugar desbloqueado!" : "Subiu para " + NIVEL[e.nivel].n.toLowerCase() + "!";
     var d = document.createElement("div"); d.id = "cqFesta"; d.className = "cq-festa";
     d.innerHTML = "<div class='cq-fbox'><div class='cq-raios'></div>" + medalha(e.nivel, e.L.tipo, 110, e.juntos) + "<small>" + sub + "</small><b>" + esc(e.L.n.split(" e ")[0]) + "</b><p>" + esc(NIVEL[e.nivel].d || "") + (e.juntos ? " · com a dupla" : "") + "</p>" +
       "<div class='cq-fbt'><button class='btn btn-outline' data-cqf='ver'>Ver ficha</button><button class='btn' data-cqf='comp'>" + I("share", "i-xs") + "Compartilhar</button></div><button class='cq-fx' data-cqf='x'>" + I("close") + "</button></div>";
@@ -14177,13 +14184,17 @@ var Conquistas = (function(){
       var b = ev.target.closest("[data-cqf]"); if(!b && ev.target !== d) return;
       var a = b ? b.getAttribute("data-cqf") : "x"; d.parentNode.removeChild(d);
       if(a === "ver") ficha(e.L.id); else if(a === "comp") compartilharLugar(e);
-      setTimeout(comemorar, 300);
     });
   }
+  var salvouEm = 0;
+  document.addEventListener("click", function(ev){ if(ev.target.closest && ev.target.closest("#fSave")) salvouEm = Date.now(); }, true);
   function verificar(){
     var E = estado(), vis = ls(KV, null), novo = !vis;
     vis = vis || {};
-    Object.keys(E).forEach(function(k){ var e = E[k]; if(e.nivel > (vis[k] || 0)){ if(!novo) fila.push(e); vis[k] = e.nivel; } });
+    var porId = {}; try{ listRegs().forEach(function(r){ porId[r.id] = r; }); }catch(er){}
+    var acabouDeSalvar = Date.now() - salvouEm < 20000;
+    var meuRecente = function(e){ return acabouDeSalvar && e.regs.some(function(id){ var r = porId[id]; return r && (!r.autor || !cfg.dono || r.autor === cfg.dono); }); };
+    Object.keys(E).forEach(function(k){ var e = E[k]; if(e.nivel > (vis[k] || 0)){ if(!novo){ if(meuRecente(e)) fila.push(e); else toast((e.nivel === 1 ? "Lugar desbloqueado: " : "Novo nível em ") + e.L.n.split(" e ")[0]); } vis[k] = e.nivel; } });
     lsSet(KV, vis);
     var des = ls(KD, {}), mudou = false;
     desafiosAtivos().forEach(function(d){ var p = progresso(d, E); var ch = d.id + "@" + p.J.chave; if(p.ok && !des[ch]){ des[ch] = Date.now(); mudou = true; if(!novo) toast("Desafio cumprido: " + d.n + "!"); } });
