@@ -81,7 +81,7 @@ function abrirPromoRadio(){
   }
   requestAnimationFrame(function(){ o.classList.add("show"); });
 }
-function fecharPromoRadio(semDev){ var o = $("cfPromoRadio"); if(!o || !o.classList.contains("show")) return; o.classList.remove("show"); if(!semDev) setTimeout(abrirPromoDev, 450); }
+function fecharPromoRadio(semDev){ var o = $("cfPromoRadio"); if(!o || !o.classList.contains("show")) return; o.classList.remove("show"); if(!semDev) setTimeout(abrirPromoDev, 450); else promosFim(); }
 CF.abrirPromoRadio = abrirPromoRadio;
 function abrirPromoDev(){
   var o = $("cfPromoDev");
@@ -107,18 +107,21 @@ function abrirPromoDev(){
   var lg = o.querySelector(".pd-logo"); if(lg) lg.innerHTML = logoMP();
   requestAnimationFrame(function(){ o.classList.add("show"); });
 }
-function fecharPromoDev(){ var o = $("cfPromoDev"); if(o) o.classList.remove("show"); }
+function fecharPromoDev(){ var o = $("cfPromoDev"); if(o) o.classList.remove("show"); promosFim(); }
+/* os 3 avisos da abertura (Instagram do casal, rádio e desenvolvedor) terminaram */
+var promosAcabaram = false;
+function promosFim(){ promosAcabaram = true; }
 CF.abrirPromoDev = abrirPromoDev;
 CF.abrirPromo = abrirPromo;
 function agendarPromo(){
-  if(window.__semTour || window.__semPromo) return;
+  if(window.__semTour || window.__semPromo){ promosFim(); return; }
   var p = promoEstado(); p.n = (p.n || 0) + 1; promoSalvar(p);
   var tentativas = 0;
   var tenta = function(){
     tentativas++;
     var ocupado = false;
     try{ ocupado = !!document.querySelector("#cfSplash, .cfs.show, #cfConfirm.show, #cfWelcome.show, #cfCelebra.show, #cfPhotoView.show, #cfTour.on") || document.hidden; }catch(e){}
-    if(ocupado){ if(tentativas < 120) setTimeout(tenta, 1500); return; }
+    if(ocupado){ if(tentativas < 120) setTimeout(tenta, 1500); else promosFim(); return; }
     abrirPromo();
   };
   setTimeout(tenta, 3400);
@@ -168,10 +171,10 @@ CF.apkPronto = function(r){
 
 function elasticoCompartilhar(b){
   var tentativas = 0;
-  function livre(){ return !document.querySelector("#cfSplash, .cfs.show, #cfConfirm.show, #cfWelcome.show, #cfTour.on") && !document.hidden && telaAtivaHome(); }
+  function livre(){ return promosAcabaram && !document.querySelector("#cfSplash, .cfs.show, #cfConfirm.show, #cfWelcome.show, #cfTour.on, #cfPromo.show, #cfPromoRadio.show, #cfPromoDev.show, #cfCelebra.show") && !document.hidden && telaAtivaHome(); }
   function telaAtivaHome(){ var h = document.getElementById("screen-home"); return !h || h.classList.contains("active") || h.offsetParent !== null; }
   (function esperar(){
-    if(++tentativas > 120) return;
+    if(promosAcabaram && ++tentativas > 240) return;
     if(!livre()){ setTimeout(esperar, 500); return; }
     setTimeout(function(){
       b.classList.add("ea-grande", "ea-entra");

@@ -20,6 +20,7 @@ import json, numpy as np, math
 from scipy import ndimage
 from shapely.geometry import shape, Point, LineString
 from shapely.strtree import STRtree
+from shapely.ops import unary_union, linemerge, snap
 W=WATER
 w=np.load(sys.argv[1]); lab,n=ndimage.label(w)
 borda=set(np.unique(np.concatenate([lab[-1,:],lab[:,-1]])))-{0}
@@ -61,16 +62,40 @@ for k,idx in comp.items():
         if foz: break
     if not foz: continue
     nomes=sorted({L[i][1] for i in idx if L[i][1]})
-    if comp_len<1.2 and not nomes: continue
+    if not nomes: continue   # só rios e riachos com nome
     best=min(PR,key=lambda p:km(foz[1],foz[0],p[1],p[2])); d=km(foz[1],foz[0],best[1],best[2])
     if d>3.4: continue
-    linhas=[]
-    for i in idx:
-        s=geoms[i].simplify(0.00010); cs=[[round(y,4),round(x,4)] for x,y in s.coords]
-        if i==fi and tuple(geoms[i].coords[0])==tuple(foz): cs=cs[::-1]
-        linhas.append(cs)
     if (L[fi][1] or "") in ("Rio Mocooca",):  # deságua na Praia da Mococa, já em Caraguatatuba
         continue
+    # trechos com nome + trechos sem nome que fazem a ligação deles até a foz
+    viz={i:[j for j in idx if j!=i and geoms[j].distance(geoms[i])<0.00025] for i in idx}
+    ant={fi:None}; fila=[fi]
+    while fila:
+        i=fila.pop(0)
+        for j in viz[i]:
+            if j not in ant: ant[j]=i; fila.append(j)
+    manter=set()
+    for i in idx:
+        if L[i][1] and i in ant:
+            k=i
+            while k is not None and k not in manter: manter.add(k); k=ant[k]
+    if not manter: continue
+    # liga as pontas que ficaram quase encostadas e junta tudo em linhas contínuas
+    sel=[geoms[i] for i in manter]
+    todos=unary_union(sel)
+    ajust=[]
+    for g in sel:
+        g2=snap(g, unary_union([h for h in sel if h is not g]) if len(sel)>1 else g, 0.0003)
+        ajust.append(g2)
+    rede=unary_union(ajust)
+    junta=linemerge(rede) if rede.geom_type!="LineString" else rede
+    partes=[junta] if junta.geom_type=="LineString" else list(junta.geoms)
+    comp_len=sum(g.length for g in partes)*105
+    linhas=[]
+    for g in sorted(partes,key=lambda g:-g.length):
+        sg=g.simplify(0.00008); cs=[[round(y,5),round(x,5)] for x,y in sg.coords]
+        if Point(foz).distance(Point(g.coords[0]))<0.0003: cs=cs[::-1]
+        if len(cs)>=2: linhas.append(cs)
     out.append({"p":best[0],"n":L[fi][1] or (nomes[0] if nomes else ""),"ns":nomes,"foz":[round(foz[1],4),round(foz[0],4)],"km":round(comp_len,1),"l":linhas,"d":round(d,1)})
 # polígonos de rio ligados a componentes do mar
 polys=[]
@@ -87,4 +112,4 @@ print("polys",len(polys),sum(len(p["c"]) for p in polys))
 for o in out: o.pop("d",None)
 js="/* Rios de Ubatuba que chegam ao mar. Dados: Overture Maps (OpenStreetMap, ODbL). Gerado por tools/rios.py */\nvar RIOS_UBA = "+json.dumps({"r":out,"a":polys},separators=(",",":"),ensure_ascii=False)+";\n"
 open(__import__("os").path.join(__import__("os").path.dirname(__file__),"..","app","parts","rios.js"),"w").write(js)
-import os;print(os.path.getsize("rios.json"))
+

@@ -283,7 +283,7 @@ var Agua = (function(){
     var idx = {}; PRAIAS_AGUA.forEach(function(P, i){ idx[P.id] = i; });
     var chuva = A.aba === "chuva", k = chuva ? idxHora(t0()) : 0;
     A.rios = L.layerGroup({ attribution: "Rios: © OpenStreetMap (ODbL) via Overture Maps" }).addTo(m);
-    var principal = {};
+    var principal = {}, depois = [];
     RIOS_UBA.r.forEach(function(r){ if(!principal[r.p] || r.km > principal[r.p].km) principal[r.p] = r; });
     var desenha = function(r, x, P){
       var mm = chuva ? chuvaPeriodo(idx[r.p], k) : 0;
@@ -298,16 +298,16 @@ var Agua = (function(){
         h += "<p class='mm-ap'>Traçado do OpenStreetMap. Depois de chuva forte o rio leva barro e folhas para o mar.</p></div>";
         return h;
       };
-      r.l.forEach(function(ln){
-        var base = L.polyline(ln, { color: "#04131a", weight: larg + 4.5, opacity: 0.88, lineCap: "round", lineJoin: "round", className: "at-rio-borda" }).addTo(A.rios);
-        base.bindPopup(pop, { maxWidth: 260, minWidth: 210, className: "qa-pop" });
-        L.polyline(ln, { color: cor, weight: larg, opacity: 1, lineCap: "round", lineJoin: "round", interactive: false }).addTo(A.rios);
-        if(forte) L.polyline(ln, { color: "#fff", weight: Math.max(1.4, larg - 1.6), opacity: 0.55, dashArray: "2 11", lineCap: "round", interactive: false, className: "at-rio-flui" }).addTo(A.rios);
+      /* primeiro todas as bordas, depois todas as cores: os trechos e os encontros de rios ficam emendados, sem linha por cima de linha */
+      L.polyline(r.l, { color: "#04131a", weight: larg + 4.5, opacity: 0.88, lineCap: "round", lineJoin: "round", className: "at-rio-borda" }).addTo(A.rios).bindPopup(pop, { maxWidth: 260, minWidth: 210, className: "qa-pop" });
+      depois.push(function(){
+        L.polyline(r.l, { color: cor, weight: larg, opacity: 1, lineCap: "round", lineJoin: "round", interactive: false }).addTo(A.rios);
+        if(forte) L.polyline(r.l, { color: "#fff", weight: Math.max(1.4, larg - 1.6), opacity: 0.55, dashArray: "2 11", lineCap: "round", interactive: false, className: "at-rio-flui" }).addTo(A.rios);
       });
-      if(principal[r.p] === r){
+      if(principal[r.p] === r) depois.push(function(){
         L.circleMarker(r.foz, { radius: 7, color: cor, weight: 3, fillColor: "#04131a", fillOpacity: 0.6, interactive: false, className: forte ? "at-foz pulsa" : "at-foz" }).addTo(A.rios);
         if(m.getZoom() >= 12 && r.n) L.marker(r.foz, { interactive: false, keyboard: false, icon: L.divIcon({ className: "", iconSize: [120, 16], iconAnchor: [-8, 22], html: "<div class='at-rio-nome'>" + esc(r.n) + "</div>" }) }).addTo(A.rios);
-      }
+      });
     };
     (RIOS_UBA.a || []).forEach(function(a){
       var x = porId[a.p], i = idx[a.p], mm = chuva ? chuvaPeriodo(i, k) : 0, cor = chuva ? corChuva(mm) : x ? NIV[x.nv].c : "#7fb7c9";
@@ -318,6 +318,7 @@ var Agua = (function(){
       if(!chuva && x && !passa(x)) return;
       desenha(r, x, PRAIAS_AGUA[i]);
     });
+    depois.forEach(function(f){ f(); });
     tiraVelho();
   }
   function corRisco(r){
@@ -422,10 +423,8 @@ var Agua = (function(){
     var r = popMancha(pl, ll.lat, ll.lng);
     if(A.destaque){ m.removeLayer(A.destaque); A.destaque = null; }
     var g = L.layerGroup().addTo(m);
-    r.rios.forEach(function(rr){ rr.l.forEach(function(ln){
-      L.polyline(ln, { color: "#ff7b00", weight: rr === r.perto ? 11 : 8, opacity: 0.95, interactive: false, lineCap: "round", lineJoin: "round", className: "at-rio-dest" }).addTo(g);
-      L.polyline(ln, { color: "#fff", weight: rr === r.perto ? 4 : 3, opacity: 1, interactive: false, lineCap: "round", lineJoin: "round" }).addTo(g);
-    }); });
+    r.rios.forEach(function(rr){ L.polyline(rr.l, { color: "#ff7b00", weight: rr === r.perto ? 11 : 8, opacity: 0.95, interactive: false, lineCap: "round", lineJoin: "round", className: "at-rio-dest" }).addTo(g); });
+    r.rios.forEach(function(rr){ L.polyline(rr.l, { color: "#fff", weight: rr === r.perto ? 4 : 3, opacity: 1, interactive: false, lineCap: "round", lineJoin: "round" }).addTo(g); });
     if(r.perto) L.circleMarker(r.perto.foz, { radius: 9, color: "#ff7b00", weight: 3, fillColor: "#04131a", fillOpacity: 0.7, interactive: false, className: "at-foz pulsa" }).addTo(g);
     A.destaque = g;
     var pop = L.popup({ maxWidth: 280, minWidth: 240, className: "qa-pop", autoPanPaddingTopLeft: L.point(10, barH() + 20), autoPanPaddingBottomRight: L.point(10, 60) }).setLatLng(ll).setContent(r.h).openOn(m);
