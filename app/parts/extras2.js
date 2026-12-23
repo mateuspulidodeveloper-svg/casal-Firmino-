@@ -49,7 +49,8 @@ function finalizarPescaria(){
     if(!r.titulo) r.titulo = "Pescaria" + (r.local ? " em " + r.local : "");
     salvarVivo(r).then(function(){
       haptic(40);
-      if(totalPeixes(r)) celebrar(r); else toast("Pescaria finalizada (" + duracaoTxt(Date.now() - inicioDe(r)) + ").");
+      var pk = false; if(totalPeixes(r)){ try{ pk = CF.album && CF.album.pacote(r, true); }catch(e){} }
+      if(totalPeixes(r)){ if(!pk) celebrar(r); } else toast("Pescaria finalizada (" + duracaoTxt(Date.now() - inicioDe(r)) + ").");
       setTimeout(function(){ openView(r.id); }, totalPeixes(r) ? 2600 : 300);
       setTimeout(checkMetas, 3000);
     });

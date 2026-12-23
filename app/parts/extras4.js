@@ -110,6 +110,7 @@ function avisosExtras(){
   }
   try{ out = out.concat(avisosPlanos(), avisosLembranca()); }catch(e){}
   try{ if(CF.feriados) out = out.concat(Feriados.avisos()); }catch(e){}
+  try{ if(CF.album) out = out.concat(CF.album.avisos()); }catch(e){}
   try{ if(CF.stories && CF.stories.lembretes) out = out.concat(CF.stories.lembretes()); }catch(e){}
   return out;
 }

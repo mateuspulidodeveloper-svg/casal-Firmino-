@@ -701,6 +701,352 @@ var Stories = (function(){
       rodape(o, { aviso: "Marés aproximadas, calculadas pelo app. A nota soma maré, lua, mar e vento.", cta: "Previsão de 16 dias no app Pesca CF" });
     } };
 
+  /* ================= gamificação: figurinhas, álbum, conquistas, carteirinha ================= */
+  function alb(){ return CF.album.dados(); }
+  function temAlb(){ try{ return alb().especies > 0; }catch(e){ return false; } }
+  function ordemEsp(){ var D = alb(), l = D.Fl.slice().sort(function(a, b){ return a.ini - b.ini; }), o = {}; l.forEach(function(f, i){ o[f.pid] = i + 1; }); return o; }
+  function ultimaFig(){ var D = alb(); return D.Fl.slice().sort(function(a, b){ return Math.max(b.fotoT, b.ini) - Math.max(a.fotoT, a.ini); })[0] || null; }
+  function corFig(f, p){ return f && f.br ? "#f2c45a" : f && f.nv ? CF.album.NIVF[f.nv].c : RARC[p.r || 1]; }
+  /* ícone do app (símbolo SVG da página) virando imagem para o canvas */
+  function icone(ic, cor, w){ var s = document.getElementById("i-" + ic); if(!s) return Promise.resolve(null); return svg("<svg xmlns='http://www.w3.org/2000/svg' viewBox='" + (s.getAttribute("viewBox") || "0 0 24 24") + "' fill='none' stroke='" + cor + "' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'>" + s.innerHTML + "</svg>", w || 240); }
+  /* faixa de brilho que passa pela figurinha brilhante (no vídeo ela corre sem parar) */
+  function reflexo(c, x, y, w, h, r){
+    var ph = AN.video ? AN.ph : 0.35, cx = x - w * 0.6 + (w * 2.2) * ((ph * 2) % 1);
+    c.save(); rr(c, x, y, w, h, r); c.clip(); c.globalCompositeOperation = "lighter";
+    var g = c.createLinearGradient(cx - 160, y, cx + 160, y + h * 0.4); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.5, "rgba(255,240,200,.28)"); g.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = g; c.fillRect(x, y, w, h); c.restore();
+  }
+  function cantoSeq(o){ var op = o.op; if(!op.idx || !op.tot) return; var c = o.c, P = o.P, s = op.idx + "/" + op.tot, w = larg(c, s, 22, 900) + 34;
+    entra(c, 0, function(){ c.fillStyle = P.claro ? "rgba(12,29,36,.08)" : "rgba(0,0,0,.3)"; rr(c, W - 80 - w, o.L.hdr - 24, w, 48, 24); c.fill(); tx(c, s, W - 80 - w / 2, o.L.hdr + 8, 22, P.fg, 900, "center"); }); }
+  /* a carta da figurinha: moldura pela raridade ou nível, foto, nome e número */
+  function carta(o, q, x, y, w, h, k){
+    var c = o.c, P = o.P, p = CFPeixes.porId[q.pid], f = q.f, cor = q.falta ? (P.claro ? "#b9c6ca" : "#33464c") : corFig(f, p), rad = Math.max(16, w * 0.07);
+    entra(c, k, function(){
+      c.save(); c.shadowColor = "rgba(0,0,0,.35)"; c.shadowBlur = w * 0.08; c.shadowOffsetY = w * 0.03;
+      var g = c.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, q.falta ? (P.claro ? "#e8eef0" : "#0e2229") : rgba(mixc(hexRgb(cor), [8, 30, 38], 0.55))); g.addColorStop(1, q.falta ? (P.claro ? "#dfe7ea" : "#0a1a20") : rgba(mixc(hexRgb(cor), [4, 16, 20], 0.82)));
+      c.fillStyle = g; rr(c, x, y, w, h, rad); c.fill(); c.restore();
+      c.strokeStyle = cor; c.lineWidth = Math.max(3, w * 0.018); rr(c, x + 2, y + 2, w - 4, h - 4, rad); c.stroke();
+      var ih = h * 0.62, pad = w * 0.06;
+      c.save(); rr(c, x + pad, y + pad, w - pad * 2, ih, rad * 0.6); c.clip();
+      c.fillStyle = q.falta ? "rgba(0,0,0,.12)" : "rgba(255,255,255,.92)"; c.fillRect(x + pad, y + pad, w - pad * 2, ih);
+      if(q.cap) capa(c, q.cap, x + pad, y + pad, w - pad * 2, ih);
+      else if(q.im){ var iw = (w - pad * 2) * 0.88, hh2 = iw * q.im.height / q.im.width; if(hh2 > ih * 0.85){ hh2 = ih * 0.85; iw = hh2 * q.im.width / q.im.height; } if(q.falta){ c.filter = "brightness(0)"; c.globalAlpha *= P.claro ? 0.22 : 0.5; } c.drawImage(q.im, x + (w - iw) / 2, y + pad + (ih - hh2) / 2, iw, hh2); c.filter = "none"; }
+      c.restore();
+      var tn = Math.max(14, w * 0.075), ny = y + pad + ih + tn * 1.5;
+      if(q.falta) tx(c, "?", x + w / 2, ny + tn * 0.3, tn * 1.4, P.f3, 900, "center");
+      else { tx(c, p.nome, x + w / 2, ny, ajusta(c, p.nome, w - pad * 2, tn, 800), "#fff", 800, "center"); tx(c, (q.num ? "Nº " + q.num + " · " : "") + RAR[p.r].toUpperCase(), x + w / 2, ny + tn * 1.15, Math.max(11, tn * 0.55), cor, 900, "center", null, 2); }
+      if(f && !q.falta){ var tg = q.tag || "×" + f.q, tw = larg(c, tg, Math.max(12, tn * 0.6), 900) + tn; c.fillStyle = cor; rr(c, x + w - pad - tw, y + pad * 1.3, tw, tn * 1.2, tn * 0.6); c.fill(); tx(c, tg, x + w - pad - tw / 2, y + pad * 1.3 + tn * 0.85, Math.max(12, tn * 0.6), "#1a1206", 900, "center"); }
+      if(f && f.br && !q.falta){ estrelaS(c, x + pad * 2.2, y + pad * 2.4, tn * 0.55, "#f2c45a"); reflexo(c, x, y, w, h, rad); }
+    });
+  }
+  function fotosFig(pids, comCap){
+    var D = alb();
+    return Promise.all(pids.map(function(pid){ var f = D.F[pid]; return Promise.all([fotoPeixe(pid), comCap && f && f.foto ? fotoGet(f.foto).then(function(x){ return img(x ? x.data : null); }, function(){ return null; }) : null]); }));
+  }
+
+  M.figurinha = { nome: "Figurinha do peixe", ic: "fish", desc: "Card de colecionador: foto, nome, raridade e recorde.", feed: true, pode: temAlb,
+    prep: function(op){ var D = alb(), f = op.pid && D.F[op.pid] ? D.F[op.pid] : ultimaFig(); if(!f) return Promise.reject("sem");
+      return fotosFig([f.pid], true).then(function(r){ var p = CFPeixes.porId[f.pid]; return { f: f, p: p, im: r[0][0], cap: r[0][1], num: ordemEsp()[f.pid], estreia: f.n === 1 && Date.now() - f.ini < 14 * 864e5, cred: !r[0][1] && window.CFPeixesFotos && CFPeixesFotos[f.pid] ? creditoPeixes([f.pid]) : "" }; }); },
+    est: function(D){ return D.f && (D.f.br || D.p.r === 3) ? "ouro" : "info"; },
+    titulo: function(D){ var n = D.p.nome.toLowerCase(); return D.estreia ? "Meu primeiro " + n + "!" : D.f.br ? "Figurinha brilhante: " + n : "Figurinha: " + n; },
+    frases: function(D){ return [M.figurinha.titulo(D), "Mais uma no álbum", D.p.r === 3 ? "Peixe raro no álbum" : "Quem tem essa?"]; },
+    vivo: function(D){ return D.f.br ? "Brilhante" : D.estreia ? "Estreia" : null; },
+    texto: function(op, D){ return (D.estreia ? "Meu primeiro " + D.p.nome.toLowerCase() + "!" : "Figurinha de " + D.p.nome.toLowerCase() + " no meu álbum") + " Já são " + D.f.q + " no total. Álbum de peixes de Ubatuba no app Pesca CF."; },
+    cont: function(o, D){
+      var c = o.c, P = o.P, L = o.L, y = titulo(o, L.top), f = D.f, extra = 30 + 128 + 20 + 50 + (f.br ? 44 : 0), cw = o.feed ? 560 : 760, ch = Math.round(cw * 1.32), x = (W - cw) / 2;
+      if(y + ch + extra > L.fim + 40){ ch = L.fim + 40 - extra - y; cw = Math.round(ch / 1.32); x = (W - cw) / 2; }
+      entra(c, 0.8, function(){ raios(c, W / 2, y + ch / 2, cw * 1.1, hexRgb(corFig(f, D.p)), 28); });
+      carta(o, { pid: f.pid, f: f, im: D.im, cap: D.cap, num: D.num, tag: f.nv ? CF.album.NIVF[f.nv].n.toUpperCase() + " ×" + f.q : "×" + f.q }, x, y, cw, ch, 1.2);
+      var yy = y + ch + 30, it = [];
+      if(f.peso) it.push([fmtNum(f.peso, 2) + " kg", "maior peso"]); if(f.tam) it.push([Math.round(f.tam) + " cm", "maior tamanho"]);
+      it.push([String(f.q), f.q > 1 ? "pegos" : "pego"]); it.push([brDate(new Date(f.ini).toISOString().slice(0, 10)).slice(0, 5) + "/" + String(new Date(f.ini).getFullYear()).slice(2), "primeira vez"]);
+      it = it.slice(0, 4); var bw = (W - 160) / it.length;
+      entra(c, 2.4, function(){ vidro(o, 80, yy, W - 160, 128); it.forEach(function(v, i){ var cx = 80 + bw * i + bw / 2; tx(c, v[0], cx, yy + 66, 40, P.fg, 800, "center"); rot(c, v[1], cx, yy + 102, P.f3, "center", 18); }); });
+      var sl = []; if(D.estreia) sl.push(["ESTREIA", P.a]); if(f.br) sl.push(["BRILHANTE", "#f2c45a"]); if(f.nv) sl.push([CF.album.NIVF[f.nv].n.toUpperCase(), CF.album.NIVF[f.nv].c]);
+      var sx = 80; sl.forEach(function(s, i){ sx += selo(o, s[0], sx, yy + 148, 2.8 + i * 0.2, s[1], "#1a1206") + 12; });
+      if(f.br) entra(c, 3.2, function(){ tx(c, "Brilhante: " + f.brPor, sl.length ? sx + 6 : 80, yy + 182, 22, P.f2, 700); });
+      if(D.estreia || f.br) confete(o);
+      rodape(o, { cta: "Monte o seu álbum no app Pesca CF", cred: D.cred });
+    } };
+
+  M.album = { nome: "Página do álbum", ic: "grid", desc: "9 figurinhas por página: as que tem e as que faltam.", feed: true, pode: temAlb,
+    prep: function(op){ var PG = CF.album.paginas(), D = alb(), i = op.pg !== undefined ? +op.pg : (function(){ var b = 0, bt = -1; PG.forEach(function(p, k){ var t = p.l.filter(function(q){ return D.F[q.id]; }).length; if(t > bt){ bt = t; b = k; } }); return b; })(), pg = PG[i] || PG[0];
+      return fotosFig(pg.l.map(function(p){ return p.id; }), false).then(function(r){ return { pg: pg, i: i, D: D, ims: r.map(function(x){ return x[0]; }), t: pg.l.filter(function(p){ return D.F[p.id]; }).length, num: ordemEsp() }; }); },
+    est: function(D){ return D.t >= D.pg.l.length ? "ouro" : "info"; },
+    titulo: function(D){ return "Página " + D.pg.n + ": " + D.t + " de " + D.pg.l.length; },
+    frases: function(D){ return [M.album.titulo(D), D.t >= D.pg.l.length ? "Página completa!" : "Faltam " + (D.pg.l.length - D.t) + " nessa página", "Meu álbum de peixes"]; },
+    texto: function(op, D){ return "Página " + D.pg.n + " do meu álbum de peixes de Ubatuba: " + D.t + " de " + D.pg.l.length + ". No total, " + D.D.especies + " de " + CFPeixes.lista.length + "."; },
+    cont: function(o, D){
+      cantoSeq(o);
+      var c = o.c, P = o.P, L = o.L, y = titulo(o, L.top); y = gancho(o, "Álbum: " + D.D.especies + " de " + CFPeixes.lista.length + " figurinhas", y, 1);
+      var g = 16, cols = 3, rows = Math.ceil(D.pg.l.length / cols), cw = (W - 160 - g * (cols - 1)) / cols, chh = Math.min(cw * 1.32, (L.fim + 40 - y - g * (rows - 1)) / rows); cw = Math.min(cw, chh / 1.32);
+      var x0 = (W - (cw * cols + g * (cols - 1))) / 2;
+      D.pg.l.forEach(function(p, i){ var f = D.D.F[p.id]; carta(o, { pid: p.id, f: f, im: D.ims[i], falta: !f, num: f ? D.num[p.id] : 0 }, x0 + (i % cols) * (cw + g), y + Math.floor(i / cols) * (chh + g), cw, chh, 1.4 + i * 0.12); });
+      rodape(o, { cta: "Monte o seu álbum no app Pesca CF", cred: "Fotos dos peixes: Wikimedia Commons, licenças livres." });
+    } };
+
+  M.pacote = { nome: "Pacote da pescaria", ic: "layers", desc: "As figurinhas que vieram na última saída.", feed: true,
+    pode: function(){ return !!saidaComPeixe(); },
+    prep: function(op){ var r = saidaComPeixe(op.rid); if(!r) return Promise.reject("sem");
+      var pids = []; (r.capturas || []).forEach(function(c){ var p = pidDe(c); if(p && CFPeixes.porId[p] && pids.indexOf(p) < 0) pids.push(p); });
+      var A = CF.album.figs(r.id), B = alb().F;
+      return fotosFig(pids.slice(0, 4), false).then(function(rs){ return { r: r, l: pids.slice(0, 4).map(function(p, i){ var a = A[p], b = B[p]; return { pid: p, f: b, im: rs[i][0], tag: !a ? "NOVA" : b.br && !a.br ? "BRILHANTE" : b.nv > a.nv ? CF.album.NIVF[b.nv].n.toUpperCase() : "×" + b.q, nova: !a }; }), n: pids.length, novas: pids.filter(function(p){ return !A[p]; }).length }; }); },
+    est: function(D){ return D.novas ? "ouro" : "info"; },
+    titulo: function(D){ return D.novas ? (D.novas > 1 ? D.novas + " figurinhas novas hoje" : "Figurinha nova hoje") : "Peguei " + D.n + (D.n > 1 ? " figurinhas hoje" : " figurinha hoje"); },
+    frases: function(D){ return [M.pacote.titulo(D), "Abri o pacote da pescaria", "Álbum crescendo"]; },
+    texto: function(op, D){ return M.pacote.titulo(D) + " no meu álbum de peixes de Ubatuba. App Pesca CF."; },
+    cont: function(o, D){
+      var c = o.c, P = o.P, L = o.L, y = titulo(o, L.top), d = new Date(D.r.data || D.r.ts); y = gancho(o, DIAS[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1) + " · " + lugarTxt(D.r, o.op), y, 1);
+      var n = D.l.length, g = 26, av = L.fim - y - 30, cw, chh, pos = [];
+      if(n === 1){ chh = Math.min(av, 1000); cw = chh / 1.32; pos = [[(W - cw) / 2, y]]; }
+      else if(n === 2){ cw = (W - 160 - g) / 2; chh = Math.min(cw * 1.32, av); cw = chh / 1.32; var x0 = (W - cw * 2 - g) / 2; pos = [[x0, y], [x0 + cw + g, y + 40]]; }
+      else { chh = Math.min((av - g) / 2, (W - 160 - g) / 2 * 1.32); cw = chh / 1.32; var x1 = (W - cw * 2 - g) / 2; pos = [[x1, y], [x1 + cw + g, y], [x1, y + chh + g], [x1 + cw + g, y + chh + g]].slice(0, n); if(n === 3) pos[2][0] = (W - cw) / 2; }
+      D.l.forEach(function(q, i){ carta(o, q, pos[i][0], pos[i][1], cw, chh, 1.3 + i * 0.35); });
+      if(D.novas) confete(o);
+      rodape(o, { cta: "Cada peixe vira figurinha no app Pesca CF" });
+    } };
+  function saidaComPeixe(rid){ var l = listRegs(); if(rid) return l.filter(function(r){ return r.id === rid; })[0] || null; return l.filter(function(r){ return (r.capturas || []).some(function(c){ return pidDe(c); }); })[0] || null; }
+
+  /* selo, grupo, desafio, nível ou medalha: tudo vira o mesmo post de conquista */
+  function conquistaDe(sel){
+    var D = alb(), k = String(sel || "").split(":"), t = k[0], id = k.slice(1).join(":"), x;
+    if(t === "s"){ x = D.S.filter(function(s){ return s.id === id; })[0]; if(x && x.nv) return { t: t, n: x.n, ic: x.ic, sub: x.max > 1 ? ["", "Bronze", "Prata", "Ouro"][x.nv] : "", txt: x.v + " " + x.txt, cor: NIVEL[Math.min(3, x.nv)][1] }; }
+    if(t === "g"){ x = D.G.filter(function(g){ return g.id === id; })[0]; if(x && x.ok) return { t: t, n: x.n, ic: "fish", sub: "Grupo completo", txt: x.l.map(function(p){ return CFPeixes.porId[p].nome; }).join(" · "), cor: "#f2c45a", pids: x.l }; }
+    if(t === "d"){ var fd = {}; try{ fd = JSON.parse(localStorage.getItem("cf_alb_des") || "{}"); }catch(e){} if(fd[id]){ var mes = id.charAt(0) === "m"; return { t: t, n: fd[id].n, ic: "flag", sub: mes ? "Desafio do mês" : "Desafio da estação", txt: mes ? "Os mesmos 3 desafios para todo mundo neste mês. E você?" : "Desafio da estação cumprido", cor: "#43C5B0" }; } }
+    if(t === "n"){ var nv = D.nv; return { t: t, n: nv.n, ic: "star", sub: "Nível " + (nv.i + 1), txt: nv.xp + " pontos" + (nv.prox ? " · próximo: " + nv.prox : ""), cor: "#f2c45a", nivel: nv.i + 1 }; }
+    if(t === "m"){ try{ x = medalhas().filter(function(m){ return m.m.id === id && m.ok; })[0]; }catch(e){} if(x) return { t: t, n: x.m.nome, ic: "medal", sub: "Medalha", txt: x.m.txt, cor: "#f2c45a" }; }
+    return null;
+  }
+  function conquistas(){
+    var D = alb(), l = [];
+    D.S.forEach(function(s){ if(s.nv) l.push(["s:" + s.id, s.n]); }); D.G.forEach(function(g){ if(g.ok) l.push(["g:" + g.id, g.n]); });
+    try{ medalhas().forEach(function(m){ if(m.ok) l.push(["m:" + m.m.id, m.m.nome]); }); }catch(e){}
+    var fd = {}; try{ fd = JSON.parse(localStorage.getItem("cf_alb_des") || "{}"); }catch(e){} Object.keys(fd).sort(function(a, b){ return fd[b].t - fd[a].t; }).slice(0, 6).forEach(function(k){ l.push(["d:" + k, fd[k].n]); });
+    if(D.nv.i > 0) l.unshift(["n:" + D.nv.i, D.nv.n]);
+    return l;
+  }
+  M.conquista = { nome: "Conquista", ic: "medal", desc: "Selo, desafio, grupo completo ou nível novo.", feed: true,
+    pode: function(){ try{ return conquistas().length > 0; }catch(e){ return false; } },
+    prep: function(op){ var sel = op.sel || (conquistas()[0] || [])[0], q = conquistaDe(sel); if(!q) return Promise.reject("sem"); q.sel = sel;
+      return Promise.all([icone(q.ic, "#1a1206", 260), q.pids ? fotosFig(q.pids.slice(0, 4), false) : null]).then(function(r){ q.icI = r[0]; q.ims = r[1] ? r[1].map(function(x){ return x[0]; }) : null; return q; }); },
+    est: function(){ return "ouro"; },
+    titulo: function(D){ return D.t === "n" ? "Subi para " + D.n + "!" : D.t === "g" ? "Completei: " + D.n : D.t === "d" ? "Desafio cumprido: " + D.n : D.t === "m" ? "Medalha: " + D.n : "Selo desbloqueado: " + D.n; },
+    frases: function(D){ return [M.conquista.titulo(D), "Mais uma conquista", "Bora pra próxima"]; },
+    texto: function(op, D){ return M.conquista.titulo(D) + " (" + D.txt + ") no app Pesca CF."; },
+    cont: function(o, D){
+      var c = o.c, P = o.P, L = o.L, y = titulo(o, L.top), rad = (o.feed ? 170 : 230) * (D.ims && D.ims.length ? 0.72 : 1), cx = W / 2, cy = y + rad + 40, cor = hexRgb(D.cor);
+      entra(c, 1, function(){
+        raios(c, cx, cy, rad * 2.4, cor, 30);
+        var g = c.createRadialGradient(cx - rad * 0.3, cy - rad * 0.3, rad * 0.1, cx, cy, rad); g.addColorStop(0, rgba(mixc(cor, [255, 255, 255], 0.45))); g.addColorStop(1, D.cor);
+        c.save(); c.shadowColor = "rgba(0,0,0,.4)"; c.shadowBlur = 40; c.shadowOffsetY = 16; c.fillStyle = g; c.beginPath(); c.arc(cx, cy, rad, 0, TAU); c.fill(); c.restore();
+        c.strokeStyle = "rgba(255,255,255,.55)"; c.lineWidth = 8; c.beginPath(); c.arc(cx, cy, rad - 20, 0, TAU); c.stroke();
+        if(D.nivel) tx(c, String(D.nivel), cx, cy + rad * 0.38, rad * 1.05, "#1a1206", 300, "center");
+        else if(D.icI){ var s = rad * 1.05; c.drawImage(D.icI, cx - s / 2, cy - s / 2, s, s); }
+        reflexo(c, cx - rad, cy - rad, rad * 2, rad * 2, rad);
+      });
+      var yy = cy + rad + 60;
+      if(D.sub) yy = gancho(o, D.sub, yy, 2, true) - 10;
+      fnt(c, 30, 700); var nl = Math.min(3, quebra(c, D.txt, W - 220).length);
+      entra(c, 2.4, function(){ tx(c, D.n, W / 2, yy + 60, ajusta(c, D.n, W - 160, 64, 800), P.fg, 800, "center"); par(c, D.txt, W / 2, yy + 120, W - 220, 30, P.f2, 700, 40, 3, "center"); });
+      if(D.ims && D.ims.length){ var n = D.ims.length, y2 = yy + 120 + nl * 40 + 10, s2 = Math.min(200, (W - 160 - (n - 1) * 20) / n, L.fim + 40 - y2), x0 = (W - n * s2 - (n - 1) * 20) / 2;
+        D.ims.forEach(function(im, i){ entra(c, 3 + i * 0.2, function(){ c.fillStyle = "rgba(255,255,255,.92)"; rr(c, x0 + i * (s2 + 20), y2, s2, s2, 24); c.fill(); if(im){ var iw = s2 * 0.86, ih = iw * im.height / im.width; c.drawImage(im, x0 + i * (s2 + 20) + (s2 - iw) / 2, y2 + (s2 - ih) / 2, iw, ih); } }); }); }
+      confete(o);
+      rodape(o, { cta: "Conquistas e desafios no app Pesca CF" });
+    } };
+
+  M.carteira = { nome: "Carteirinha de pescador", ic: "user", desc: "Seu nível, números, maior peixe e selos.", feed: true, pode: temAlb,
+    prep: function(){ var D = alb(), fav = D.Fl.slice().sort(function(a, b){ return b.q - a.q; })[0], mai = D.Fl.slice().sort(function(a, b){ return (b.peso || 0) - (a.peso || 0) || (b.tam || 0) - (a.tam || 0); })[0], nome = "Pescador";
+      try{ nome = cfg.dono || nomeEu() || nome; }catch(e){}
+      var cab = null; try{ cab = cfg.dono && window.CFChar ? CFChar.cabeca(cfg.dono, look(cfg.dono)) : null; }catch(e){}
+      var sl = D.S.filter(function(s){ return s.nv; }).slice(0, 6);
+      return Promise.all([cab ? svg(cab, 300) : null, fav ? fotoPeixe(fav.pid) : null, mai && mai !== fav ? fotoPeixe(mai.pid) : null].concat(sl.map(function(s){ return icone(s.ic, NIVEL[Math.min(3, s.nv)][1], 90); }))).then(function(r){
+        return { D: D, nome: nome, cab: r[0], fav: fav, favI: r[1], mai: mai, maiI: r[2] || r[1], sl: sl, slI: r.slice(3) }; }); },
+    est: function(){ return "ouro"; },
+    titulo: function(D){ return D.D.nv.n; },
+    frases: function(D){ return [D.D.nv.n, "Minha carteirinha de pescador", "Pescador de Ubatuba"]; },
+    texto: function(op, D){ return "Minha carteirinha de pescador no app Pesca CF: nível " + D.D.nv.n + ", " + D.D.especies + " espécies e " + D.D.peixes + " peixes. Quer entrar no placar? Cole este código no Álbum, aba Turma:\n" + CF.album.codigo(); },
+    cont: function(o, D){
+      var c = o.c, P = o.P, L = o.L, A = D.D, y = L.top - 10, x = 80, w = W - 160, h = Math.min(L.fim - y, o.feed ? 980 : 1240);
+      entra(c, 0.5, function(){
+        c.save(); c.shadowColor = "rgba(0,0,0,.4)"; c.shadowBlur = 50; c.shadowOffsetY = 20; var g = c.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, "#0f3a44"); g.addColorStop(1, "#06171d"); c.fillStyle = g; rr(c, x, y, w, h, 44); c.fill(); c.restore();
+        c.strokeStyle = "rgba(242,196,90,.7)"; c.lineWidth = 4; rr(c, x + 2, y + 2, w - 4, h - 4, 44); c.stroke();
+        c.fillStyle = "rgba(242,196,90,.16)"; rr(c, x, y, w, 96, 44); c.fill(); c.fillRect(x, y + 50, w, 46);
+        tx(c, "CARTEIRINHA DE PESCADOR", x + 44, y + 60, 26, "#f2c45a", 900, "left", null, 3); tx(c, "UBATUBA · SP", x + w - 44, y + 60, 22, "rgba(255,255,255,.6)", 800, "right", null, 2);
+        var ay = y + 140, as = 200; c.save(); c.beginPath(); c.arc(x + 44 + as / 2, ay + as / 2, as / 2, 0, TAU); c.fillStyle = "rgba(255,255,255,.08)"; c.fill(); c.clip(); if(D.cab) c.drawImage(D.cab, x + 44, ay, as, as); else if(LOGO) c.drawImage(LOGO, x + 44, ay, as, as); c.restore();
+        c.strokeStyle = "#f2c45a"; c.lineWidth = 6; c.beginPath(); c.arc(x + 44 + as / 2, ay + as / 2, as / 2 + 4, 0, TAU); c.stroke();
+        var tx0 = x + 44 + as + 36; tx(c, D.nome, tx0, ay + 60, ajusta(c, D.nome, w - as - 130, 52, 800), "#fff", 800);
+        tx(c, "Nível " + (A.nv.i + 1) + " · " + A.nv.n, tx0, ay + 106, ajusta(c, "Nível " + (A.nv.i + 1) + " · " + A.nv.n, w - as - 130, 30, 800), "#f2c45a", 800);
+        var bw = w - as - 130; c.fillStyle = "rgba(255,255,255,.12)"; rr(c, tx0, ay + 136, bw, 16, 8); c.fill(); c.fillStyle = "#f2c45a"; rr(c, tx0, ay + 136, Math.max(16, bw * (A.nv.ate ? (A.xp - A.nv.de) / (A.nv.ate - A.nv.de) : 1) * traco(1)), 16, 8); c.fill();
+        tx(c, A.xp + " pontos" + (A.nv.prox ? " · próximo: " + A.nv.prox : ""), tx0, ay + 186, 21, "rgba(255,255,255,.65)", 700);
+        var gy = ay + as + 50, it = [[A.especies, "espécies"], [A.peixes, "peixes"], [A.saidas, "saídas"], [A.desbl, "lugares"], [A.brilhantes, "brilhantes"], [A.desafiosFeitos, "desafios"]], cw2 = (w - 88) / 3;
+        it.forEach(function(v, i){ var cx = x + 44 + (i % 3) * cw2, yy = gy + Math.floor(i / 3) * 120; c.fillStyle = "rgba(255,255,255,.06)"; rr(c, cx + 6, yy, cw2 - 12, 104, 22); c.fill(); tx(c, String(Math.round(conta(v[0], 1.5))), cx + cw2 / 2, yy + 58, 46, "#fff", 300, "center"); rot(c, v[1], cx + cw2 / 2, yy + 88, "rgba(255,255,255,.55)", "center", 17); });
+        var py = gy + 270, ph2 = 170, pw = (w - 88 - 20) / 2;
+        [[D.fav, D.favI, "peixe favorito", D.fav ? "×" + D.fav.q : ""], [D.mai, D.maiI, "maior peixe", D.mai ? (D.mai.peso ? fmtNum(D.mai.peso, 2) + " kg" : D.mai.tam ? Math.round(D.mai.tam) + " cm" : "×" + D.mai.q) : ""]].forEach(function(q, i){
+          if(!q[0]) return; var px = x + 44 + i * (pw + 20); c.fillStyle = "rgba(255,255,255,.92)"; rr(c, px, py, pw, ph2, 24); c.fill();
+          if(q[1]){ var iw = pw * 0.5, ih = iw * q[1].height / q[1].width; if(ih > ph2 * 0.62){ ih = ph2 * 0.62; iw = ih * q[1].width / q[1].height; } c.drawImage(q[1], px + 16, py + (ph2 - ih) / 2 - 8, iw, ih); }
+          tx(c, q[2].toUpperCase(), px + pw - 18, py + 40, 15, "#5b6b70", 900, "right", null, 2); var nm = CFPeixes.porId[q[0].pid].nome; tx(c, nm, px + pw - 18, py + 92, ajusta(c, nm, pw * 0.48, 30, 800), "#0c1d24", 800, "right"); tx(c, q[3], px + pw - 18, py + 134, 26, "#0c1d24", 300, "right"); });
+        if(D.sl.length && py + ph2 + 150 < y + h){ var sy = py + ph2 + 40; tx(c, "SELOS", x + 44, sy + 10, 17, "rgba(255,255,255,.55)", 900, "left", null, 3);
+          D.sl.forEach(function(s, i){ var sx = x + 44 + i * 112; c.fillStyle = "rgba(255,255,255,.07)"; c.beginPath(); c.arc(sx + 46, sy + 76, 46, 0, TAU); c.fill(); c.strokeStyle = NIVEL[Math.min(3, s.nv)][1]; c.lineWidth = 4; c.stroke(); if(D.slI[i]) c.drawImage(D.slI[i], sx + 18, sy + 48, 56, 56); }); }
+        reflexo(c, x, y, w, h, 44);
+      });
+      rodape(o, { cta: "Faça a sua no app Pesca CF" });
+    } };
+
+  M.mural = { nome: "Mural de troféus", ic: "trophy", desc: "As 6 melhores capturas em grade.", feed: true,
+    pode: function(){ return capturas().filter(function(k){ return pidDe(k.c); }).length >= 2; },
+    prep: function(){ var l = capturas().filter(function(k){ return pidDe(k.c); }).sort(function(a, b){ return (+b.c.peso || 0) - (+a.c.peso || 0) || (+b.c.tam || 0) - (+a.c.tam || 0) || (b.c.fotos || []).length - (a.c.fotos || []).length; }), vist = {}, top = [];
+      l.forEach(function(k){ var key = k.r.id + pidDe(k.c); if(top.length < 6 && !vist[key]){ vist[key] = 1; top.push(k); } });
+      return Promise.all(top.map(function(k){ return Promise.all([fotoCaptura(k), fotoPeixe(pidDe(k.c))]); })).then(function(r){ return { l: top.map(function(k, i){ return { k: k, cap: (k.c.fotos || []).length ? r[i][0] : null, im: r[i][1] }; }) }; }); },
+    est: function(){ return "ouro"; },
+    titulo: function(){ return "Meu mural de troféus"; },
+    frases: function(){ return ["Meu mural de troféus", "Os melhores do ano", "Parede de troféus"]; },
+    texto: function(){ return "Meu mural de troféus no app Pesca CF."; },
+    cont: function(o, D){
+      var c = o.c, P = o.P, L = o.L, y = titulo(o, L.top) + 10, n = D.l.length, cols = 2, rows = Math.ceil(n / cols), g = 22, cw = (W - 160 - g) / 2, chh = Math.min(cw * 1.05, (L.fim - y - g * (rows - 1)) / rows);
+      D.l.forEach(function(q, i){ var x = 80 + (i % 2) * (cw + g), yy = y + Math.floor(i / 2) * (chh + g), k = q.k, p = CFPeixes.porId[pidDe(k.c)], md = ["#f2c45a", "#cfd8dc", "#c98b4f"][i];
+        entra(c, 1.2 + i * 0.25, function(){
+          c.save(); rr(c, x, yy, cw, chh, 30); c.clip(); c.fillStyle = q.cap ? "#000" : "rgba(255,255,255,.92)"; c.fillRect(x, yy, cw, chh);
+          if(q.cap) capa(c, q.cap, x, yy, cw, chh); else if(q.im){ var iw = cw * 0.8, ih = iw * q.im.height / q.im.width; c.drawImage(q.im, x + (cw - iw) / 2, yy + (chh - ih) / 2 - 30, iw, ih); }
+          var gr = c.createLinearGradient(0, yy + chh - 150, 0, yy + chh); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,.75)"); c.fillStyle = gr; c.fillRect(x, yy + chh - 150, cw, 150); c.restore();
+          if(md){ c.fillStyle = md; c.beginPath(); c.arc(x + 40, yy + 40, 24, 0, TAU); c.fill(); tx(c, (i + 1) + "º", x + 40, yy + 49, 22, "#1a1206", 900, "center"); }
+          tx(c, p.nome, x + 22, yy + chh - 52, ajusta(c, p.nome, cw - 44, 34, 800), "#fff", 800);
+          var v = [k.c.peso ? fmtNum(+k.c.peso, 2) + " kg" : "", k.c.tam ? Math.round(+k.c.tam) + " cm" : "", brDate(k.r.data)].filter(Boolean).join(" · "); tx(c, v, x + 22, yy + chh - 18, 21, "rgba(255,255,255,.8)", 700);
+        }); });
+      rodape(o, { cta: "Registre as suas no app Pesca CF" });
+    } };
+
+  /* mapa da cidade com os lugares acesos; nunca o ponto exato, só os lugares públicos */
+  var TERRA = null;
+  function terra(){
+    if(TERRA) return Promise.resolve(TERRA); if(typeof COSTA_UBA === "undefined") return Promise.resolve(null);
+    return img(COSTA_UBA.png).then(function(im){ if(!im) return null; var C = COSTA_UBA, cv = document.createElement("canvas"); cv.width = C.w; cv.height = C.h; var x = cv.getContext("2d"); x.drawImage(im, 0, 0);
+      var d = x.getImageData(0, 0, C.w, C.h), p = d.data; for(var i = 0; i < p.length; i += 4){ var agua = p[i] > 127; p[i] = 74; p[i + 1] = 138; p[i + 2] = 124; p[i + 3] = agua ? 0 : 255; } x.putImageData(d, 0, 0); TERRA = cv; return cv; });
+  }
+  M.mapa = { nome: "Mapa do caiçara", ic: "map", desc: "Os lugares de Ubatuba onde você já pescou, acesos.", feed: true,
+    pode: function(){ try{ return CF.conquistas.resumo().desbl > 0; }catch(e){ return false; } },
+    prep: function(){ var E = CF.conquistas.estado(), R = CF.conquistas.resumo(E), l = Object.keys(E).map(function(k){ return E[k]; }), reg = {};
+      l.forEach(function(e){ var g = e.L.reg || (function(){ return CF.album.regiaoDe({ lat: e.L.la, lon: e.L.lo }); })() || "Centro"; var x = reg[g] || (reg[g] = { d: 0, t: 0 }); x.t++; if(e.nivel) x.d++; });
+      return terra().then(function(T){ return { l: l, R: R, T: T, reg: reg }; }); },
+    est: function(){ return "info"; },
+    titulo: function(D){ return "Já pesquei em " + D.R.desbl + " de " + D.R.total + " lugares"; },
+    frases: function(D){ return [M.mapa.titulo(D), "Meu mapa de Ubatuba", "Falta muito lugar ainda"]; },
+    texto: function(op, D){ return M.mapa.titulo(D) + " de Ubatuba. Mapa do caiçara no app Pesca CF."; },
+    cont: function(o, D){
+      var c = o.c, P = o.P, L = o.L, y = titulo(o, L.top), C = COSTA_UBA, mw = W - 120, mh = mw * C.h / C.w, mx = 60, k2 = mw / C.w;
+      if(y + mh + 200 > L.fim){ mh = L.fim - y - 200; mw = mh * C.w / C.h; mx = (W - mw) / 2; k2 = mw / C.w; }
+      var px = function(la, lo){ return [mx + (lo - C.lo0) / (C.lo1 - C.lo0) * mw, y + (C.la1 - la) / (C.la1 - C.la0) * mh]; };
+      entra(c, 1, function(){ vidro(o, mx, y, mw, mh, 36); if(D.T){ c.save(); rr(c, mx, y, mw, mh, 36); c.clip(); c.globalAlpha = P.claro ? 0.5 : 0.9; c.drawImage(D.T, mx, y, mw, mh); c.restore(); } });
+      D.l.slice().sort(function(a, b){ return a.nivel - b.nivel; }).forEach(function(e, i){ var q = px(e.L.la, e.L.lo); if(q[0] < mx || q[0] > mx + mw || q[1] < y || q[1] > y + mh) return;
+        entra(c, 1.6 + Math.min(i, 30) * 0.03, function(){ if(e.nivel){ var cr = hexRgb(NIVEL[e.nivel][1]), gl = c.createRadialGradient(q[0], q[1], 0, q[0], q[1], 34); gl.addColorStop(0, rgba(cr, 0.7)); gl.addColorStop(1, rgba(cr, 0)); c.fillStyle = gl; c.beginPath(); c.arc(q[0], q[1], 34, 0, TAU); c.fill(); c.fillStyle = NIVEL[e.nivel][1]; c.beginPath(); c.arc(q[0], q[1], 11, 0, TAU); c.fill(); }
+          else { c.fillStyle = P.claro ? "rgba(12,29,36,.25)" : "rgba(255,255,255,.25)"; c.beginPath(); c.arc(q[0], q[1], 6, 0, TAU); c.fill(); } }); });
+      var yy = y + mh + 30, rg = ["Norte", "Centro", "Sul"], bw = (W - 160 - 40) / 3;
+      rg.forEach(function(g, i){ var r = D.reg[g] || { d: 0, t: 0 }, x = 80 + i * (bw + 20); entra(c, 3 + i * 0.2, function(){ vidro(o, x, yy, bw, 130, 28); tx(c, g.toUpperCase(), x + bw / 2, yy + 40, 19, P.f3, 900, "center", null, 3); tx(c, r.d + "/" + r.t, x + bw / 2, yy + 102, 52, P.fg, 300, "center"); }); });
+      rodape(o, { aviso: "Só lugares públicos da cidade. O seu ponto de pesca nunca aparece.", cta: "Monte o seu mapa no app Pesca CF" });
+    } };
+
+  M.desafio = { nome: "Bata o meu recorde", ic: "target", desc: "Seu maior peixe e um desafio para os amigos.", feed: true,
+    pode: function(){ return capturas().some(function(k){ return pidDe(k.c) && (+k.c.peso > 0 || +k.c.tam > 0); }); },
+    prep: function(op){ var l = capturas().filter(function(k){ return pidDe(k.c) && (+k.c.peso > 0 || +k.c.tam > 0) && (!op.pid || pidDe(k.c) === op.pid); }).sort(function(a, b){ return (+b.c.peso || 0) - (+a.c.peso || 0) || (+b.c.tam || 0) - (+a.c.tam || 0); }), k = l[0];
+      if(!k) return Promise.reject("sem"); return Promise.all([fotoCaptura(k), fotoPeixe(pidDe(k.c))]).then(function(r){ return { k: k, p: CFPeixes.porId[pidDe(k.c)], foto: (k.c.fotos || []).length ? r[0] : null, im: r[1] }; }); },
+    est: function(){ return "atencao"; },
+    titulo: function(D){ return "Bata o meu recorde de " + D.p.nome.toLowerCase(); },
+    frases: function(D){ return [M.desafio.titulo(D), "Duvido você pegar maior", "Quem bate esse?"]; },
+    texto: function(op, D){ return M.desafio.titulo(D) + ": " + (D.k.c.peso ? fmtNum(+D.k.c.peso, 2) + " kg" : Math.round(+D.k.c.tam) + " cm") + ". Marca aqui quem consegue! App Pesca CF."; },
+    cont: function(o, D){
+      var c = o.c, P = o.P, L = o.L, y = titulo(o, L.top), k = D.k, h = Math.min(o.feed ? 440 : 640, L.fim - y - 400);
+      entra(c, 1, function(){ c.save(); rr(c, 80, y, W - 160, h, 44); c.clip(); if(D.foto) capa(c, D.foto, 80, y, W - 160, h); else { c.fillStyle = "rgba(255,255,255,.92)"; c.fillRect(80, y, W - 160, h); if(D.im){ var iw = (W - 160) * 0.8, ih = iw * D.im.height / D.im.width; c.drawImage(D.im, (W - iw) / 2, y + (h - ih) / 2, iw, ih); } } c.restore(); });
+      var yy = y + h + 40, v = k.c.peso ? [fmtNum(+k.c.peso, 2), "kg"] : [String(Math.round(+k.c.tam)), "cm"];
+      entra(c, 2, function(){ numero(c, v[0], v[1], W / 2, yy + 140, 170, P.a, "center", P.f2); tx(c, D.p.nome + " · " + brDate(k.r.data), W / 2, yy + 200, 30, P.f2, 700, "center"); });
+      var by = Math.min(yy + 240, L.fim - 110); entra(c, 3, function(){ c.setLineDash([16, 12]); c.strokeStyle = P.a; c.lineWidth = 4; rr(c, 160, by, W - 320, 120, 60); c.stroke(); c.setLineDash([]); tx(c, "Marque aqui quem bate: @", W / 2, by + 74, 34, P.fg, 800, "center"); });
+      rodape(o, { cta: "Registre o seu no app Pesca CF" });
+    } };
+
+  M.placar = { nome: "Placar da turma", ic: "users", desc: "Ranking da turma pelos pontos do álbum.", feed: true,
+    pode: function(){ try{ return CF.album.placar().length > 1; }catch(e){ return false; } },
+    prep: function(){ return Promise.resolve({ l: CF.album.placar().slice(0, 8), mes: new Date().getMonth() }); },
+    est: function(){ return "ouro"; },
+    titulo: function(){ return "Placar da turma"; },
+    frases: function(D){ return ["Placar da turma", D.l[0].n + " na frente", "Quem passa?"]; },
+    texto: function(){ return "Placar da turma no app Pesca CF. Quer entrar? Cole este código no Álbum, aba Turma, e me mande o seu:\n" + CF.album.codigo(); },
+    cont: function(o, D){
+      var c = o.c, P = o.P, L = o.L, y = titulo(o, L.top), n = D.l.length, lh = Math.min(130, (L.fim - y - 20) / n), md = ["#f2c45a", "#cfd8dc", "#c98b4f"], mx = Math.max.apply(null, D.l.map(function(p){ return p.x; })) || 1;
+      D.l.forEach(function(p, i){ var yy = y + i * lh; entra(c, 1.2 + i * 0.2, function(){
+        if(p.eu){ c.fillStyle = P.pilF; rr(c, 80, yy, W - 160, lh - 14, 30); c.fill(); } else vidro(o, 80, yy, W - 160, lh - 14, 30);
+        var cy = yy + (lh - 14) / 2; c.fillStyle = md[i] || (P.claro ? "rgba(12,29,36,.1)" : "rgba(255,255,255,.12)"); c.beginPath(); c.arc(140, cy, 30, 0, TAU); c.fill(); tx(c, (i + 1) + "º", 140, cy + 10, 26, md[i] ? "#1a1206" : P.fg, 900, "center");
+        tx(c, p.n, 200, cy - 6, ajusta(c, p.n, 460, 36, 800), P.fg, 800); var nv = CF.album.NIVEIS[p.lv] ? CF.album.NIVEIS[p.lv][0] : ""; tx(c, nv + " · " + p.e + " espécies · " + p.p + " peixes", 200, cy + 30, 20, P.f3, 700);
+        c.fillStyle = P.tri; rr(c, 200, cy + 44, 460, 8, 4); c.fill(); c.fillStyle = P.a; rr(c, 200, cy + 44, Math.max(8, 460 * p.x / mx * traco(1.5 + i * 0.2)), 8, 4); c.fill();
+        tx(c, String(Math.round(conta(p.x, 1.5))), W - 120, cy + 16, 52, P.fg, 300, "right"); }); });
+      rodape(o, { aviso: "Pontos do álbum: espécies, figurinhas, lugares, selos e desafios.", cta: "Entre no placar com o app Pesca CF" });
+    } };
+
+  /* duelo de espécie: o maior de cada um na estação (a dupla) e o recorde da turma */
+  function duelosPx(){
+    var es = CF.album.estacao(Date.now()), P2 = {};
+    capturas().forEach(function(k){ var p = pidDe(k.c), t = k.r.ts || 0, v = +k.c.tam || 0, w = +k.c.peso || 0; if(!p || t < es.ini || t >= es.fim || (!v && !w)) return; var q = k.c.quem || (function(){ try{ return nomeEu(); }catch(e){ return "Eu"; } })() || "Eu"; var m = P2[p] || (P2[p] = {}); if(!m[q] || v > m[q].tam || (v === m[q].tam && w > m[q].peso)) m[q] = { tam: v, peso: w }; });
+    try{ JSON.parse(localStorage.getItem("cf_placar") || "[]").forEach(function(a){ (a.m || []).forEach(function(x){ var m = P2[x[0]]; if(m && !m[a.n]) m[a.n] = { tam: +x[1] || 0, peso: +x[2] || 0, amigo: true }; }); }); }catch(e){}
+    return { es: es, P2: P2, l: Object.keys(P2).filter(function(p){ return Object.keys(P2[p]).length >= 2; }) };
+  }
+  M.duelopx = { nome: "Duelo de espécie", ic: "users", desc: "Quem pegou o maior da espécie na estação.", feed: true,
+    pode: function(){ try{ return duelosPx().l.length > 0; }catch(e){ return false; } },
+    prep: function(op){ var X = duelosPx(), pid = op.pid && X.l.indexOf(op.pid) >= 0 ? op.pid : X.l[0], m = X.P2[pid];
+      var l = Object.keys(m).map(function(q){ return { n: q, tam: m[q].tam, peso: m[q].peso, amigo: m[q].amigo }; }).sort(function(a, b){ return b.tam - a.tam || b.peso - a.peso; }).slice(0, 5);
+      return fotoPeixe(pid).then(function(im){ return { pid: pid, p: CFPeixes.porId[pid], l: l, es: X.es, im: im, op: X.l }; }); },
+    est: function(){ return "ouro"; },
+    titulo: function(D){ return "Quem pega o maior " + D.p.nome.toLowerCase() + " do " + D.es.n + "?"; },
+    frases: function(D){ return [M.duelopx.titulo(D), D.l[0].n + " na frente", "Duelo de " + D.p.nome.toLowerCase()]; },
+    texto: function(op, D){ return M.duelopx.titulo(D) + " Por enquanto: " + D.l[0].n + " com " + (D.l[0].tam ? D.l[0].tam + " cm" : fmtNum(D.l[0].peso, 2) + " kg") + ". App Pesca CF."; },
+    cont: function(o, D){
+      var c = o.c, P = o.P, L = o.L, y = titulo(o, L.top), ih = o.feed ? 220 : 320;
+      entra(c, 1, function(){ raios(c, W / 2, y + ih / 2, ih * 1.4, P.ar, 24); palco(c, D.im, W / 2, y + ih / 2, Math.min(720, ih * 2.4), rgba(P.ar, 0.3)); });
+      var yy = y + ih + 30, mx = Math.max.apply(null, D.l.map(function(q){ return q.tam || q.peso; })) || 1, lh = Math.min(130, (L.fim - yy) / D.l.length);
+      D.l.forEach(function(q, i){ var by = yy + i * lh, v = q.tam || q.peso, s = q.tam ? Math.round(q.tam) + " cm" : fmtNum(q.peso, 2) + " kg";
+        entra(c, 2 + i * 0.25, function(){ tx(c, (i + 1) + "º  " + q.n, 80, by + 40, 32, i ? P.fg : P.at, 800); tx(c, s, W - 80, by + 40, 34, P.fg, 800, "right");
+          c.fillStyle = P.tri; rr(c, 80, by + 60, W - 160, 22, 11); c.fill(); c.fillStyle = i ? P.f3 : P.a; rr(c, 80, by + 60, Math.max(22, (W - 160) * v / mx * traco(2 + i * 0.25)), 22, 11); c.fill(); }); });
+      rodape(o, { aviso: "Vale o maior de cada um nesta estação. Amigos entram pelo código do placar.", cta: "Duele com a turma no app Pesca CF" });
+    } };
+
+  M.linha = { nome: "Linha do tempo do álbum", ic: "chart", desc: "Como o álbum cresceu mês a mês.", feed: true,
+    pode: function(){ try{ var t = CF.album.linhaTempo(); return !!t && t.pts.length >= 2; }catch(e){ return false; } },
+    prep: function(){ var T = CF.album.linhaTempo(); return Promise.all([fotoPeixe(T.primeira.pid), fotoPeixe(T.ultima.pid)]).then(function(r){ T.imA = r[0]; T.imB = r[1]; return T; }); },
+    est: function(){ return "info"; },
+    titulo: function(D){ return "Meu álbum cresceu: " + D.total + " figurinhas"; },
+    frases: function(D){ return [M.linha.titulo(D), "De 1 para " + D.total, "Mês a mês"]; },
+    texto: function(op, D){ return "Meu álbum de peixes cresceu mês a mês: " + D.total + " figurinhas no app Pesca CF."; },
+    cont: function(o, D){
+      var c = o.c, P = o.P, L = o.L, y = titulo(o, L.top) + 10, gh = Math.min(o.feed ? 400 : 560, L.fim - y - 90 - 40 - 280), x0 = 120, gw = W - 240, n = D.pts.length, mx = D.pts[n - 1].tot || 1, MS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+      entra(c, 1, function(){ vidro(o, 80, y, W - 160, gh + 90); });
+      var p = traco(1.5), pts = D.pts.map(function(q, i){ return [x0 + (n > 1 ? i / (n - 1) : 0.5) * gw, y + 30 + gh - q.tot / mx * (gh - 40)]; });
+      entra(c, 1.5, function(){
+        var g = c.createLinearGradient(0, y, 0, y + gh); g.addColorStop(0, rgba(P.ar, 0.45)); g.addColorStop(1, rgba(P.ar, 0)); c.save(); c.beginPath(); c.rect(x0 - 10, y, (gw + 20) * p, gh + 40); c.clip();
+        c.fillStyle = g; c.beginPath(); c.moveTo(pts[0][0], y + 30 + gh); pts.forEach(function(q){ c.lineTo(q[0], q[1]); }); c.lineTo(pts[n - 1][0], y + 30 + gh); c.closePath(); c.fill();
+        c.strokeStyle = P.a; c.lineWidth = 7; c.lineJoin = "round"; c.beginPath(); pts.forEach(function(q, i){ if(i) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); }); c.stroke();
+        D.pts.forEach(function(q, i){ if(q.novos){ c.fillStyle = P.fg; c.beginPath(); c.arc(pts[i][0], pts[i][1], 9, 0, TAU); c.fill(); } }); c.restore();
+        var pas = Math.max(1, Math.ceil(n / 6)); D.pts.forEach(function(q, i){ if(i % pas && i !== n - 1) return; tx(c, MS[q.k % 12], pts[i][0], y + gh + 74, 20, P.f3, 800, "center"); });
+      });
+      var yy = y + gh + 120, bw = (W - 160 - 24) / 2;
+      [[D.primeira, D.imA, "Primeira figurinha"], [D.ultima, D.imB, "A mais nova"]].forEach(function(q, i){ var x = 80 + i * (bw + 24); entra(c, 2.6 + i * 0.3, function(){ vidro(o, x, yy, bw, 280, 32);
+        if(q[1]){ var iw = bw * 0.7, ih = iw * q[1].height / q[1].width; if(ih > 150){ ih = 150; iw = ih * q[1].width / q[1].height; } c.drawImage(q[1], x + (bw - iw) / 2, yy + 30 + (150 - ih) / 2, iw, ih); }
+        rot(c, q[2], x + bw / 2, yy + 208, P.f3, "center", 17); var nm = CFPeixes.porId[q[0].pid].nome; tx(c, nm, x + bw / 2, yy + 250, ajusta(c, nm, bw - 40, 32, 800), P.fg, 800, "center"); }); });
+      rodape(o, { cta: "Monte o seu álbum no app Pesca CF" });
+    } };
+
+  M.aniver = { nome: "Aniversário de pesca", ic: "calendar", desc: "Quanto tempo de Pesca CF e tudo o que você pescou.", feed: true,
+    pode: function(){ try{ var a = CF.album.aniversario(); return !!a && a.dias >= 30; }catch(e){ return false; } },
+    prep: function(){ var a = CF.album.aniversario(), D = alb(); return Promise.resolve({ a: a, D: D }); },
+    est: function(){ return "ouro"; },
+    tempo: function(D){ var a = D.a; return a.anos >= 1 ? a.anos + (a.anos > 1 ? " anos" : " ano") : Math.floor(a.dias / 30) + (a.dias >= 60 ? " meses" : " mês"); },
+    titulo: function(D){ return M.aniver.tempo(D) + " de Pesca CF"; },
+    frases: function(D){ return [M.aniver.titulo(D), "Faz " + M.aniver.tempo(D) + " que comecei", "Parabéns pra mim"]; },
+    texto: function(op, D){ return M.aniver.titulo(D) + ": " + D.D.saidas + " saídas, " + D.D.peixes + " peixes, " + D.D.especies + " espécies e " + D.D.desbl + " lugares."; },
+    cont: function(o, D){
+      var c = o.c, P = o.P, L = o.L, y = titulo(o, L.top), d = new Date(D.a.ini); y = gancho(o, "Desde " + d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear(), y, 1);
+      var it = [[D.D.saidas, "saídas"], [D.D.peixes, "peixes"], [D.D.especies, "espécies"], [D.D.desbl, "lugares"]], bw = (W - 160 - 24) / 2, bh = o.feed ? 220 : 280;
+      it.forEach(function(v, i){ var x = 80 + (i % 2) * (bw + 24), yy = y + Math.floor(i / 2) * (bh + 24); entra(c, 1.5 + i * 0.25, function(){ vidro(o, x, yy, bw, bh, 36); tx(c, String(Math.round(conta(v[0], 1.5 + i * 0.25))), x + bw / 2, yy + bh * 0.6, o.feed ? 110 : 140, P.fg, 300, "center"); rot(c, v[1], x + bw / 2, yy + bh - 34, P.f3, "center", 20); }); });
+      var yy2 = y + 2 * (bh + 24) + 20; entra(c, 3, function(){ tx(c, "Nível " + (D.D.nv.i + 1) + ": " + D.D.nv.n, W / 2, yy2 + 40, 40, P.at, 800, "center"); });
+      confete(o);
+      rodape(o, { cta: "Comece o seu diário no app Pesca CF" });
+    } };
+
   /* ---------- feriado e fim de semana ---------- */
   var SEMC = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"];
   function altas(r){ return (r.mares || []).filter(function(x){ return x.tipo === "alta"; }).map(function(x){ return hh(x.t); }); }
@@ -1035,7 +1381,7 @@ var Stories = (function(){
       entra(c, 4, function(){ tx(c, "@costaazulfm", cx, yb + 150, 56, P.fg, 800, "center"); });
       rodape(o, { cta: "Ouça no app Pesca CF" });
     } };
-  var ORDEM = ["mar", "feriado", "fds", "agua", "alerta", "chuva", "antes", "semana", "tainha", "pescaria", "trofeu", "recorde", "colecao", "lugar", "mes", "duelo", "convite", "agora", "radio", "novidades", "cartaz"];
+  var ORDEM = ["mar", "feriado", "fds", "agua", "alerta", "chuva", "antes", "semana", "tainha", "pescaria", "pacote", "figurinha", "album", "conquista", "carteira", "mural", "mapa", "desafio", "placar", "duelopx", "linha", "aniver", "trofeu", "recorde", "colecao", "lugar", "mes", "duelo", "convite", "agora", "radio", "novidades", "cartaz"];
 
   /* ---------- desenho de um quadro ---------- */
   function preparar(){ return LOGO ? Promise.resolve() : svg(LOGO_CF, 256).then(function(i){ LOGO = i; }); }
@@ -1076,6 +1422,14 @@ var Stories = (function(){
       h += grupo("Quanto mostrar", [["simples", "Simples"], ["completo", "Completo"], ["ceu", "Só o céu"]].map(function(x){ return chip("data-stos", "detalhe:" + x[0], x[1], (op.detalhe || "completo") === x[0]); }));
       h += grupo("Lugar", [["", (CFPrev.place() || {}).nome || "Ubatuba"]].concat(PRAIAS_AGUA.map(function(p){ return [p.id, p.n.split(" e ")[0]]; })).map(function(x){ return chip("data-stos", "lugar:" + x[0], esc(x[1]), (op.lugar || "") === x[0]); }), "st-rola");
     }
+    try{
+      var AD = CF.album.dados();
+      if(S.tipo === "figurinha" && AD.Fl.length > 1) h += grupo("Qual figurinha", AD.Fl.slice().sort(function(a, b){ return b.ini - a.ini; }).map(function(f){ return chip("data-stos", "pid:" + f.pid, esc(CFPeixes.porId[f.pid].nome) + (f.br ? " (brilhante)" : ""), (op.pid || (D.f && D.f.pid)) === f.pid); }), "st-rola");
+      if(S.tipo === "album") h += grupo("Página", CF.album.paginas().map(function(pg, i){ var t = pg.l.filter(function(q){ return AD.F[q.id]; }).length; return chip("data-sto", "pg:" + i, esc(pg.n) + " " + t + "/" + pg.l.length, D.i === i); }), "st-rola");
+      if(S.tipo === "conquista"){ var CQ = conquistas(); if(CQ.length > 1) h += grupo("Qual conquista", CQ.map(function(x){ return chip("data-stos", "sel:" + x[0], esc(x[1]), (op.sel || D.sel) === x[0]); }), "st-rola"); }
+      if(S.tipo === "duelopx" && D.op && D.op.length > 1) h += grupo("Espécie", D.op.map(function(p){ return chip("data-stos", "pid:" + p, esc(CFPeixes.porId[p].nome), D.pid === p); }), "st-rola");
+      if(S.tipo === "desafio"){ var DP = {}; capturas().forEach(function(k){ var p = pidDe(k.c); if(p && (+k.c.peso > 0 || +k.c.tam > 0)) DP[p] = 1; }); var dl = Object.keys(DP); if(dl.length > 1) h += grupo("Espécie", dl.map(function(p){ return chip("data-stos", "pid:" + p, esc(CFPeixes.porId[p].nome), (D.p && D.p.id) === p); }), "st-rola"); }
+    }catch(er){}
     if(S.tipo === "cartaz") h += "<div class='st-rot'>Nome da loja ou marina</div><input class='st-onde' id='stLoja' maxlength='34' placeholder='Ex.: Loja do Pescador' value='" + esc(op.loja || "") + "'><div class='note' style='font-style:normal;font-size:11px'>Salve na galeria e imprima em A4, ou mande para a loja postar.</div>";
     if(S.tipo === "feriado"){ var FL = Feriados.proximos(6).filter(function(b){ return Feriados.emDias(b) <= 15; }); if(FL.length > 1) h += grupo("Qual feriado", FL.map(function(b, i){ return chip("data-sto", "fi:" + i, esc(b.n.split(" e ")[0]), (+op.fi || 0) === i); }), "st-rola"); }
     if(S.tipo === "convite"){
@@ -1135,7 +1489,7 @@ var Stories = (function(){
     pararAnim();
     if(op.video) animar(cv, tipo, D, op, function(){ return aberto; }); else desenhaEm(cv, tipo, D, op, 99, false);
   }
-  var TAGS = { base: ["#ubatuba", "#pescaubatuba", "#pescaria", "#litoralnorte"], feriado: ["#feriado"], fds: ["#fimdesemana"], agua: ["#praiasdeubatuba"], tainha: ["#tainha"], trofeu: ["#pescaesportiva"], recorde: ["#pescaesportiva"], radio: ["#costaazulfm"], alerta: ["#previsaodotempo"] };
+  var TAGS = { base: ["#ubatuba", "#pescaubatuba", "#pescaria", "#litoralnorte"], figurinha: ["#albumdepeixes"], album: ["#albumdepeixes"], pacote: ["#albumdepeixes"], desafio: ["#desafiodepesca"], placar: ["#desafiodepesca"], duelopx: ["#desafiodepesca"], feriado: ["#feriado"], fds: ["#fimdesemana"], agua: ["#praiasdeubatuba"], tainha: ["#tainha"], trofeu: ["#pescaesportiva"], recorde: ["#pescaesportiva"], radio: ["#costaazulfm"], alerta: ["#previsaodotempo"] };
   function legendaTxt(){ var t = ""; try{ t = M[S.tipo].texto(S.op, S.D || {}); }catch(e){} var tg = TAGS.base.concat(TAGS[S.tipo] || []); return t + "\n\nApp grátis Pesca CF (Casal Firmino): " + SITE + "\n@firminocasal\n\n" + tg.join(" "); }
   var PRONTA = { k: "", d: "", t: 0 };
   function chaveFinal(){ return chaveDe(S.tipo, S.op) + "|" + VIS.map(function(k){ return String(S.op[k] === undefined ? "" : S.op[k]); }).join(","); }
@@ -1231,6 +1585,8 @@ var Stories = (function(){
       if(k === "feriado"){ var b = Feriados.proximo(); return b && Feriados.emDias(b) <= 7 ? 90 : 30; }
       if(k === "fds"){ var w = new Date().getDay(); return w === 4 || w === 5 ? 80 : w === 6 ? 70 : 10; }
       if(k === "tainha") return 75;
+      if(k === "aniver"){ var an = CF.album.aniversario(); return an && an.hoje ? 99 : 0; }
+      if(k === "pacote"){ var r2 = listRegs()[0]; return r2 && Date.now() - (r2.ts || 0) < 36 * 3600000 && (r2.capturas || []).length ? 91 : 0; }
       if(k === "mar") return 60;
       if(k === "agua"){ var A = agua() && agua()._A; return A && A.dados ? 55 : 0; }
     }catch(e){}

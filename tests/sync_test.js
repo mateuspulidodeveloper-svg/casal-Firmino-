@@ -30,6 +30,7 @@ function fakeBridge(meu) {
   };
 }
 
+async function fechaCel(P){ if (await P.$("#albPack.show")) await P.click("#albPack [data-pk='x']").catch(() => {}); if (await P.$("#cfCelebra.show")) await P.click("#cfCelebra").catch(() => {}); await P.waitForTimeout(350); }
 (async () => {
   const srv = http.createServer((q, r) => { r.writeHead(200, { "content-type": "text/html; charset=utf-8" }); r.end(HTML); }).listen(0);
   const url = "http://127.0.0.1:" + srv.address().port + "/";
@@ -110,9 +111,9 @@ function fakeBridge(meu) {
   if (SHOTS) await A.screenshot({ path: SHOTS + "/form.png" });
   await A.click("#fSave");
   await A.waitForTimeout(500);
-  check(await A.isVisible("#cfCelebra.show"), "personagens comemoram ao salvar pescaria com peixe");
+  check(await A.isVisible("#albPack.show") || await A.isVisible("#cfCelebra.show"), "pacote de figurinhas (ou comemoração) ao salvar pescaria com peixe");
   if (SHOTS) await A.screenshot({ path: SHOTS + "/comemora.png" });
-  await A.click("#cfCelebra"); await A.waitForTimeout(200);
+  await fechaCel(A);
 
   // Fernando registra um momento em família, com pessoa nova
   await B.click("#navAdd");
@@ -314,7 +315,7 @@ function fakeBridge(meu) {
   await A.click("#metasSug [data-sug]"); await A.waitForTimeout(300);
   check((await A.$$("#metasList .meta")).length === 2, "sugestão de meta vira meta com um toque");
   if (SHOTS) await A.screenshot({ path: SHOTS + "/metas.png" });
-  await A.click("#cfCelebra").catch(() => {});
+  await fechaCel(A);
   // ---- Hoje ----
   await A.click("#cfNav [data-go='home']"); await A.waitForTimeout(400);
   const hoje = await A.textContent("#hojeCard");
@@ -326,7 +327,7 @@ function fakeBridge(meu) {
   await A.fill("#cfConfirmInput", "Maré começou a encher"); await A.click("#cfConfirmYes"); await A.waitForTimeout(400);
   await A.click("#vivoCard [data-vivo='peixe']"); await A.waitForTimeout(400);
   await A.click("#cEspChips [data-pid='pampo']"); await A.click("#cSave"); await A.waitForTimeout(600);
-  await A.click("#cfCelebra").catch(() => {}); await A.waitForTimeout(300);
+  await fechaCel(A); await A.waitForTimeout(300);
   const vivoTxt = await A.textContent("#vivoCard");
   check(vivoTxt.includes("Maré começou a encher") && /1\s*peixe/.test(vivoTxt), "peixe e anotação entram na hora na pescaria em aberto");
   await A.setInputFiles("#vivoPaisInput", { name: "por-do-sol.png", mimeType: "image/png", buffer: png }); await A.waitForTimeout(900);
@@ -347,7 +348,7 @@ function fakeBridge(meu) {
   check((await nNotas(A)) === 3 && (await nNotas(B)) === 3, "anotações feitas nos dois celulares ao mesmo tempo se juntam (" + (await nNotas(A)) + "/" + (await nNotas(B)) + ")");
   await A.click("#cfNav [data-go='home']"); await A.waitForTimeout(300);
   await A.click("#vivoCard [data-vivo='fim']"); await A.waitForTimeout(200); await A.click("#cfConfirmYes"); await A.waitForTimeout(800);
-  await A.click("#cfCelebra").catch(() => {}); await A.waitForTimeout(300);
+  await fechaCel(A); await A.waitForTimeout(300);
   check(await A.evaluate(([id]) => { const r = CF._debug.regs()[id]; return r.aberta === false && !!r.horaFim; }, [idVivo]), "finalizar fecha a pescaria e marca a hora do fim");
   if (SHOTS) await A.screenshot({ path: SHOTS + "/hoje.png" });
   // ---- desfazer ao apagar ----
