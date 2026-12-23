@@ -163,6 +163,7 @@ def montar_swb(java):
         ("data/files/java/CfRadio.java", ler(RAIZ, "android", "java", "CfRadio.java").encode(), False),
         ("data/files/java/CfAviso.java", ler(RAIZ, "android", "java", "CfAviso.java").encode(), False),
         ("data/files/java/CfWidgetR.java", ler(RAIZ, "android", "java", "CfWidgetR.java").encode(), False),
+        ("data/files/java/CfVideo.java", ler(RAIZ, "android", "java", "CfVideo.java").encode(), False),
         ("data/files/resource/xml/cf_widget_r_info.xml", ler(RAIZ, "android", "res", "xml", "cf_widget_r_info.xml").encode(), False),
         ("data/files/resource/layout/cf_widget_r.xml", ler(RAIZ, "android", "res", "layout", "cf_widget_r.xml").encode(), False),
         ("data/files/resource/drawable/cf_wr_fundo.xml", ler(RAIZ, "android", "res", "drawable", "cf_wr_fundo.xml").encode(), False),

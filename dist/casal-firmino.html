@@ -2992,6 +2992,15 @@ body.mapa-foco #cfRadioFab{translate:0 -125px;transition:translate .25s}
 .st-envio i.wa{background:#25D366;border:0;color:#fff}
 .st-tipo .i{width:15px;height:15px}
 .btn.st-ig{background:linear-gradient(90deg,#f58529,#dd2a7b 55%,#8134af);color:#fff;border:0}
+.st-rot{font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:4px 2px 6px}
+.st-rola{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.st-rola::-webkit-scrollbar{display:none}
+.st-rola .pchip{flex:0 0 auto}
+.st-cel canvas{width:100%;height:100%;display:block}
+.st-play{position:absolute;right:10px;top:16px;z-index:2;display:flex;align-items:center;gap:4px;font-style:normal;font-size:10px;font-weight:900;color:#fff;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:10px}
+.st-prog{position:absolute;left:12px;right:12px;bottom:14px;z-index:3;display:none;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;background:rgba(4,19,26,.85);color:#fff;font-size:12px}
+.st-prog i{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}
+.st-prog s{display:block;height:100%;background:var(--accent);text-decoration:none}
 
 </style>
 </head>
@@ -15590,26 +15599,209 @@ var Stories = (function(){
 
   /* ---------- modelos ---------- */
   var M = {};
-  M.mar = { nome: "Mar de hoje", ic: "wave", tema: "mar", pode: function(){ return !!(st() && st().weather); },
-    texto: function(op){ var r = resumoDia(op.dia || 0); return frase(r.nota, op.dia || 0) + " (Ubatuba, " + dataTxt(dia0(op.dia || 0)) + ")."; },
-    fazer: function(o, op){
-      var c = o.c, off = op.dia || 0, r = resumoDia(off), y = topo(o, frase(r.nota, off), dataTxt(dia0(off)).replace(/^./, function(a){ return a.toUpperCase(); }) + " · " + ((CFPrev.place() || {}).nome || "Ubatuba"));
-      y += 10;
-      if(n(r.nota)){ caixa(c, 64, y, W - 128, 270); anel(c, 220, y + 135, 98, r.nota); tx(c, "Nota da pesca", 370, y + 88, 30, "rgba(255,255,255,.66)", 700); tx(c, txtNota(r.nota), 370, y + 160, 76, corNota(r.nota), 900);
-        tx(c, r.jan ? "Melhor horário: " + hh(r.jan.ini) + (r.jan.fim < dia0(off + 1) ? " às " + hh(r.jan.fim) : " em diante") : r.notaH ? "Melhor hora: " + hh(r.notaH) : "", 370, y + 216, 30, "#fff", 700); y += 300; }
-      var bw = (W - 128 - 24) / 2;
-      bloco(c, 64, y, bw, 176, "Vento", n(r.vMax) ? Math.round(r.vMax) + " km/h" : "--", (r.dir !== null ? "de " + rosa(r.dir) : "") + (n(r.rMax) ? " · rajadas " + Math.round(r.rMax) : ""));
-      bloco(c, 64 + bw + 24, y, bw, 176, "Ondas", n(r.oMax) ? fmtNum(r.oMax, 1) + " m" : "--", n(r.agua) ? "água a " + Math.round(r.agua) + " °C" : "");
-      y += 196;
-      var mt = r.mares.map(function(x){ return (x.tipo === "alta" ? "cheia " : "seca ") + hm(x.t); });
-      bloco(c, 64, y, bw, 176, "Maré", mt[0] || "--", mt.slice(1, 3).join(" · "));
-      var f = fase(dia0(off) + 21 * 3600000), ml = CFPrev.moon(new Date(dia0(off) + 21 * 3600000));
-      bloco(c, 64 + bw + 24, y, bw, 176, "Lua", Math.round(ml.illum * 100) + "%", ml.name.replace("Lua ", ""));
-      lua(c, 64 + bw * 2 + 24 - 62, y + 62, 34, f);
-      y += 196;
-      if(y < 1360) bloco(c, 64, y, W - 128, 124, "Tempo", (n(r.tMin) ? Math.round(r.tMin) + "° a " + Math.round(r.tMax) + "°" : "--") + (r.chuva >= 1 ? " · chuva " + Math.round(r.chuva) + " mm" : " · sem chuva forte"), "");
-      rodape(o, "Previsão do app Pesca CF com dados do Open-Meteo. Confira antes de sair e respeite os avisos da Marinha.");
-    } };
+  /* ---------- cena do clima (mesmas cores do fundo da tela inicial) ---------- */
+  var KEYS = [
+    { h: 0, sT: [5, 13, 24], sB: [10, 29, 44], wT: [10, 42, 58], wB: [5, 15, 24] },
+    { h: 5, sT: [11, 26, 46], sB: [29, 47, 74], wT: [16, 53, 74], wB: [7, 19, 30] },
+    { h: 6.5, sT: [42, 58, 92], sB: [201, 118, 90], wT: [27, 74, 92], wB: [8, 32, 44] },
+    { h: 9, sT: [18, 74, 99], sB: [79, 163, 168], wT: [15, 90, 107], wB: [7, 48, 64] },
+    { h: 12, sT: [14, 92, 122], sB: [87, 184, 178], wT: [13, 106, 122], wB: [8, 52, 74] },
+    { h: 16, sT: [15, 84, 112], sB: [74, 166, 166], wT: [13, 94, 112], wB: [7, 47, 66] },
+    { h: 18, sT: [43, 63, 107], sB: [217, 133, 90], wT: [22, 74, 94], wB: [7, 28, 42] },
+    { h: 19.5, sT: [22, 34, 63], sB: [90, 63, 99], wT: [14, 51, 70], wB: [6, 21, 32] },
+    { h: 21, sT: [5, 13, 24], sB: [10, 29, 44], wT: [10, 42, 58], wB: [5, 15, 24] },
+    { h: 24, sT: [5, 13, 24], sB: [10, 29, 44], wT: [10, 42, 58], wB: [5, 15, 24] }
+  ];
+  function mixc(a, b, t){ return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+  function rgba(c, a){ return "rgba(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + "," + (a === undefined ? 1 : a) + ")"; }
+  function paleta(h){ h = ((h % 24) + 24) % 24; for(var i = 0; i < KEYS.length - 1; i++){ var a = KEYS[i], b = KEYS[i + 1]; if(h >= a.h && h <= b.h){ var t = (h - a.h) / (b.h - a.h); t = t * t * (3 - 2 * t); return { sT: mixc(a.sT, b.sT, t), sB: mixc(a.sB, b.sB, t), wT: mixc(a.wT, b.wT, t), wB: mixc(a.wB, b.wB, t) }; } } return KEYS[0]; }
+  function semente(k){ var x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  var TAU = Math.PI * 2;
+  function nuvem(c, x, y, w, cor, sombra){
+    var h = w * 0.36, g = c.createLinearGradient(0, y - h, 0, y + h * 0.5); g.addColorStop(0, cor); g.addColorStop(1, sombra);
+    c.fillStyle = g; c.beginPath();
+    c.arc(x - w * 0.28, y, h * 0.55, 0, TAU); c.arc(x - w * 0.05, y - h * 0.35, h * 0.75, 0, TAU); c.arc(x + w * 0.22, y - h * 0.12, h * 0.6, 0, TAU); c.arc(x + w * 0.38, y + h * 0.08, h * 0.42, 0, TAU);
+    c.rect(x - w * 0.28, y, w * 0.66, h * 0.5); c.fill("nonzero");
+  }
+  /* desenha o céu e o mar; ph de 0 a 1 é a fase da animação (o vídeo repete sem emenda) */
+  function cena(c, W0, H0, E, ph){
+    var P = paleta(E.h), HY = Math.round(H0 * 0.53), nub = Math.max(0, Math.min(1, (E.cloud || 0) / 100)), chuva = E.chuva ? 1 : 0;
+    var cinza = [92, 104, 112], fosco = nub * 0.55 + chuva * 0.25 + (E.trov ? 0.2 : 0);
+    var dia = E.h >= E.sr - 0.3 && E.h <= E.ss + 0.3, noite = E.h < E.sr - 0.6 || E.h > E.ss + 0.9;
+    var escuro = noite ? 0.55 : 1;
+    var sT = mixc(P.sT, mixc(cinza, [30, 36, 44], noite ? 1 : 0.2), Math.min(0.85, fosco)), sB = mixc(P.sB, mixc(cinza, [40, 46, 54], noite ? 1 : 0), Math.min(0.8, fosco));
+    var g = c.createLinearGradient(0, 0, 0, HY); g.addColorStop(0, rgba(sT)); g.addColorStop(1, rgba(sB)); c.fillStyle = g; c.fillRect(0, 0, W0, HY + 2);
+    /* estrelas e lua */
+    if(noite){
+      var vis = 1 - Math.min(0.9, nub * 1.1);
+      for(var i = 0; i < 110; i++){ var sx = semente(i) * W0, sy = semente(i + 500) * HY * 0.85, tw = 0.45 + 0.55 * Math.sin(TAU * (ph * (1 + (i % 3)) + semente(i + 900))); c.fillStyle = "rgba(255,255,255," + (vis * Math.max(0.1, tw) * 0.85).toFixed(3) + ")"; var r = 2 + semente(i + 77) * 3.4; c.beginPath(); c.arc(sx, sy, r / 2, 0, TAU); c.fill(); }
+      var mx = W0 * 0.76, my = HY * 0.3, gl = c.createRadialGradient(mx, my, 20, mx, my, 260); gl.addColorStop(0, "rgba(200,220,255," + (0.35 * vis + 0.08) + ")"); gl.addColorStop(1, "rgba(200,220,255,0)");
+      c.fillStyle = gl; c.beginPath(); c.arc(mx, my, 260, 0, TAU); c.fill();
+      lua(c, mx, my, 62, E.fase);
+    }
+    /* sol */
+    if(dia){
+      var p = Math.max(0, Math.min(1, (E.h - E.sr) / Math.max(1, E.ss - E.sr))), sxs = W0 * (0.14 + 0.72 * p), sys = HY - (HY - 300) * Math.sin(Math.PI * p) - 10, baixo = 1 - Math.sin(Math.PI * p);
+      var cs = [255, 232 - 80 * baixo, 170 - 90 * baixo], forca = Math.max(0.12, 1 - nub * 0.9 - chuva * 0.4), pul = 1 + 0.04 * Math.sin(TAU * ph * 2);
+      var rg = c.createRadialGradient(sxs, sys, 10, sxs, sys, 520 * pul); rg.addColorStop(0, rgba(cs, 0.6 * forca)); rg.addColorStop(0.22, rgba(cs, 0.22 * forca)); rg.addColorStop(1, rgba(cs, 0));
+      c.fillStyle = rg; c.fillRect(0, 0, W0, HY);
+      c.fillStyle = rgba([255, 248 - 40 * baixo, 220 - 100 * baixo], Math.min(1, 0.4 + forca)); c.beginPath(); c.arc(sxs, sys, 64, 0, TAU); c.fill();
+      E._sol = { x: sxs, f: forca, c: cs };
+    }else E._sol = null;
+    /* nuvens: quantidade pela cobertura do céu, andam devagar a favor do vento */
+    var nN = Math.round(nub * 9), dirv = (E.wdir || 0) < 180 ? -1 : 1, desl = Math.min(90, 20 + (E.vento || 0) * 3);
+    var cb = noite ? [70, 80, 96] : mixc([255, 255, 255], [150, 160, 168], Math.min(1, fosco)), cs2 = noite ? [30, 36, 48] : mixc([210, 222, 230], [90, 100, 108], Math.min(1, fosco));
+    if(nub > 0.85 || chuva){ var gt = c.createLinearGradient(0, 0, 0, HY * 0.7); gt.addColorStop(0, rgba(cs2, noite ? 0.8 : 0.75)); gt.addColorStop(1, rgba(cs2, 0)); c.fillStyle = gt; c.fillRect(0, 0, W0, HY * 0.7); }
+    for(var k = 0; k < nN; k++){
+      var cw = 280 + semente(k + 40) * 340, x0 = (semente(k + 10) * 1.2 - 0.1) * W0, y0 = 230 + semente(k + 20) * (HY - 420), dx = dirv * desl * Math.sin(TAU * ph + k);
+      c.globalAlpha = noite ? 0.7 : 0.92; nuvem(c, x0 + dx, y0, cw, rgba(cb), rgba(cs2)); c.globalAlpha = 1;
+    }
+    /* relâmpago */
+    if(E.trov){ var fl = ph > 0.6 && ph < 0.64 ? 1 : ph > 0.68 && ph < 0.7 ? 0.6 : 0; if(fl){ c.fillStyle = "rgba(230,235,255," + (0.35 * fl) + ")"; c.fillRect(0, 0, W0, HY); c.strokeStyle = "rgba(255,255,240," + fl + ")"; c.lineWidth = 6; c.beginPath(); c.moveTo(W0 * 0.3, 260); c.lineTo(W0 * 0.27, 420); c.lineTo(W0 * 0.33, 420); c.lineTo(W0 * 0.28, 620); c.stroke(); } }
+    /* mar */
+    var gw = c.createLinearGradient(0, HY, 0, H0); gw.addColorStop(0, rgba(mixc(P.wT, cinza, fosco * 0.5))); gw.addColorStop(1, rgba(P.wB)); c.fillStyle = gw; c.fillRect(0, HY, W0, H0 - HY);
+    var gh = c.createLinearGradient(0, HY - 40, 0, HY + 30); gh.addColorStop(0, rgba(sB, 0)); gh.addColorStop(0.5, rgba(mixc(sB, [255, 255, 255], 0.15), 0.5)); gh.addColorStop(1, rgba(sB, 0)); c.fillStyle = gh; c.fillRect(0, HY - 40, W0, 70);
+    /* reflexo do sol na água */
+    if(E._sol && E._sol.f > 0.2){ for(var r2 = 0; r2 < 26; r2++){ var ry = HY + 12 + r2 * 26 * (1 + r2 * 0.04), lw = (30 + r2 * 9) * (0.6 + 0.4 * Math.sin(TAU * (ph * 2 + r2 * 0.37))); c.fillStyle = rgba(E._sol.c, (0.55 - r2 * 0.018) * E._sol.f); c.fillRect(E._sol.x - lw / 2 + Math.sin(TAU * (ph + r2 * 0.2)) * 14, ry, lw, 5); } }
+    if(noite && !nN){ c.fillStyle = "rgba(220,230,255,.18)"; for(var r3 = 0; r3 < 14; r3++){ var lw3 = 20 + r3 * 6; c.fillRect(W0 * 0.76 - lw3 / 2 + Math.sin(TAU * (ph + r3 * 0.3)) * 8, HY + 14 + r3 * 30, lw3, 4); } }
+    /* ondas: altura e velocidade pelo mar do dia */
+    var amp = 4 + Math.min(2.5, E.onda || 0.6) * 9, cic = (E.onda || 0) > 1.2 ? 2 : 1;
+    for(var l = 0; l < 9; l++){
+      var yl = HY + 30 + Math.pow(l, 1.45) * 34, al = amp * (0.5 + l * 0.22), fr = 0.006 / (1 + l * 0.25);
+      c.strokeStyle = "rgba(255,255,255," + (0.07 + l * 0.012) + ")"; c.lineWidth = 2 + l * 0.5; c.beginPath();
+      for(var x = 0; x <= W0; x += 12){ var y = yl + al * Math.sin(x * fr + TAU * ph * cic * (l % 2 ? 1 : -1) + l) + al * 0.35 * Math.sin(x * fr * 2.3 - TAU * ph * cic + l * 2); if(x) c.lineTo(x, y); else c.moveTo(x, y); }
+      c.stroke();
+    }
+    /* neblina */
+    if(E.neblina){ for(var b = 0; b < 3; b++){ var by = HY - 140 + b * 90, gn = c.createLinearGradient(0, by - 80, 0, by + 80); gn.addColorStop(0, "rgba(230,236,240,0)"); gn.addColorStop(0.5, "rgba(230,236,240," + (0.32 - b * 0.06) + ")"); gn.addColorStop(1, "rgba(230,236,240,0)"); c.fillStyle = gn; c.save(); c.translate(Math.sin(TAU * (ph + b * 0.3)) * 40, 0); c.fillRect(-60, by - 80, W0 + 120, 160); c.restore(); } }
+    /* chuva: as gotas caem e voltam ao topo (3 voltas por ciclo) */
+    if(chuva){ var nd = Math.min(220, 60 + (E.mm || 0) * 50), inc = ((E.wdir || 0) < 180 ? -1 : 1) * Math.min(0.5, (E.vento || 0) / 60);
+      c.strokeStyle = "rgba(210,225,235,.45)"; c.lineWidth = 2.4; c.beginPath();
+      for(var d = 0; d < nd; d++){ var dl = 30 + semente(d + 3) * 30, xx = semente(d + 1) * W0, yy = ((semente(d + 2) + ph * 3) % 1) * (H0 + 60) - 60; c.moveTo(xx, yy); c.lineTo(xx + inc * dl, yy + dl); }
+      c.stroke(); }
+    /* escurece o topo para o texto aparecer bem */
+    var gtx = c.createLinearGradient(0, 0, 0, 760); gtx.addColorStop(0, "rgba(0,0,0,.42)"); gtx.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = gtx; c.fillRect(0, 0, W0, 760);
+    var gbx = c.createLinearGradient(0, H0 - 1000, 0, H0); gbx.addColorStop(0, "rgba(0,0,0,0)"); gbx.addColorStop(1, "rgba(0,0,0,.45)"); c.fillStyle = gbx; c.fillRect(0, H0 - 1000, W0, 1000);
+    if(escuro < 1){}
+  }
+  function idxW(ms){ try{ return CFPrev._t.hora(ms); }catch(e){ return null; } }
+  function vw(campo, ms){ var s = st(), i = idxW(ms); if(!s || !s.weather || i === null || i === undefined) return null; var a = s.weather.hourly[campo]; return a && n(a[i]) ? a[i] : null; }
+  function solDia(ms){
+    var s = st(), d = new Date(ms), k = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"), sr = 6, ss = 18.5;
+    try{ var D = s.weather.daily, i = D.time.indexOf(k); if(i >= 0){ var a = D.sunrise[i], b = D.sunset[i]; sr = +a.substr(11, 2) + a.substr(14, 2) / 60; ss = +b.substr(11, 2) + b.substr(14, 2) / 60; } }catch(e){}
+    return { sr: sr, ss: ss };
+  }
+  /* valores num lugar escolhido: vento e ondas da grade do mapa, quando houver */
+  function noLugar(ms, op){
+    var L = op.lugar ? PRAIAS_AGUA.filter(function(p){ return p.id === op.lugar; })[0] : null, cd = {}; try{ cd = CFPrev.conditions(ms) || {}; }catch(e){}
+    var o = { vento: cd.vento, dir: vw("wind_direction_10m", ms), onda: cd.onda, nome: (CFPrev.place() || {}).nome || "Ubatuba" };
+    if(L){
+      o.nome = L.n.split(" e ")[0];
+      try{ var V = CF.marVivo, D = V._D.dados, d = new Date(ms), key = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + "T" + String(d.getHours()).padStart(2, "0") + ":00";
+        if(D && D.tempos.indexOf(key) >= 0){ var pt = V.posTempoEm(ms), a = V.amostra("vento", L.la, L.lo, pt), b = V.amostra("ondas", L.la, L.lo, pt); if(a){ o.vento = a.v; o.dir = a.d; } if(b) o.onda = b.v; } }catch(e){}
+    }
+    return o;
+  }
+  function horaCena(off){
+    if(!off){ var d = new Date(); return d.getTime(); }
+    var r = resumoDia(off); return r.jan ? r.jan.ini : dia0(off) + 8 * 3600000;
+  }
+  function envMar(op){
+    var off = op.dia || 0, ms = horaCena(off), d = new Date(ms), sd = solDia(ms), mm = vw("precipitation", ms) || 0, prob = vw("precipitation_probability", ms) || 0, vis = vw("visibility", ms), L = noLugar(ms, op);
+    var trov = false; if(!off) try{ trov = !!(CF.agua && CF.agua.raio(ms) && CF.agua.raio(ms).n === 2); }catch(e){}
+    return { ms: ms, h: d.getHours() + d.getMinutes() / 60, sr: sd.sr, ss: sd.ss, cloud: vw("cloud_cover", ms) || 0, mm: mm, chuva: mm >= 0.3 || prob >= 70, trov: trov, neblina: n(vis) && vis < 2500,
+      vento: L.vento, wdir: L.dir, onda: L.onda, fase: fase(ms), temp: vw("temperature_2m", ms), lugar: L.nome };
+  }
+  function descCeu(E){
+    var noite = E.h < E.sr - 0.6 || E.h > E.ss + 0.9;
+    if(E.trov) return "Trovoada"; if(E.chuva) return E.mm >= 3 ? "Chuva forte" : "Chuva"; if(E.neblina) return "Neblina";
+    if(E.cloud < 20) return noite ? "Noite estrelada" : "Céu limpo"; if(E.cloud < 50) return "Poucas nuvens"; if(E.cloud < 85) return "Parcialmente nublado"; return "Nublado";
+  }
+  /* ícones simples */
+  function icone(c, tipo, x, y, s, cor, ang){
+    c.save(); c.translate(x, y); c.strokeStyle = cor; c.fillStyle = cor; c.lineWidth = s * 0.11; c.lineCap = "round"; c.lineJoin = "round";
+    if(tipo === "temp"){ c.beginPath(); c.arc(0, s * 0.28, s * 0.2, 0, TAU); c.fill(); rr(c, -s * 0.09, -s * 0.45, s * 0.18, s * 0.7, s * 0.09); c.stroke(); }
+    else if(tipo === "vento"){ c.rotate((ang || 0) * Math.PI / 180); c.beginPath(); c.moveTo(0, -s * 0.45); c.lineTo(0, s * 0.45); c.stroke(); c.beginPath(); c.moveTo(0, s * 0.5); c.lineTo(-s * 0.22, s * 0.2); c.lineTo(s * 0.22, s * 0.2); c.closePath(); c.fill(); }
+    else if(tipo === "onda"){ for(var i = 0; i < 2; i++){ c.beginPath(); for(var k = -s * 0.5; k <= s * 0.5; k += 2){ var yy = i * s * 0.3 - s * 0.1 + Math.sin(k / s * 7) * s * 0.1; if(k === -s * 0.5) c.moveTo(k, yy); else c.lineTo(k, yy); } c.stroke(); } }
+    else if(tipo === "gota"){ c.beginPath(); c.moveTo(0, -s * 0.48); c.bezierCurveTo(s * 0.42, 0, s * 0.32, s * 0.42, 0, s * 0.42); c.bezierCurveTo(-s * 0.32, s * 0.42, -s * 0.42, 0, 0, -s * 0.48); c.fill(); }
+    c.restore();
+  }
+  function marePontos(a){
+    var M = []; try{ M = CFPrev.mares(); }catch(e){}
+    var nivel = function(t){ for(var i = 0; i < M.length - 1; i++) if(t >= M[i].t && t <= M[i + 1].t){ var f = (t - M[i].t) / (M[i + 1].t - M[i].t); return M[i].nivel + (M[i + 1].nivel - M[i].nivel) * (1 - Math.cos(Math.PI * f)) / 2; } return null; };
+    return { M: M.filter(function(x){ return x.t >= a && x.t < a + 86400000; }), nivel: nivel };
+  }
+  function graficoMare(c, x, y, w, h, off){
+    var a = dia0(off), T = marePontos(a), pts = [], lo = 1e9, hi = -1e9;
+    for(var t = a; t <= a + 86400000; t += 1800000){ var v = T.nivel(t); if(v !== null){ pts.push([t, v]); lo = Math.min(lo, v); hi = Math.max(hi, v); } }
+    tx(c, "MARÉ", x, y + 24, 22, "rgba(255,255,255,.6)", 800);
+    if(pts.length < 4){ tx(c, "sem dados de maré", x + 110, y + 24, 22, "rgba(255,255,255,.5)", 700); return; }
+    var X = function(t){ return x + (t - a) / 86400000 * w; }, Y = function(v){ return y + h - 20 - (v - lo) / Math.max(0.01, hi - lo) * (h - 66); };
+    var gr = c.createLinearGradient(0, y + 30, 0, y + h); gr.addColorStop(0, "rgba(67,197,176,.45)"); gr.addColorStop(1, "rgba(67,197,176,0)");
+    c.beginPath(); pts.forEach(function(p, i){ if(i) c.lineTo(X(p[0]), Y(p[1])); else c.moveTo(X(p[0]), Y(p[1])); }); c.lineTo(X(pts[pts.length - 1][0]), y + h); c.lineTo(X(pts[0][0]), y + h); c.closePath(); c.fillStyle = gr; c.fill();
+    c.beginPath(); pts.forEach(function(p, i){ if(i) c.lineTo(X(p[0]), Y(p[1])); else c.moveTo(X(p[0]), Y(p[1])); }); c.strokeStyle = "#43C5B0"; c.lineWidth = 5; c.stroke();
+    T.M.forEach(function(m){ var px = X(m.t), py = Y(m.nivel); c.fillStyle = "#fff"; c.beginPath(); c.arc(px, py, 7, 0, TAU); c.fill(); tx(c, (m.tipo === "alta" ? "cheia " : "seca ") + hm(m.t), Math.max(x + 50, Math.min(x + w - 50, px)), m.tipo === "alta" ? py - 16 : py + 34, 21, "#fff", 800, "center"); });
+    if(!off){ var vn = T.nivel(Date.now()); if(vn !== null){ var nx = X(Date.now()); c.strokeStyle = "rgba(255,255,255,.4)"; c.lineWidth = 2; c.setLineDash([6, 6]); c.beginPath(); c.moveTo(nx, y + 34); c.lineTo(nx, y + h); c.stroke(); c.setLineDash([]); c.fillStyle = "#ffd166"; c.beginPath(); c.arc(nx, Y(vn), 10, 0, TAU); c.fill(); } }
+  }
+  function linhaHoras(c, x, y, w, off, r){
+    var a = dia0(off), h0 = 5, h1 = 19, X = function(ms){ var hh = (ms - a) / 3600000; return x + Math.max(0, Math.min(1, (hh - h0) / (h1 - h0))) * w; };
+    tx(c, "MELHOR HORA", x, y + 24, 22, "rgba(255,255,255,.6)", 800);
+    var txt = r.jan ? hh(r.jan.ini) + " às " + (r.jan.fim < dia0(off + 1) ? hh(r.jan.fim) : "fim do dia") : r.notaH ? "por volta das " + hh(r.notaH) : "sem janela boa";
+    tx(c, txt, x + w, y + 26, 30, "#fff", 900, "right");
+    c.fillStyle = "rgba(255,255,255,.12)"; rr(c, x, y + 48, w, 26, 13); c.fill();
+    for(var k = h0; k < h1; k++){ var ms = a + k * 3600000, cd = {}; try{ cd = CFPrev.conditions(ms) || {}; }catch(e){} if(n(cd.nota)){ c.fillStyle = corNota(cd.nota); c.globalAlpha = 0.35; c.fillRect(X(ms), y + 48, w / (h1 - h0) + 1, 26); c.globalAlpha = 1; } }
+    if(r.jan){ var xa = Math.min(x + w - 24, X(r.jan.ini)), xb = X(Math.min(r.jan.fim, a + h1 * 3600000)); c.fillStyle = corNota(r.jan.nota || r.nota || 60); rr(c, xa, y + 44, Math.max(24, Math.min(x + w, xb) - xa), 34, 17); c.fill(); }
+    if(!off){ var nx = X(Date.now()); c.fillStyle = "#fff"; c.beginPath(); c.moveTo(nx, y + 40); c.lineTo(nx - 10, y + 26); c.lineTo(nx + 10, y + 26); c.closePath(); c.fill(); }
+    [5, 9, 12, 15, 19].forEach(function(k){ tx(c, k + "h", X(a + k * 3600000), y + 108, 21, "rgba(255,255,255,.55)", 700, "center"); });
+  }
+  function periodo(off, h0, h1, op){
+    var a = dia0(off), v = null, o = null;
+    for(var k = h0; k < h1; k++){ var L = noLugar(a + k * 3600000, op); if(n(L.vento)) v = v === null ? L.vento : Math.max(v, L.vento); if(n(L.onda)) o = o === null ? L.onda : Math.max(o, L.onda); }
+    return (v !== null ? Math.round(v) + " km/h" : "--") + " · " + (o !== null ? fmtNum(o, 1) + " m" : "--");
+  }
+  function vidro(c, x, y, w, h){ c.fillStyle = "rgba(6,22,30,.62)"; rr(c, x, y, w, h, 34); c.fill(); c.strokeStyle = "rgba(255,255,255,.14)"; c.lineWidth = 2; rr(c, x, y, w, h, 34); c.stroke(); }
+  /* tudo o que fica por cima do céu (texto, gráficos); no vídeo é desenhado uma vez só */
+  function sobreMar(o, op, E){
+    var c = o.c, off = op.dia || 0, r = resumoDia(off), modo = op.detalhe || "completo";
+    var data = dataTxt(dia0(off)).replace(/^./, function(a){ return a.toUpperCase(); });
+    c.save(); c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = 18;
+    var y = topo(o, E.trov ? "Risco de raio hoje: fique em terra" : E.chuva && r.nota >= 55 ? frase(r.nota, off).replace(/!$/, "") + ", mas com chuva" : frase(r.nota, off), data + " · " + E.lugar);
+    c.restore();
+    if(n(r.nota) || E.trov){ c.font = "900 30px sans-serif"; var st2 = E.trov ? "ALERTA DE RAIO E TROVOADA" : "NOTA DA PESCA " + Math.round(r.nota) + " · " + txtNota(r.nota).toUpperCase(), sw = c.measureText(st2).width + 56; c.fillStyle = E.trov ? "#ff6b6b" : corNota(r.nota); rr(c, 64, y - 6, sw, 60, 30); c.fill(); tx(c, st2, 92, y + 35, 30, "#04131a", 900); }
+    if(modo === "ceu"){
+      c.save(); c.shadowColor = "rgba(0,0,0,.4)"; c.shadowBlur = 24;
+      tx(c, n(E.temp) ? Math.round(E.temp) + "°" : "", 64, 1290, 230, "#fff", 900);
+      tx(c, descCeu(E), 70, 1370, 46, "#fff", 800);
+      tx(c, [n(E.vento) ? "vento " + Math.round(E.vento) + " km/h" : "", n(E.onda) ? "ondas " + fmtNum(E.onda, 1) + " m" : ""].filter(Boolean).join(" · "), 70, 1430, 32, "rgba(255,255,255,.85)", 700);
+      c.restore();
+      rodape(o, "", "Previsão do app Pesca CF (Open-Meteo). Confira antes de sair.");
+      return;
+    }
+    if(modo === "simples"){
+      vidro(c, 48, 1250, W - 96, 220); linhaHoras(c, 84, 1280, W - 168, off, r);
+      c.save(); c.shadowColor = "rgba(0,0,0,.4)"; c.shadowBlur = 20; tx(c, (n(E.temp) ? Math.round(E.temp) + "° · " : "") + descCeu(E), 64, 1210, 40, "#fff", 800); c.restore();
+      rodape(o, "", "Previsão do app Pesca CF (Open-Meteo). Confira antes de sair.");
+      return;
+    }
+    var py = 860, ph2 = 640;
+    vidro(c, 48, py, W - 96, ph2);
+    tx(c, descCeu(E), 84, py + 56, 30, "#fff", 900);
+    var ml = CFPrev.moon(new Date(dia0(off) + 21 * 3600000)); lua(c, W - 108, py + 46, 24, fase(dia0(off) + 21 * 3600000)); tx(c, ml.name.replace("Lua ", "") + " " + Math.round(ml.illum * 100) + "%", W - 148, py + 56, 24, "rgba(255,255,255,.75)", 700, "right");
+    var cols = [["temp", n(r.tMax) ? Math.round(r.tMin) + "–" + Math.round(r.tMax) + "°" : "--", "temperatura"], ["vento", n(E.vento) ? Math.round(E.vento) + " km/h" : "--", "vento de " + rosa(E.wdir)], ["onda", n(E.onda) ? fmtNum(E.onda, 1) + " m" : "--", "ondas"], ["gota", r.chuva >= 1 ? Math.round(r.chuva) + " mm" : "não", "chuva"]];
+    var cw = (W - 168) / 4;
+    cols.forEach(function(k, i){ var cx = 84 + i * cw + cw / 2; icone(c, k[0], cx, py + 124, 46, k[0] === "gota" && r.chuva >= 1 ? "#7fd8ff" : "#8fd9cb", n(E.wdir) ? E.wdir : 0); tx(c, k[1], cx, py + 200, 38, "#fff", 900, "center"); tx(c, k[2], cx, py + 234, 21, "rgba(255,255,255,.6)", 700, "center"); });
+    c.fillStyle = "rgba(255,255,255,.1)"; c.fillRect(84, py + 262, W - 168, 2);
+    linhaHoras(c, 84, py + 282, W - 168, off, r);
+    graficoMare(c, 84, py + 410, W - 168, 150, off);
+    tx(c, "Manhã " + periodo(off, 6, 12, op), 84, py + 606, 25, "rgba(255,255,255,.85)", 800);
+    tx(c, "Tarde " + periodo(off, 12, 18, op), W - 84, py + 606, 25, "rgba(255,255,255,.85)", 800, "right");
+    rodape(o, "", "Previsão do app Pesca CF (Open-Meteo). Confira antes de sair e respeite os avisos da Marinha.");
+  }
+  M.mar = { nome: "Mar de hoje", ic: "wave", tema: "mar", video: true, pode: function(){ return !!(st() && st().weather); },
+    texto: function(op){ var r = resumoDia(op.dia || 0), E = envMar(op); return frase(r.nota, op.dia || 0) + " (" + E.lugar + ", " + dataTxt(dia0(op.dia || 0)) + ")."; },
+    cena: function(c, op, ph, E){ cena(c, W, H, E || envMar(op), ph); },
+    sobre: function(o, op, E){ sobreMar(o, op, E || envMar(op)); },
+    fazer: function(o, op){ var E = envMar(op); cena(o.c, W, H, E, 0.25); sobreMar(o, op, E); } };
 
   M.agua = { nome: "Água das praias", ic: "drop", tema: "agua", precisa: carregarAgua, pode: function(){ return !!(agua() && agua()._A && agua()._A.dados); },
     texto: function(){ return "Como está a água das praias de Ubatuba hoje (estimativa pela chuva, não é boletim da CETESB)."; },
@@ -15966,7 +16158,12 @@ var Stories = (function(){
   /* ---------- folha ---------- */
   function opcoesHtml(){
     var m = M[S.tipo], op = S.op, h = "";
-    if(S.tipo === "mar") h += "<div class='st-chips'>" + [0, 1, 2].map(function(d){ return "<button class='pchip" + ((op.dia || 0) === d ? " on" : "") + "' data-sto='dia:" + d + "'>" + nomeDia(d).replace(/^./, function(a){ return a.toUpperCase(); }) + "</button>"; }).join("") + "</div>";
+    if(S.tipo === "mar"){
+      h += "<div class='st-rot'>Dia</div><div class='st-chips'>" + [0, 1, 2].map(function(d){ return "<button class='pchip" + ((op.dia || 0) === d ? " on" : "") + "' data-sto='dia:" + d + "'>" + nomeDia(d).replace(/^./, function(a){ return a.toUpperCase(); }) + "</button>"; }).join("") + "</div>";
+      h += "<div class='st-rot'>Quanto mostrar</div><div class='st-chips'>" + [["simples", "Simples"], ["completo", "Completo"], ["ceu", "Só o céu"]].map(function(x){ return "<button class='pchip" + ((op.detalhe || "completo") === x[0] ? " on" : "") + "' data-stos='detalhe:" + x[0] + "'>" + x[1] + "</button>"; }).join("") + "</div>";
+      h += "<div class='st-rot'>Lugar</div><div class='st-chips st-rola'>" + [["", (CFPrev.place() || {}).nome || "Ubatuba"]].concat(PRAIAS_AGUA.map(function(p){ return [p.id, p.n.split(" e ")[0]]; })).map(function(x){ return "<button class='pchip" + ((op.lugar || "") === x[0] ? " on" : "") + "' data-stos='lugar:" + x[0] + "'>" + esc(x[1]) + "</button>"; }).join("") + "</div>";
+    }
+    if(M[S.tipo] && M[S.tipo].video) h += "<div class='st-rot'>Formato</div><div class='st-chips'><button class='pchip" + (op.video ? "" : " on") + "' data-stos='video:'>" + I("image", "i-xs") + " Imagem</button><button class='pchip" + (op.video ? " on" : "") + "' data-stos='video:1'>" + I("play", "i-xs") + " Vídeo animado (6 s)</button></div>";
     if(S.tipo === "convite"){
       var dd = op.dia === undefined ? 1 : op.dia, hr = op.hora === undefined ? 6 : op.hora;
       h += "<div class='st-chips'>" + [0, 1, 2, 3].map(function(d){ return "<button class='pchip" + (dd === d ? " on" : "") + "' data-sto='dia:" + d + "'>" + nomeDia(d).replace(/^./, function(a){ return a.toUpperCase(); }) + "</button>"; }).join("") + "</div>";
@@ -15983,13 +16180,71 @@ var Stories = (function(){
     var on = $("stTipos").querySelector(".on"); if(on && on.scrollIntoView) try{ on.scrollIntoView({ inline: "center", block: "nearest" }); }catch(e){}
     desenhar();
   }
+  var ANIM = { raf: 0 };
+  function pararAnim(){ if(ANIM.raf) cancelAnimationFrame(ANIM.raf); ANIM.raf = 0; }
+  function animarPrevia(){
+    pararAnim();
+    var m = M[S.tipo], cv = $("stAnim"); if(!cv || !m.cena) return;
+    var E = envMar(S.op), sob = sobreposicao(m, E), c = cv.getContext("2d"), t0 = performance.now(), k = cv.width / W;
+    (function q(t){
+      if(!document.body.contains(cv) || !$("sheetStory").classList.contains("show")){ ANIM.raf = 0; return; }
+      var ph = ((t - t0) / 6000) % 1;
+      c.setTransform(k, 0, 0, k, 0, 0); m.cena(c, S.op, ph, E); c.drawImage(sob, 0, 0);
+      ANIM.raf = requestAnimationFrame(q);
+    })(t0);
+  }
+  function sobreposicao(m, E){ var cv = document.createElement("canvas"); cv.width = W; cv.height = H; var o = { cv: cv, c: cv.getContext("2d"), T: TEMAS[m.tema] }; m.sobre(o, S.op, E); return cv; }
   function desenhar(){
-    var id = ++S.gerando; S.img = null;
+    var id = ++S.gerando; S.img = null; pararAnim();
     $("stPrev").innerHTML = "<div class='st-cel'><div class='st-carr'>" + I(M[S.tipo] ? M[S.tipo].ic : "share") + "Montando o post…</div></div>";
-    gerar(S.tipo, S.op).then(function(d){ if(id !== S.gerando) return; S.img = d; $("stPrev").innerHTML = "<div class='st-cel'><div class='st-barras'><i></i><i></i><i></i></div><div class='st-perfil'><b></b>você · agora</div><img src='" + d + "' alt='Story'></div>"; }, function(){ if(id === S.gerando) $("stPrev").innerHTML = "<div class='st-carr'>Não deu para montar agora. Abra a previsão e tente de novo.</div>"; });
+    gerar(S.tipo, S.op).then(function(d){ if(id !== S.gerando) return; S.img = d;
+      var anim = S.op.video && M[S.tipo].cena;
+      $("stPrev").innerHTML = "<div class='st-cel'><div class='st-barras'><i></i><i></i><i></i></div><div class='st-perfil'><b></b>você · agora</div>" + (anim ? "<canvas id='stAnim' width='432' height='768'></canvas><em class='st-play'>" + I("play", "i-xs") + "vídeo 6 s</em>" : "<img src='" + d + "' alt='Story'>") + "<div class='st-prog' id='stProg'></div></div>";
+      if(anim) Promise.all([preparar(), fontes()]).then(animarPrevia); }, function(){ if(id === S.gerando) $("stPrev").innerHTML = "<div class='st-carr'>Não deu para montar agora. Abra a previsão e tente de novo.</div>"; });
   }
   function legendaTxt(){ var t = ""; try{ t = M[S.tipo].texto(S.op); }catch(e){} return t + "\n\nApp grátis Pesca CF (Casal Firmino): " + SITE; }
+  var VID = { on: false };
+  function progresso(p, txt){ var el = $("stProg"); if(!el) return; el.style.display = p === null ? "none" : "flex"; el.innerHTML = p === null ? "" : "<b>" + (txt || "Gerando vídeo") + "</b><i><s style='width:" + Math.round(p * 100) + "%'></s></i>"; }
+  function enviarVideo(onde){
+    if(VID.on) return; VID.on = true; pararAnim();
+    var m = M[S.tipo], E = envMar(S.op), sob = sobreposicao(m, E), fps = 24, total = fps * 6, VW = 720, VH = 1280, k = VW / W;
+    var cv = document.createElement("canvas"); cv.width = VW; cv.height = VH; var c = cv.getContext("2d");
+    var quadro = function(i){ c.setTransform(k, 0, 0, k, 0, 0); m.cena(c, S.op, i / total, E); c.drawImage(sob, 0, 0); };
+    var fim = function(msg){ VID.on = false; progresso(null); if(msg) toast(msg); setTimeout(animarPrevia, 300); };
+    var tx2 = legendaTxt();
+    if(APP && APP.videoIniciar){
+      var r = String(APP.videoIniciar(VW, VH, fps));
+      if(r.indexOf("ok") !== 0){ fim("Este celular não conseguiu gerar o vídeo (" + r + "). Use a imagem."); return; }
+      var i = 0;
+      (function passo(){
+        var lim = Math.min(total, i + 3);
+        for(; i < lim; i++){ quadro(i); var q = String(APP.videoQuadro(cv.toDataURL("image/jpeg", 0.86).split(",")[1])); if(q.indexOf("ok") !== 0){ try{ APP.videoCancelar(); }catch(e){} fim("Falhou no quadro " + i + ". Use a imagem."); return; } }
+        progresso(i / total);
+        if(i < total){ setTimeout(passo, 0); return; }
+        progresso(1, "Finalizando…");
+        setTimeout(function(){
+          var rf = String(APP.videoFim(JSON.stringify({ texto: tx2, pacote: onde === "ig" ? "com.instagram.android" : "", whatsapp: onde === "wa", galeria: onde === "gal" })));
+          fim(rf.indexOf("ok") !== 0 ? "Não consegui salvar o vídeo (" + rf + ")." : onde === "gal" ? "Vídeo salvo na galeria (pasta Casal Firmino)." : onde === "ig" ? "No Instagram, escolha Story." : onde === "wa" ? "No WhatsApp, escolha Meu status ou o grupo." : "");
+        }, 50);
+      })();
+      return;
+    }
+    /* navegador: grava a animação em tempo real */
+    if(!window.MediaRecorder || !cv.captureStream){ fim("Vídeo disponível no app do celular."); return; }
+    var rec, partes = [], tipo = MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported("video/mp4") ? "video/mp4" : "video/webm";
+    try{ rec = new MediaRecorder(cv.captureStream(fps), { mimeType: tipo, videoBitsPerSecond: 5000000 }); }catch(e){ fim("Vídeo disponível no app do celular."); return; }
+    rec.ondataavailable = function(e){ if(e.data && e.data.size) partes.push(e.data); };
+    rec.onstop = function(){
+      var blob = new Blob(partes, { type: tipo }), nome = "pesca-cf-story." + (tipo === "video/mp4" ? "mp4" : "webm"), f = null;
+      try{ f = new File([blob], nome, { type: tipo }); }catch(e){}
+      if(onde !== "gal" && f && navigator.canShare && navigator.canShare({ files: [f] })){ navigator.share({ files: [f], text: tx2 }).catch(function(){}); fim(); return; }
+      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome; a.click(); fim("Vídeo baixado.");
+    };
+    var t0 = performance.now(); rec.start();
+    (function q(t){ var p = (t - t0) / 6000; if(p >= 1){ rec.stop(); return; } quadro(Math.floor(p * total)); progresso(p, "Gravando vídeo"); requestAnimationFrame(q); })(t0);
+  }
   function enviar(onde){
+    if(S.op.video && M[S.tipo].cena){ haptic(10); enviarVideo(onde); return; }
     if(!S.img){ toast("Espere o story ficar pronto."); return; }
     haptic(10);
     var b64 = S.img.split(",")[1], tx = legendaTxt();
@@ -16038,6 +16293,7 @@ var Stories = (function(){
     f.addEventListener("click", function(e){
       var b;
       if((b = e.target.closest("[data-stt]"))){ haptic(6); S.tipo = b.getAttribute("data-stt"); S.op = S.tipo === "convite" ? { onde: (CFPrev.place() || {}).nome || "" } : {}; render(); return; }
+      if((b = e.target.closest("[data-stos]"))){ haptic(6); var kv2 = b.getAttribute("data-stos").split(":"); S.op[kv2[0]] = kv2[1]; $("stOpc").innerHTML = opcoesHtml(); desenhar(); return; }
       if((b = e.target.closest("[data-sto]"))){ var kv = b.getAttribute("data-sto").split(":"); S.op[kv[0]] = +kv[1]; $("stOpc").innerHTML = opcoesHtml(); desenhar(); return; }
       if(e.target.closest("#stIg")) enviar("ig"); else if(e.target.closest("#stWa")) enviar("wa"); else if(e.target.closest("#stOutros")) enviar("out"); else if(e.target.closest("#stGal")) enviar("gal");
     });

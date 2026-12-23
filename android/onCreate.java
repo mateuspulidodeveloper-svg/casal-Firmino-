@@ -651,6 +651,73 @@ return "ok:" + uris.size();
 } catch (Exception e) { return "err:" + e.getMessage(); }
 }
 @android.webkit.JavascriptInterface
+public String videoIniciar(int w, int h, int fps) {
+try { return String.valueOf(cfChamar("CfVideo", "iniciar", new Class<?>[]{android.content.Context.class, int.class, int.class, int.class}, new Object[]{getApplicationContext(), w, h, fps})); } catch (Throwable e) { return "err:" + e.getMessage(); }
+}
+@android.webkit.JavascriptInterface
+public String videoQuadro(String b64) {
+try { return String.valueOf(cfChamar("CfVideo", "quadro", new Class<?>[]{String.class}, new Object[]{b64})); } catch (Throwable e) { return "err:" + e.getMessage(); }
+}
+@android.webkit.JavascriptInterface
+public void videoCancelar() {
+try { cfChamar("CfVideo", "cancelar", new Class<?>[]{}, new Object[]{}); } catch (Throwable e) { }
+}
+android.net.Uri salvarVideo(java.io.File f) {
+try {
+String nome = "casal_firmino_" + System.currentTimeMillis() + ".mp4";
+android.content.ContentValues cv = new android.content.ContentValues();
+cv.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, nome);
+cv.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "video/mp4");
+if (android.os.Build.VERSION.SDK_INT >= 29) {
+cv.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_MOVIES + "/Casal Firmino");
+} else {
+if (android.os.Build.VERSION.SDK_INT >= 23 && checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+runOnUiThread(new Runnable() { public void run() { requestPermissions(new String[]{android.Manifest.permission.WRITE_EXTERNAL_STORAGE}, 2115); } });
+return null;
+}
+java.io.File dir = new java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_MOVIES), "Casal Firmino");
+if (!dir.exists()) dir.mkdirs();
+cv.put(android.provider.MediaStore.MediaColumns.DATA, new java.io.File(dir, nome).getAbsolutePath());
+}
+android.net.Uri uri = getContentResolver().insert(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, cv);
+if (uri == null) return null;
+java.io.OutputStream os = getContentResolver().openOutputStream(uri);
+java.io.FileInputStream in = new java.io.FileInputStream(f);
+byte[] b = new byte[65536]; int k;
+while ((k = in.read(b)) > 0) os.write(b, 0, k);
+in.close(); os.close();
+return uri;
+} catch (Throwable e) {
+return null;
+}
+}
+/* termina o vídeo e salva na galeria ou abre o app escolhido */
+@android.webkit.JavascriptInterface
+public String videoFim(String json) {
+try {
+String r = String.valueOf(cfChamar("CfVideo", "fim", new Class<?>[]{android.content.Context.class}, new Object[]{getApplicationContext()}));
+if (!r.startsWith("ok:")) return r;
+org.json.JSONObject o = new org.json.JSONObject(json);
+final android.net.Uri u = salvarVideo(new java.io.File(r.substring(3)));
+if (u == null) return "err:sem permissão";
+if (o.optBoolean("galeria", false)) return "ok:galeria";
+final String texto = o.optString("texto", ""), pacote = o.optString("pacote", "");
+final boolean whats = o.optBoolean("whatsapp", false);
+runOnUiThread(new Runnable() { public void run() {
+android.content.Intent it = new android.content.Intent(android.content.Intent.ACTION_SEND);
+it.setType("video/mp4");
+it.putExtra(android.content.Intent.EXTRA_STREAM, u);
+it.putExtra(android.content.Intent.EXTRA_TEXT, texto);
+it.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+String[] pks = pacote.length() > 0 ? new String[]{pacote} : whats ? new String[]{"com.whatsapp", "com.whatsapp.w4b"} : new String[0];
+for (String pk : pks) { try { it.setPackage(pk); startActivity(it); return; } catch (Exception e) { } }
+it.setPackage(null);
+try { startActivity(android.content.Intent.createChooser(it, "Compartilhar vídeo")); } catch (Exception e) { js("window.CF&&CF.toast&&CF.toast('Nenhum aplicativo para compartilhar.')"); }
+} });
+return "ok:enviado";
+} catch (Throwable e) { return "err:" + e.getMessage(); }
+}
+@android.webkit.JavascriptInterface
 public String salvarGaleria(String json) {
 try {
 java.util.ArrayList<android.net.Uri> uris = salvarTodas(new org.json.JSONObject(json).optJSONArray("fotos"));
