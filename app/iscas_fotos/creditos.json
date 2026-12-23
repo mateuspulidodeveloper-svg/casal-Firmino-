@@ -1,11 +1,4 @@
 {
- "camarao": {
-  "arquivo": "File:Litopenaeus schmitti.png",
-  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Litopenaeus_schmitti.png/960px-Litopenaeus_schmitti.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-  "pagina": "https://commons.wikimedia.org/wiki/File:Litopenaeus_schmitti.png",
-  "autor": "Clara Costa D'Elia",
-  "licenca": "CC BY 4.0"
- },
  "corrupto": {
   "arquivo": "File:Corrupto.png",
   "url": "https://upload.wikimedia.org/wikipedia/commons/b/be/Corrupto.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
@@ -34,12 +27,5 @@
   "pagina": "https://commons.wikimedia.org/wiki/File:Ein_Wobbler_aus_Gummi.jpg",
   "autor": "Danndorfer1914",
   "licenca": "CC0"
- },
- "mexilhao": {
-  "arquivo": "File:Perna perna 002.jpg",
-  "url": "https://upload.wikimedia.org/wikipedia/commons/f/f5/Perna_perna_002.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-  "pagina": "https://commons.wikimedia.org/wiki/File:Perna_perna_002.jpg",
-  "autor": "Veronidae",
-  "licenca": "CC BY-SA 3.0"
  }
 }

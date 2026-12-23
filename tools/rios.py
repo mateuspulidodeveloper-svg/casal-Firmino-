@@ -69,6 +69,8 @@ for k,idx in comp.items():
         s=geoms[i].simplify(0.00010); cs=[[round(y,4),round(x,4)] for x,y in s.coords]
         if i==fi and tuple(geoms[i].coords[0])==tuple(foz): cs=cs[::-1]
         linhas.append(cs)
+    if (L[fi][1] or "") in ("Rio Mocooca",):  # deságua na Praia da Mococa, já em Caraguatatuba
+        continue
     out.append({"p":best[0],"n":L[fi][1] or (nomes[0] if nomes else ""),"ns":nomes,"foz":[round(foz[1],4),round(foz[0],4)],"km":round(comp_len,1),"l":linhas,"d":round(d,1)})
 # polígonos de rio ligados a componentes do mar
 polys=[]

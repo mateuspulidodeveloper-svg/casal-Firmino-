@@ -70,9 +70,9 @@ var BarraTempo = (function(){
     };
     function deX(x){ var r = tr.getBoundingClientRect(), f = Math.max(0, Math.min(1, (x - r.left) / r.width)); return diaSel() + Math.min(f * 86400000, 86400000 - PASSO); }
     var arr = false;
-    tr.addEventListener("pointerdown", function(e){ arr = true; parar(); tr.classList.add("arr"); try{ tr.setPointerCapture(e.pointerId); }catch(er){} definir(deX(e.clientX)); e.stopPropagation(); });
+    tr.addEventListener("pointerdown", function(e){ arr = true; CF._btMov = true; parar(); tr.classList.add("arr"); try{ tr.setPointerCapture(e.pointerId); }catch(er){} definir(deX(e.clientX)); e.stopPropagation(); });
     tr.addEventListener("pointermove", function(e){ if(!arr) return; var t = deX(e.clientX); if(Math.abs(t - atual()) >= PASSO / 2) definir(t); e.stopPropagation(); });
-    var solta = function(){ if(!arr) return; arr = false; tr.classList.remove("arr"); haptic && haptic(6); };
+    var solta = function(){ if(!arr) return; arr = false; CF._btMov = false; tr.classList.remove("arr"); haptic && haptic(6); try{ V().definirTempo(V()._D.t); }catch(er){} };
     tr.addEventListener("pointerup", solta); tr.addEventListener("pointercancel", solta);
     function parar(){ if(B.play){ clearInterval(B.play); B.play = 0; B.atualizar(); } }
     el.addEventListener("click", function(e){

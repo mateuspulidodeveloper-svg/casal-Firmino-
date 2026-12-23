@@ -508,7 +508,10 @@ var MarVivo = (function(){
       if(I.setas && I.mapa){ I.mapa.removeLayer(I.setas); I.setas = null; }
       if(I.img && I.mapa){ I.mapa.removeLayer(I.img); I.img = null; }
     };
-    D.ouvintes.push(function(){ if(!I.modo || !I.mapa) return; I.subirCampo(); I.desenharSetas(); if(op.mudou) op.mudou(); });
+    /* setas e números são muitos elementos: enquanto o dedo arrasta a barra ou a animação roda, redesenha no máximo a cada 0,7 s */
+    var ultSetas = 0, setasT = 0;
+    var setasDepois = function(){ clearTimeout(setasT); var falta = 700 - (Date.now() - ultSetas); if(!CF._btMov && falta <= 0){ ultSetas = Date.now(); I.desenharSetas(); if(op.mudou) op.mudou(); } else setasT = setTimeout(setasDepois, Math.max(120, falta)); };
+    D.ouvintes.push(function(){ if(!I.modo || !I.mapa) return; I.subirCampo(); setasDepois(); });
     return I;
   }
 

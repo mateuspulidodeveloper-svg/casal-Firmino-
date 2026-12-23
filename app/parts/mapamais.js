@@ -1,15 +1,15 @@
 var LUGARES_UBA = [
-  { n: "Ilha do Prumirim", t: "pesqueiro", lat: -23.381, lon: -44.958, r: 700, ap: true, peixes: "sargo, garoupa, badejo, olhete, xaréu", dica: "Costão de ilha: pesque rente às pedras com isca natural (camarão, sardinha). Vá de barco e com mar calmo." },
-  { n: "Ilha das Couves", t: "pesqueiro", lat: -23.423, lon: -44.853, r: 800, ap: true, peixes: "sargo, garoupa, robalo, olhete, lula (inverno)", dica: "Saída de barco pela região de Picinguaba e Almada. Muito movimento de turismo no verão: pesque cedo." },
-  { n: "Ilha do Mar Virado", t: "pesqueiro", lat: -23.567, lon: -45.158, r: 900, ap: true, peixes: "sargo, garoupa, badejo, olhete, anchova", dica: "Ilha no mar aberto do sul de Ubatuba. Confira ondas e vento antes: o mar vira rápido, como diz o nome." },
+  { n: "Ilha do Prumirim", t: "pesqueiro", lat: -23.3856, lon: -44.9447, r: 700, ap: true, peixes: "sargo, garoupa, badejo, olhete, xaréu", dica: "Costão de ilha: pesque rente às pedras com isca natural (camarão, sardinha). Vá de barco e com mar calmo." },
+  { n: "Ilha das Couves", t: "pesqueiro", lat: -23.4178, lon: -44.8537, r: 800, ap: true, peixes: "sargo, garoupa, robalo, olhete, lula (inverno)", dica: "Saída de barco pela região de Picinguaba e Almada. Muito movimento de turismo no verão: pesque cedo." },
+  { n: "Ilha do Mar Virado", t: "pesqueiro", lat: -23.5667, lon: -45.1562, r: 900, ap: true, peixes: "sargo, garoupa, badejo, olhete, anchova", dica: "Ilha no mar aberto do sul de Ubatuba. Confira ondas e vento antes: o mar vira rápido, como diz o nome." },
   { n: "Ponta Aguda", t: "pesqueiro", lat: -23.5883, lon: -45.2657, r: 450, peixes: "sargo, salema, robalo, espada", dica: "Costão: pesca de pedra com cuidado com a onda. Use sapato que não escorrega." },
   { n: "Costão da Sununga", t: "pesqueiro", lat: -23.5093, lon: -45.1326, r: 400, peixes: "sargo, salema, robalo, garoupa pequena", dica: "Costão perto da Gruta que Chora. Maré enchendo costuma ser melhor." },
   { n: "Praia de Itamambuca", t: "praia", lat: -23.4011, lon: -45.0014, r: 600, peixes: "papa-terra, betara, pampo, robalo na barra do rio", dica: "Praia de tombo e mar mexido: boa para pesca de arremesso com corrupto ou tatuí." },
   { n: "Praia das Toninhas", t: "praia", lat: -23.4873, lon: -45.0741, r: 500, peixes: "betara, papa-terra, pampo", dica: "Pesca de praia no fim de tarde e começo da noite." },
-  { n: "Praia do Lázaro", t: "praia", lat: -23.5028, lon: -45.1363, r: 400, peixes: "betara, pescadinha, carapau", dica: "Praia mais calma, boa para família e iniciantes." },
-  { n: "Praia da Maranduba", t: "praia", lat: -23.5404, lon: -45.2275, r: 600, peixes: "betara, pescadinha, corvina", dica: "Praia longa e rasa. Bom lugar para pegar tatuí na maré baixa." },
-  { n: "Praia da Tabatinga", t: "praia", lat: -23.5748, lon: -45.2836, r: 500, peixes: "betara, papa-terra, robalo na barra", dica: "Divisa com Caraguatatuba. Barra do rio atrai robalo." },
-  { n: "Praia da Fazenda (Picinguaba)", t: "praia", lat: -23.3603, lon: -44.8522, r: 600, peixes: "betara, robalo, pampo", dica: "Dentro do Parque Estadual da Serra do Mar: respeite as regras do parque." },
+  { n: "Praia do Lázaro", t: "praia", lat: -23.5041, lon: -45.1349, r: 400, peixes: "betara, pescadinha, carapau", dica: "Praia mais calma, boa para família e iniciantes." },
+  { n: "Praia da Maranduba", t: "praia", lat: -23.5403, lon: -45.2289, r: 600, peixes: "betara, pescadinha, corvina", dica: "Praia longa e rasa. Bom lugar para pegar tatuí na maré baixa." },
+  { n: "Praia da Tabatinga", t: "praia", lat: -23.5751, lon: -45.2774, r: 500, peixes: "betara, papa-terra, robalo na barra", dica: "Divisa com Caraguatatuba. Barra do rio atrai robalo." },
+  { n: "Praia da Fazenda (Picinguaba)", t: "praia", lat: -23.3648, lon: -44.8425, r: 600, peixes: "betara, robalo, pampo", dica: "Dentro do Parque Estadual da Serra do Mar: respeite as regras do parque." },
   { n: "Saco da Ribeira", t: "servico", lat: -23.502, lon: -45.119, ap: true, srv: "Marinas, rampa de barco, combustível e saída para a Ilha Anchieta", dica: "Ponto principal de saída de barcos no sul de Ubatuba." },
   { n: "Píer do Itaguá", t: "servico", lat: -23.451, lon: -45.063, ap: true, srv: "Píer, barcos de passeio e pescadores", dica: "Perto do centro. Bom lugar para perguntar como está o mar." }
 ];
