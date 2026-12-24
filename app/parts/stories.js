@@ -139,6 +139,17 @@ var Stories = (function(){
     var l = []; (ids || []).forEach(function(id){ var cr = CFPeixes.credito ? CFPeixes.credito(id) : null; if(cr && cr.autor && window.CFPeixesFotos && CFPeixesFotos[id]) l.push((CFPeixes.porId[id] ? CFPeixes.porId[id].nome + ": " : "") + cr.autor.replace(/\s+/g, " ").slice(0, 40) + " (" + (cr.licenca || "licença livre") + ")"); });
     return l.length ? "Foto " + l.join(" · ") + ", Wikimedia Commons" : "";
   }
+  /* fundo do peixe recortado: sem branco, só um brilho suave e a sombra no chão */
+  function palcoPx(c, x, y, w, h, r, cor, claro){
+    c.save(); if(r) { rr(c, x, y, w, h, r); c.clip(); }
+    c.fillStyle = claro ? "rgba(12,29,36,.05)" : "rgba(255,255,255,.05)"; c.fillRect(x, y, w, h);
+    var cc = hexRgb(cor && cor.charAt(0) === "#" ? cor : "#43c5b0"), g = c.createRadialGradient(x + w / 2, y + h * 0.48, 2, x + w / 2, y + h * 0.48, Math.max(w, h) * 0.62);
+    g.addColorStop(0, rgba(cc, claro ? 0.22 : 0.3)); g.addColorStop(1, rgba(cc, 0)); c.fillStyle = g; c.fillRect(x, y, w, h);
+    var gs = c.createRadialGradient(x + w / 2, y + h * 0.86, 2, x + w / 2, y + h * 0.86, w * 0.36); gs.addColorStop(0, "rgba(0,0,0," + (claro ? 0.12 : 0.3) + ")"); gs.addColorStop(1, "rgba(0,0,0,0)");
+    c.save(); c.translate(x + w / 2, y + h * 0.86); c.scale(1, 0.18); c.translate(-(x + w / 2), -(y + h * 0.86)); c.fillStyle = gs; c.fillRect(x, y + h * 0.86 - w * 0.36, w, w * 0.72); c.restore();
+    c.restore();
+  }
+  function sombraPx(c, s){ c.shadowColor = "rgba(0,0,0,.5)"; c.shadowBlur = s; c.shadowOffsetY = s * 0.4; }
   /* peixe recortado em cima de um palco com brilho e sombra */
   function palco(c, im, cx, cy, w, cor){
     if(!im) return;
@@ -203,8 +214,9 @@ var Stories = (function(){
     if(P.claro){ c.shadowColor = "rgba(12,29,36,.10)"; c.shadowBlur = 50; c.shadowOffsetY = 16; c.fillStyle = P.vid; rr(c, x, y, w, h, r); c.fill(); }
     else {
       if(!o.bl){ var s = document.createElement("canvas"); s.width = Math.max(8, Math.round(o.cv.width / 18)); s.height = Math.max(8, Math.round(o.cv.height / 18)); s.getContext("2d").drawImage(o.cv, 0, 0, s.width, s.height); o.bl = s; }
+      if(o.medir){ c.fillStyle = "#fff"; rr(c, x, y, w, h, r); c.fill(); c.restore(); return; }
       rr(c, x, y, w, h, r); c.clip(); c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = true; c.drawImage(o.bl, 0, 0, o.cv.width, o.cv.height);
-      c.setTransform(o.k, 0, 0, o.k, 0, 0); c.fillStyle = P.vid; c.fillRect(x, y - 40, w, h + 80);
+      c.setTransform(o.k, 0, 0, o.k, 0, o.k * (o.dy || 0)); c.fillStyle = P.vid; c.fillRect(x, y - 40, w, h + 80);
       var gl = c.createLinearGradient(0, y, 0, y + h); gl.addColorStop(0, "rgba(255,255,255,.08)"); gl.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = gl; c.fillRect(x, y - 40, w, h + 80);
     }
     c.restore();
@@ -242,7 +254,8 @@ var Stories = (function(){
   }
   function selo(o, s, x, y, k, fundo, cor){ var c = o.c, w = larg(c, s, 24, 900, 2) + 44; entra(c, k, function(){ c.fillStyle = fundo || o.P.a; rr(c, x, y, w, 50, 25); c.fill(); tx(c, s, x + 22, y + 34, 24, cor || o.P.sobre, 900, "left", null, 2); }); return w; }
   function rodape(o, f){
-    f = f || {}; var c = o.c, P = o.P, L = o.L;
+    f = f || {}; var c = o.c, P = o.P, L = o.L; if(o.medir) return;
+    c.save(); if(o.dy) c.translate(0, -o.dy);
     entra(c, 9, function(){
       if(f.cta && !o.op.adesivo) tx(c, f.cta, W / 2, L.cta, 28, P.f2, 700, "center");
       if(f.aviso){ fnt(c, 20, 600); var l = quebra(c, f.aviso, W - 240).slice(0, 2); l.forEach(function(t, i){ tx(c, t, W / 2, L.cta - 64 - (l.length - 1 - i) * 26, 20, P.f3, 600, "center"); }); }
@@ -251,6 +264,7 @@ var Stories = (function(){
       tx(c, t, x + 54, L.rod - 4, 25, P.f2, 800);
       if(f.cred) par(c, f.cred, W / 2, L.cred, W - 200, 17, P.f3, 600, 21, 2, "center");
     });
+    c.restore();
   }
   /* figurinha opcional no lugar da chamada final */
   function adesivo(o){
@@ -768,9 +782,9 @@ var Stories = (function(){
       c.strokeStyle = cor; c.lineWidth = Math.max(3, w * 0.018); rr(c, x + 2, y + 2, w - 4, h - 4, rad); c.stroke();
       var ih = h * 0.62, pad = w * 0.06;
       c.save(); rr(c, x + pad, y + pad, w - pad * 2, ih, rad * 0.6); c.clip();
-      c.fillStyle = q.falta ? "rgba(0,0,0,.12)" : "rgba(255,255,255,.92)"; c.fillRect(x + pad, y + pad, w - pad * 2, ih);
+      if(q.falta){ c.fillStyle = "rgba(0,0,0,.12)"; c.fillRect(x + pad, y + pad, w - pad * 2, ih); } else if(!q.cap) palcoPx(c, x + pad, y + pad, w - pad * 2, ih, 0, cor);
       if(q.cap) capa(c, q.cap, x + pad, y + pad, w - pad * 2, ih);
-      else if(q.im){ var iw = (w - pad * 2) * 0.88, hh2 = iw * q.im.height / q.im.width; if(hh2 > ih * 0.85){ hh2 = ih * 0.85; iw = hh2 * q.im.width / q.im.height; } if(q.falta){ c.filter = "brightness(0)"; c.globalAlpha *= P.claro ? 0.22 : 0.5; } c.drawImage(q.im, x + (w - iw) / 2, y + pad + (ih - hh2) / 2, iw, hh2); c.filter = "none"; }
+      else if(q.im){ var iw = (w - pad * 2) * 0.88, hh2 = iw * q.im.height / q.im.width; if(hh2 > ih * 0.85){ hh2 = ih * 0.85; iw = hh2 * q.im.width / q.im.height; } if(q.falta){ c.filter = "brightness(0)"; c.globalAlpha *= P.claro ? 0.22 : 0.5; } else sombraPx(c, w * 0.03); c.drawImage(q.im, x + (w - iw) / 2, y + pad + (ih - hh2) / 2, iw, hh2); c.filter = "none"; }
       c.restore();
       var tn = Math.max(14, w * 0.075), ny = y + pad + ih + tn * 1.5;
       if(q.falta) tx(c, "?", x + w / 2, ny + tn * 0.3, tn * 1.4, P.f3, 900, "center");
@@ -830,10 +844,10 @@ var Stories = (function(){
     anzois(c, x + w - 30 * u, y + 64 * u, 34 * u, q.dif.n, "right"); tx(c, q.dif.nome.toUpperCase(), x + w - 36 * u, y + 102 * u, 17 * u, DIFC[q.dif.n], 900, "right", null, 2 * u);
     /* foto: a sua captura, com a espécie no canto; sem foto, a espécie */
     var fy = y + 122 * u, fh = 380 * u;
-    c.save(); rr(c, px, fy, pw, fh, 26 * u); c.clip(); c.fillStyle = "rgba(255,255,255,.93)"; c.fillRect(px, fy, pw, fh);
-    if(q.cap) capa(c, q.cap, px, fy, pw, fh); else if(q.im){ var iw = pw * 0.86, ih = iw * q.im.height / q.im.width; if(ih > fh * 0.86){ ih = fh * 0.86; iw = ih * q.im.width / q.im.height; } c.drawImage(q.im, px + (pw - iw) / 2, fy + (fh - ih) / 2, iw, ih); }
+    c.save(); rr(c, px, fy, pw, fh, 26 * u); c.clip(); if(!q.cap){ palcoPx(c, px, fy, pw, fh, 0, cor); c.strokeStyle = "rgba(255,255,255,.12)"; c.lineWidth = 2 * u; rr(c, px + 1, fy + 1, pw - 2, fh - 2, 26 * u); c.stroke(); }
+    if(q.cap) capa(c, q.cap, px, fy, pw, fh); else if(q.im){ var iw = pw * 0.86, ih = iw * q.im.height / q.im.width; if(ih > fh * 0.86){ ih = fh * 0.86; iw = ih * q.im.width / q.im.height; } sombraPx(c, 22 * u); c.drawImage(q.im, px + (pw - iw) / 2, fy + (fh - ih) / 2, iw, ih); }
     c.restore();
-    if(q.cap && q.im){ var cr = 70 * u, cx2 = px + pw - cr - 14 * u, cy2 = fy + fh - cr - 14 * u; c.fillStyle = "#fff"; c.beginPath(); c.arc(cx2, cy2, cr, 0, TAU); c.fill(); c.strokeStyle = cor; c.lineWidth = 4 * u; c.stroke(); var iw2 = cr * 1.6, ih2 = iw2 * q.im.height / q.im.width; c.drawImage(q.im, cx2 - iw2 / 2, cy2 - ih2 / 2, iw2, ih2); }
+    if(q.cap && q.im){ var cr = 70 * u, cx2 = px + pw - cr - 14 * u, cy2 = fy + fh - cr - 14 * u; c.fillStyle = "rgba(6,22,28,.88)"; c.beginPath(); c.arc(cx2, cy2, cr, 0, TAU); c.fill(); c.strokeStyle = cor; c.lineWidth = 4 * u; c.stroke(); var iw2 = cr * 1.6, ih2 = iw2 * q.im.height / q.im.width; c.drawImage(q.im, cx2 - iw2 / 2, cy2 - ih2 / 2, iw2, ih2); }
     var tg = f ? (q.lg && q.lg.solte ? "SOLTO ×" + f.q : (f.nv ? CF.album.NIVF[f.nv].n.toUpperCase() + " " : "") + "×" + f.q) : "AINDA NÃO PEGUEI";
     var tw = larg(c, tg, 20 * u, 900) + 30 * u; c.fillStyle = f ? cor : "rgba(0,0,0,.55)"; rr(c, px + pw - tw - 14 * u, fy + 14 * u, tw, 40 * u, 20 * u); c.fill(); tx(c, tg, px + pw - tw / 2 - 14 * u, fy + 41 * u, 20 * u, f ? "#1a1206" : "#fff", 900, "center");
     if(f && f.br){ estrelaS(c, px + 34 * u, fy + 34 * u, 22 * u, "#f2c45a"); }
@@ -943,11 +957,11 @@ var Stories = (function(){
     frases: function(D){ return ["Meus peixes mais difíceis", "Top " + D.l.length + " de dificuldade", "Esse deu trabalho"]; },
     texto: function(op, D){ return "Meus peixes mais difíceis: " + D.l.map(function(f){ return CFPeixes.porId[f.pid].nome + " (" + f.dif.n + "/5)"; }).join(", ") + ". App Pesca CF."; },
     cont: function(o, D){
-      var c = o.c, P = o.P, L = o.L, y = titulo(o, L.top) + 10, n = D.l.length, lh = Math.min(200, (L.fim + 40 - y) / n);
+      var c = o.c, P = o.P, L = o.L, y = titulo(o, L.top) + 10, n = D.l.length, lh = Math.min(200, (L.fim - y) / n);
       D.l.forEach(function(f, i){ var yy = y + i * lh, p = CFPeixes.porId[f.pid], im = D.ims[i], hh3 = lh - 18;
         entra(c, 1.2 + i * 0.25, function(){
-          vidro(o, 80, yy, W - 160, hh3, 30); c.fillStyle = "rgba(255,255,255,.93)"; rr(c, 96, yy + 14, hh3 * 1.5 - 28, hh3 - 28, 20); c.fill();
-          if(im){ var iw = (hh3 * 1.5 - 28) * 0.85, ih = iw * im.height / im.width; if(ih > hh3 - 40){ ih = hh3 - 40; iw = ih * im.width / im.height; } c.drawImage(im, 96 + (hh3 * 1.5 - 28 - iw) / 2, yy + 14 + (hh3 - 28 - ih) / 2, iw, ih); }
+          vidro(o, 80, yy, W - 160, hh3, 30); palcoPx(c, 96, yy + 14, hh3 * 1.5 - 28, hh3 - 28, 20, DIFC[f.dif ? f.dif.n : 3], P.claro);
+          if(im){ var iw = (hh3 * 1.5 - 28) * 0.85, ih = iw * im.height / im.width; if(ih > hh3 - 40){ ih = hh3 - 40; iw = ih * im.width / im.height; } c.save(); sombraPx(c, 10); c.drawImage(im, 96 + (hh3 * 1.5 - 28 - iw) / 2, yy + 14 + (hh3 - 28 - ih) / 2, iw, ih); c.restore(); }
           var tx0 = 96 + hh3 * 1.5; tx(c, (i + 1) + "º  " + p.nome, tx0, yy + hh3 * 0.36, ajusta(c, (i + 1) + "º  " + p.nome, W - 120 - tx0, 36, 800), P.fg, 800);
           anzois(c, tx0 - 6, yy + hh3 * 0.62, 30, f.dif.n, "left"); tx(c, f.dif.nome, tx0 + 150, yy + hh3 * 0.62 + 8, 22, DIFC[f.dif.n], 900);
           tx(c, (f.peso ? fmtNum(f.peso, 2) + " kg · " : f.tam ? Math.round(f.tam) + " cm · " : "") + "×" + f.q, tx0, yy + hh3 * 0.88, 21, P.f2, 700); }); });
@@ -967,8 +981,8 @@ var Stories = (function(){
         entra(c, 1 + j * 0.3, function(){ tx(c, col[2], x + 8, y + 24, 20, j ? P.at : "#f2c45a", 900, "left", null, 2); });
         if(!col[0].length) entra(c, 1.3, function(){ tx(c, j ? "Nada da época faltando" : "Nenhuma repetida ainda", x + 8, y + 80, 24, P.f3, 700); });
         col[0].forEach(function(it, i){ var yy = y + 50 + i * lh, pid = it.pid || it.id, p = CFPeixes.porId[pid], im = col[1][i];
-          entra(c, 1.3 + j * 0.3 + i * 0.15, function(){ vidro(o, x, yy, cw, lh - 14, 24); c.fillStyle = col[3] ? "rgba(255,255,255,.93)" : "rgba(0,0,0,.25)"; rr(c, x + 12, yy + 12, lh * 0.95, lh - 38, 16); c.fill();
-            if(im){ c.save(); if(!col[3]){ c.filter = "brightness(0)"; c.globalAlpha = 0.5; } var iw = lh * 0.85, ih = iw * im.height / im.width; if(ih > lh - 50){ ih = lh - 50; iw = ih * im.width / im.height; } c.drawImage(im, x + 12 + (lh * 0.95 - iw) / 2, yy + 12 + (lh - 38 - ih) / 2, iw, ih); c.restore(); }
+          entra(c, 1.3 + j * 0.3 + i * 0.15, function(){ vidro(o, x, yy, cw, lh - 14, 24); if(col[3]) palcoPx(c, x + 12, yy + 12, lh * 0.95, lh - 38, 16, null, P.claro); else { c.fillStyle = "rgba(0,0,0,.25)"; rr(c, x + 12, yy + 12, lh * 0.95, lh - 38, 16); c.fill(); }
+            if(im){ c.save(); if(!col[3]){ c.filter = "brightness(0)"; c.globalAlpha = 0.5; } else sombraPx(c, 8); var iw = lh * 0.85, ih = iw * im.height / im.width; if(ih > lh - 50){ ih = lh - 50; iw = ih * im.width / im.height; } c.drawImage(im, x + 12 + (lh * 0.95 - iw) / 2, yy + 12 + (lh - 38 - ih) / 2, iw, ih); c.restore(); }
             var tx0 = x + 24 + lh * 0.95; tx(c, p.nome, tx0, yy + lh * 0.38, ajusta(c, p.nome, cw - (tx0 - x) - 12, 28, 800), P.fg, 800);
             if(col[3]) tx(c, "×" + it.q, tx0, yy + lh * 0.7, 30, "#f2c45a", 300); else { var dd = CF.album.dificuldade(pid); anzois(c, tx0 - 6, yy + lh * 0.66, 22, dd.n, "left"); } }); }); });
       rodape(o, { cta: "Monte o seu álbum no app Pesca CF" });
@@ -987,7 +1001,7 @@ var Stories = (function(){
       [[D.so_eu.length, "só " + D.eu], [D.ambos.length, "os dois"], [D.so_ele.length, "só " + D.a.n]].forEach(function(v, i){ var x = 80 + i * (bw + 20); entra(c, 1 + i * 0.2, function(){ vidro(o, x, y, bw, 200, 30); tx(c, String(Math.round(conta(v[0], 1 + i * 0.2))), x + bw / 2, y + 120, 96, i === 1 ? P.at : P.fg, 300, "center"); tx(c, v[1], x + bw / 2, y + 172, ajusta(c, v[1], bw - 30, 22, 800), P.f2, 800, "center"); }); });
       var yy = y + 240, cw = (W - 160 - 24) / 2;
       [[D.so_eu, "Só eu tenho"], [D.so_ele, "Só " + D.a.n + " tem"]].forEach(function(col, j){ var x = 80 + j * (cw + 24);
-        entra(c, 2 + j * 0.2, function(){ rot(c, col[1], x + 6, yy + 10, P.f3, "left", 18); col[0].slice(0, 4).forEach(function(p, i){ var by = yy + 30 + i * 96; c.fillStyle = "rgba(255,255,255,.92)"; rr(c, x, by, 120, 80, 14); c.fill(); var im = D.im[p]; if(im){ var iw = 104, ih = iw * im.height / im.width; if(ih > 70){ ih = 70; iw = ih * im.width / im.height; } c.drawImage(im, x + (120 - iw) / 2, by + (80 - ih) / 2, iw, ih); } tx(c, CFPeixes.porId[p].nome, x + 136, by + 50, ajusta(c, CFPeixes.porId[p].nome, cw - 140, 26, 800), P.fg, 800); }); }); });
+        entra(c, 2 + j * 0.2, function(){ rot(c, col[1], x + 6, yy + 10, P.f3, "left", 18); col[0].slice(0, 4).forEach(function(p, i){ var by = yy + 30 + i * 96; palcoPx(c, x, by, 120, 80, 14, null, P.claro); var im = D.im[p]; if(im){ var iw = 104, ih = iw * im.height / im.width; if(ih > 70){ ih = 70; iw = ih * im.width / im.height; } c.save(); sombraPx(c, 6); c.drawImage(im, x + (120 - iw) / 2, by + (80 - ih) / 2, iw, ih); c.restore(); } tx(c, CFPeixes.porId[p].nome, x + 136, by + 50, ajusta(c, CFPeixes.porId[p].nome, cw - 140, 26, 800), P.fg, 800); }); }); });
       var dy = yy + 30 + 4 * 96 + 20;
       if(D.duelos.length && dy + 100 < L.fim){ entra(c, 3, function(){ rot(c, "Quem pegou o maior", 86, dy, P.f3, "left", 18); D.duelos.slice(0, Math.floor((L.fim - dy) / 56)).forEach(function(d, i){ var ry = dy + 44 + i * 56, a = d.eu.tam || d.eu.peso, b = d.ele.tam || d.ele.peso, un = d.eu.tam ? " cm" : " kg"; tx(c, CFPeixes.porId[d.pid].nome, 86, ry, 26, P.fg, 800); tx(c, fmtNum(a, d.eu.tam ? 0 : 2) + un + "  ×  " + fmtNum(b, d.eu.tam ? 0 : 2) + un, W - 86, ry, 26, a >= b ? P.at : P.f2, 800, "right"); }); }); }
       rodape(o, { aviso: D.completo ? "" : "O código do amigo é antigo: peça um novo para comparar o álbum inteiro.", cta: "Compare o seu no app Pesca CF" });
@@ -1073,7 +1087,7 @@ var Stories = (function(){
       fnt(c, 30, 700); var nl = Math.min(3, quebra(c, D.txt, W - 220).length);
       entra(c, 2.4, function(){ tx(c, D.n, W / 2, yy + 60, ajusta(c, D.n, W - 160, 64, 800), P.fg, 800, "center"); par(c, D.txt, W / 2, yy + 120, W - 220, 30, P.f2, 700, 40, 3, "center"); });
       if(D.ims && D.ims.length){ var n = D.ims.length, y2 = yy + 120 + nl * 40 + 10, s2 = Math.min(200, (W - 160 - (n - 1) * 20) / n, L.fim + 40 - y2), x0 = (W - n * s2 - (n - 1) * 20) / 2;
-        D.ims.forEach(function(im, i){ entra(c, 3 + i * 0.2, function(){ c.fillStyle = "rgba(255,255,255,.92)"; rr(c, x0 + i * (s2 + 20), y2, s2, s2, 24); c.fill(); if(im){ var iw = s2 * 0.86, ih = iw * im.height / im.width; c.drawImage(im, x0 + i * (s2 + 20) + (s2 - iw) / 2, y2 + (s2 - ih) / 2, iw, ih); } }); }); }
+        D.ims.forEach(function(im, i){ entra(c, 3 + i * 0.2, function(){ palcoPx(c, x0 + i * (s2 + 20), y2, s2, s2, 24, null, P.claro); if(im){ var iw = s2 * 0.86, ih = iw * im.height / im.width; c.save(); sombraPx(c, 8); c.drawImage(im, x0 + i * (s2 + 20) + (s2 - iw) / 2, y2 + (s2 - ih) / 2, iw, ih); c.restore(); } }); }); }
       confete(o);
       rodape(o, { cta: "Conquistas e desafios no app Pesca CF" });
     } };
@@ -1106,9 +1120,9 @@ var Stories = (function(){
         it.forEach(function(v, i){ var cx = x + 44 + (i % 3) * cw2, yy = gy + Math.floor(i / 3) * 120; c.fillStyle = "rgba(255,255,255,.06)"; rr(c, cx + 6, yy, cw2 - 12, 104, 22); c.fill(); tx(c, String(Math.round(conta(v[0], 1.5))), cx + cw2 / 2, yy + 58, 46, "#fff", 300, "center"); rot(c, v[1], cx + cw2 / 2, yy + 88, "rgba(255,255,255,.55)", "center", 17); });
         var py = gy + 270, ph2 = 170, pw = (w - 88 - 20) / 2;
         [[D.fav, D.favI, "peixe favorito", D.fav ? "×" + D.fav.q : ""], [D.mai, D.maiI, "maior peixe", D.mai ? (D.mai.peso ? fmtNum(D.mai.peso, 2) + " kg" : D.mai.tam ? Math.round(D.mai.tam) + " cm" : "×" + D.mai.q) : ""]].forEach(function(q, i){
-          if(!q[0]) return; var px = x + 44 + i * (pw + 20); c.fillStyle = "rgba(255,255,255,.92)"; rr(c, px, py, pw, ph2, 24); c.fill();
-          if(q[1]){ var iw = pw * 0.5, ih = iw * q[1].height / q[1].width; if(ih > ph2 * 0.62){ ih = ph2 * 0.62; iw = ih * q[1].width / q[1].height; } c.drawImage(q[1], px + 16, py + (ph2 - ih) / 2 - 8, iw, ih); }
-          tx(c, q[2].toUpperCase(), px + pw - 18, py + 40, 15, "#5b6b70", 900, "right", null, 2); var nm = CFPeixes.porId[q[0].pid].nome; tx(c, nm, px + pw - 18, py + 92, ajusta(c, nm, pw * 0.48, 30, 800), "#0c1d24", 800, "right"); tx(c, q[3], px + pw - 18, py + 134, 26, "#0c1d24", 300, "right"); });
+          if(!q[0]) return; var px = x + 44 + i * (pw + 20); palcoPx(c, px, py, pw, ph2, 24); c.strokeStyle = "rgba(255,255,255,.14)"; c.lineWidth = 2; rr(c, px + 1, py + 1, pw - 2, ph2 - 2, 24); c.stroke();
+          if(q[1]){ var iw = pw * 0.5, ih = iw * q[1].height / q[1].width; if(ih > ph2 * 0.62){ ih = ph2 * 0.62; iw = ih * q[1].width / q[1].height; } c.save(); sombraPx(c, 10); c.drawImage(q[1], px + 16, py + (ph2 - ih) / 2 - 8, iw, ih); c.restore(); }
+          tx(c, q[2].toUpperCase(), px + pw - 18, py + 40, 15, "rgba(255,255,255,.6)", 900, "right", null, 2); var nm = CFPeixes.porId[q[0].pid].nome; tx(c, nm, px + pw - 18, py + 92, ajusta(c, nm, pw * 0.48, 30, 800), "#fff", 800, "right"); tx(c, q[3], px + pw - 18, py + 134, 26, "#fff", 300, "right"); });
         if(D.sl.length && py + ph2 + 150 < y + h){ var sy = py + ph2 + 40; tx(c, "SELOS", x + 44, sy + 10, 17, "rgba(255,255,255,.55)", 900, "left", null, 3);
           D.sl.forEach(function(s, i){ var sx = x + 44 + i * 112; c.fillStyle = "rgba(255,255,255,.07)"; c.beginPath(); c.arc(sx + 46, sy + 76, 46, 0, TAU); c.fill(); c.strokeStyle = NIVEL[Math.min(3, s.nv)][1]; c.lineWidth = 4; c.stroke(); if(D.slI[i]) c.drawImage(D.slI[i], sx + 18, sy + 48, 56, 56); }); }
         reflexo(c, x, y, w, h, 44);
@@ -1129,8 +1143,8 @@ var Stories = (function(){
       var c = o.c, P = o.P, L = o.L, y = titulo(o, L.top) + 10, n = D.l.length, cols = 2, rows = Math.ceil(n / cols), g = 22, cw = (W - 160 - g) / 2, chh = Math.min(cw * 1.05, (L.fim - y - g * (rows - 1)) / rows);
       D.l.forEach(function(q, i){ var x = 80 + (i % 2) * (cw + g), yy = y + Math.floor(i / 2) * (chh + g), k = q.k, p = CFPeixes.porId[pidDe(k.c)], md = ["#f2c45a", "#cfd8dc", "#c98b4f"][i];
         entra(c, 1.2 + i * 0.25, function(){
-          c.save(); rr(c, x, yy, cw, chh, 30); c.clip(); c.fillStyle = q.cap ? "#000" : "rgba(255,255,255,.92)"; c.fillRect(x, yy, cw, chh);
-          if(q.cap) capa(c, q.cap, x, yy, cw, chh); else if(q.im){ var iw = cw * 0.8, ih = iw * q.im.height / q.im.width; c.drawImage(q.im, x + (cw - iw) / 2, yy + (chh - ih) / 2 - 30, iw, ih); }
+          c.save(); rr(c, x, yy, cw, chh, 30); c.clip(); if(q.cap){ c.fillStyle = "#000"; c.fillRect(x, yy, cw, chh); } else palcoPx(c, x, yy, cw, chh, 0, md || null, P.claro);
+          if(q.cap) capa(c, q.cap, x, yy, cw, chh); else if(q.im){ var iw = cw * 0.8, ih = iw * q.im.height / q.im.width; sombraPx(c, 14); c.drawImage(q.im, x + (cw - iw) / 2, yy + (chh - ih) / 2 - 30, iw, ih); }
           var gr = c.createLinearGradient(0, yy + chh - 150, 0, yy + chh); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,.75)"); c.fillStyle = gr; c.fillRect(x, yy + chh - 150, cw, 150); c.restore();
           if(md){ c.fillStyle = md; c.beginPath(); c.arc(x + 40, yy + 40, 24, 0, TAU); c.fill(); tx(c, (i + 1) + "º", x + 40, yy + 49, 22, "#1a1206", 900, "center"); }
           tx(c, p.nome, x + 22, yy + chh - 52, ajusta(c, p.nome, cw - 44, 34, 800), "#fff", 800);
@@ -1178,7 +1192,7 @@ var Stories = (function(){
     texto: function(op, D){ return M.desafio.titulo(D) + ": " + (D.k.c.peso ? fmtNum(+D.k.c.peso, 2) + " kg" : Math.round(+D.k.c.tam) + " cm") + ". Marca aqui quem consegue! App Pesca CF."; },
     cont: function(o, D){
       var c = o.c, P = o.P, L = o.L, y = titulo(o, L.top), k = D.k, h = Math.min(o.feed ? 440 : 640, L.fim - y - 400);
-      entra(c, 1, function(){ c.save(); rr(c, 80, y, W - 160, h, 44); c.clip(); if(D.foto) capa(c, D.foto, 80, y, W - 160, h); else { c.fillStyle = "rgba(255,255,255,.92)"; c.fillRect(80, y, W - 160, h); if(D.im){ var iw = (W - 160) * 0.8, ih = iw * D.im.height / D.im.width; c.drawImage(D.im, (W - iw) / 2, y + (h - ih) / 2, iw, ih); } } c.restore(); });
+      entra(c, 1, function(){ c.save(); rr(c, 80, y, W - 160, h, 44); c.clip(); if(D.foto) capa(c, D.foto, 80, y, W - 160, h); else { palcoPx(c, 80, y, W - 160, h, 0, P.a, P.claro); if(D.im){ var iw = (W - 160) * 0.8, ih = iw * D.im.height / D.im.width; sombraPx(c, 24); c.drawImage(D.im, (W - iw) / 2, y + (h - ih) / 2, iw, ih); } } c.restore(); });
       var yy = y + h + 40, v = k.c.peso ? [fmtNum(+k.c.peso, 2), "kg"] : [String(Math.round(+k.c.tam)), "cm"];
       entra(c, 2, function(){ numero(c, v[0], v[1], W / 2, yy + 140, 170, P.a, "center", P.f2); tx(c, D.p.nome + " · " + brDate(k.r.data), W / 2, yy + 200, 30, P.f2, 700, "center"); });
       var by = Math.min(yy + 240, L.fim - 110); entra(c, 3, function(){ c.setLineDash([16, 12]); c.strokeStyle = P.a; c.lineWidth = 4; rr(c, 160, by, W - 320, 120, 60); c.stroke(); c.setLineDash([]); tx(c, "Marque aqui quem bate: @", W / 2, by + 74, 34, P.fg, 800, "center"); });
@@ -1789,8 +1803,8 @@ var Stories = (function(){
       return;
     }
     if(viz === "peixe" && D.q){
-      c.save(); c.fillStyle = "#fff"; rr(c, x, y, w, h, 34); c.fill(); c.clip(); if(D.q.im){ var r2 = Math.min((w - 60) / D.q.im.width, (h - 80) / D.q.im.height); c.drawImage(D.q.im, x + (w - D.q.im.width * r2) / 2, y + (h - 40 - D.q.im.height * r2) / 2, D.q.im.width * r2, D.q.im.height * r2); } c.restore();
-      anzois(c, x + w - 24, y + h - 26, 34, D.q.dif.n, "right"); tx(c, D.q.dif.nome, x + 26, y + h - 22, 24, "#3a4a50", 900);
+      palcoPx(c, x, y, w, h, 34, DIFC[D.q.dif.n], P.claro); c.save(); rr(c, x, y, w, h, 34); c.clip(); sombraPx(c, 24); if(D.q.im){ var r2 = Math.min((w - 60) / D.q.im.width, (h - 80) / D.q.im.height); c.drawImage(D.q.im, x + (w - D.q.im.width * r2) / 2, y + (h - 40 - D.q.im.height * r2) / 2, D.q.im.width * r2, D.q.im.height * r2); } c.restore();
+      anzois(c, x + w - 24, y + h - 26, 34, D.q.dif.n, "right"); tx(c, D.q.dif.nome, x + 26, y + h - 22, 24, P.f2, 900);
       return;
     }
     if(viz === "meses"){
@@ -1866,9 +1880,32 @@ var Stories = (function(){
     try{ o.frase = cena === 2 ? m.extraTitulo(D, op) : op.frase || m.titulo(D, op); }catch(e){ o.frase = m.nome; }
     try{ o.vivo = m.vivo ? m.vivo(D, op) : null; }catch(e){}
     if(m.cena && tema === "cor" && D.E){ o.cena = function(cc, ph){ m.cena(cc, D, ph, H); }; o.sombra = true; }
+    o.dy = respiro(m, D, op, o, cena);
     c.save(); c.setTransform(k, 0, 0, k, 0, 0); c.globalAlpha = 1;
-    try{ fundo(o); cabecalho(o); if(cena === 2){ m.extra(o, D); } else { m.cont(o, D); adesivo(o); } }catch(e){ try{ console.warn("story", tipo, e); }catch(x){} }
+    try{ fundo(o); cabecalho(o); c.save(); if(o.dy) c.translate(0, o.dy); if(cena === 2) m.extra(o, D); else m.cont(o, D); c.restore(); if(cena !== 2) adesivo(o); }catch(e){ try{ console.warn("story", tipo, e); }catch(x){} }
     c.restore(); AN.t = 99; AN.video = false; AN.ph = 0.25;
+  }
+  /* conteúdo curto não fica grudado no topo: mede onde ele termina e desce até o meio do espaço livre */
+  function respiro(m, D, op, o, cena){
+    if(!D || typeof D !== "object" || m.semRespiro) return 0;
+    var ch = cena + "|" + o.feed + "|" + o.frase + "|" + (op.detalhe || "") + "|" + (op.lado || "") + "|" + (op.adesivo ? 1 : 0);
+    if(!D._dy) try{ Object.defineProperty(D, "_dy", { value: {}, enumerable: false }); }catch(e){ return 0; }
+    if(D._dy[ch] !== undefined) return D._dy[ch];
+    var dy = 0, sv = { t: AN.t, v: AN.video, ph: AN.ph };
+    try{
+      var es = 0.2, H = o.H, cv = document.createElement("canvas"); cv.width = Math.round(W * es); cv.height = Math.round(H * es);
+      var c = cv.getContext("2d"), q = { cv: cv, c: c, k: es, H: H, feed: o.feed, L: o.L, P: o.P, op: op, D: D, bl: null, vivo: null, frase: o.frase, medir: true, dy: 0 };
+      AN.t = 99; AN.video = false; AN.ph = 0.25;
+      c.setTransform(es, 0, 0, es, 0, 0); if(cena === 2) m.extra(q, D); else m.cont(q, D);
+      var px = c.getImageData(0, 0, cv.width, cv.height).data, lim = Math.min(cv.height - 1, Math.round((o.L.cta - 110) * es)), fimY = 0;
+      for(var y = cv.height - 1; y >= 0 && !fimY; y--){ for(var x = 0; x < cv.width; x++){ if(px[(y * cv.width + x) * 4 + 3] > 24){ fimY = y; break; } } }
+      fimY = fimY / es;
+      var livre = (o.L.cta - 110) - fimY;
+      if(fimY > 0 && livre > 60) dy = Math.min(o.feed ? 90 : 190, Math.round(livre * 0.45));
+      if(fimY > lim / es) dy = 0;
+    }catch(e){ dy = 0; }
+    AN.t = sv.t; AN.video = sv.v; AN.ph = sv.ph;
+    D._dy[ch] = dy; return dy;
   }
   function gerar(tipo, op){
     op = op || {};

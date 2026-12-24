@@ -2368,7 +2368,7 @@ html.ui-txt #header .b-casal{letter-spacing:4px!important}
 .alb-pg-t span{color:var(--muted);font-size:12px}
 .alb-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .alb-fig{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 6px 8px;border-radius:14px;border:2px solid #33464c;background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(0,0,0,.15));color:var(--text);overflow:hidden}
-.alb-fig i{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1.25;border-radius:9px;background:rgba(255,255,255,.92);overflow:hidden}
+.alb-fig i{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1.25;border-radius:9px;background:radial-gradient(ellipse at 50% 45%,rgba(67,197,176,.28),rgba(255,255,255,.04) 70%);overflow:hidden}
 .alb-fig i img,.alb-fig i svg{max-width:88%;max-height:84%;object-fit:contain}
 .alb-fig span{font-size:11px;font-weight:800;line-height:1.15;text-align:center}
 .alb-fig em{position:absolute;right:6px;top:6px;font-style:normal;font-size:10px;font-weight:900;padding:1px 6px;border-radius:8px;background:var(--fc,#8fd9cb);color:#1a1206}
@@ -2427,7 +2427,7 @@ html.ui-txt #header .b-casal{letter-spacing:4px!important}
 .alb-carta.br{border-color:#f2c45a}
 .alb-carta.br::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,240,200,.4) 50%,transparent 65%);background-size:250% 100%;animation:albBrilho 2.2s linear infinite}
 @keyframes albVira{to{opacity:1;transform:none}}
-.alb-carta i{display:flex;align-items:center;justify-content:center;height:70px;border-radius:9px;background:rgba(255,255,255,.92);overflow:hidden}
+.alb-carta i{display:flex;align-items:center;justify-content:center;height:70px;border-radius:9px;background:radial-gradient(ellipse at 50% 45%,rgba(67,197,176,.28),rgba(255,255,255,.04) 70%);overflow:hidden}
 .alb-carta i img,.alb-carta i svg{max-width:88%;max-height:86%;object-fit:contain}
 .alb-carta span{display:block;font-size:11.5px;font-weight:800;margin-top:5px}
 .alb-carta em{display:inline-block;margin-top:3px;font-style:normal;font-size:9.5px;font-weight:900;padding:1px 7px;border-radius:7px;background:#f2c45a;color:#2a1a06}
@@ -2457,3 +2457,4 @@ html.ui-txt #header .b-casal{letter-spacing:4px!important}
 @media (prefers-reduced-motion:reduce){.alb-zcard{transition-duration:.01s}}
 .st-pre{font-size:11px;font-weight:700;color:var(--muted,#8aa);text-align:center;margin-top:6px;min-height:14px}
 .st-pre.ok{color:#3fd28a}
+.alb-fig.tem i img,.alb-carta i img{filter:drop-shadow(0 4px 5px rgba(0,0,0,.45))}
