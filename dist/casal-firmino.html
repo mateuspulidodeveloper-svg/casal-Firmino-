@@ -3510,6 +3510,62 @@ html.ui-txt #header .b-casal{letter-spacing:4px!important}
 .alb-zvars button.on{border-color:#43C5B0}.alb-zvars button.rara{border-color:#ff9fcb}.alb-zvars button.rara.on{box-shadow:0 0 10px rgba(255,159,203,.6)}
 .alb-zvars button em{position:absolute;top:-7px;right:-4px;font-style:normal;font-size:8px;font-weight:900;padding:1px 4px;border-radius:5px;background:linear-gradient(90deg,#ff7ab6,#8fd7ff,#ffe27a);color:#10181b}
 .alb-zvars button:disabled{opacity:.5}
+/* silhuetas e variações */
+.alb-sil{position:relative;display:block;width:100%;height:100%}
+.alb-sil>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.alb-sil img,.alb-sil svg{max-width:100%;max-height:100%;object-fit:contain}
+.alb-sil .s img,.alb-sil .s svg{filter:brightness(0) drop-shadow(0 0 4px var(--rc))!important;opacity:.8!important}
+.alb-sil .c{clip-path:inset(0 0 0 var(--rev,100%));transition:clip-path .8s}
+.alb-sil .c img,.alb-sil .c svg{filter:none!important;opacity:1!important}
+.alb-fig.falta i .alb-sil{position:absolute;inset:4px;width:auto;height:auto}
+.alb-fig.quase2{outline:2px dashed rgba(255,211,106,.55);outline-offset:-3px}
+.alb-fig.unica{box-shadow:0 0 0 2px #ffd36a,0 0 14px rgba(255,211,106,.45)}
+.alb-nf{background:rgba(0,0,0,.6);color:var(--rc,#cfe);border:1px solid var(--rc,transparent)}
+.alb-falta>i .alb-sil{position:absolute;inset:8px 10%;width:auto;height:auto}
+.alb-falta>i em{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.55);right:10px;bottom:10px;font-size:0}
+.alb-falta>i em svg{width:18px;height:18px}
+.alb-pis{text-align:left;margin:10px 0;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04)}
+.alb-pis small{display:block;font-size:10.5px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;color:#ffd36a;margin-bottom:4px}
+.alb-pis p{display:flex;gap:6px;align-items:flex-start;margin:4px 0;font-size:12.5px;color:var(--muted);line-height:1.35}
+.alb-pis p.ok{color:#e9fff9}.alb-pis p.ok svg{color:#43C5B0}
+.alb-tri{width:min(420px,94vw);margin:8px auto;text-align:left}
+.alb-tri-t{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:6px}
+.alb-tri-t b{font-weight:900}.alb-tri-t span{color:var(--muted);font-weight:800}.alb-tri-t .alb-bar{flex:1}
+.alb-tri-l{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 8px;scroll-snap-type:x proximity}
+.alb-tv{flex:0 0 78px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:14px;border:2px solid color-mix(in srgb,var(--rc) 45%,transparent);background:rgba(255,255,255,.04);color:inherit}
+.alb-tv i{position:relative;display:block;width:66px;height:38px}
+.alb-tv i>img{width:100%;height:100%;object-fit:contain}
+.alb-tv u{position:absolute;right:-4px;bottom:-4px;display:flex;width:18px;height:18px;border-radius:50%;align-items:center;justify-content:center;background:#0b1d23;color:var(--rc)}
+.alb-tv s{position:absolute;left:-4px;top:-4px;display:flex;width:18px;height:18px;border-radius:50%;align-items:center;justify-content:center;background:var(--rc);color:#2a1a02}
+.alb-tv u svg,.alb-tv s svg{width:11px;height:11px}
+.alb-tv b{font-size:10.5px;font-weight:800;line-height:1.1;text-align:center;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alb-tv small{font-size:8.5px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;color:var(--rc)}
+.alb-tv.tem{border-color:var(--rc);background:color-mix(in srgb,var(--rc) 12%,transparent)}
+.alb-tv.falta b{color:var(--muted)}
+.alb-tv.on{box-shadow:0 0 0 2px #fff,0 0 12px var(--rc)}
+.alb-tv.r4.tem{background:linear-gradient(135deg,rgba(255,241,184,.25),rgba(217,154,43,.2))}
+.alb-tv.revela i>img{animation:albRevela 1.6s ease-out both}
+@keyframes albRevela{0%{filter:brightness(0) drop-shadow(0 0 6px var(--rc));clip-path:circle(0% at 50% 50%)}35%{clip-path:circle(80% at 50% 50%)}100%{filter:none;clip-path:circle(80% at 50% 50%)}}
+.alb-tri-c{margin-top:4px;padding:10px 12px;border-radius:14px;border:1px solid var(--rc);background:color-mix(in srgb,var(--rc) 10%,#0b1d23);font-size:12.5px;line-height:1.4}
+.alb-tri-c b em{font-style:normal;font-size:10px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;color:var(--rc);margin-left:4px}
+.alb-tri-c p{margin:4px 0;display:flex;gap:5px;align-items:flex-start}.alb-tri-c p.enig{font-style:italic;color:#ffe9a8}
+.alb-tri-c p.sup{color:#ffb38a}
+.alb-tri-c small{display:block;color:var(--muted);font-size:11.5px}
+.alb-rars{display:grid;gap:6px}
+.alb-rars div{display:grid;grid-template-columns:14px 80px 1fr;align-items:center;gap:8px;font-size:12px}
+.alb-rars s{width:14px;height:14px;border-radius:4px;background:var(--rc);box-shadow:0 0 8px var(--rc)}
+.alb-rars b{color:var(--rc);font-weight:900}.alb-rars small{color:var(--muted)}
+.alb-vit{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.alb-vit button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 6px;border-radius:14px;border:2px solid #ffd36a;background:linear-gradient(160deg,rgba(255,241,184,.14),rgba(217,154,43,.08));color:inherit}
+.alb-vit i{position:relative;display:block;width:80px;height:42px}.alb-vit i img{width:100%;height:100%;object-fit:contain}
+.alb-vit i s{position:absolute;left:-6px;top:-6px;display:flex;width:20px;height:20px;border-radius:50%;align-items:center;justify-content:center;background:#ffd36a;color:#2a1a02}
+.alb-vit b{font-size:11.5px;font-weight:900;color:#ffe08a;text-align:center}.alb-vit span{font-size:11px}.alb-vit small{font-size:10px;color:var(--muted);text-align:center}
+.alb-vit em{position:absolute;right:6px;top:4px;font-style:normal;font-size:8.5px;font-weight:900;color:#ffd36a}
+.alb-datas{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:10px 0;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04)}
+.alb-datas b,.alb-datas small{grid-column:1/-1}.alb-datas b{display:flex;gap:6px;align-items:center;font-size:13px}.alb-datas small{color:var(--muted);font-size:11px}
+.alb-datas label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:800;color:var(--muted)}
+.alb-datas input{padding:7px 8px;border-radius:10px;border:1px solid #33464c;background:#0b1d23;color:inherit}
+.px-fig-falta i .alb-sil{position:absolute;inset:6px}
 
 </style>
 </head>
@@ -8640,15 +8696,18 @@ function gradeFigsColecao(lista){
     return CF.stories.cartaImg(pid, { mini: 1 }).then(function(u){ FIGC[pid] = { k: k, u: u }; el.firstChild.innerHTML = "<img src='" + u + "' alt=''>"; }, function(){}); }); }, Promise.resolve());
 }
 /* figurinhas do peixe na ficha da coleção: a normal e cada edição especial que você tem */
+function pxTri(el, id, f){ el.querySelectorAll("[data-tv]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); haptic(6); el.querySelectorAll("[data-tv]").forEach(function(y){ y.classList.toggle("on", y === b); }); var ti = el.querySelector("#albTriI"); if(ti) ti.innerHTML = CF.album.triInfo(id, f, b.getAttribute("data-tv")); }); }); }
 function figsPeixe(id){
   var el = $("pxFigs"); if(!el || !CF.album || !CF.stories) return;
   var D = null; try{ D = CF.album.dados(); }catch(e){ return; }
   var f = D.F[id], p = CFPeixes.porId[id], d = CF.album.dificuldade(id), EDI = CF.album.EDI;
-  if(!f){ var ft = window.CFPeixesFotos && CFPeixesFotos[id];
-    el.innerHTML = "<div class='px-fig-falta'><i>" + (ft ? "<img src='" + ft + "' alt=''>" : "") + "<em>?</em></i><div><b>Falta no seu álbum</b><small>Dificuldade " + d.n + " de 5 · " + esc(d.nome.toLowerCase()) + "</small><button class='btn sm btn-outline' data-pxfig='falta'>" + I("info", "i-xs") + "Dica para pegar</button></div></div>"; return; }
+  if(!f){
+    el.innerHTML = "<div class='px-fig-falta'><i>" + CF.album.silh(id, 0, 0, CF.album.revela(id, D)) + "<em>" + I("lock", "i-xs") + "</em></i><div><b>Falta no seu álbum</b><small>Dificuldade " + d.n + " de 5 · " + esc(d.nome.toLowerCase()) + "</small><button class='btn sm btn-outline' data-pxfig='falta'>" + I("info", "i-xs") + "Dica para pegar</button></div></div>" + CF.album.trilhaHtml(id, null, "");
+    pxTri(el, id, null); return; }
   var eds = [""].concat(Object.keys(f.ed)), NV = CF.album.NIVF[f.nv];
   var info = [(f.nv ? NV.n + " · " : "") + "×" + f.q, f.br ? "brilhante" : "", f.solto ? "soltei " + f.solto : "", f.juntos ? "juntos: " + f.juntos.nomes.join(" e ") : "", Object.keys(f.ed).length ? Object.keys(f.ed).length + (Object.keys(f.ed).length > 1 ? " edições" : " edição") : ""].filter(Boolean).join(" · ");
-  el.innerHTML = "<div class='px-figs-l'>" + eds.map(function(e){ return "<button data-pxfig='" + e + "'><span class='px-fig-img'></span><small>" + (e ? "<s style='background:" + EDI[e].c + "'></s>" + EDI[e].n : "Normal") + "</small></button>"; }).join("") + "</div><p class='px-figs-i'>" + esc(info) + "</p><button class='btn sm btn-outline px-figs-alb' data-pxfig='alb'>" + I("grid", "i-xs") + "Abrir o álbum</button>";
+  el.innerHTML = CF.album.trilhaHtml(id, f, "") + "<div class='px-figs-l'>" + eds.map(function(e){ return "<button data-pxfig='" + e + "'><span class='px-fig-img'></span><small>" + (e ? "<s style='background:" + EDI[e].c + "'></s>" + EDI[e].n : "Normal") + "</small></button>"; }).join("") + "</div><p class='px-figs-i'>" + esc(info) + "</p><button class='btn sm btn-outline px-figs-alb' data-pxfig='alb'>" + I("grid", "i-xs") + "Abrir o álbum</button>";
+  pxTri(el, id, f);
   var bs = el.querySelectorAll(".px-fig-img");
   eds.reduce(function(pr, e, i){ return pr.then(function(){ if(!$("pxFigs") || pxAtual !== id) return; return CF.stories.cartaImg(id, { ed: e }).then(function(u){ bs[i].innerHTML = "<img src='" + u + "' alt=''>"; }, function(){}); }); }, Promise.resolve());
 }
@@ -16418,20 +16477,168 @@ var Album = (function(){
     for(var v = 0; v < n; v++){ var r = fotoRara(pid, v); if(r && !raro) continue; pool.push(v); if(r) pool.push(v); }
     return pool[Math.floor(hashStr(chave) * pool.length) % pool.length];
   }
+
+  /* ---------- variações da figurinha: raridade, como desbloquear e Únicas ---------- */
+  var RAR = [{ n: "Comum", c: "#9fb3b8" }, { n: "Incomum", c: "#5fd39a" }, { n: "Rara", c: "#5fb3ff" }, { n: "Épica", c: "#c792ff" }, { n: "Única", c: "#ffd36a" }];
+  var EDR = { noite: 1, lua: 2, chuva: 2, mar: 2, ano: 3 };
+  var UNS = [
+    { id: "juntos", n: "Primeiro juntos", ic: "users", txt: "duas pessoas da casa pegam esta espécie na mesma saída" },
+    { id: "recorde", n: "Recorde da casa", ic: "trophy", txt: "o maior já registrado neste celular, acima do tamanho médio. Se alguém passar, a figurinha muda de dono" },
+    { id: "casal", n: "Data do casal", ic: "calendar", txt: "pego no aniversário de namoro ou de casamento (cadastre as datas no álbum)" },
+    { id: "feriado", n: "Feriado", ic: "calendar", txt: "pego num feriado nacional, de SP ou de Ubatuba" },
+    { id: "dourada", n: "Hora dourada", ic: "sun", txt: "pego na meia hora do nascer ou do pôr do sol", sec: "Quando o sol encosta no mar, ele aparece" },
+    { id: "meianoite", n: "Meia-noite", ic: "moon", txt: "pego entre 0h e 1h" },
+    { id: "abreano", n: "Abre o ano", ic: "star", txt: "o primeiro peixe do ano na casa" },
+    { id: "guardiao", n: "Guardião", ic: "release", txt: "peixe acima da medida mínima (ou do tamanho médio) devolvido à água" },
+    { id: "dobradinha", n: "Dobradinha", ic: "users", txt: "duas pessoas da casa pegam esta espécie com até 10 minutos de diferença (anote a hora de cada captura)" },
+    { id: "viajante", n: "Viajante", ic: "map", txt: "pego em 3 lugares diferentes" },
+    { id: "aniver", n: "Aniversário da captura", ic: "calendar", txt: "pego de novo no mesmo dia e mês da primeira captura, um ano ou mais depois", sec: "Uma volta inteira do sol e ele volta" },
+    { id: "sizigia", n: "Maré de sizígia", ic: "tide", txt: "pego no dia exato da lua nova ou cheia, quando a maré é a mais forte", sec: "Quando sol e lua puxam a água juntos" },
+    { id: "frente", n: "Frente fria", ic: "wind", txt: "pego com vento sul de 20 km/h ou mais e ar frio (com a previsão salva na captura)", sec: "O vento que vem do sul traz surpresa" }
+  ];
+  var UNI = {}; UNS.forEach(function(u){ UNI[u.id] = u; });
+  var KDC = "cf_alb_datas", KVV = "cf_alb_vv", KAV = "cf_alb_avvar";
+  /* nascer e pôr do sol em Ubatuba (minutos do dia, hora de Brasília), cálculo astronômico sem internet */
+  function solHoras(t){
+    var d = new Date(t), N = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 864e5), la = -23.43 * Math.PI / 180, lo = -45.07, R2 = Math.PI / 180;
+    var g = 2 * Math.PI / 365 * (N - 1), eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+    var dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+    var ha = Math.acos(Math.cos(90.833 * R2) / (Math.cos(la) * Math.cos(dec)) - Math.tan(la) * Math.tan(dec)) / R2;
+    return { nasce: 720 - 4 * (lo + ha) - eq - 180, poe: 720 - 4 * (lo - ha) - eq - 180 };
+  }
+  function hm2(m){ m = Math.round(m); return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
+  function feriadoEm(t){ try{ if(typeof Feriados === "undefined") return ""; var d = new Date(t); d.setHours(0, 0, 0, 0); var b = Feriados.emFeriado(t); return b && b.fer.indexOf(d.getTime()) >= 0 ? b.n : ""; }catch(e){ return ""; } }
+  function datasCasal(){ return ls(KDC, {}); }
+  function dataCasal(data){ var dc = datasCasal(), md = String(data || "").slice(5, 10); if(!md) return ""; if(dc.namoro && dc.namoro.slice(5, 10) === md) return "aniversário de namoro"; if(dc.casamento && dc.casamento.slice(5, 10) === md) return "aniversário de casamento"; return ""; }
+  function luaIl(r, t){ var cd = r.cond || {}; if(num(cd.luaIlum)) return cd.luaIlum; try{ return Math.round(CFPrev.moon(new Date(t)).illum * 100); }catch(e){ return null; } }
+  function lugarK(r){ if(num(r.lat) && num(r.lon)) return (Math.round(r.lat * 50) / 50) + "," + (Math.round(r.lon * 50) / 50); var l = sem(r.local).trim(); return l || null; }
+  var FRIO = ["S", "SSW", "SW", "SSE"];
+  /* recorde da casa por espécie: todos de quem pesca neste celular, com quem já teve o recorde antes */
+  function recordes(semId){
+    var Rc = {};
+    regs().filter(function(r){ return r.id !== semId; }).sort(function(a, b){ return tsR(a) - tsR(b); }).forEach(function(r){ (r.capturas || []).forEach(function(c){
+      var pid = pidDe(c), p = pid && CFPeixes.porId[pid]; if(!p || abaixo(c) || !(+c.tam > 0)) return; var md = medio(p); if(md && +c.tam < md) return;
+      var x = Rc[pid] || (Rc[pid] = { tam: 0, sup: [] }), q = c.quem || nomeEu2();
+      if(+c.tam > x.tam){ if(x.quem && x.quem !== q) x.sup.push({ quem: x.quem, tam: x.tam, data: x.data }); x.tam = +c.tam; x.quem = q; x.t = tsR(r); x.data = r.data; }
+    }); });
+    return Rc;
+  }
+  /* o primeiro registro com peixe de cada ano (Abre o ano) */
+  function abreAnos(semId){
+    var A = {}; regs().forEach(function(r){ if(r.id === semId || !(r.capturas || []).some(function(c){ var pd = pidDe(c); return pd && CFPeixes.porId[pd] && !abaixo(c); })) return; var t = tsR(r), y = new Date(t).getFullYear(); if(!A[y] || t < A[y].t) A[y] = { t: t, id: r.id }; });
+    var o = {}; Object.keys(A).forEach(function(y){ o[A[y].id] = +y; }); return o;
+  }
+  function variacoes(pid, f){
+    var p = CFPeixes.porId[pid], md = medio(p), mn = minLegal(pid), l = [], temU = !!(f && f.un && Object.keys(f.un).length);
+    l.push({ k: "base", tipo: "base", n: "Normal", r: 0, txt: "pegue um " + p.nome.toLowerCase() + (mn ? " de " + mn + " cm ou mais" : ""), tem: f ? { t: f.ini, data: f.rIni && f.rIni.data } : null });
+    for(var v = 1; v < nFotos(pid); v++){ var ra = fotoRara(pid, v); l.push({ k: "f" + v, tipo: "foto", v: v, n: ra ? "Foto rara" : "Foto " + (v + 1), r: ra ? 3 : 1, txt: ra ? "sai no sorteio só em peixe muito difícil, numa edição especial ou acima do tamanho médio" : "sai no sorteio de cada captura: pesque de novo para tentar a sorte", tem: f && f.vars[v] ? f.vars[v] : null }); }
+    l.push({ k: "br", tipo: "br", n: "Brilhante", r: 2, txt: "pegue acima do tamanho médio" + (md ? " (" + Math.round(md) + " cm)" : "") + " ou num dia de nota de pesca baixa", tem: f && f.br ? { t: f.ini } : null });
+    EDS.forEach(function(e){ l.push({ k: "e:" + e.id, tipo: "ed", ed: e.id, n: e.n, r: EDR[e.id], txt: e.txt, tem: f && f.ed[e.id] ? f.ed[e.id] : null }); });
+    UNS.forEach(function(u){ var tem = f && f.un && f.un[u.id] ? f.un[u.id] : null; l.push({ k: "u:" + u.id, tipo: "un", un: u.id, n: u.n, r: 4, ic: u.ic, txt: u.txt, sec: u.sec && !tem && !temU ? u.sec : "", tem: tem }); });
+    return l;
+  }
+  function contaVar(pid, f){ var l = variacoes(pid, f); return { tem: l.filter(function(x){ return x.tem; }).length, tot: l.length, un: l.filter(function(x){ return x.tem && x.r === 4; }).length, max: l.reduce(function(m, x){ return x.tem && x.r > m ? x.r : m; }, -1) }; }
+  /* silhueta: o peixe em preto com o brilho da raridade; rev 1 a 3 mostra a cor da cauda para a cabeça */
+  function silh(pid, v, rar, rev){ var im = fotoMini(pid, v || 0); return "<span class='alb-sil' style='--rc:" + RAR[rar || 0].c + (rev ? ";--rev:" + (100 - rev * 25) + "%" : "") + "'><span class='s'>" + im + "</span>" + (rev ? "<span class='c'>" + im + "</span>" : "") + "</span>"; }
+  /* pistas da figurinha que falta: cada uma revela um pedaço da cor */
+  var AMB = { k: "", s: null };
+  function ambientes(){ var k = CACHE.k; if(AMB.k === k && AMB.s) return AMB.s; var s = {}; regs().forEach(function(r){ var a = ambiente(r); if(a) s[a === "rio" ? "mangue" : a] = 1; if(r.modo === "pier") s.pier = 1; }); AMB.k = k; AMB.s = s; return s; }
+  function pistas(pid, D){
+    var p = CFPeixes.porId[pid], pars = (p.parecidos || []).filter(function(x){ return D.F[x]; }), am = ambientes(), hb = { praia: "praia", costao: "costão", pier: "píer", mangue: "rio e mangue", barco: "barco" };
+    var noHab = (p.hab || []).filter(function(h){ return am[h]; });
+    return [
+      { ok: noHab.length > 0, txt: noHab.length ? "Vocês já pescaram onde ele vive (" + noHab.map(function(h){ return hb[h]; }).join(", ") + ")" : "Pesque onde ele vive: " + (p.hab || []).map(function(h){ return hb[h] || h; }).join(", ") },
+      { ok: pars.length > 0, txt: pars.length ? "Vocês já pegaram um parecido: " + pars.map(function(x){ return CFPeixes.porId[x].nome; }).join(", ") : (p.parecidos || []).length ? "Pegue um parecido: " + p.parecidos.filter(function(x){ return CFPeixes.porId[x]; }).map(function(x){ return CFPeixes.porId[x].nome; }).join(", ") : "Pegue um peixe da mesma família" },
+      { ok: !!D.Q[pid], txt: D.Q[pid] ? "Ele já escapou " + D.Q[pid].n + (D.Q[pid].n > 1 ? " vezes" : " vez") : "Chegue perto: anote quando ele escapar" }
+    ];
+  }
+  function revela(pid, D){ return pistas(pid, D).filter(function(x){ return x.ok; }).length; }
+  function quaseLa(pid, D){ return !D.F[pid] && (!!D.Q[pid] || revela(pid, D) >= 2); }
+  /* próxima data de uma fase da lua (para a dica do momento) */
+  function proxLua(cheia){ try{ var h = new Date(); h.setHours(21, 0, 0, 0); for(var i = 0; i < 32; i++){ var d = new Date(h.getTime() + i * 864e5), il = CFPrev.moon(d).illum * 100; if(cheia ? il >= 97 : il <= 3) return d.getTime(); } }catch(e){} return 0; }
+  function quandoTxt(t){ var h = new Date(); h.setHours(0, 0, 0, 0); var n = Math.round((new Date(t).setHours(0, 0, 0, 0) - h.getTime()) / 864e5); return n <= 0 ? "hoje" : n === 1 ? "amanhã" : "em " + n + " dias (" + new Date(t).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + ")"; }
+  function dicaMomento(pid, x){
+    var p = CFPeixes.porId[pid], MSN = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"], mes = new Date().getMonth() + 1, ep = (p.meses || []).indexOf(mes) >= 0, l = [];
+    l.push(ep ? "Ele está na época agora." : (p.meses || []).length ? "Época: " + p.meses.map(function(m){ return MSN[m - 1]; }).join(", ") + "." : "");
+    var k = x.ed || x.un || x.tipo;
+    if(k === "lua" || k === "sizigia"){ var lc = proxLua(true), ln = proxLua(false); if(k === "lua" && lc) l.push("Próxima lua cheia: " + quandoTxt(lc) + "."); if(k === "sizigia"){ var pr = Math.min(lc || 9e15, ln || 9e15); if(pr < 9e15) l.push("Próxima lua " + (pr === lc ? "cheia" : "nova") + ": " + quandoTxt(pr) + "."); } }
+    if(k === "dourada"){ var sh = solHoras(Date.now()); l.push("Hoje o sol nasce às " + hm2(sh.nasce) + " e se põe às " + hm2(sh.poe) + "."); }
+    if(k === "feriado"){ try{ var b = Feriados.proximo(); if(b) l.push("Próximo feriado: " + b.n + ", " + quandoTxt(b.ini) + "."); }catch(e){} }
+    if(k === "casal"){ var dc = datasCasal(); if(!dc.namoro && !dc.casamento) l.push("Cadastre as datas do casal no fim da aba Figurinhas."); }
+    if(k === "br"){ var md = medio(p); if(md) l.push("Tamanho médio: " + Math.round(md) + " cm."); }
+    if(k === "guardiao"){ var mn = minLegal(pid) || Math.round(medio(p) || 0); if(mn) l.push("Solte um de " + mn + " cm ou mais e marque \"devolvido\"."); }
+    if(p.isca && x.r >= 1) l.push("Isca: " + p.isca + ".");
+    return l.filter(Boolean).join(" ");
+  }
+  /* trilha de variações (zoom, ficha do peixe e figurinha que falta) */
+  function trilhaHtml(pid, f, sel){
+    var l = variacoes(pid, f), t = l.filter(function(x){ return x.tem; }).length, vv = ls(KVV, {}), novas = [];
+    var h = "<div class='alb-tri'><div class='alb-tri-t'><b>Variações</b><span>" + t + " de " + l.length + "</span>" + barra(t, l.length) + "</div><div class='alb-tri-l'>" + l.map(function(x){
+      var nova = x.tem && f && vv[pid + "|" + x.k] === undefined && vv[pid + "|base"] !== undefined; if(x.tem && f) novas.push(pid + "|" + x.k);
+      return "<button class='alb-tv r" + x.r + (x.tem ? " tem" : " falta") + (nova ? " revela" : "") + (sel === x.k ? " on" : "") + "' data-tv='" + x.k + "' style='--rc:" + RAR[x.r].c + "'><i>" + (x.tem ? fotoMini(pid, x.tipo === "foto" ? x.v : f ? f.v : 0) : silh(pid, x.tipo === "foto" ? x.v : 0, x.r)) + (x.tem ? "" : "<u>" + I("lock", "i-xs") + "</u>") + (x.r === 4 && x.ic ? "<s>" + I(x.ic, "i-xs") + "</s>" : "") + "</i><b>" + (x.sec ? "???" : esc(x.n)) + "</b><small>" + RAR[x.r].n + "</small></button>"; }).join("") + "</div><div class='alb-tri-i' id='albTriI'></div></div>";
+    if(novas.length) setTimeout(function(){ var a = ls(KVV, {}); novas.forEach(function(k){ if(a[k] === undefined) a[k] = Date.now(); }); lsSet(KVV, a); }, 2500);
+    return h;
+  }
+  function triInfo(pid, f, k){
+    var x = variacoes(pid, f).filter(function(y){ return y.k === k; })[0]; if(!x) return "";
+    var h = "<div class='alb-tri-c' style='--rc:" + RAR[x.r].c + "'><b>" + (x.sec ? "Variação secreta" : esc(x.n)) + " <em>" + RAR[x.r].n + (x.r === 4 ? " · 1 de 1" : "") + "</em></b>";
+    if(x.tem){
+      var quem = x.tem.quem ? " por " + esc(x.tem.quem) : "", dt = x.tem.data ? brDate(x.tem.data) : x.tem.t ? new Date(x.tem.t).toLocaleDateString("pt-BR") : "";
+      h += "<p>" + I("check", "i-xs") + "Conquistada" + (dt ? " em " + dt : "") + quem + (x.tem.ex ? " · " + esc(x.tem.ex) : "") + ".</p>";
+      if(x.un === "recorde" && f.rec && f.rec.sup.length) h += "<p class='sup'>Recorde superado: antes era de " + f.rec.sup.map(function(s){ return esc(s.quem) + " (" + Math.round(s.tam) + " cm)"; }).join(", ") + ".</p>";
+    }else{
+      h += x.sec ? "<p class='enig'>\"" + esc(x.sec) + "\"</p><small>Ela se revela quando vocês conquistarem a primeira Única deste peixe.</small>" : "<p><b>Como desbloquear:</b> " + esc(x.txt) + ".</p><small>" + esc(dicaMomento(pid, x)) + "</small>";
+      if(f && f.recSup && x.un === "recorde") h += "<p class='sup'>Recorde superado por " + esc(f.recSup.quem) + " (" + Math.round(f.recSup.tam) + " cm).</p>";
+    }
+    return h + "</div>";
+  }
+  /* vitrine das Únicas conquistadas */
+  function unicasLista(D){ var l = []; D.Fl.forEach(function(f){ Object.keys(f.un || {}).forEach(function(u){ l.push({ pid: f.pid, u: u, x: f.un[u] }); }); }); return l.sort(function(a, b){ return b.x.t - a.x.t; }); }
+  function vitrineHtml(D){
+    var l = unicasLista(D), dc = datasCasal();
+    var h = "<div class='fl-sec'>Únicas da casa <em>" + l.length + " de " + D.Fl.length * UNS.length + "</em></div>";
+    h += l.length ? "<div class='alb-vit'>" + l.map(function(o){ var p = CFPeixes.porId[o.pid], u = UNI[o.u]; return "<button data-albu='" + o.pid + "|" + o.u + "'><i>" + fotoMini(o.pid, D.F[o.pid].v) + "<s>" + I(u.ic, "i-xs") + "</s></i><b>" + esc(u.n) + "</b><span>" + esc(p.nome) + "</span><small>" + (o.x.quem ? esc(o.x.quem) + " · " : "") + (o.x.data ? brDate(o.x.data) : "") + "</small><em>1 de 1</em></button>"; }).join("") + "</div>" : "<p class='fx-nota'>Nenhuma Única ainda. Cada peixe tem " + UNS.length + " Únicas, que só podem ser ganhas uma vez: veja como em cada figurinha.</p>";
+    h += "<div class='alb-datas'><b>" + I("calendar", "i-xs") + "Datas do casal</b><small>Para a Única \"Data do casal\". Ficam só neste celular.</small><label>Namoro<input type='date' data-albdc='namoro' value='" + esc(dc.namoro || "") + "'></label><label>Casamento<input type='date' data-albdc='casamento' value='" + esc(dc.casamento || "") + "'></label></div>";
+    return h;
+  }
+  /* aviso de chance hoje ou amanhã para uma variação que falta */
+  function avisosVar(){
+    if(ls(KAV, true) === false) return [];
+    var D = dados(), out = [], h0 = new Date(); h0.setHours(0, 0, 0, 0); var mes = new Date().getMonth() + 1;
+    var cands = D.Fl.filter(function(f){ return (CFPeixes.porId[f.pid].meses || []).indexOf(mes) >= 0; }).sort(function(a, b){ return b.q - a.q; });
+    var semEd = function(id){ return cands.filter(function(f){ return !f.ed[id]; })[0]; }, semU = function(id){ return cands.filter(function(f){ return !f.un[id]; })[0]; };
+    var lc = proxLua(true), f1;
+    if(lc && lc - h0.getTime() < 2 * 864e5 && (f1 = semEd("lua"))) out.push({ id: "albvar-lua-" + new Date(lc).toDateString(), t: Math.max(Date.now() + 6e4, lc - 13 * 36e5), titulo: "Lua cheia " + quandoTxt(lc), texto: "Dá para buscar a figurinha Lua cheia do " + CFPeixes.porId[f1.pid].nome.toLowerCase() + "." });
+    try{ var b = Feriados.proximo(); if(b && b.ini - h0.getTime() < 2 * 864e5 && b.ini >= h0.getTime() && (f1 = semU("feriado"))) out.push({ id: "albvar-fer-" + b.ini, t: Math.max(Date.now() + 6e4, b.ini - 15 * 36e5), titulo: b.n + " " + quandoTxt(b.ini), texto: "Feriado vale a Única Feriado do " + CFPeixes.porId[f1.pid].nome.toLowerCase() + "." }); }catch(e){}
+    try{ var c0 = CFPrev.conditions(Date.now() + 2 * 36e5); if(c0 && num(c0.chuva) && c0.chuva >= 60 && (f1 = semEd("chuva"))) out.push({ id: "albvar-chuva-" + h0.getTime(), t: Date.now() + 6e4, titulo: "Chuva hoje", texto: "Pesque na chuva para a figurinha Na chuva do " + CFPeixes.porId[f1.pid].nome.toLowerCase() + "." }); }catch(e){}
+    return out;
+  }
   /* álbum de uma pessoa da casa ("" = de todos) */
   var QUEM = "", KFOTO = "cf_alb_foto", KNV = "cf_alb_nv", KVAR = "cf_alb_var";
   function daPessoa(c){ return !QUEM || (c.quem || nomeEu2()) === QUEM; }
   function figs(semId){
-    var F = {}, anoMax = {};
+    var F = {}, anoMax = {}, AA = abreAnos(semId);
     regs().forEach(function(r){
       if(r.id === semId) return;
-      var jt = {};
+      var jt = {}, dob = {};
       (r.capturas || []).forEach(function(c){
         var pid = pidDe(c); if(!pid || !CFPeixes.porId[pid] || !daPessoa(c) || abaixo(c)) return;
-        var p = CFPeixes.porId[pid], f = F[pid] || (F[pid] = { pid: pid, q: 0, vezes: {}, ini: null, rIni: null, ult: 0, peso: null, tam: null, foto: null, fotoT: 0, br: false, brPor: "", quem: {}, melhor: null, mv: -1, ed: {}, regs: {}, hist: [], solto: 0, juntos: null, fotosL: [], vars: {}, v: 0, vt: -1 });
+        var p = CFPeixes.porId[pid], f = F[pid] || (F[pid] = { pid: pid, q: 0, vezes: {}, ini: null, rIni: null, ult: 0, peso: null, tam: null, foto: null, fotoT: 0, br: false, brPor: "", quem: {}, melhor: null, mv: -1, ed: {}, regs: {}, hist: [], solto: 0, juntos: null, fotosL: [], vars: {}, v: 0, vt: -1, un: {}, lug: {}, caps: [] });
         f.q += +c.qtd || 1; f.vezes[r.id] = 1;
         var t = tsR(r); if(+c.tam > 0) f.hist.push([t, +c.tam]); if(c.solto) f.solto += +c.qtd || 1;
         var jq = c.quem || nomeEu2(); (jt[pid] || (jt[pid] = {}))[jq] = 1;
+        var hc = horaMin({ hora: c.hora || r.hora }), un = function(k, ex){ if(!f.un[k] || t < f.un[k].t) f.un[k] = { t: t, data: r.data, quem: jq, ex: ex || "" }; };
+        f.caps.push({ t: t, data: r.data || "", quem: jq });
+        if(hc !== null && hc < 60) un("meianoite", c.hora || r.hora);
+        if(hc !== null){ var sh = solHoras(t); if(Math.abs(hc - sh.nasce) <= 30) un("dourada", "nascer do sol"); else if(Math.abs(hc - sh.poe) <= 30) un("dourada", "pôr do sol"); }
+        var mg = minLegal(pid) || medio(p); if(c.solto && mg && +c.tam >= mg) un("guardiao", Math.round(+c.tam) + " cm, devolvido");
+        var fe = feriadoEm(t); if(fe) un("feriado", fe);
+        var dc0 = dataCasal(r.data); if(dc0) un("casal", dc0);
+        var il = luaIl(r, t); if(il !== null && (il <= 3 || il >= 97)) un("sizigia", il >= 97 ? "lua cheia" : "lua nova");
+        var cf0 = r.cond || {}, vd = String(cf0.ventoDir || "").split(" ")[0]; if(FRIO.indexOf(vd) >= 0 && num(cf0.vento) && cf0.vento >= 20 && (!num(cf0.temp) || cf0.temp <= 22)) un("frente", "vento " + vd + " " + Math.round(cf0.vento) + " km/h");
+        if(AA[r.id]) un("abreano", "primeiro de " + AA[r.id]);
+        var lk = lugarK(r); if(lk && (!f.lug[lk] || t < f.lug[lk].t)) f.lug[lk] = { t: t, data: r.data, quem: jq };
+        var hcc = horaMin({ hora: c.hora }); if(c.hora && hcc !== null) (dob[pid] || (dob[pid] = [])).push({ q: jq, m: hcc });
         var md0 = medio(p), raroM = dificuldade(pid).n >= 4 || edicoesDe(r, c).length > 0 || (md0 && +c.tam > md0), vf = sorteiaFoto(pid, (c.cid || r.id + ":" + (r.capturas || []).indexOf(c)) + ":" + pid, raroM);
         if(!f.vars[vf] || t < f.vars[vf].t) f.vars[vf] = { t: t, rara: fotoRara(pid, vf) }; if(t >= f.vt){ f.vt = t; f.v = vf; } if(f.ini === null || t < f.ini){ f.ini = t; f.rIni = r; } if(t > f.ult) f.ult = t;
         edicoesDe(r, c).forEach(function(e){ if(!f.ed[e] || t < f.ed[e].t) f.ed[e] = { t: t, data: r.data }; });
@@ -16449,8 +16656,16 @@ var Album = (function(){
       });
       /* primeira juntos: duas pessoas pegaram a mesma espécie na mesma saída */
       Object.keys(jt).forEach(function(pid){ var ns = Object.keys(jt[pid]), f = F[pid], t = tsR(r); if(ns.length >= 2 && f && (!f.juntos || t < f.juntos.t)) f.juntos = { t: t, data: r.data, nomes: ns.slice(0, 2) }; });
+      Object.keys(dob).forEach(function(pid){ var l = dob[pid], f = F[pid], t = tsR(r); for(var i = 0; i < l.length; i++) for(var j = i + 1; j < l.length; j++) if(l[i].q !== l[j].q && Math.abs(l[i].m - l[j].m) <= 10 && f && (!f.un.dobradinha || t < f.un.dobradinha.t)) f.un.dobradinha = { t: t, data: r.data, quem: l[i].q + " e " + l[j].q, ex: Math.abs(l[i].m - l[j].m) + " min de diferença" }; });
     });
     var pf = ls(KFOTO, {}), pv = ls(KVAR, {}); Object.keys(F).forEach(function(k){ if(pf[k] && F[k].fotosL.indexOf(pf[k]) >= 0) F[k].foto = pf[k]; if(pv[k] !== undefined && F[k].vars[pv[k]]) F[k].v = pv[k]; });
+    var RC = recordes(semId);
+    Object.keys(F).forEach(function(k){ var f = F[k];
+      if(f.juntos) f.un.juntos = { t: f.juntos.t, data: f.juntos.data, quem: f.juntos.nomes.join(" e ") };
+      var lg = Object.keys(f.lug).map(function(x){ return f.lug[x]; }).sort(function(a, b){ return a.t - b.t; }); if(lg.length >= 3) f.un.viajante = { t: lg[2].t, data: lg[2].data, quem: lg[2].quem, ex: lg.length + " lugares" };
+      var cs = f.caps.slice().sort(function(a, b){ return a.t - b.t; }), d0 = cs[0] && cs[0].data; if(d0) for(var i = 1; i < cs.length; i++){ if(cs[i].data && cs[i].data.slice(5, 10) === d0.slice(5, 10) && +cs[i].data.slice(0, 4) > +d0.slice(0, 4)){ f.un.aniver = { t: cs[i].t, data: cs[i].data, quem: cs[i].quem, ex: (+cs[i].data.slice(0, 4) - +d0.slice(0, 4)) + " ano(s) depois" }; break; } }
+      var rc = RC[k]; if(rc){ if(!QUEM || rc.quem === QUEM){ f.un.recorde = { t: rc.t, data: rc.data, quem: rc.quem, ex: Math.round(rc.tam) + " cm" }; f.rec = rc; } else if(rc.sup.some(function(s){ return s.quem === QUEM; })) f.recSup = rc; }
+    });
     Object.keys(anoMax).forEach(function(a){ var m = anoMax[a]; if(F[m.pid]) F[m.pid].ed.ano = { t: m.t, data: m.data, ano: +a }; });
     var ord = regs().filter(function(r){ return r.id !== semId; }).map(tsR).sort(function(a, b){ return a - b; });
     Object.keys(F).forEach(function(k){ var f = F[k]; f.hist.sort(function(a, b){ return a[0] - b[0]; }); f.n = Object.keys(f.vezes).length; f.nv = nivF(f.q); f.dif = dificuldade(k); f.ate = ord.filter(function(t){ return t <= f.ini; }).length; });
@@ -16630,7 +16845,7 @@ var Album = (function(){
   /* ---------- tudo junto ---------- */
   var CACHE = { k: "", D: null };
   function dados(){
-    var R = regs(), k = QUEM + ":" + R.length + ":" + R.reduce(function(s, r){ return s + (r.editado || r.ts || 0) % 1e6 + (r.capturas || []).length; }, 0) + ":" + localStorage.getItem(KD) + ":" + localStorage.getItem(KFOTO) + ":" + localStorage.getItem(KVAR);
+    var R = regs(), k = QUEM + ":" + R.length + ":" + R.reduce(function(s, r){ return s + (r.editado || r.ts || 0) % 1e6 + (r.capturas || []).length; }, 0) + ":" + localStorage.getItem(KD) + ":" + localStorage.getItem(KFOTO) + ":" + localStorage.getItem(KVAR) + ":" + localStorage.getItem(KDC);
     if(CACHE.k === k && CACHE.D) return CACHE.D;
     var F = figs(), Fl = Object.keys(F).map(function(p){ return F[p]; }), S = selos(R, F), G = grupos(F), Ds = desafios(R);
     var feitos = ls(KD, {}), mudou = false;
@@ -16641,14 +16856,14 @@ var Album = (function(){
     var xp = Fl.reduce(function(s, f){ return s + f.dif.n * 6; }, 0) + Math.min(peixes, 300) + Math.min(R.length * 5, 300) + desbl * 15 +
       Fl.reduce(function(s, f){ return s + f.nv * 10 + (f.br ? 15 : 0); }, 0) + S.reduce(function(s, x){ return s + x.nv * 20; }, 0) +
       G.filter(function(g){ return g.ok; }).length * 40 + Object.keys(ls(KD, {})).length * 25 +
-      Fl.reduce(function(s, f){ return s + Object.keys(f.ed).length * 8; }, 0) + pgCompletas(F).length * 50;
+      Fl.reduce(function(s, f){ return s + Object.keys(f.ed).length * 8 + Object.keys(f.un).length * 20; }, 0) + pgCompletas(F).length * 50;
     var ini = R.reduce(function(m, r){ var t = tsR(r); return t && (!m || t < m) ? t : m; }, 0);
     CACHE.k = k; CACHE.D = { Q: quase(), X: extras(), quem: QUEM, F: F, Fl: Fl, S: S, G: G, Ds: Ds, R: R, completas: pgCompletas(F), edicoes: Fl.reduce(function(s, f){ return s + Object.keys(f.ed).length; }, 0), nv: nivelDe(xp), xp: xp, especies: Fl.length, peixes: peixes, saidas: R.length, desbl: desbl, of: ofensiva(R), ini: ini, brilhantes: Fl.filter(function(f){ return f.br; }).length, desafiosFeitos: Object.keys(ls(KD, {})).length };
     return CACHE.D;
   }
 
   /* ---------- o que mudou depois de salvar (para comemorar e postar) ---------- */
-  function foto(D){ return { f: Object.keys(D.F).reduce(function(o, p){ o[p] = [D.F[p].nv, D.F[p].br ? 1 : 0]; return o; }, {}), s: D.S.reduce(function(o, x){ o[x.id] = x.nv; return o; }, {}), g: D.G.filter(function(g){ return g.ok; }).map(function(g){ return g.id; }), d: Object.keys(ls(KD, {})), nv: D.nv.i }; }
+  function foto(D){ return { u: D.Fl.reduce(function(o, f){ Object.keys(f.un).forEach(function(u){ o.push(f.pid + "|" + u); }); return o; }, []), f: Object.keys(D.F).reduce(function(o, p){ o[p] = [D.F[p].nv, D.F[p].br ? 1 : 0]; return o; }, {}), s: D.S.reduce(function(o, x){ o[x.id] = x.nv; return o; }, {}), g: D.G.filter(function(g){ return g.ok; }).map(function(g){ return g.id; }), d: Object.keys(ls(KD, {})), nv: D.nv.i }; }
   function novidades(){
     var D = dados(), ant = ls(KV, null), atu = foto(D); lsSet(KV, atu);
     if(!ant) return [];
@@ -16656,6 +16871,7 @@ var Album = (function(){
     D.S.forEach(function(x){ if(x.nv > (ant.s[x.id] || 0)) out.push({ k: "selo", id: x.id, n: x.n, txt: "Selo " + x.n + (x.max > 1 ? " nível " + x.nv : ""), post: { sel: "s:" + x.id } }); });
     D.G.forEach(function(g){ if(g.ok && ant.g.indexOf(g.id) < 0) out.push({ k: "grupo", id: g.id, n: g.n, txt: "Grupo completo: " + g.n, post: { sel: "g:" + g.id } }); });
     var fd = ls(KD, {}); Object.keys(fd).forEach(function(ch){ if(ant.d.indexOf(ch) < 0) out.push({ k: "desafio", id: ch, n: fd[ch].n, txt: "Desafio cumprido: " + fd[ch].n, post: { sel: "d:" + ch } }); });
+    if(ant.u) D.Fl.forEach(function(f){ Object.keys(f.un).forEach(function(u){ if(ant.u.indexOf(f.pid + "|" + u) < 0) out.unshift({ k: "unica", id: f.pid + "|" + u, n: UNI[u].n, txt: "Única: " + UNI[u].n + " do " + CFPeixes.porId[f.pid].nome.toLowerCase(), post: { pid: f.pid, un: u } }); }); });
     if(D.nv.i > ant.nv) out.unshift({ k: "nivel", n: D.nv.n, txt: "Você subiu para " + D.nv.n + "!", post: { sel: "n:" + D.nv.i } });
     return out;
   }
@@ -16667,7 +16883,8 @@ var Album = (function(){
     if(!pids.length) return false;
     var A = figs(r.id), B = dados().F;
     var cartas = pids.map(function(p){ var a = A[p], b = B[p] || { q: 0, nv: 0, vars: {} }, P = CFPeixes.porId[p], nv2 = Object.keys(b.vars || {}).filter(function(v){ return !a || !a.vars[v]; }), vr = nv2.filter(function(v){ return fotoRara(p, +v); })[0];
-      return { pid: p, nome: P.nome, r: P.r, nova: !a, q: b.q, br: b.br && !(a && a.br), sobe: a && b.nv > a.nv ? NIVF[b.nv].n : "", v: nv2.length ? +nv2[nv2.length - 1] : b.v || 0, fotoNova: a && nv2.length > 0, fotoRara: vr !== undefined }; });
+      var uN = Object.keys(b.un || {}).filter(function(u){ return !a || !a.un[u]; })[0];
+      return { uN: uN, pid: p, nome: P.nome, r: P.r, nova: !a, q: b.q, br: b.br && !(a && a.br), sobe: a && b.nv > a.nv ? NIVF[b.nv].n : "", v: nv2.length ? +nv2[nv2.length - 1] : b.v || 0, fotoNova: a && nv2.length > 0, fotoRara: vr !== undefined }; });
     var raro = cartas.filter(function(x){ return x.nova && x.r === 3; })[0];
     try{ lsSet(KCOLA, ls(KCOLA, []).concat(cartas.filter(function(x){ return x.nova; }).map(function(x){ return x.pid; })).slice(-12)); }catch(e){}
     var nov = novidades();
@@ -16676,8 +16893,8 @@ var Album = (function(){
     var fotoP = function(p, v){ return fotoMini(p, v); };
     el.innerHTML = "<div class='alb-pk-box'>" + (raro ? "<div class='alb-raios'></div>" : "") +
       "<small>" + (raro ? "Peixe raro!" : "Pacote da pescaria") + "</small><b>" + (raro ? esc(raro.nome) + " no álbum" : cartas.length + (cartas.length > 1 ? " figurinhas" : " figurinha")) + "</b>" +
-      "<div class='alb-pk-cartas'>" + cartas.map(function(x, i){ return "<div class='alb-carta r" + x.r + (x.br ? " br" : "") + "' style='animation-delay:" + (0.25 + i * 0.22) + "s'><i>" + fotoP(x.pid, x.v) + "</i><span>" + esc(x.nome) + "</span><em>" + (x.fotoRara ? "FOTO RARA" : x.nova ? "NOVA" : x.fotoNova ? "FOTO NOVA" : x.br ? "BRILHANTE" : x.sobe ? x.sobe.toUpperCase() : "×" + x.q) + "</em></div>"; }).join("") + "</div>" +
-      (nov.length ? "<ul class='alb-pk-nov'>" + nov.slice(0, 3).map(function(n){ return "<li>" + I(n.k === "nivel" ? "star" : n.k === "desafio" ? "flag" : "medal", "i-xs") + esc(n.txt) + "</li>"; }).join("") + "</ul>" : "") +
+      "<div class='alb-pk-cartas'>" + cartas.map(function(x, i){ return "<div class='alb-carta r" + x.r + (x.br ? " br" : "") + "' style='animation-delay:" + (0.25 + i * 0.22) + "s'><i>" + fotoP(x.pid, x.v) + "</i><span>" + esc(x.nome) + "</span><em>" + (x.uN ? "ÚNICA: " + UNI[x.uN].n.toUpperCase() : x.fotoRara ? "FOTO RARA" : x.nova ? "NOVA" : x.fotoNova ? "FOTO NOVA" : x.br ? "BRILHANTE" : x.sobe ? x.sobe.toUpperCase() : "×" + x.q) + "</em></div>"; }).join("") + "</div>" +
+      (nov.length ? "<ul class='alb-pk-nov'>" + nov.slice(0, 3).map(function(n){ return "<li>" + I(n.k === "nivel" ? "star" : n.k === "desafio" ? "flag" : n.k === "unica" ? "sparkle" : "medal", "i-xs") + esc(n.txt) + "</li>"; }).join("") + "</ul>" : "") +
       "<div class='alb-pk-bts'><button class='btn btn-primary' data-pk='post'>" + I("share", "i-xs") + (raro ? "Postar o peixe raro" : "Postar o pacote") + "</button>" + (nov.length ? "<button class='btn btn-outline' data-pk='alb'>" + I("grid", "i-xs") + "Colar no álbum</button><button class='btn btn-outline' data-pk='nov'>" + I("medal", "i-xs") + "Postar conquista</button>" : "") + "<button class='btn btn-ghost' data-pk='x'>Fechar</button></div></div>";
     document.body.appendChild(el); haptic(raro ? 120 : 60);
     requestAnimationFrame(function(){ el.classList.add("show"); });
@@ -16687,7 +16904,7 @@ var Album = (function(){
       var a = b.getAttribute("data-pk"); fecha();
       if(a === "post") CF.stories.abrir(raro ? "figurinha" : "pacote", raro ? { pid: raro.pid } : { rid: r.id });
       else if(a === "alb"){ var pp = paginas(), ix = 0; pp.forEach(function(pg, i){ if(pg.l.some(function(q){ return q.id === cartas[0].pid; })) ix = i; }); AB.aba = "fig"; AB.fil = "pg"; AB.busca = ""; AB.pg = ix; setTimeout(function(){ abrir(); }, 320); }
-      else if(a === "nov") CF.stories.abrir(nov[0].k === "nivel" ? "carteira" : "conquista", nov[0].post);
+      else if(a === "nov") CF.stories.abrir(nov[0].k === "nivel" ? "carteira" : nov[0].k === "unica" ? "figurinha" : "conquista", nov[0].post);
     });
     return true;
   }
@@ -16755,7 +16972,8 @@ var Album = (function(){
     var dias = Math.round((h.getTime() - new Date(i.getFullYear(), i.getMonth(), i.getDate()).getTime()) / 864e5);
     return { ini: D.ini, anos: anos, dias: dias, hoje: esta === h.getTime() && anos >= 1, prox: esta >= h.getTime() ? esta : new Date(h.getFullYear() + 1, i.getMonth(), i.getDate()).getTime() };
   }
-  function avisos(){
+  function avisos(){ var o = []; try{ o = avisosVar(); }catch(e){} return o.concat(avisosAniv()); }
+  function avisosAniv(){
     var a = aniversario(); if(!a) return [];
     var anos = new Date(a.prox).getFullYear() - new Date(a.ini).getFullYear(); if(anos < 1) return [];
     var t = a.prox + 9 * 36e5; if(t < Date.now() || t - Date.now() > 8 * 864e5) return [];
@@ -16776,7 +16994,7 @@ var Album = (function(){
   }
   var KCOLA = "cf_alb_colar";
   function figHtml(p, D, nova){ var f = D.F[p.id], ne = f ? Object.keys(f.ed).length : 0, ep = !f && (p.meses || []).indexOf(new Date().getMonth() + 1) >= 0, qs = !f && D.Q[p.id], nv0 = ls(KNV, null), sobe = f && nv0 && f.nv > (nv0[p.id] || 0) && nv0[p.id] !== undefined;
-    return "<button class='alb-fig r" + p.r + (f ? " tem n" + f.nv : " falta") + (ep ? " epoca" : "") + (qs ? " quase" : "") + (sobe ? " sobe" : "") + (f && f.juntos ? " juntos" : "") + (f && f.br ? " br" : "") + (nova ? " colar" : "") + "'" + (sobe ? " data-sobe='" + NIVF[f.nv].n.toUpperCase() + "!'" : "") + (qs ? " data-quase='escapou ×" + qs.n + "'" : "") + " data-albf='" + p.id + "'>" + (f && f.solto ? "<u class='alb-solto'>" + I("release", "i-xs") + "</u>" : "") + "<i>" + fotoMini(p.id, f ? f.v : 0) + "</i><span>" + (f ? esc(p.nome) : "?") + "</span>" + (f && nFotos(p.id) > 1 ? "<s class='alb-nf" + (Object.keys(f.vars).some(function(v){ return f.vars[v].rara; }) ? " rara" : "") + "'>" + Object.keys(f.vars).length + "/" + nFotos(p.id) + "</s>" : "") + anzHtml(dificuldade(p.id).n) + (f ? "<em>×" + f.q + "</em>" : "") + (ne ? "<u class='alb-eds'>" + Object.keys(f.ed).map(function(e){ return "<s style='background:" + EDI[e].c + "'></s>"; }).join("") + "</u>" : "") + "</button>"; }
+    return "<button class='alb-fig r" + p.r + (f ? " tem n" + f.nv : " falta") + (ep ? " epoca" : "") + (qs ? " quase" : !f && quaseLa(p.id, D) ? " quase2" : "") + (f && Object.keys(f.un).length ? " unica" : "") + (sobe ? " sobe" : "") + (f && f.juntos ? " juntos" : "") + (f && f.br ? " br" : "") + (nova ? " colar" : "") + "'" + (sobe ? " data-sobe='" + NIVF[f.nv].n.toUpperCase() + "!'" : "") + (qs ? " data-quase='escapou ×" + qs.n + "'" : "") + " data-albf='" + p.id + "'>" + (f && f.solto ? "<u class='alb-solto'>" + I("release", "i-xs") + "</u>" : "") + "<i>" + (f ? fotoMini(p.id, f.v) : silh(p.id, 0, 0, revela(p.id, D))) + "</i><span>" + esc(p.nome) + "</span>" + (function(){ var cv = contaVar(p.id, f); return "<s class='alb-nf" + (cv.un ? " rara" : "") + "' style='--rc:" + RAR[Math.max(0, cv.max)].c + "'>" + cv.tem + "/" + cv.tot + "</s>"; })() + anzHtml(dificuldade(p.id).n) + (f ? "<em>×" + f.q + "</em>" : "") + (ne ? "<u class='alb-eds'>" + Object.keys(f.ed).map(function(e){ return "<s style='background:" + EDI[e].c + "'></s>"; }).join("") + "</u>" : "") + "</button>"; }
   function filtrados(D){
     var q = AB.busca.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), mes = new Date().getMonth() + 1;
     return CFPeixes.lista.filter(function(p){
@@ -16784,8 +17002,9 @@ var Album = (function(){
       var f = D.F[p.id];
       if(AB.fil === "falta") return !f; if(AB.fil === "rep") return f && f.q > 1; if(AB.fil === "epoca") return (p.meses || []).indexOf(mes) >= 0;
       if(AB.fil === "dif") return dificuldade(p.id).n >= 4; if(AB.fil === "ed") return f && Object.keys(f.ed).length;
+      if(AB.fil === "quase") return quaseLa(p.id, D); if(AB.fil === "unicas") return f && Object.keys(f.un).length; if(AB.fil === "rar") return f && contaVar(p.id, f).max >= 2;
       return true;
-    }).sort(function(a, b){ return AB.fil === "dif" && AB.ord === "num" ? dificuldade(b.id).n - dificuldade(a.id).n : 0; });
+    }).sort(function(a, b){ if(AB.fil === "rar" && AB.ord === "num"){ var ca = contaVar(a.id, D.F[a.id]), cb = contaVar(b.id, D.F[b.id]); return cb.max - ca.max || cb.un - ca.un || cb.tem - ca.tem; } return AB.fil === "dif" && AB.ord === "num" ? dificuldade(b.id).n - dificuldade(a.id).n : 0; });
   }
   function ordena(l, D){
     var N = {}; CFPeixes.lista.forEach(function(p, i){ N[p.id] = i; });
@@ -16796,12 +17015,13 @@ var Album = (function(){
     var cola = ls(KCOLA, []), h = "";
     if(AB.fil === "pg" && !AB.busca.trim()){
       var pg = PG[AB.pg] || PG[0], tem = pg.l.filter(function(p){ return D.F[p.id]; }).length, ok = tem === pg.l.length;
-      h += "<div class='alb-pg-t'><b>Página " + esc(pg.n) + "</b><span>" + tem + " de " + pg.l.length + "</span></div>";
+      var vt = pg.l.reduce(function(o, p){ var cv = contaVar(p.id, D.F[p.id]); o[0] += cv.tem; o[1] += cv.tot; return o; }, [0, 0]);
+      h += "<div class='alb-pg-t'><b>Página " + esc(pg.n) + "</b><span>" + tem + " de " + pg.l.length + " · variações " + vt[0] + "/" + vt[1] + "</span></div>";
       if(ok) h += "<div class='alb-completa'>" + I("trophy", "i-xs") + "<b>Página completa!</b><span>+50 pontos</span><button data-albpost='completa'>" + I("share", "i-xs") + "Postar</button></div>";
       h += "<div class='alb-grade" + (ok ? " ok" : "") + "'>" + ordena(pg.l, D).map(function(p){ return figHtml(p, D, cola.indexOf(p.id) >= 0); }).join("") + "</div>";
     }else{
       var l = AB.ord === "num" ? filtrados(D) : ordena(filtrados(D), D);
-      h += "<div class='alb-pg-t'><b>" + ({ falta: "Faltando", rep: "Repetidas", epoca: "Na época agora", dif: "Mais difíceis", ed: "Com edição especial", pg: "Busca" })[AB.fil] + "</b><span>" + l.length + "</span></div>";
+      h += "<div class='alb-pg-t'><b>" + ({ falta: "Bloqueadas", quase: "Quase lá", unicas: "Com Única", rar: "Por raridade", rep: "Repetidas", epoca: "Na época agora", dif: "Mais difíceis", ed: "Com edição especial", pg: "Busca" })[AB.fil] + "</b><span>" + l.length + "</span></div>";
       h += l.length ? "<div class='alb-grade'>" + l.map(function(p){ return figHtml(p, D, cola.indexOf(p.id) >= 0); }).join("") + "</div>" : "<p class='fx-nota'>Nenhuma figurinha aqui.</p>";
     }
     return h;
@@ -16835,7 +17055,7 @@ var Album = (function(){
     h += "<div class='seg2 wide alb-abas'>" + [["fig", "Figurinhas"], ["des", "Desafios"], ["selos", "Selos"], ["turma", "Em casa"]].map(function(a){ return "<button data-alba='" + a[0] + "' class='" + (AB.aba === a[0] ? "on" : "") + "'>" + a[1] + "</button>"; }).join("") + "</div>";
     if(AB.aba === "fig"){
       h += "<div class='alb-busca'>" + I("search", "i-xs") + "<input id='albBusca' type='search' placeholder='Procurar peixe' value='" + esc(AB.busca) + "'></div>";
-      h += "<div class='alb-fil'>" + [["pg", "Páginas"], ["falta", "Faltando"], ["rep", "Repetidas"], ["epoca", "Na época"], ["dif", "Mais difíceis"], ["ed", "Edições"]].map(function(x){ return "<button class='pchip" + (AB.fil === x[0] ? " on" : "") + "' data-albfil='" + x[0] + "'>" + x[1] + "</button>"; }).join("") + "</div>";
+      h += "<div class='alb-fil'>" + [["pg", "Páginas"], ["falta", "Bloqueadas"], ["quase", "Quase lá"], ["unicas", "Únicas"], ["rar", "Por raridade"], ["rep", "Repetidas"], ["epoca", "Na época"], ["dif", "Mais difíceis"], ["ed", "Edições"]].map(function(x){ return "<button class='pchip" + (AB.fil === x[0] ? " on" : "") + "' data-albfil='" + x[0] + "'>" + x[1] + "</button>"; }).join("") + "</div>";
       h += "<div class='alb-ord'><small>Ordem</small>" + [["num", "Número"], ["dif", "Dificuldade"], ["data", "Data"], ["tam", "Tamanho"]].map(function(x){ return "<button class='" + (AB.ord === x[0] ? "on" : "") + "' data-albord='" + x[0] + "'>" + x[1] + "</button>"; }).join("") + "</div>";
       if(AB.fil === "pg") h += "<div class='alb-pgs'>" + PG.map(function(x, i){ var t = x.l.filter(function(p){ return D.F[p.id]; }).length; return "<button class='pchip" + (i === AB.pg ? " on" : "") + (t === x.l.length ? " ok" : "") + "' data-albp='" + i + "'>" + (t === x.l.length ? I("check", "i-xs") : "") + esc(x.n) + " <small>" + t + "/" + x.l.length + "</small></button>"; }).join("") + "</div>";
       h += "<div id='albGrade'>" + gradeHtml(D, PG) + "</div>";
@@ -16844,9 +17064,11 @@ var Album = (function(){
       if(X.abaixo.length) h += "<div class='alb-medida'>" + I("alert", "i-xs") + "<div><b>" + X.abaixo.length + (X.abaixo.length > 1 ? " capturas abaixo da medida não contam" : " captura abaixo da medida não conta") + "</b><small>" + X.abaixo.slice(0, 3).map(function(a){ return esc(CFPeixes.porId[a.pid].nome) + " de " + Math.round(a.tam) + " cm (mínimo " + a.min + " cm)"; }).join(" · ") + ". Peixe abaixo da medida deve voltar para a água; se você soltou, marque \"devolvido\" na captura e ele entra como figurinha Soltei.</small></div></div>";
       h += "<div class='fl-sec'>Por dificuldade</div><div class='alb-difs'>" + porDif(D.F).map(function(x){ return "<div>" + anzHtml(x.n) + "<b>" + esc(x.nome) + "</b><span>" + x.t + " de " + x.de + "</span>" + barra(x.t, x.de) + "</div>"; }).join("") + "</div>";
       h += "<div class='fl-sec'>Edições especiais <em>" + D.edicoes + "</em></div><div class='alb-edl'>" + EDS.map(function(e){ var n2 = D.Fl.filter(function(f){ return f.ed[e.id]; }).length; return "<div><s style='background:" + e.c + "'></s><b>" + e.n + "</b><small>" + esc(e.txt) + "</small><em>" + n2 + "</em></div>"; }).join("") + "</div>";
+      h += "<div class='fl-sec'>Raridade das variações</div><div class='alb-rars'>" + RAR.map(function(x, i){ return "<div style='--rc:" + x.c + "'><s></s><b>" + x.n + "</b><small>" + ["a figurinha normal", "outras fotos e a Noturna", "Brilhante, Lua cheia, Chuva e Mar grosso", "Foto rara e Maior do ano", "1 de 1: só uma vez por peixe"][i] + "</small></div>"; }).join("") + "</div>";
+      h += vitrineHtml(D);
       h += iscasHtml() + extrasHtml(D);
       h += "<div class='fl-sec'>Grupos para completar</div><div class='alb-grupos'>" + D.G.map(function(g){ return "<div class='" + (g.ok ? "ok" : "") + "'><b>" + (g.ok ? I("check", "i-xs") : "") + esc(g.n) + "</b><span>" + g.t + "/" + g.l.length + "</span>" + barra(g.t, g.l.length) + (g.ok ? "<button data-albsel='g:" + g.id + "'>" + I("share", "i-xs") + "Postar</button>" : "<small>" + g.l.filter(function(id){ return !D.F[id]; }).map(function(id){ return esc(CFPeixes.porId[id].nome); }).join(", ") + "</small>") + "</div>"; }).join("") + "</div>";
-      h += "<p class='fx-nota'>Cada peixe pescado vira figurinha. Repetida soma no contador: com 5 vira bronze, 15 prata, 30 ouro e 50 mestre. Figurinha com borda dupla: duas pessoas pegaram a espécie na mesma saída. Selo verde: você devolveu pelo menos um. Peixe abaixo da medida não conta. Brilhante: peixe acima do tamanho médio da espécie ou pego num dia de nota baixa. Edição especial: a mesma espécie pega à noite, na lua cheia, na chuva, com mar grosso ou o maior peixe do ano vale 8 pontos. Página completa vale 50.</p><button class='alb-som' data-albx='som'>" + I("bell", "i-xs") + "Som ao colar: " + (somLigado() ? "ligado" : "desligado") + "</button>";
+      h += "<p class='fx-nota'>Cada peixe pescado vira figurinha. Repetida soma no contador: com 5 vira bronze, 15 prata, 30 ouro e 50 mestre. Figurinha com borda dupla: duas pessoas pegaram a espécie na mesma saída. Selo verde: você devolveu pelo menos um. Peixe abaixo da medida não conta. Brilhante: peixe acima do tamanho médio da espécie ou pego num dia de nota baixa. Edição especial: a mesma espécie pega à noite, na lua cheia, na chuva, com mar grosso ou o maior peixe do ano vale 8 pontos. Página completa vale 50.</p><button class='alb-som' data-albx='som'>" + I("bell", "i-xs") + "Som ao colar: " + (somLigado() ? "ligado" : "desligado") + "</button><button class='alb-som' data-albx='avvar'>" + I("bell", "i-xs") + "Avisar chance de variação: " + (ls(KAV, true) !== false ? "ligado" : "desligado") + "</button>";
     }else if(AB.aba === "des"){
       var Ds = D.Ds;
       h += "<div class='fl-sec'>Desafios de " + Ds.mesN + " </div>" + Ds.mes.map(desHtml).join("");
@@ -16863,6 +17085,7 @@ var Album = (function(){
       h += "<p class='fx-nota'>" + (pl.length > 1 ? "Conta pelo \"quem pegou\" de cada captura. " : "Marque \"quem pegou\" em cada captura e cadastre quem pesca com você para o placar aparecer. ") + "Só entram você, o seu par e as pessoas cadastradas neste celular.</p>";
     }
     $("albBody").innerHTML = h;
+    if(AB.aba === "fig") document.querySelectorAll("[data-albdc]").forEach(function(inp){ inp.addEventListener("change", function(){ var dc = datasCasal(); dc[inp.getAttribute("data-albdc")] = inp.value; lsSet(KDC, dc); toast("Data salva neste celular."); render(); }); });
     if(AB.aba === "fig"){ var bu = $("albBusca"); if(bu) bu.addEventListener("input", function(){ AB.busca = bu.value; var g = $("albGrade"); if(g) g.innerHTML = gradeHtml(dados(), paginas()); });
       var nvs = {}, subiu = false, nv0 = ls(KNV, null); D.Fl.forEach(function(f){ nvs[f.pid] = f.nv; if(nv0 && nv0[f.pid] !== undefined && f.nv > nv0[f.pid]) subiu = true; });
       if(subiu){ setTimeout(somColar, 500); setTimeout(function(){ var a = ls(KNV, {}); D.Fl.forEach(function(f){ a[f.pid] = f.nv; }); lsSet(KNV, a); }, 2600); }
@@ -16894,6 +17117,7 @@ var Album = (function(){
     if((b = e.target.closest("[data-albord]"))){ haptic(6); AB.ord = b.getAttribute("data-albord"); var g0 = $("albGrade"); if(g0) g0.innerHTML = gradeHtml(dados(), paginas()); document.querySelectorAll("[data-albord]").forEach(function(x){ x.classList.toggle("on", x === b); }); return; }
     if((b = e.target.closest("[data-albfil]"))){ haptic(6); AB.fil = b.getAttribute("data-albfil"); render(); return; }
     if((b = e.target.closest("[data-albf]"))){ var p = b.getAttribute("data-albf"); haptic(8); if(dados().F[p]) zoom(p); else dicaFalta(p); return; }
+    if((b = e.target.closest("[data-albu]"))){ var pu = b.getAttribute("data-albu").split("|"); haptic(8); zoom(pu[0], "", pu[1]); return; }
     if((b = e.target.closest("[data-albsel]"))){ haptic(8); CF.stories.abrir("conquista", { sel: b.getAttribute("data-albsel") }); return; }
     if((b = e.target.closest("[data-albcmp]"))){ haptic(8); CF.stories.abrir("compara", { amigo: b.getAttribute("data-albcmp") }); return; }
     if((b = e.target.closest("[data-albpost]"))){
@@ -16907,6 +17131,7 @@ var Album = (function(){
     if((b = e.target.closest("[data-albx]"))){
       var x = b.getAttribute("data-albx");
       if(x === "carrossel"){ carrossel(); return; }
+      if(x === "avvar"){ lsSet(KAV, ls(KAV, true) === false); render(); return; }
       if(x === "som"){ lsSet(KSOM, !somLigado()); if(somLigado()) somColar(); render(); return; }
       if(x === "show"){ apresentar(); return; }
       if(x === "backup"){ try{ backup(); }catch(er){ toast("Use Ajustes, Salvar cópia."); } return; }
@@ -16932,7 +17157,7 @@ var Album = (function(){
   }
   function anzHtml(n){ var h = "<b class='alb-anz d" + n + "'>"; for(var i = 0; i < 5; i++) h += "<i class='" + (i < n ? "on" : "") + "'></i>"; return h + "</b>"; }
   /* figurinha grande que vira: frente com os dados, verso com as dicas */
-  function zoom(pid, ed0){
+  function zoom(pid, ed0, un0){
     var el = $("albZoom"); if(el) el.remove();
     el = document.createElement("div"); el.id = "albZoom"; el.className = "alb-zoom";
     var p = CFPeixes.porId[pid], d = dificuldade(pid);
@@ -16940,13 +17165,13 @@ var Album = (function(){
     var holo = br || d.n >= 5 || eds.length, eco = false; try{ eco = modos().economia; }catch(e){}
     var pars = (p.parecidos || []).filter(function(x){ return x !== pid && CFPeixes.porId[x]; });
     el.innerHTML = "<div class='alb-zc" + (eco ? " parado" : "") + "'><div class='alb-zcard" + (holo ? " brilha holo" : "") + "' data-nv='" + (f0 ? f0.nv : 0) + "'><i class='alb-zesp e1'></i><i class='alb-zesp e2'></i><img class='fr' alt=''><img class='vs' alt=''><b class='alb-zbri'><b class='alb-ztex'></b></b></div></div><p class='alb-zdica'>Toque para virar · incline o celular para ver o brilho</p>" + (f0 && (f0.juntos || f0.solto) ? "<p class='alb-zinfo'>" + (f0.juntos ? "<span class='j'>Primeira juntos: " + esc(f0.juntos.nomes.join(" e ")) + "</span>" : "") + (f0.solto ? "<span class='s'>Soltei " + f0.solto + "</span>" : "") + "</p>" : "") + evolHtml(f0) +
-      (f0 && nFotos(pid) > 1 ? "<div class='alb-zvars'><small>Fotos da figurinha " + Object.keys(f0.vars).length + " de " + nFotos(pid) + "</small>" + (function(){ var h2 = ""; for(var v = 0; v < nFotos(pid); v++){ var tem = f0.vars[v], ra = fotoRara(pid, v); h2 += "<button class='" + (tem ? "tem" : "falta") + (ra ? " rara" : "") + (f0.v === v ? " on" : "") + "' data-zv='" + v + "'" + (tem ? "" : " disabled") + ">" + (tem ? fotoMini(pid, v) : I("lock", "i-xs")) + (ra ? "<em>RARA</em>" : "") + "</button>"; } return h2; })() + "</div>" : "") +
-      (eds.length ? "<div class='alb-zeds'><button class='pchip on' data-zed=''>Normal</button>" + eds.map(function(e){ return "<button class='pchip' data-zed='" + e + "'><s style='background:" + EDI[e].c + "'></s>" + EDI[e].n + "</button>"; }).join("") + "</div>" : "") +
-      "<div class='alb-zbts'><button class='btn btn-primary' data-zb='story'>" + I("share", "i-xs") + "Postar no story</button><button class='btn btn-outline' data-zb='status'>" + I("play", "i-xs") + "Status girando</button><button class='btn btn-outline' data-zb='fv'>" + I("layers", "i-xs") + "Frente e verso</button><button class='btn btn-outline' data-zb='png'>" + I("image", "i-xs") + "Adesivo</button><button class='btn btn-outline' data-zb='leg'>" + I("copy", "i-xs") + "Copiar legenda</button>" + (f0 && f0.fotosL.length > 1 ? "<button class='btn btn-outline' data-zb='foto'>" + I("camera", "i-xs") + "Trocar foto (" + f0.fotosL.length + ")</button>" : "") + (pars.length ? "<button class='btn btn-outline' data-zb='cmp'>" + I("search", "i-xs") + "Comparar</button>" : "") + "<button class='btn btn-ghost' data-zb='x'>Fechar</button></div>";
+      trilhaHtml(pid, f0, un0 ? "u:" + un0 : ed0 ? "e:" + ed0 : "") + (false && f0 && nFotos(pid) > 1 ? "<div class='alb-zvars'><small>Fotos da figurinha " + Object.keys(f0.vars).length + " de " + nFotos(pid) + "</small>" + (function(){ var h2 = ""; for(var v = 0; v < nFotos(pid); v++){ var tem = f0.vars[v], ra = fotoRara(pid, v); h2 += "<button class='" + (tem ? "tem" : "falta") + (ra ? " rara" : "") + (f0.v === v ? " on" : "") + "' data-zv='" + v + "'" + (tem ? "" : " disabled") + ">" + (tem ? fotoMini(pid, v) : I("lock", "i-xs")) + (ra ? "<em>RARA</em>" : "") + "</button>"; } return h2; })() + "</div>" : "") +
+      (false && eds.length ? "<div class='alb-zeds'><button class='pchip on' data-zed=''>Normal</button>" + eds.map(function(e){ return "<button class='pchip' data-zed='" + e + "'><s style='background:" + EDI[e].c + "'></s>" + EDI[e].n + "</button>"; }).join("") + "</div>" : "") +
+      "<div class='alb-zbts'><button class='btn btn-primary' data-zb='story'>" + I("share", "i-xs") + "Postar no story</button><button class='btn btn-outline' data-zb='cacavar'>" + I("grid", "i-xs") + "Caça às variações</button><button class='btn btn-outline' data-zb='status'>" + I("play", "i-xs") + "Status girando</button><button class='btn btn-outline' data-zb='fv'>" + I("layers", "i-xs") + "Frente e verso</button><button class='btn btn-outline' data-zb='png'>" + I("image", "i-xs") + "Adesivo</button><button class='btn btn-outline' data-zb='leg'>" + I("copy", "i-xs") + "Copiar legenda</button>" + (f0 && f0.fotosL.length > 1 ? "<button class='btn btn-outline' data-zb='foto'>" + I("camera", "i-xs") + "Trocar foto (" + f0.fotosL.length + ")</button>" : "") + (pars.length ? "<button class='btn btn-outline' data-zb='cmp'>" + I("search", "i-xs") + "Comparar</button>" : "") + "<button class='btn btn-ghost' data-zb='x'>Fechar</button></div>";
     document.body.appendChild(el); requestAnimationFrame(function(){ el.classList.add("show"); });
     var card = el.querySelector(".alb-zcard");
-    var ED = ed0 && f0 && f0.ed[ed0] ? ed0 : "", carrega = function(){ el._png = null; Promise.all([CF.stories.cartaImg(pid, { lado: "frente", ed: ED }), CF.stories.cartaImg(pid, { lado: "verso", ed: ED })]).then(function(r){ el.querySelector(".fr").src = r[0]; el.querySelector(".vs").src = r[1]; el._png = r[0]; }); };
-    if(ED) el.querySelectorAll("[data-zed]").forEach(function(x){ x.classList.toggle("on", x.getAttribute("data-zed") === ED); });
+    var ED = ed0 && f0 && f0.ed[ed0] ? ed0 : "", UN = un0 && f0 && f0.un[un0] ? un0 : "", carrega = function(){ el._png = null; Promise.all([CF.stories.cartaImg(pid, { lado: "frente", ed: ED, un: UN }), CF.stories.cartaImg(pid, { lado: "verso", ed: ED, un: UN })]).then(function(r){ el.querySelector(".fr").src = r[0]; el.querySelector(".vs").src = r[1]; el._png = r[0]; }); };
+    var tri = el.querySelector("#albTriI"), selK = UN ? "u:" + UN : ED ? "e:" + ED : ""; if(tri && selK) tri.innerHTML = triInfo(pid, f0, selK);
     carrega();
     /* inclinar: giroscópio do celular ou o dedo arrastando */
     var zc = el.querySelector(".alb-zc"), inc = function(gx, gy){ zc.style.setProperty("--rx", (-gy * 12).toFixed(1) + "deg"); zc.style.setProperty("--ry", (gx * 14).toFixed(1) + "deg"); zc.style.setProperty("--gx", (50 + gx * 45).toFixed(0) + "%"); zc.style.setProperty("--gy", (50 + gy * 45).toFixed(0) + "%"); };
@@ -16958,12 +17183,15 @@ var Album = (function(){
     var fecha = function(){ window.removeEventListener("deviceorientation", ori); el.classList.remove("show"); setTimeout(function(){ el.remove(); }, 250); };
     el.addEventListener("click", function(e){
       if(e.target.closest(".alb-zcard")){ haptic(8); card.classList.toggle("virada"); return; }
+      var tv = e.target.closest("[data-tv]"); if(tv){ haptic(6); var k = tv.getAttribute("data-tv"), x = variacoes(pid, f0).filter(function(y){ return y.k === k; })[0]; el.querySelectorAll("[data-tv]").forEach(function(y){ y.classList.toggle("on", y === tv); }); if(tri) tri.innerHTML = triInfo(pid, f0, k);
+        if(x && x.tem){ if(x.tipo === "foto" || x.tipo === "base" && f0.v){ var pv3 = ls(KVAR, {}); pv3[pid] = x.tipo === "foto" ? x.v : 0; lsSet(KVAR, pv3); f0 = dados().F[pid]; } ED = x.tipo === "ed" ? x.ed : ""; UN = x.tipo === "un" ? x.un : ""; carrega(); } return; }
       var bv = e.target.closest("[data-zv]"); if(bv && !bv.disabled){ haptic(6); var pv2 = ls(KVAR, {}); pv2[pid] = +bv.getAttribute("data-zv"); lsSet(KVAR, pv2); el.querySelectorAll("[data-zv]").forEach(function(x){ x.classList.toggle("on", x === bv); }); carrega(); return; }
       var be = e.target.closest("[data-zed]"); if(be){ haptic(6); ED = be.getAttribute("data-zed"); el.querySelectorAll("[data-zed]").forEach(function(x){ x.classList.toggle("on", x === be); }); carrega(); return; }
       var b = e.target.closest("[data-zb]"); if(!b){ if(e.target === el) fecha(); return; }
       var a = b.getAttribute("data-zb"), txt = "Figurinha de " + p.nome + " no meu álbum: dificuldade " + d.n + " de 5 (" + d.nome.toLowerCase() + "). App Pesca CF.";
       if(a === "x"){ fecha(); return; }
-      if(a === "story"){ fecha(); CF.stories.abrir("figurinha", { pid: pid, lado: card.classList.contains("virada") ? "verso" : "frente", ed: ED }); return; }
+      if(a === "cacavar"){ fecha(); CF.stories.abrir("variacoes", { pid: pid }); return; }
+      if(a === "story"){ fecha(); CF.stories.abrir("figurinha", { pid: pid, lado: card.classList.contains("virada") ? "verso" : "frente", ed: ED, un: UN }); return; }
       if(a === "status"){ fecha(); toast("Gerando o vídeo da figurinha girando…"); CF.stories.abrir("figurinha", { pid: pid, video: "1", partes: "1", ed: ED }, "wa"); return; }
       if(a === "foto"){ var pf = ls(KFOTO, {}), Lf = f0.fotosL, ix = (Lf.indexOf(f0.foto) + 1) % Lf.length; pf[pid] = Lf[ix]; lsSet(KFOTO, pf); f0 = dados().F[pid]; toast("Foto " + (ix + 1) + " de " + Lf.length + " na figurinha."); carrega(); return; }
       if(a === "cmp"){ comparaFig(pid, pars); return; }
@@ -16978,13 +17206,16 @@ var Album = (function(){
     var hb = { praia: "praia", costao: "costão", pier: "píer", mangue: "rio e mangue", barco: "barco" };
     el = document.createElement("div"); el.id = "albZoom"; el.className = "alb-zoom";
     var qs = dados().Q[pid];
-    el.innerHTML = "<div class='alb-falta" + (qs ? " quase" : "") + "'><i>" + fotoMini(pid) + "<em>?</em></i><h3>" + esc(p.nome) + "</h3>" + anzHtml(d.n) + (qs ? "<p class='alb-qs'>Escapou " + qs.n + (qs.n > 1 ? " vezes" : " vez") + ", a última em " + brDate(qs.data) + ". Pegue para completar a figurinha.</p>" : "") + "<p class='alb-ep" + (ep ? " on" : "") + "'>" + (ep ? "Está na época agora" : "Fora de época agora") + "</p>" +
+    var D0 = dados(), rv = revela(pid, D0), PS = pistas(pid, D0);
+    el.innerHTML = "<div class='alb-falta" + (qs ? " quase" : "") + "'><i>" + silh(pid, 0, 0, rv) + "<em>" + I("lock") + "</em></i><h3>" + esc(p.nome) + "</h3>" + anzHtml(d.n) +
+      "<div class='alb-pis'><small>Pistas " + rv + " de 3 · cada uma revela um pedaço da cor</small>" + PS.map(function(x){ return "<p class='" + (x.ok ? "ok" : "") + "'>" + I(x.ok ? "check" : "target", "i-xs") + esc(x.txt) + "</p>"; }).join("") + "</div>" + (qs ? "<p class='alb-qs'>Escapou " + qs.n + (qs.n > 1 ? " vezes" : " vez") + ", a última em " + brDate(qs.data) + ". Pegue para completar a figurinha.</p>" : "") + "<p class='alb-ep" + (ep ? " on" : "") + "'>" + (ep ? "Está na época agora" : "Fora de época agora") + "</p>" +
       "<div class='alb-meses'>" + MS.split("").map(function(l, i){ return "<s class='" + ((p.meses || []).indexOf(i + 1) >= 0 ? "on" : "") + (i + 1 === m ? " hj" : "") + "'>" + l + "</s>"; }).join("") + "</div>" +
-      "<dl><dt>Onde</dt><dd>" + esc(p.onde || p.hab.map(function(x){ return hb[x] || x; }).join(", ")) + "</dd>" + (p.isca ? "<dt>Isca</dt><dd>" + esc(p.isca) + "</dd>" : "") + (p.dica ? "<dt>Dica</dt><dd>" + esc(p.dica) + "</dd>" : "") + (d.porque ? "<dt>Por que é " + esc(d.nome.toLowerCase()) + "</dt><dd>" + esc(d.porque) + "</dd>" : "") + (minLegal(pid) ? "<dt>Medida mínima</dt><dd>" + minLegal(pid) + " cm</dd>" : "") + "</dl>" +
+      "<dl><dt>Onde</dt><dd>" + esc(p.onde || p.hab.map(function(x){ return hb[x] || x; }).join(", ")) + "</dd>" + (p.isca ? "<dt>Isca</dt><dd>" + esc(p.isca) + "</dd>" : "") + (p.dica ? "<dt>Dica</dt><dd>" + esc(p.dica) + "</dd>" : "") + (d.porque ? "<dt>Por que é " + esc(d.nome.toLowerCase()) + "</dt><dd>" + esc(d.porque) + "</dd>" : "") + (minLegal(pid) ? "<dt>Medida mínima</dt><dd>" + minLegal(pid) + " cm</dd>" : "") + "</dl>" + trilhaHtml(pid, null, "") +
       "<div class='alb-zbts'><button class='btn btn-outline' data-zb='ficha'>" + I("fish", "i-xs") + "Ficha completa</button><button class='btn btn-ghost' data-zb='x'>Fechar</button></div></div>";
     document.body.appendChild(el); requestAnimationFrame(function(){ el.classList.add("show"); });
     var fecha = function(){ el.classList.remove("show"); setTimeout(function(){ el.remove(); }, 250); };
-    el.addEventListener("click", function(e){ var b = e.target.closest("[data-zb]"); if(!b){ if(e.target === el) fecha(); return; } fecha(); if(b.getAttribute("data-zb") === "ficha"){ try{ closeSheet("sheetAlbum"); openPeixe(pid); }catch(er){} } });
+    el.addEventListener("click", function(e){ var tv = e.target.closest("[data-tv]"); if(tv){ haptic(6); el.querySelectorAll("[data-tv]").forEach(function(y){ y.classList.toggle("on", y === tv); }); var ti = el.querySelector("#albTriI"); if(ti) ti.innerHTML = triInfo(pid, null, tv.getAttribute("data-tv")); return; }
+      var b = e.target.closest("[data-zb]"); if(!b){ if(e.target === el) fecha(); return; } fecha(); if(b.getAttribute("data-zb") === "ficha"){ try{ closeSheet("sheetAlbum"); openPeixe(pid); }catch(er){} } });
   }
   /* 18: duas figurinhas parecidas lado a lado, com o que diferencia */
   function comparaFig(pid, pars){
@@ -17054,7 +17285,7 @@ var Album = (function(){
     var pr = $("pxProg"); if(pr && window.MutationObserver) new MutationObserver(function(){ setTimeout(botao, 0); }).observe(pr, { childList: true });
     botao();
   }
-  return { nFotos: nFotos, fotoRara: fotoRara, zoom: zoom, dicaFalta: dicaFalta, EDS: EDS, EDI: EDI, faltaDoDia: faltaDoDia, minLegal: minLegal, LUAS: LUAS, LUGARES: LUGARES, iscasFig: iscasFig, porDif: porDif, quaseCompleta: quaseCompleta, legenda: legenda, dificuldade: dificuldade, DIFN: DIFN, comparar: comparar, turma: turma, doDia: doDia, trocas: trocas, dificeis: dificeis, wire: wire, abrir: abrir, dados: dados, figs: figs, paginas: paginas, grupos: grupos, selos: function(){ return dados().S; }, desafios: function(){ return dados().Ds; }, NIVF: NIVF, NIVEIS: NIVEIS, nivelDe: nivelDe,
+  return { RAR: RAR, UNS: UNS, UNI: UNI, variacoes: variacoes, contaVar: contaVar, trilhaHtml: trilhaHtml, triInfo: triInfo, silh: silh, revela: revela, pistas: pistas, unicasLista: unicasLista, solHoras: solHoras, avisosVar: avisosVar, nFotos: nFotos, fotoRara: fotoRara, zoom: zoom, dicaFalta: dicaFalta, EDS: EDS, EDI: EDI, faltaDoDia: faltaDoDia, minLegal: minLegal, LUAS: LUAS, LUGARES: LUGARES, iscasFig: iscasFig, porDif: porDif, quaseCompleta: quaseCompleta, legenda: legenda, dificuldade: dificuldade, DIFN: DIFN, comparar: comparar, turma: turma, doDia: doDia, trocas: trocas, dificeis: dificeis, wire: wire, abrir: abrir, dados: dados, figs: figs, paginas: paginas, grupos: grupos, selos: function(){ return dados().S; }, desafios: function(){ return dados().Ds; }, NIVF: NIVF, NIVEIS: NIVEIS, nivelDe: nivelDe,
     pacote: pacote, novidades: novidades, avisarNovidades: avisarNovidades, placar: placar, linhaTempo: linhaTempo, aniversario: aniversario, avisos: avisos, estacao: estacao, regiaoDe: regiaoDe, medio: medio };
 })();
 CF.album = Album;
@@ -17877,7 +18108,7 @@ var Stories = (function(){
   }
   function faixaTam(p){ var m = String(p.tam || "").replace(",", ".").match(/([\d.]+)\D+([\d.]+)\s*(cm|m)/); if(!m) return null; var k = m[3] === "m" ? 100 : 1; return [+m[1] * k, +m[2] * k]; }
   function slug(s){ return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, ""); }
-  function prepCartaEd(pid, ed, v){ return prepCarta(pid, v).then(function(q){ if(ed && q.f && q.f.ed && q.f.ed[ed]) q.ed = ed; return q; }); }
+  function prepCartaEd(pid, ed, v, un){ return prepCarta(pid, v).then(function(q){ if(ed && q.f && q.f.ed && q.f.ed[ed]) q.ed = ed; if(un && q.f && q.f.un && q.f.un[un]) q.un = un; return q; }); }
   function prepCarta(pid, v){
     var A = CF.album, D = A.dados(), f = D.F[pid] || null, p = CFPeixes.porId[pid], vv = v !== undefined && v !== null ? v : f ? f.v : 0;
     return Promise.all([fotoPeixe(pid, vv), costa(), f && f.foto ? fotoGet(f.foto).then(function(x){ return img(x ? x.data : null); }, function(){ return null; }) : null].concat(p.hab.slice(0, 4).map(function(h){ return HABI[h] ? icone(HABI[h][0], "#ffffff", 64) : null; }))).then(function(r){
@@ -17918,7 +18149,7 @@ var Stories = (function(){
     g.addColorStop(0, rgba(mixc(hc, [10, 34, 42], 0.45))); g.addColorStop(0.5, rgba(mixc(hc, [6, 22, 28], 0.72))); g.addColorStop(1, rgba(mixc(hc, [3, 12, 16], 0.86)));
     c.save(); if(q.dif.n >= 5){ c.shadowColor = DIFC[5]; c.shadowBlur = 40 * u; } else { c.shadowColor = "rgba(0,0,0,.4)"; c.shadowBlur = 30 * u; c.shadowOffsetY = 12 * u; }
     c.fillStyle = g; rr(c, x, y, w, h, rad); c.fill(); c.restore();
-    var cor = q.ed ? CF.album.EDI[q.ed].c : q.f && q.f.br ? "#f2c45a" : DIFC[q.dif.n];
+    var cor = q.un ? "#ffd36a" : q.ed ? CF.album.EDI[q.ed].c : q.f && q.f.br ? "#f2c45a" : DIFC[q.dif.n];
     if(q.ed){ c.save(); rr(c, x, y, w, h, rad); c.clip(); var ge = c.createRadialGradient(x + w / 2, y + h * 0.3, 10, x + w / 2, y + h * 0.3, h * 0.8); ge.addColorStop(0, rgba(hexRgb(cor), 0.28)); ge.addColorStop(1, rgba(hexRgb(cor), 0)); c.fillStyle = ge; c.fillRect(x, y, w, h);
       if(q.ed === "noite"){ for(var si = 0; si < 40; si++){ var sx0 = x + ((si * 97) % 100) / 100 * w, sy0 = y + ((si * 61) % 100) / 100 * h * 0.5; c.fillStyle = "rgba(255,255,255," + (0.25 + (si % 3) * 0.2) + ")"; c.beginPath(); c.arc(sx0, sy0, (1 + si % 2) * u * 1.6, 0, TAU); c.fill(); } }
       if(q.ed === "chuva"){ c.strokeStyle = "rgba(160,210,240,.22)"; c.lineWidth = 2 * u; for(var ri = 0; ri < 46; ri++){ var rx0 = x + ((ri * 53) % 100) / 100 * w, ry0 = y + ((ri * 37) % 100) / 100 * h; c.beginPath(); c.moveTo(rx0, ry0); c.lineTo(rx0 - 8 * u, ry0 + 26 * u); c.stroke(); } }
@@ -17956,16 +18187,20 @@ var Stories = (function(){
     else if(f && f.ed){ var ek = Object.keys(f.ed); ek.forEach(function(e, i){ c.fillStyle = CF.album.EDI[e].c; c.beginPath(); c.arc(px + (f.br ? 70 : 30) * u + i * 24 * u, fy + 34 * u, 8 * u, 0, TAU); c.fill(); c.strokeStyle = "rgba(0,0,0,.4)"; c.lineWidth = 2 * u; c.stroke(); }); }
     /* foto rara */
     if(f && CF.album.fotoRara(q.pid, q.v)){ var fr = "FOTO RARA", fw = larg(c, fr, 16 * u, 900, 2 * u) + 30 * u, fy0 = fy + fh - 48 * u; c.save(); var gr = c.createLinearGradient(px + pw - fw - 14 * u, 0, px + pw - 14 * u, 0); gr.addColorStop(0, "#ff7ab6"); gr.addColorStop(0.5, "#8fd7ff"); gr.addColorStop(1, "#ffe27a"); c.fillStyle = gr; rr(c, px + pw - fw - 14 * u, fy0, fw, 34 * u, 17 * u); c.fill(); c.restore(); tx(c, fr, px + pw - fw / 2 - 14 * u, fy0 + 23 * u, 16 * u, "#10181b", 900, "center", null, 2 * u); }
+    /* Única: faixa dourada 1 de 1 */
+    if(f && q.un && CF.album.UNI[q.un]){ var uo = CF.album.UNI[q.un], ut = "ÚNICA · 1 DE 1", ut2 = uo.n.toUpperCase(), uw = Math.max(larg(c, ut, 15 * u, 900, 2 * u), larg(c, ut2, 20 * u, 900, 1 * u)) + 40 * u, ux = px + (pw - uw) / 2, uy = fy + 12 * u;
+      c.save(); var gu = c.createLinearGradient(ux, uy, ux + uw, uy + 64 * u); gu.addColorStop(0, "#fff1b8"); gu.addColorStop(0.5, "#ffd36a"); gu.addColorStop(1, "#d99a2b"); c.fillStyle = gu; c.shadowColor = "rgba(0,0,0,.4)"; c.shadowBlur = 12 * u; rr(c, ux, uy, uw, 64 * u, 16 * u); c.fill(); c.restore();
+      tx(c, ut, ux + uw / 2, uy + 24 * u, 15 * u, "#6a4405", 900, "center", null, 2 * u); tx(c, ut2, ux + uw / 2, uy + 50 * u, 20 * u, "#2a1a02", 900, "center", null, 1 * u); }
     /* primeira juntos: borda dupla e os dois nomes; soltei: selo verde */
     if(f && f.juntos){ c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = 3 * u; rr(c, x + 12 * u, y + 12 * u, w - 24 * u, h - 24 * u, rad - 8 * u); c.stroke(); c.strokeStyle = cor; c.lineWidth = 2 * u; rr(c, x + 20 * u, y + 20 * u, w - 40 * u, h - 40 * u, rad - 14 * u); c.stroke();
       var jn = "JUNTOS: " + f.juntos.nomes.join(" & ").toUpperCase(), jw = Math.min(pw - 28 * u, larg(c, jn, 17 * u, 900, 2 * u) + 34 * u); c.fillStyle = "rgba(255,255,255,.92)"; rr(c, px + pw - jw - 14 * u, fy + 62 * u, jw, 36 * u, 18 * u); c.fill(); tx(c, jn, px + pw - jw / 2 - 14 * u, fy + 86 * u, ajusta(c, jn, jw - 24 * u, 17 * u, 900), "#0c1d24", 900, "center", null, 2 * u); }
     if(f && f.solto){ var sn = "SOLTEI " + f.solto, sw2 = larg(c, sn, 17 * u, 900, 2 * u) + 34 * u, sy = fy + (f.juntos ? 106 : 62) * u; c.fillStyle = "#3fbf7f"; rr(c, px + pw - sw2 - 14 * u, sy, sw2, 36 * u, 18 * u); c.fill(); tx(c, sn, px + pw - sw2 / 2 - 14 * u, sy + 24 * u, 17 * u, "#06221a", 900, "center", null, 2 * u); }
     /* carimbo com a data e a assinatura de quem pegou */
-    if(f){ var dtC = q.ed && f.ed[q.ed] ? f.ed[q.ed].t : f.ini, dC = new Date(dtC), crr = 62 * u, ccx = px + crr + 20 * u, ccy = fy + fh - crr - 18 * u;
+    if(f){ var dtC = q.un && f.un[q.un] ? f.un[q.un].t : q.ed && f.ed[q.ed] ? f.ed[q.ed].t : f.ini, dC = new Date(dtC), crr = 62 * u, ccx = px + crr + 20 * u, ccy = fy + fh - crr - 18 * u;
       c.save(); c.translate(ccx, ccy); c.rotate(-0.22); c.globalAlpha = 0.9; c.fillStyle = "rgba(8,20,26,.55)"; c.beginPath(); c.arc(0, 0, crr, 0, TAU); c.fill();
       c.strokeStyle = cor; c.lineWidth = 3 * u; c.setLineDash([6 * u, 4 * u]); c.beginPath(); c.arc(0, 0, crr - 4 * u, 0, TAU); c.stroke(); c.setLineDash([]); c.beginPath(); c.arc(0, 0, crr - 14 * u, 0, TAU); c.stroke();
       tx(c, "UBATUBA", 0, -18 * u, 13 * u, cor, 900, "center", null, 2 * u); tx(c, String(dC.getDate()).padStart(2, "0") + "/" + String(dC.getMonth() + 1).padStart(2, "0"), 0, 10 * u, 26 * u, "#fff", 900, "center"); tx(c, String(dC.getFullYear()), 0, 32 * u, 15 * u, cor, 900, "center", null, 2 * u); c.restore();
-      var qn = Object.keys(f.quem).sort(function(a, b){ return f.quem[b] - f.quem[a]; })[0];
+      var qn = q.un && f.un[q.un] && f.un[q.un].quem && f.un[q.un].quem.indexOf(" e ") < 0 ? f.un[q.un].quem : Object.keys(f.quem).sort(function(a, b){ return f.quem[b] - f.quem[a]; })[0];
       if(qn){ c.save(); c.translate(ccx + crr + 14 * u, ccy + 30 * u); c.rotate(-0.08); c.shadowColor = "rgba(0,0,0,.7)"; c.shadowBlur = 8 * u; tx(c, qn, 0, 0, 40 * u, "#fff", 700, "left", "'CF Playfair', serif"); c.shadowBlur = 0; c.strokeStyle = "rgba(255,255,255,.8)"; c.lineWidth = 2 * u; var lw0 = larg(c, qn, 40 * u, 700, null, "'CF Playfair', serif"); c.beginPath(); c.moveTo(-4 * u, 10 * u); c.quadraticCurveTo(lw0 * 0.5, 18 * u, lw0 + 12 * u, 4 * u); c.stroke(); c.restore(); } }
     /* nome */
     var ny = fy + fh + 62 * u; tx(c, p.nome, px, ny, ajusta(c, p.nome, pw, 54 * u, 800), "#fff", 800);
@@ -17995,7 +18230,7 @@ var Stories = (function(){
       var l2 = "1ª " + dt(f.ini) + (f.ult && f.n > 1 ? " · última " + dt(f.ult) : "") + (f.ate ? " · " + f.ate + (f.ate > 1 ? " saídas" : " saída") + " até a 1ª" : "");
       tx(c, l1, x + w / 2, hy2 + 38 * u, ajusta(c, l1, w - 80 * u, 21 * u, 800), "#fff", 800, "center"); tx(c, l2, x + w / 2, hy2 + 70 * u, ajusta(c, l2, w - 80 * u, 18 * u, 700), "rgba(255,255,255,.7)", 700, "center"); }
     else tx(c, q.dif.porque ? q.dif.porque.split(";")[0] : "Ainda não está no álbum", x + w / 2, hy2 + 54 * u, ajusta(c, q.dif.porque ? q.dif.porque.split(";")[0] : "Ainda não está no álbum", w - 80 * u, 20 * u, 800), "#fff", 800, "center");
-    if((f && f.br) || q.dif.n >= 5 || q.ed) reflexo(c, x, y, w, h, rad, true); else reflexoFaixa(c, x, y, w, h, rad, ((AN.video ? AN.ph : 0.35) * 2) % 1, false, false);
+    if((f && f.br) || q.dif.n >= 5 || q.ed || q.un) reflexo(c, x, y, w, h, rad, true); else reflexoFaixa(c, x, y, w, h, rad, ((AN.video ? AN.ph : 0.35) * 2) % 1, false, false);
   }
   function verso(c, q, x, y, w, h){
     var u = w / 760, rad = 40 * u, p = q.p, f = q.f, cor = fundoCarta(c, q, x, y, w, h, rad, u), px = x + 40 * u, pw = w - 80 * u, yy = y + 74 * u;
@@ -18062,7 +18297,7 @@ var Stories = (function(){
   /* imagem só da carta: adesivo PNG transparente ou quadrado 1:1 para carrossel */
   function cartaImg(pid, op){
     op = op || {};
-    return prepCartaEd(pid, op.ed, op.v).then(function(q){
+    return prepCartaEd(pid, op.ed, op.v, op.un).then(function(q){
       var quad = op.fundo === "quadrado", cv = document.createElement("canvas"), c = cv.getContext("2d");
       if(quad){ cv.width = 1080; cv.height = 1080; var P = paleta("escuro", "info"), g = c.createLinearGradient(0, 0, 0, 1080); g.addColorStop(0, rgba(mixc([11, 42, 51], hexRgb(DIFC[q.dif.n]), 0.18))); g.addColorStop(1, "#030d11"); c.fillStyle = g; c.fillRect(0, 0, 1080, 1080);
         var h = 960, w = h / 1.4; AN.t = 99; AN.video = false; AN.ph = 0.35; (op.lado === "verso" ? verso : frente)(c, q, (1080 - w) / 2, 40, w, h);
@@ -18138,7 +18373,7 @@ var Stories = (function(){
   }
   M.figurinha = { extraTitulo: function(D){ return "O verso: dicas do " + D.p.nome.toLowerCase(); }, extra: function(o, D){ var c = o.c, L = o.L, y = titulo(o, L.top), ch = L.fim + 60 - y, cw = ch / 1.4; if(cw > W - 160){ cw = W - 160; ch = cw * 1.4; } entra(c, 1, function(){ verso(c, D, (W - cw) / 2, y, cw, ch); }); rodape(o, { cta: "Monte o seu álbum no app Pesca CF" }); }, nome: "Figurinha do peixe", ic: "fish", desc: "Card de colecionador: dados do peixe, dificuldade e a sua história.", feed: true, pode: temAlb,
     prep: function(op){ var D = alb(), f = op.pid && D.F[op.pid] ? D.F[op.pid] : ultimaFig(); if(!f) return Promise.reject("sem");
-      return prepCartaEd(f.pid, op.ed).then(function(q){ q.estreia = f.n === 1 && Date.now() - f.ini < 14 * 864e5; q.cred = !q.cap && window.CFPeixesFotos && CFPeixesFotos[f.pid] ? creditoPeixes([f.pid]) : ""; return q; }); },
+      return prepCartaEd(f.pid, op.ed, undefined, op.un).then(function(q){ q.estreia = f.n === 1 && Date.now() - f.ini < 14 * 864e5; q.cred = !q.cap && window.CFPeixesFotos && CFPeixesFotos[f.pid] ? creditoPeixes([f.pid]) : ""; return q; }); },
     est: function(D){ return D.f && (D.f.br || D.dif.n >= 4) ? "ouro" : "info"; },
     titulo: function(D){ var n = D.p.nome.toLowerCase(); if(D.ed) return CF.album.EDI[D.ed].n + ": " + n; return D.estreia ? "Meu primeiro " + n + "!" : D.f.br ? "Figurinha brilhante: " + n : "Figurinha: " + n; },
     frases: function(D){ return [M.figurinha.titulo(D), D.dif.n + (D.dif.n > 1 ? " anzóis" : " anzol") + ": " + D.dif.nome.toLowerCase(), "Mais uma no álbum", "Quem tem essa?"]; },
@@ -18269,6 +18504,27 @@ var Stories = (function(){
           var ny = yy + ch * 0.58 + 58; tx(c, p.nome, x + cw / 2, ny, ajusta(c, p.nome, cw - 30, 34, 800), P.fg, 800, "center"); anzois(c, x + cw / 2, ny + 44, 26, d.n, "center");
           tx(c, D.ep[i] ? "na época agora" : "fora de época", x + cw / 2, ny + 86, 22, D.ep[i] ? P.a : P.f3, 800, "center"); }); });
       rodape(o, { cta: "Monte o seu álbum no app Pesca CF" });
+    } };
+  M.variacoes = { nome: "Caça às variações", ic: "grid", desc: "Todas as variações de uma figurinha: as que tem e as que faltam em silhueta.", feed: true,
+    pode: function(){ return temAlb(); },
+    prep: function(op){ var D = alb(), f = op.pid && D.F[op.pid] ? D.F[op.pid] : D.Fl.slice().sort(function(a, b){ return b.q - a.q; })[0]; if(!f) return Promise.reject("sem");
+      var l = CF.album.variacoes(f.pid, f), vs = [0]; l.forEach(function(x){ if(x.tipo === "foto") vs.push(x.v); });
+      return Promise.all(vs.map(function(v){ return fotoPeixe(f.pid, v); })).then(function(ims){ var IM = {}; vs.forEach(function(v, i){ IM[v] = ims[i]; }); VUSADA[f.pid] = f.v || 0; return { pid: f.pid, p: CFPeixes.porId[f.pid], f: f, l: l, IM: IM, tem: l.filter(function(x){ return x.tem; }).length, cred: creditoPeixes([f.pid]) }; }); },
+    est: function(D){ return D.l.some(function(x){ return x.tem && x.r === 4; }) ? "ouro" : "info"; },
+    titulo: function(D){ return "Caça às variações: " + D.p.nome.toLowerCase(); },
+    frases: function(D){ return [M.variacoes.titulo(D), D.tem + " de " + D.l.length + " variações", "Faltam " + (D.l.length - D.tem) + " para fechar o " + D.p.nome.toLowerCase()]; },
+    texto: function(op, D){ return "Já tenho " + D.tem + " de " + D.l.length + " variações da figurinha de " + D.p.nome.toLowerCase() + ". As que faltam estão em silhueta."; },
+    tags: function(D){ return ["#" + slug(D.p.nome), "#albumdepeixes"]; },
+    cont: function(o, D){
+      var c = o.c, P = o.P, L = o.L, y = titulo(o, L.top), RR = CF.album.RAR;
+      y = gancho(o, D.tem + " de " + D.l.length + " variações · dificuldade " + CF.album.dificuldade(D.pid).n + " de 5", y, 1);
+      var n = D.l.length, cols = n > 16 ? 5 : 4, rows = Math.ceil(n / cols), g = 14, cw = (W - 120 - g * (cols - 1)) / cols, ch = Math.min(cw * 1.1, (L.fim - y - 10 - g * (rows - 1)) / rows), x0 = 60;
+      D.l.forEach(function(x, i){ var xx = x0 + (i % cols) * (cw + g), yy = y + Math.floor(i / cols) * (ch + g), cor = RR[x.r].c, im = D.IM[x.tipo === "foto" ? x.v : x.tem ? D.f.v || 0 : 0] || D.IM[0], nm = x.sec ? "???" : x.n;
+        entra(c, 1 + i * 0.05, function(){ vidro(o, xx, yy, cw, ch, 20); c.save(); c.strokeStyle = cor; c.globalAlpha = x.tem ? 1 : 0.5; c.lineWidth = x.tem ? 4 : 2; rr(c, xx + 2, yy + 2, cw - 4, ch - 4, 18); c.stroke(); c.restore();
+          if(im){ var iw = cw * 0.86, ih = iw * im.height / im.width; if(ih > ch * 0.46){ ih = ch * 0.46; iw = ih * im.width / im.height; } c.save(); if(!x.tem){ c.filter = "brightness(0) drop-shadow(0 0 6px " + cor + ")"; c.globalAlpha = P.claro ? 0.5 : 0.85; } c.drawImage(im, xx + (cw - iw) / 2, yy + ch * 0.07 + (ch * 0.48 - ih) / 2, iw, ih); c.restore(); }
+          var tn = 22; while(tn > 12 && larg(c, nm, tn, 800) > cw - 14) tn--; tx(c, nm, xx + cw / 2, yy + ch * 0.72, tn, x.tem ? P.fg : P.f3, 800, "center");
+          tx(c, x.tem ? RR[x.r].n.toUpperCase() : "BLOQUEADA", xx + cw / 2, yy + ch * 0.89, 14, cor, 900, "center", null, 1); }); });
+      rodape(o, { cta: "Monte o seu álbum no app Pesca CF", cred: D.cred });
     } };
   M.pacote = { nome: "Pacote da pescaria", ic: "layers", desc: "As figurinhas que vieram na última saída.", feed: true,
     pode: function(){ return !!saidaComPeixe(); },
@@ -19103,7 +19359,7 @@ var Stories = (function(){
       if(D.hoje) entra(c, 0.8 + n2 * 0.5, function(){ var yh = L.fim - 110; c.fillStyle = P.pilF; rr(c, 80, yh, W - 160, 96, 30); c.fill(); fnt(c, 27, 800); var lh2 = quebra(c, D.hoje, W - 230).slice(0, 2); lh2.forEach(function(t, i){ tx(c, t, 110, yh + (lh2.length > 1 ? 40 : 58) + i * 34, 27, P.pilT, 800); }); });
       rodape(o, { aviso: D.x.s === 1 ? "Estimativa do app. Balneabilidade (se dá para nadar) é medida pela CETESB." : "", cta: "Mais no app grátis Pesca CF" });
     } };
-  var ORDEM = ["mar", "feriado", "fds", "agua", "alerta", "chuva", "antes", "semana", "sabia", "tainha", "pescaria", "pacote", "figurinha", "figdia", "album", "faltam", "dificeis", "compara", "conquista", "carteira", "mural", "mapa", "placar", "duelopx", "linha", "aniver", "trofeu", "recorde", "colecao", "lugar", "mes", "duelo", "convite", "agora", "radio", "novidades", "cartaz"];
+  var ORDEM = ["mar", "feriado", "fds", "agua", "alerta", "chuva", "antes", "semana", "sabia", "tainha", "pescaria", "pacote", "figurinha", "figdia", "variacoes", "album", "faltam", "dificeis", "compara", "conquista", "carteira", "mural", "mapa", "placar", "duelopx", "linha", "aniver", "trofeu", "recorde", "colecao", "lugar", "mes", "duelo", "convite", "agora", "radio", "novidades", "cartaz"];
 
   /* ---------- desenho de um quadro ---------- */
   function preparar(){ return LOGO ? Promise.resolve() : svg(LOGO_CF, 256).then(function(i){ LOGO = i; }); }

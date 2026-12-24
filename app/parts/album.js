@@ -119,20 +119,168 @@ var Album = (function(){
     for(var v = 0; v < n; v++){ var r = fotoRara(pid, v); if(r && !raro) continue; pool.push(v); if(r) pool.push(v); }
     return pool[Math.floor(hashStr(chave) * pool.length) % pool.length];
   }
+
+  /* ---------- variações da figurinha: raridade, como desbloquear e Únicas ---------- */
+  var RAR = [{ n: "Comum", c: "#9fb3b8" }, { n: "Incomum", c: "#5fd39a" }, { n: "Rara", c: "#5fb3ff" }, { n: "Épica", c: "#c792ff" }, { n: "Única", c: "#ffd36a" }];
+  var EDR = { noite: 1, lua: 2, chuva: 2, mar: 2, ano: 3 };
+  var UNS = [
+    { id: "juntos", n: "Primeiro juntos", ic: "users", txt: "duas pessoas da casa pegam esta espécie na mesma saída" },
+    { id: "recorde", n: "Recorde da casa", ic: "trophy", txt: "o maior já registrado neste celular, acima do tamanho médio. Se alguém passar, a figurinha muda de dono" },
+    { id: "casal", n: "Data do casal", ic: "calendar", txt: "pego no aniversário de namoro ou de casamento (cadastre as datas no álbum)" },
+    { id: "feriado", n: "Feriado", ic: "calendar", txt: "pego num feriado nacional, de SP ou de Ubatuba" },
+    { id: "dourada", n: "Hora dourada", ic: "sun", txt: "pego na meia hora do nascer ou do pôr do sol", sec: "Quando o sol encosta no mar, ele aparece" },
+    { id: "meianoite", n: "Meia-noite", ic: "moon", txt: "pego entre 0h e 1h" },
+    { id: "abreano", n: "Abre o ano", ic: "star", txt: "o primeiro peixe do ano na casa" },
+    { id: "guardiao", n: "Guardião", ic: "release", txt: "peixe acima da medida mínima (ou do tamanho médio) devolvido à água" },
+    { id: "dobradinha", n: "Dobradinha", ic: "users", txt: "duas pessoas da casa pegam esta espécie com até 10 minutos de diferença (anote a hora de cada captura)" },
+    { id: "viajante", n: "Viajante", ic: "map", txt: "pego em 3 lugares diferentes" },
+    { id: "aniver", n: "Aniversário da captura", ic: "calendar", txt: "pego de novo no mesmo dia e mês da primeira captura, um ano ou mais depois", sec: "Uma volta inteira do sol e ele volta" },
+    { id: "sizigia", n: "Maré de sizígia", ic: "tide", txt: "pego no dia exato da lua nova ou cheia, quando a maré é a mais forte", sec: "Quando sol e lua puxam a água juntos" },
+    { id: "frente", n: "Frente fria", ic: "wind", txt: "pego com vento sul de 20 km/h ou mais e ar frio (com a previsão salva na captura)", sec: "O vento que vem do sul traz surpresa" }
+  ];
+  var UNI = {}; UNS.forEach(function(u){ UNI[u.id] = u; });
+  var KDC = "cf_alb_datas", KVV = "cf_alb_vv", KAV = "cf_alb_avvar";
+  /* nascer e pôr do sol em Ubatuba (minutos do dia, hora de Brasília), cálculo astronômico sem internet */
+  function solHoras(t){
+    var d = new Date(t), N = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 864e5), la = -23.43 * Math.PI / 180, lo = -45.07, R2 = Math.PI / 180;
+    var g = 2 * Math.PI / 365 * (N - 1), eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+    var dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+    var ha = Math.acos(Math.cos(90.833 * R2) / (Math.cos(la) * Math.cos(dec)) - Math.tan(la) * Math.tan(dec)) / R2;
+    return { nasce: 720 - 4 * (lo + ha) - eq - 180, poe: 720 - 4 * (lo - ha) - eq - 180 };
+  }
+  function hm2(m){ m = Math.round(m); return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
+  function feriadoEm(t){ try{ if(typeof Feriados === "undefined") return ""; var d = new Date(t); d.setHours(0, 0, 0, 0); var b = Feriados.emFeriado(t); return b && b.fer.indexOf(d.getTime()) >= 0 ? b.n : ""; }catch(e){ return ""; } }
+  function datasCasal(){ return ls(KDC, {}); }
+  function dataCasal(data){ var dc = datasCasal(), md = String(data || "").slice(5, 10); if(!md) return ""; if(dc.namoro && dc.namoro.slice(5, 10) === md) return "aniversário de namoro"; if(dc.casamento && dc.casamento.slice(5, 10) === md) return "aniversário de casamento"; return ""; }
+  function luaIl(r, t){ var cd = r.cond || {}; if(num(cd.luaIlum)) return cd.luaIlum; try{ return Math.round(CFPrev.moon(new Date(t)).illum * 100); }catch(e){ return null; } }
+  function lugarK(r){ if(num(r.lat) && num(r.lon)) return (Math.round(r.lat * 50) / 50) + "," + (Math.round(r.lon * 50) / 50); var l = sem(r.local).trim(); return l || null; }
+  var FRIO = ["S", "SSW", "SW", "SSE"];
+  /* recorde da casa por espécie: todos de quem pesca neste celular, com quem já teve o recorde antes */
+  function recordes(semId){
+    var Rc = {};
+    regs().filter(function(r){ return r.id !== semId; }).sort(function(a, b){ return tsR(a) - tsR(b); }).forEach(function(r){ (r.capturas || []).forEach(function(c){
+      var pid = pidDe(c), p = pid && CFPeixes.porId[pid]; if(!p || abaixo(c) || !(+c.tam > 0)) return; var md = medio(p); if(md && +c.tam < md) return;
+      var x = Rc[pid] || (Rc[pid] = { tam: 0, sup: [] }), q = c.quem || nomeEu2();
+      if(+c.tam > x.tam){ if(x.quem && x.quem !== q) x.sup.push({ quem: x.quem, tam: x.tam, data: x.data }); x.tam = +c.tam; x.quem = q; x.t = tsR(r); x.data = r.data; }
+    }); });
+    return Rc;
+  }
+  /* o primeiro registro com peixe de cada ano (Abre o ano) */
+  function abreAnos(semId){
+    var A = {}; regs().forEach(function(r){ if(r.id === semId || !(r.capturas || []).some(function(c){ var pd = pidDe(c); return pd && CFPeixes.porId[pd] && !abaixo(c); })) return; var t = tsR(r), y = new Date(t).getFullYear(); if(!A[y] || t < A[y].t) A[y] = { t: t, id: r.id }; });
+    var o = {}; Object.keys(A).forEach(function(y){ o[A[y].id] = +y; }); return o;
+  }
+  function variacoes(pid, f){
+    var p = CFPeixes.porId[pid], md = medio(p), mn = minLegal(pid), l = [], temU = !!(f && f.un && Object.keys(f.un).length);
+    l.push({ k: "base", tipo: "base", n: "Normal", r: 0, txt: "pegue um " + p.nome.toLowerCase() + (mn ? " de " + mn + " cm ou mais" : ""), tem: f ? { t: f.ini, data: f.rIni && f.rIni.data } : null });
+    for(var v = 1; v < nFotos(pid); v++){ var ra = fotoRara(pid, v); l.push({ k: "f" + v, tipo: "foto", v: v, n: ra ? "Foto rara" : "Foto " + (v + 1), r: ra ? 3 : 1, txt: ra ? "sai no sorteio só em peixe muito difícil, numa edição especial ou acima do tamanho médio" : "sai no sorteio de cada captura: pesque de novo para tentar a sorte", tem: f && f.vars[v] ? f.vars[v] : null }); }
+    l.push({ k: "br", tipo: "br", n: "Brilhante", r: 2, txt: "pegue acima do tamanho médio" + (md ? " (" + Math.round(md) + " cm)" : "") + " ou num dia de nota de pesca baixa", tem: f && f.br ? { t: f.ini } : null });
+    EDS.forEach(function(e){ l.push({ k: "e:" + e.id, tipo: "ed", ed: e.id, n: e.n, r: EDR[e.id], txt: e.txt, tem: f && f.ed[e.id] ? f.ed[e.id] : null }); });
+    UNS.forEach(function(u){ var tem = f && f.un && f.un[u.id] ? f.un[u.id] : null; l.push({ k: "u:" + u.id, tipo: "un", un: u.id, n: u.n, r: 4, ic: u.ic, txt: u.txt, sec: u.sec && !tem && !temU ? u.sec : "", tem: tem }); });
+    return l;
+  }
+  function contaVar(pid, f){ var l = variacoes(pid, f); return { tem: l.filter(function(x){ return x.tem; }).length, tot: l.length, un: l.filter(function(x){ return x.tem && x.r === 4; }).length, max: l.reduce(function(m, x){ return x.tem && x.r > m ? x.r : m; }, -1) }; }
+  /* silhueta: o peixe em preto com o brilho da raridade; rev 1 a 3 mostra a cor da cauda para a cabeça */
+  function silh(pid, v, rar, rev){ var im = fotoMini(pid, v || 0); return "<span class='alb-sil' style='--rc:" + RAR[rar || 0].c + (rev ? ";--rev:" + (100 - rev * 25) + "%" : "") + "'><span class='s'>" + im + "</span>" + (rev ? "<span class='c'>" + im + "</span>" : "") + "</span>"; }
+  /* pistas da figurinha que falta: cada uma revela um pedaço da cor */
+  var AMB = { k: "", s: null };
+  function ambientes(){ var k = CACHE.k; if(AMB.k === k && AMB.s) return AMB.s; var s = {}; regs().forEach(function(r){ var a = ambiente(r); if(a) s[a === "rio" ? "mangue" : a] = 1; if(r.modo === "pier") s.pier = 1; }); AMB.k = k; AMB.s = s; return s; }
+  function pistas(pid, D){
+    var p = CFPeixes.porId[pid], pars = (p.parecidos || []).filter(function(x){ return D.F[x]; }), am = ambientes(), hb = { praia: "praia", costao: "costão", pier: "píer", mangue: "rio e mangue", barco: "barco" };
+    var noHab = (p.hab || []).filter(function(h){ return am[h]; });
+    return [
+      { ok: noHab.length > 0, txt: noHab.length ? "Vocês já pescaram onde ele vive (" + noHab.map(function(h){ return hb[h]; }).join(", ") + ")" : "Pesque onde ele vive: " + (p.hab || []).map(function(h){ return hb[h] || h; }).join(", ") },
+      { ok: pars.length > 0, txt: pars.length ? "Vocês já pegaram um parecido: " + pars.map(function(x){ return CFPeixes.porId[x].nome; }).join(", ") : (p.parecidos || []).length ? "Pegue um parecido: " + p.parecidos.filter(function(x){ return CFPeixes.porId[x]; }).map(function(x){ return CFPeixes.porId[x].nome; }).join(", ") : "Pegue um peixe da mesma família" },
+      { ok: !!D.Q[pid], txt: D.Q[pid] ? "Ele já escapou " + D.Q[pid].n + (D.Q[pid].n > 1 ? " vezes" : " vez") : "Chegue perto: anote quando ele escapar" }
+    ];
+  }
+  function revela(pid, D){ return pistas(pid, D).filter(function(x){ return x.ok; }).length; }
+  function quaseLa(pid, D){ return !D.F[pid] && (!!D.Q[pid] || revela(pid, D) >= 2); }
+  /* próxima data de uma fase da lua (para a dica do momento) */
+  function proxLua(cheia){ try{ var h = new Date(); h.setHours(21, 0, 0, 0); for(var i = 0; i < 32; i++){ var d = new Date(h.getTime() + i * 864e5), il = CFPrev.moon(d).illum * 100; if(cheia ? il >= 97 : il <= 3) return d.getTime(); } }catch(e){} return 0; }
+  function quandoTxt(t){ var h = new Date(); h.setHours(0, 0, 0, 0); var n = Math.round((new Date(t).setHours(0, 0, 0, 0) - h.getTime()) / 864e5); return n <= 0 ? "hoje" : n === 1 ? "amanhã" : "em " + n + " dias (" + new Date(t).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + ")"; }
+  function dicaMomento(pid, x){
+    var p = CFPeixes.porId[pid], MSN = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"], mes = new Date().getMonth() + 1, ep = (p.meses || []).indexOf(mes) >= 0, l = [];
+    l.push(ep ? "Ele está na época agora." : (p.meses || []).length ? "Época: " + p.meses.map(function(m){ return MSN[m - 1]; }).join(", ") + "." : "");
+    var k = x.ed || x.un || x.tipo;
+    if(k === "lua" || k === "sizigia"){ var lc = proxLua(true), ln = proxLua(false); if(k === "lua" && lc) l.push("Próxima lua cheia: " + quandoTxt(lc) + "."); if(k === "sizigia"){ var pr = Math.min(lc || 9e15, ln || 9e15); if(pr < 9e15) l.push("Próxima lua " + (pr === lc ? "cheia" : "nova") + ": " + quandoTxt(pr) + "."); } }
+    if(k === "dourada"){ var sh = solHoras(Date.now()); l.push("Hoje o sol nasce às " + hm2(sh.nasce) + " e se põe às " + hm2(sh.poe) + "."); }
+    if(k === "feriado"){ try{ var b = Feriados.proximo(); if(b) l.push("Próximo feriado: " + b.n + ", " + quandoTxt(b.ini) + "."); }catch(e){} }
+    if(k === "casal"){ var dc = datasCasal(); if(!dc.namoro && !dc.casamento) l.push("Cadastre as datas do casal no fim da aba Figurinhas."); }
+    if(k === "br"){ var md = medio(p); if(md) l.push("Tamanho médio: " + Math.round(md) + " cm."); }
+    if(k === "guardiao"){ var mn = minLegal(pid) || Math.round(medio(p) || 0); if(mn) l.push("Solte um de " + mn + " cm ou mais e marque \"devolvido\"."); }
+    if(p.isca && x.r >= 1) l.push("Isca: " + p.isca + ".");
+    return l.filter(Boolean).join(" ");
+  }
+  /* trilha de variações (zoom, ficha do peixe e figurinha que falta) */
+  function trilhaHtml(pid, f, sel){
+    var l = variacoes(pid, f), t = l.filter(function(x){ return x.tem; }).length, vv = ls(KVV, {}), novas = [];
+    var h = "<div class='alb-tri'><div class='alb-tri-t'><b>Variações</b><span>" + t + " de " + l.length + "</span>" + barra(t, l.length) + "</div><div class='alb-tri-l'>" + l.map(function(x){
+      var nova = x.tem && f && vv[pid + "|" + x.k] === undefined && vv[pid + "|base"] !== undefined; if(x.tem && f) novas.push(pid + "|" + x.k);
+      return "<button class='alb-tv r" + x.r + (x.tem ? " tem" : " falta") + (nova ? " revela" : "") + (sel === x.k ? " on" : "") + "' data-tv='" + x.k + "' style='--rc:" + RAR[x.r].c + "'><i>" + (x.tem ? fotoMini(pid, x.tipo === "foto" ? x.v : f ? f.v : 0) : silh(pid, x.tipo === "foto" ? x.v : 0, x.r)) + (x.tem ? "" : "<u>" + I("lock", "i-xs") + "</u>") + (x.r === 4 && x.ic ? "<s>" + I(x.ic, "i-xs") + "</s>" : "") + "</i><b>" + (x.sec ? "???" : esc(x.n)) + "</b><small>" + RAR[x.r].n + "</small></button>"; }).join("") + "</div><div class='alb-tri-i' id='albTriI'></div></div>";
+    if(novas.length) setTimeout(function(){ var a = ls(KVV, {}); novas.forEach(function(k){ if(a[k] === undefined) a[k] = Date.now(); }); lsSet(KVV, a); }, 2500);
+    return h;
+  }
+  function triInfo(pid, f, k){
+    var x = variacoes(pid, f).filter(function(y){ return y.k === k; })[0]; if(!x) return "";
+    var h = "<div class='alb-tri-c' style='--rc:" + RAR[x.r].c + "'><b>" + (x.sec ? "Variação secreta" : esc(x.n)) + " <em>" + RAR[x.r].n + (x.r === 4 ? " · 1 de 1" : "") + "</em></b>";
+    if(x.tem){
+      var quem = x.tem.quem ? " por " + esc(x.tem.quem) : "", dt = x.tem.data ? brDate(x.tem.data) : x.tem.t ? new Date(x.tem.t).toLocaleDateString("pt-BR") : "";
+      h += "<p>" + I("check", "i-xs") + "Conquistada" + (dt ? " em " + dt : "") + quem + (x.tem.ex ? " · " + esc(x.tem.ex) : "") + ".</p>";
+      if(x.un === "recorde" && f.rec && f.rec.sup.length) h += "<p class='sup'>Recorde superado: antes era de " + f.rec.sup.map(function(s){ return esc(s.quem) + " (" + Math.round(s.tam) + " cm)"; }).join(", ") + ".</p>";
+    }else{
+      h += x.sec ? "<p class='enig'>\"" + esc(x.sec) + "\"</p><small>Ela se revela quando vocês conquistarem a primeira Única deste peixe.</small>" : "<p><b>Como desbloquear:</b> " + esc(x.txt) + ".</p><small>" + esc(dicaMomento(pid, x)) + "</small>";
+      if(f && f.recSup && x.un === "recorde") h += "<p class='sup'>Recorde superado por " + esc(f.recSup.quem) + " (" + Math.round(f.recSup.tam) + " cm).</p>";
+    }
+    return h + "</div>";
+  }
+  /* vitrine das Únicas conquistadas */
+  function unicasLista(D){ var l = []; D.Fl.forEach(function(f){ Object.keys(f.un || {}).forEach(function(u){ l.push({ pid: f.pid, u: u, x: f.un[u] }); }); }); return l.sort(function(a, b){ return b.x.t - a.x.t; }); }
+  function vitrineHtml(D){
+    var l = unicasLista(D), dc = datasCasal();
+    var h = "<div class='fl-sec'>Únicas da casa <em>" + l.length + " de " + D.Fl.length * UNS.length + "</em></div>";
+    h += l.length ? "<div class='alb-vit'>" + l.map(function(o){ var p = CFPeixes.porId[o.pid], u = UNI[o.u]; return "<button data-albu='" + o.pid + "|" + o.u + "'><i>" + fotoMini(o.pid, D.F[o.pid].v) + "<s>" + I(u.ic, "i-xs") + "</s></i><b>" + esc(u.n) + "</b><span>" + esc(p.nome) + "</span><small>" + (o.x.quem ? esc(o.x.quem) + " · " : "") + (o.x.data ? brDate(o.x.data) : "") + "</small><em>1 de 1</em></button>"; }).join("") + "</div>" : "<p class='fx-nota'>Nenhuma Única ainda. Cada peixe tem " + UNS.length + " Únicas, que só podem ser ganhas uma vez: veja como em cada figurinha.</p>";
+    h += "<div class='alb-datas'><b>" + I("calendar", "i-xs") + "Datas do casal</b><small>Para a Única \"Data do casal\". Ficam só neste celular.</small><label>Namoro<input type='date' data-albdc='namoro' value='" + esc(dc.namoro || "") + "'></label><label>Casamento<input type='date' data-albdc='casamento' value='" + esc(dc.casamento || "") + "'></label></div>";
+    return h;
+  }
+  /* aviso de chance hoje ou amanhã para uma variação que falta */
+  function avisosVar(){
+    if(ls(KAV, true) === false) return [];
+    var D = dados(), out = [], h0 = new Date(); h0.setHours(0, 0, 0, 0); var mes = new Date().getMonth() + 1;
+    var cands = D.Fl.filter(function(f){ return (CFPeixes.porId[f.pid].meses || []).indexOf(mes) >= 0; }).sort(function(a, b){ return b.q - a.q; });
+    var semEd = function(id){ return cands.filter(function(f){ return !f.ed[id]; })[0]; }, semU = function(id){ return cands.filter(function(f){ return !f.un[id]; })[0]; };
+    var lc = proxLua(true), f1;
+    if(lc && lc - h0.getTime() < 2 * 864e5 && (f1 = semEd("lua"))) out.push({ id: "albvar-lua-" + new Date(lc).toDateString(), t: Math.max(Date.now() + 6e4, lc - 13 * 36e5), titulo: "Lua cheia " + quandoTxt(lc), texto: "Dá para buscar a figurinha Lua cheia do " + CFPeixes.porId[f1.pid].nome.toLowerCase() + "." });
+    try{ var b = Feriados.proximo(); if(b && b.ini - h0.getTime() < 2 * 864e5 && b.ini >= h0.getTime() && (f1 = semU("feriado"))) out.push({ id: "albvar-fer-" + b.ini, t: Math.max(Date.now() + 6e4, b.ini - 15 * 36e5), titulo: b.n + " " + quandoTxt(b.ini), texto: "Feriado vale a Única Feriado do " + CFPeixes.porId[f1.pid].nome.toLowerCase() + "." }); }catch(e){}
+    try{ var c0 = CFPrev.conditions(Date.now() + 2 * 36e5); if(c0 && num(c0.chuva) && c0.chuva >= 60 && (f1 = semEd("chuva"))) out.push({ id: "albvar-chuva-" + h0.getTime(), t: Date.now() + 6e4, titulo: "Chuva hoje", texto: "Pesque na chuva para a figurinha Na chuva do " + CFPeixes.porId[f1.pid].nome.toLowerCase() + "." }); }catch(e){}
+    return out;
+  }
   /* álbum de uma pessoa da casa ("" = de todos) */
   var QUEM = "", KFOTO = "cf_alb_foto", KNV = "cf_alb_nv", KVAR = "cf_alb_var";
   function daPessoa(c){ return !QUEM || (c.quem || nomeEu2()) === QUEM; }
   function figs(semId){
-    var F = {}, anoMax = {};
+    var F = {}, anoMax = {}, AA = abreAnos(semId);
     regs().forEach(function(r){
       if(r.id === semId) return;
-      var jt = {};
+      var jt = {}, dob = {};
       (r.capturas || []).forEach(function(c){
         var pid = pidDe(c); if(!pid || !CFPeixes.porId[pid] || !daPessoa(c) || abaixo(c)) return;
-        var p = CFPeixes.porId[pid], f = F[pid] || (F[pid] = { pid: pid, q: 0, vezes: {}, ini: null, rIni: null, ult: 0, peso: null, tam: null, foto: null, fotoT: 0, br: false, brPor: "", quem: {}, melhor: null, mv: -1, ed: {}, regs: {}, hist: [], solto: 0, juntos: null, fotosL: [], vars: {}, v: 0, vt: -1 });
+        var p = CFPeixes.porId[pid], f = F[pid] || (F[pid] = { pid: pid, q: 0, vezes: {}, ini: null, rIni: null, ult: 0, peso: null, tam: null, foto: null, fotoT: 0, br: false, brPor: "", quem: {}, melhor: null, mv: -1, ed: {}, regs: {}, hist: [], solto: 0, juntos: null, fotosL: [], vars: {}, v: 0, vt: -1, un: {}, lug: {}, caps: [] });
         f.q += +c.qtd || 1; f.vezes[r.id] = 1;
         var t = tsR(r); if(+c.tam > 0) f.hist.push([t, +c.tam]); if(c.solto) f.solto += +c.qtd || 1;
         var jq = c.quem || nomeEu2(); (jt[pid] || (jt[pid] = {}))[jq] = 1;
+        var hc = horaMin({ hora: c.hora || r.hora }), un = function(k, ex){ if(!f.un[k] || t < f.un[k].t) f.un[k] = { t: t, data: r.data, quem: jq, ex: ex || "" }; };
+        f.caps.push({ t: t, data: r.data || "", quem: jq });
+        if(hc !== null && hc < 60) un("meianoite", c.hora || r.hora);
+        if(hc !== null){ var sh = solHoras(t); if(Math.abs(hc - sh.nasce) <= 30) un("dourada", "nascer do sol"); else if(Math.abs(hc - sh.poe) <= 30) un("dourada", "pôr do sol"); }
+        var mg = minLegal(pid) || medio(p); if(c.solto && mg && +c.tam >= mg) un("guardiao", Math.round(+c.tam) + " cm, devolvido");
+        var fe = feriadoEm(t); if(fe) un("feriado", fe);
+        var dc0 = dataCasal(r.data); if(dc0) un("casal", dc0);
+        var il = luaIl(r, t); if(il !== null && (il <= 3 || il >= 97)) un("sizigia", il >= 97 ? "lua cheia" : "lua nova");
+        var cf0 = r.cond || {}, vd = String(cf0.ventoDir || "").split(" ")[0]; if(FRIO.indexOf(vd) >= 0 && num(cf0.vento) && cf0.vento >= 20 && (!num(cf0.temp) || cf0.temp <= 22)) un("frente", "vento " + vd + " " + Math.round(cf0.vento) + " km/h");
+        if(AA[r.id]) un("abreano", "primeiro de " + AA[r.id]);
+        var lk = lugarK(r); if(lk && (!f.lug[lk] || t < f.lug[lk].t)) f.lug[lk] = { t: t, data: r.data, quem: jq };
+        var hcc = horaMin({ hora: c.hora }); if(c.hora && hcc !== null) (dob[pid] || (dob[pid] = [])).push({ q: jq, m: hcc });
         var md0 = medio(p), raroM = dificuldade(pid).n >= 4 || edicoesDe(r, c).length > 0 || (md0 && +c.tam > md0), vf = sorteiaFoto(pid, (c.cid || r.id + ":" + (r.capturas || []).indexOf(c)) + ":" + pid, raroM);
         if(!f.vars[vf] || t < f.vars[vf].t) f.vars[vf] = { t: t, rara: fotoRara(pid, vf) }; if(t >= f.vt){ f.vt = t; f.v = vf; } if(f.ini === null || t < f.ini){ f.ini = t; f.rIni = r; } if(t > f.ult) f.ult = t;
         edicoesDe(r, c).forEach(function(e){ if(!f.ed[e] || t < f.ed[e].t) f.ed[e] = { t: t, data: r.data }; });
@@ -150,8 +298,16 @@ var Album = (function(){
       });
       /* primeira juntos: duas pessoas pegaram a mesma espécie na mesma saída */
       Object.keys(jt).forEach(function(pid){ var ns = Object.keys(jt[pid]), f = F[pid], t = tsR(r); if(ns.length >= 2 && f && (!f.juntos || t < f.juntos.t)) f.juntos = { t: t, data: r.data, nomes: ns.slice(0, 2) }; });
+      Object.keys(dob).forEach(function(pid){ var l = dob[pid], f = F[pid], t = tsR(r); for(var i = 0; i < l.length; i++) for(var j = i + 1; j < l.length; j++) if(l[i].q !== l[j].q && Math.abs(l[i].m - l[j].m) <= 10 && f && (!f.un.dobradinha || t < f.un.dobradinha.t)) f.un.dobradinha = { t: t, data: r.data, quem: l[i].q + " e " + l[j].q, ex: Math.abs(l[i].m - l[j].m) + " min de diferença" }; });
     });
     var pf = ls(KFOTO, {}), pv = ls(KVAR, {}); Object.keys(F).forEach(function(k){ if(pf[k] && F[k].fotosL.indexOf(pf[k]) >= 0) F[k].foto = pf[k]; if(pv[k] !== undefined && F[k].vars[pv[k]]) F[k].v = pv[k]; });
+    var RC = recordes(semId);
+    Object.keys(F).forEach(function(k){ var f = F[k];
+      if(f.juntos) f.un.juntos = { t: f.juntos.t, data: f.juntos.data, quem: f.juntos.nomes.join(" e ") };
+      var lg = Object.keys(f.lug).map(function(x){ return f.lug[x]; }).sort(function(a, b){ return a.t - b.t; }); if(lg.length >= 3) f.un.viajante = { t: lg[2].t, data: lg[2].data, quem: lg[2].quem, ex: lg.length + " lugares" };
+      var cs = f.caps.slice().sort(function(a, b){ return a.t - b.t; }), d0 = cs[0] && cs[0].data; if(d0) for(var i = 1; i < cs.length; i++){ if(cs[i].data && cs[i].data.slice(5, 10) === d0.slice(5, 10) && +cs[i].data.slice(0, 4) > +d0.slice(0, 4)){ f.un.aniver = { t: cs[i].t, data: cs[i].data, quem: cs[i].quem, ex: (+cs[i].data.slice(0, 4) - +d0.slice(0, 4)) + " ano(s) depois" }; break; } }
+      var rc = RC[k]; if(rc){ if(!QUEM || rc.quem === QUEM){ f.un.recorde = { t: rc.t, data: rc.data, quem: rc.quem, ex: Math.round(rc.tam) + " cm" }; f.rec = rc; } else if(rc.sup.some(function(s){ return s.quem === QUEM; })) f.recSup = rc; }
+    });
     Object.keys(anoMax).forEach(function(a){ var m = anoMax[a]; if(F[m.pid]) F[m.pid].ed.ano = { t: m.t, data: m.data, ano: +a }; });
     var ord = regs().filter(function(r){ return r.id !== semId; }).map(tsR).sort(function(a, b){ return a - b; });
     Object.keys(F).forEach(function(k){ var f = F[k]; f.hist.sort(function(a, b){ return a[0] - b[0]; }); f.n = Object.keys(f.vezes).length; f.nv = nivF(f.q); f.dif = dificuldade(k); f.ate = ord.filter(function(t){ return t <= f.ini; }).length; });
@@ -331,7 +487,7 @@ var Album = (function(){
   /* ---------- tudo junto ---------- */
   var CACHE = { k: "", D: null };
   function dados(){
-    var R = regs(), k = QUEM + ":" + R.length + ":" + R.reduce(function(s, r){ return s + (r.editado || r.ts || 0) % 1e6 + (r.capturas || []).length; }, 0) + ":" + localStorage.getItem(KD) + ":" + localStorage.getItem(KFOTO) + ":" + localStorage.getItem(KVAR);
+    var R = regs(), k = QUEM + ":" + R.length + ":" + R.reduce(function(s, r){ return s + (r.editado || r.ts || 0) % 1e6 + (r.capturas || []).length; }, 0) + ":" + localStorage.getItem(KD) + ":" + localStorage.getItem(KFOTO) + ":" + localStorage.getItem(KVAR) + ":" + localStorage.getItem(KDC);
     if(CACHE.k === k && CACHE.D) return CACHE.D;
     var F = figs(), Fl = Object.keys(F).map(function(p){ return F[p]; }), S = selos(R, F), G = grupos(F), Ds = desafios(R);
     var feitos = ls(KD, {}), mudou = false;
@@ -342,14 +498,14 @@ var Album = (function(){
     var xp = Fl.reduce(function(s, f){ return s + f.dif.n * 6; }, 0) + Math.min(peixes, 300) + Math.min(R.length * 5, 300) + desbl * 15 +
       Fl.reduce(function(s, f){ return s + f.nv * 10 + (f.br ? 15 : 0); }, 0) + S.reduce(function(s, x){ return s + x.nv * 20; }, 0) +
       G.filter(function(g){ return g.ok; }).length * 40 + Object.keys(ls(KD, {})).length * 25 +
-      Fl.reduce(function(s, f){ return s + Object.keys(f.ed).length * 8; }, 0) + pgCompletas(F).length * 50;
+      Fl.reduce(function(s, f){ return s + Object.keys(f.ed).length * 8 + Object.keys(f.un).length * 20; }, 0) + pgCompletas(F).length * 50;
     var ini = R.reduce(function(m, r){ var t = tsR(r); return t && (!m || t < m) ? t : m; }, 0);
     CACHE.k = k; CACHE.D = { Q: quase(), X: extras(), quem: QUEM, F: F, Fl: Fl, S: S, G: G, Ds: Ds, R: R, completas: pgCompletas(F), edicoes: Fl.reduce(function(s, f){ return s + Object.keys(f.ed).length; }, 0), nv: nivelDe(xp), xp: xp, especies: Fl.length, peixes: peixes, saidas: R.length, desbl: desbl, of: ofensiva(R), ini: ini, brilhantes: Fl.filter(function(f){ return f.br; }).length, desafiosFeitos: Object.keys(ls(KD, {})).length };
     return CACHE.D;
   }
 
   /* ---------- o que mudou depois de salvar (para comemorar e postar) ---------- */
-  function foto(D){ return { f: Object.keys(D.F).reduce(function(o, p){ o[p] = [D.F[p].nv, D.F[p].br ? 1 : 0]; return o; }, {}), s: D.S.reduce(function(o, x){ o[x.id] = x.nv; return o; }, {}), g: D.G.filter(function(g){ return g.ok; }).map(function(g){ return g.id; }), d: Object.keys(ls(KD, {})), nv: D.nv.i }; }
+  function foto(D){ return { u: D.Fl.reduce(function(o, f){ Object.keys(f.un).forEach(function(u){ o.push(f.pid + "|" + u); }); return o; }, []), f: Object.keys(D.F).reduce(function(o, p){ o[p] = [D.F[p].nv, D.F[p].br ? 1 : 0]; return o; }, {}), s: D.S.reduce(function(o, x){ o[x.id] = x.nv; return o; }, {}), g: D.G.filter(function(g){ return g.ok; }).map(function(g){ return g.id; }), d: Object.keys(ls(KD, {})), nv: D.nv.i }; }
   function novidades(){
     var D = dados(), ant = ls(KV, null), atu = foto(D); lsSet(KV, atu);
     if(!ant) return [];
@@ -357,6 +513,7 @@ var Album = (function(){
     D.S.forEach(function(x){ if(x.nv > (ant.s[x.id] || 0)) out.push({ k: "selo", id: x.id, n: x.n, txt: "Selo " + x.n + (x.max > 1 ? " nível " + x.nv : ""), post: { sel: "s:" + x.id } }); });
     D.G.forEach(function(g){ if(g.ok && ant.g.indexOf(g.id) < 0) out.push({ k: "grupo", id: g.id, n: g.n, txt: "Grupo completo: " + g.n, post: { sel: "g:" + g.id } }); });
     var fd = ls(KD, {}); Object.keys(fd).forEach(function(ch){ if(ant.d.indexOf(ch) < 0) out.push({ k: "desafio", id: ch, n: fd[ch].n, txt: "Desafio cumprido: " + fd[ch].n, post: { sel: "d:" + ch } }); });
+    if(ant.u) D.Fl.forEach(function(f){ Object.keys(f.un).forEach(function(u){ if(ant.u.indexOf(f.pid + "|" + u) < 0) out.unshift({ k: "unica", id: f.pid + "|" + u, n: UNI[u].n, txt: "Única: " + UNI[u].n + " do " + CFPeixes.porId[f.pid].nome.toLowerCase(), post: { pid: f.pid, un: u } }); }); });
     if(D.nv.i > ant.nv) out.unshift({ k: "nivel", n: D.nv.n, txt: "Você subiu para " + D.nv.n + "!", post: { sel: "n:" + D.nv.i } });
     return out;
   }
@@ -368,7 +525,8 @@ var Album = (function(){
     if(!pids.length) return false;
     var A = figs(r.id), B = dados().F;
     var cartas = pids.map(function(p){ var a = A[p], b = B[p] || { q: 0, nv: 0, vars: {} }, P = CFPeixes.porId[p], nv2 = Object.keys(b.vars || {}).filter(function(v){ return !a || !a.vars[v]; }), vr = nv2.filter(function(v){ return fotoRara(p, +v); })[0];
-      return { pid: p, nome: P.nome, r: P.r, nova: !a, q: b.q, br: b.br && !(a && a.br), sobe: a && b.nv > a.nv ? NIVF[b.nv].n : "", v: nv2.length ? +nv2[nv2.length - 1] : b.v || 0, fotoNova: a && nv2.length > 0, fotoRara: vr !== undefined }; });
+      var uN = Object.keys(b.un || {}).filter(function(u){ return !a || !a.un[u]; })[0];
+      return { uN: uN, pid: p, nome: P.nome, r: P.r, nova: !a, q: b.q, br: b.br && !(a && a.br), sobe: a && b.nv > a.nv ? NIVF[b.nv].n : "", v: nv2.length ? +nv2[nv2.length - 1] : b.v || 0, fotoNova: a && nv2.length > 0, fotoRara: vr !== undefined }; });
     var raro = cartas.filter(function(x){ return x.nova && x.r === 3; })[0];
     try{ lsSet(KCOLA, ls(KCOLA, []).concat(cartas.filter(function(x){ return x.nova; }).map(function(x){ return x.pid; })).slice(-12)); }catch(e){}
     var nov = novidades();
@@ -377,8 +535,8 @@ var Album = (function(){
     var fotoP = function(p, v){ return fotoMini(p, v); };
     el.innerHTML = "<div class='alb-pk-box'>" + (raro ? "<div class='alb-raios'></div>" : "") +
       "<small>" + (raro ? "Peixe raro!" : "Pacote da pescaria") + "</small><b>" + (raro ? esc(raro.nome) + " no álbum" : cartas.length + (cartas.length > 1 ? " figurinhas" : " figurinha")) + "</b>" +
-      "<div class='alb-pk-cartas'>" + cartas.map(function(x, i){ return "<div class='alb-carta r" + x.r + (x.br ? " br" : "") + "' style='animation-delay:" + (0.25 + i * 0.22) + "s'><i>" + fotoP(x.pid, x.v) + "</i><span>" + esc(x.nome) + "</span><em>" + (x.fotoRara ? "FOTO RARA" : x.nova ? "NOVA" : x.fotoNova ? "FOTO NOVA" : x.br ? "BRILHANTE" : x.sobe ? x.sobe.toUpperCase() : "×" + x.q) + "</em></div>"; }).join("") + "</div>" +
-      (nov.length ? "<ul class='alb-pk-nov'>" + nov.slice(0, 3).map(function(n){ return "<li>" + I(n.k === "nivel" ? "star" : n.k === "desafio" ? "flag" : "medal", "i-xs") + esc(n.txt) + "</li>"; }).join("") + "</ul>" : "") +
+      "<div class='alb-pk-cartas'>" + cartas.map(function(x, i){ return "<div class='alb-carta r" + x.r + (x.br ? " br" : "") + "' style='animation-delay:" + (0.25 + i * 0.22) + "s'><i>" + fotoP(x.pid, x.v) + "</i><span>" + esc(x.nome) + "</span><em>" + (x.uN ? "ÚNICA: " + UNI[x.uN].n.toUpperCase() : x.fotoRara ? "FOTO RARA" : x.nova ? "NOVA" : x.fotoNova ? "FOTO NOVA" : x.br ? "BRILHANTE" : x.sobe ? x.sobe.toUpperCase() : "×" + x.q) + "</em></div>"; }).join("") + "</div>" +
+      (nov.length ? "<ul class='alb-pk-nov'>" + nov.slice(0, 3).map(function(n){ return "<li>" + I(n.k === "nivel" ? "star" : n.k === "desafio" ? "flag" : n.k === "unica" ? "sparkle" : "medal", "i-xs") + esc(n.txt) + "</li>"; }).join("") + "</ul>" : "") +
       "<div class='alb-pk-bts'><button class='btn btn-primary' data-pk='post'>" + I("share", "i-xs") + (raro ? "Postar o peixe raro" : "Postar o pacote") + "</button>" + (nov.length ? "<button class='btn btn-outline' data-pk='alb'>" + I("grid", "i-xs") + "Colar no álbum</button><button class='btn btn-outline' data-pk='nov'>" + I("medal", "i-xs") + "Postar conquista</button>" : "") + "<button class='btn btn-ghost' data-pk='x'>Fechar</button></div></div>";
     document.body.appendChild(el); haptic(raro ? 120 : 60);
     requestAnimationFrame(function(){ el.classList.add("show"); });
@@ -388,7 +546,7 @@ var Album = (function(){
       var a = b.getAttribute("data-pk"); fecha();
       if(a === "post") CF.stories.abrir(raro ? "figurinha" : "pacote", raro ? { pid: raro.pid } : { rid: r.id });
       else if(a === "alb"){ var pp = paginas(), ix = 0; pp.forEach(function(pg, i){ if(pg.l.some(function(q){ return q.id === cartas[0].pid; })) ix = i; }); AB.aba = "fig"; AB.fil = "pg"; AB.busca = ""; AB.pg = ix; setTimeout(function(){ abrir(); }, 320); }
-      else if(a === "nov") CF.stories.abrir(nov[0].k === "nivel" ? "carteira" : "conquista", nov[0].post);
+      else if(a === "nov") CF.stories.abrir(nov[0].k === "nivel" ? "carteira" : nov[0].k === "unica" ? "figurinha" : "conquista", nov[0].post);
     });
     return true;
   }
@@ -456,7 +614,8 @@ var Album = (function(){
     var dias = Math.round((h.getTime() - new Date(i.getFullYear(), i.getMonth(), i.getDate()).getTime()) / 864e5);
     return { ini: D.ini, anos: anos, dias: dias, hoje: esta === h.getTime() && anos >= 1, prox: esta >= h.getTime() ? esta : new Date(h.getFullYear() + 1, i.getMonth(), i.getDate()).getTime() };
   }
-  function avisos(){
+  function avisos(){ var o = []; try{ o = avisosVar(); }catch(e){} return o.concat(avisosAniv()); }
+  function avisosAniv(){
     var a = aniversario(); if(!a) return [];
     var anos = new Date(a.prox).getFullYear() - new Date(a.ini).getFullYear(); if(anos < 1) return [];
     var t = a.prox + 9 * 36e5; if(t < Date.now() || t - Date.now() > 8 * 864e5) return [];
@@ -477,7 +636,7 @@ var Album = (function(){
   }
   var KCOLA = "cf_alb_colar";
   function figHtml(p, D, nova){ var f = D.F[p.id], ne = f ? Object.keys(f.ed).length : 0, ep = !f && (p.meses || []).indexOf(new Date().getMonth() + 1) >= 0, qs = !f && D.Q[p.id], nv0 = ls(KNV, null), sobe = f && nv0 && f.nv > (nv0[p.id] || 0) && nv0[p.id] !== undefined;
-    return "<button class='alb-fig r" + p.r + (f ? " tem n" + f.nv : " falta") + (ep ? " epoca" : "") + (qs ? " quase" : "") + (sobe ? " sobe" : "") + (f && f.juntos ? " juntos" : "") + (f && f.br ? " br" : "") + (nova ? " colar" : "") + "'" + (sobe ? " data-sobe='" + NIVF[f.nv].n.toUpperCase() + "!'" : "") + (qs ? " data-quase='escapou ×" + qs.n + "'" : "") + " data-albf='" + p.id + "'>" + (f && f.solto ? "<u class='alb-solto'>" + I("release", "i-xs") + "</u>" : "") + "<i>" + fotoMini(p.id, f ? f.v : 0) + "</i><span>" + (f ? esc(p.nome) : "?") + "</span>" + (f && nFotos(p.id) > 1 ? "<s class='alb-nf" + (Object.keys(f.vars).some(function(v){ return f.vars[v].rara; }) ? " rara" : "") + "'>" + Object.keys(f.vars).length + "/" + nFotos(p.id) + "</s>" : "") + anzHtml(dificuldade(p.id).n) + (f ? "<em>×" + f.q + "</em>" : "") + (ne ? "<u class='alb-eds'>" + Object.keys(f.ed).map(function(e){ return "<s style='background:" + EDI[e].c + "'></s>"; }).join("") + "</u>" : "") + "</button>"; }
+    return "<button class='alb-fig r" + p.r + (f ? " tem n" + f.nv : " falta") + (ep ? " epoca" : "") + (qs ? " quase" : !f && quaseLa(p.id, D) ? " quase2" : "") + (f && Object.keys(f.un).length ? " unica" : "") + (sobe ? " sobe" : "") + (f && f.juntos ? " juntos" : "") + (f && f.br ? " br" : "") + (nova ? " colar" : "") + "'" + (sobe ? " data-sobe='" + NIVF[f.nv].n.toUpperCase() + "!'" : "") + (qs ? " data-quase='escapou ×" + qs.n + "'" : "") + " data-albf='" + p.id + "'>" + (f && f.solto ? "<u class='alb-solto'>" + I("release", "i-xs") + "</u>" : "") + "<i>" + (f ? fotoMini(p.id, f.v) : silh(p.id, 0, 0, revela(p.id, D))) + "</i><span>" + esc(p.nome) + "</span>" + (function(){ var cv = contaVar(p.id, f); return "<s class='alb-nf" + (cv.un ? " rara" : "") + "' style='--rc:" + RAR[Math.max(0, cv.max)].c + "'>" + cv.tem + "/" + cv.tot + "</s>"; })() + anzHtml(dificuldade(p.id).n) + (f ? "<em>×" + f.q + "</em>" : "") + (ne ? "<u class='alb-eds'>" + Object.keys(f.ed).map(function(e){ return "<s style='background:" + EDI[e].c + "'></s>"; }).join("") + "</u>" : "") + "</button>"; }
   function filtrados(D){
     var q = AB.busca.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), mes = new Date().getMonth() + 1;
     return CFPeixes.lista.filter(function(p){
@@ -485,8 +644,9 @@ var Album = (function(){
       var f = D.F[p.id];
       if(AB.fil === "falta") return !f; if(AB.fil === "rep") return f && f.q > 1; if(AB.fil === "epoca") return (p.meses || []).indexOf(mes) >= 0;
       if(AB.fil === "dif") return dificuldade(p.id).n >= 4; if(AB.fil === "ed") return f && Object.keys(f.ed).length;
+      if(AB.fil === "quase") return quaseLa(p.id, D); if(AB.fil === "unicas") return f && Object.keys(f.un).length; if(AB.fil === "rar") return f && contaVar(p.id, f).max >= 2;
       return true;
-    }).sort(function(a, b){ return AB.fil === "dif" && AB.ord === "num" ? dificuldade(b.id).n - dificuldade(a.id).n : 0; });
+    }).sort(function(a, b){ if(AB.fil === "rar" && AB.ord === "num"){ var ca = contaVar(a.id, D.F[a.id]), cb = contaVar(b.id, D.F[b.id]); return cb.max - ca.max || cb.un - ca.un || cb.tem - ca.tem; } return AB.fil === "dif" && AB.ord === "num" ? dificuldade(b.id).n - dificuldade(a.id).n : 0; });
   }
   function ordena(l, D){
     var N = {}; CFPeixes.lista.forEach(function(p, i){ N[p.id] = i; });
@@ -497,12 +657,13 @@ var Album = (function(){
     var cola = ls(KCOLA, []), h = "";
     if(AB.fil === "pg" && !AB.busca.trim()){
       var pg = PG[AB.pg] || PG[0], tem = pg.l.filter(function(p){ return D.F[p.id]; }).length, ok = tem === pg.l.length;
-      h += "<div class='alb-pg-t'><b>Página " + esc(pg.n) + "</b><span>" + tem + " de " + pg.l.length + "</span></div>";
+      var vt = pg.l.reduce(function(o, p){ var cv = contaVar(p.id, D.F[p.id]); o[0] += cv.tem; o[1] += cv.tot; return o; }, [0, 0]);
+      h += "<div class='alb-pg-t'><b>Página " + esc(pg.n) + "</b><span>" + tem + " de " + pg.l.length + " · variações " + vt[0] + "/" + vt[1] + "</span></div>";
       if(ok) h += "<div class='alb-completa'>" + I("trophy", "i-xs") + "<b>Página completa!</b><span>+50 pontos</span><button data-albpost='completa'>" + I("share", "i-xs") + "Postar</button></div>";
       h += "<div class='alb-grade" + (ok ? " ok" : "") + "'>" + ordena(pg.l, D).map(function(p){ return figHtml(p, D, cola.indexOf(p.id) >= 0); }).join("") + "</div>";
     }else{
       var l = AB.ord === "num" ? filtrados(D) : ordena(filtrados(D), D);
-      h += "<div class='alb-pg-t'><b>" + ({ falta: "Faltando", rep: "Repetidas", epoca: "Na época agora", dif: "Mais difíceis", ed: "Com edição especial", pg: "Busca" })[AB.fil] + "</b><span>" + l.length + "</span></div>";
+      h += "<div class='alb-pg-t'><b>" + ({ falta: "Bloqueadas", quase: "Quase lá", unicas: "Com Única", rar: "Por raridade", rep: "Repetidas", epoca: "Na época agora", dif: "Mais difíceis", ed: "Com edição especial", pg: "Busca" })[AB.fil] + "</b><span>" + l.length + "</span></div>";
       h += l.length ? "<div class='alb-grade'>" + l.map(function(p){ return figHtml(p, D, cola.indexOf(p.id) >= 0); }).join("") + "</div>" : "<p class='fx-nota'>Nenhuma figurinha aqui.</p>";
     }
     return h;
@@ -536,7 +697,7 @@ var Album = (function(){
     h += "<div class='seg2 wide alb-abas'>" + [["fig", "Figurinhas"], ["des", "Desafios"], ["selos", "Selos"], ["turma", "Em casa"]].map(function(a){ return "<button data-alba='" + a[0] + "' class='" + (AB.aba === a[0] ? "on" : "") + "'>" + a[1] + "</button>"; }).join("") + "</div>";
     if(AB.aba === "fig"){
       h += "<div class='alb-busca'>" + I("search", "i-xs") + "<input id='albBusca' type='search' placeholder='Procurar peixe' value='" + esc(AB.busca) + "'></div>";
-      h += "<div class='alb-fil'>" + [["pg", "Páginas"], ["falta", "Faltando"], ["rep", "Repetidas"], ["epoca", "Na época"], ["dif", "Mais difíceis"], ["ed", "Edições"]].map(function(x){ return "<button class='pchip" + (AB.fil === x[0] ? " on" : "") + "' data-albfil='" + x[0] + "'>" + x[1] + "</button>"; }).join("") + "</div>";
+      h += "<div class='alb-fil'>" + [["pg", "Páginas"], ["falta", "Bloqueadas"], ["quase", "Quase lá"], ["unicas", "Únicas"], ["rar", "Por raridade"], ["rep", "Repetidas"], ["epoca", "Na época"], ["dif", "Mais difíceis"], ["ed", "Edições"]].map(function(x){ return "<button class='pchip" + (AB.fil === x[0] ? " on" : "") + "' data-albfil='" + x[0] + "'>" + x[1] + "</button>"; }).join("") + "</div>";
       h += "<div class='alb-ord'><small>Ordem</small>" + [["num", "Número"], ["dif", "Dificuldade"], ["data", "Data"], ["tam", "Tamanho"]].map(function(x){ return "<button class='" + (AB.ord === x[0] ? "on" : "") + "' data-albord='" + x[0] + "'>" + x[1] + "</button>"; }).join("") + "</div>";
       if(AB.fil === "pg") h += "<div class='alb-pgs'>" + PG.map(function(x, i){ var t = x.l.filter(function(p){ return D.F[p.id]; }).length; return "<button class='pchip" + (i === AB.pg ? " on" : "") + (t === x.l.length ? " ok" : "") + "' data-albp='" + i + "'>" + (t === x.l.length ? I("check", "i-xs") : "") + esc(x.n) + " <small>" + t + "/" + x.l.length + "</small></button>"; }).join("") + "</div>";
       h += "<div id='albGrade'>" + gradeHtml(D, PG) + "</div>";
@@ -545,9 +706,11 @@ var Album = (function(){
       if(X.abaixo.length) h += "<div class='alb-medida'>" + I("alert", "i-xs") + "<div><b>" + X.abaixo.length + (X.abaixo.length > 1 ? " capturas abaixo da medida não contam" : " captura abaixo da medida não conta") + "</b><small>" + X.abaixo.slice(0, 3).map(function(a){ return esc(CFPeixes.porId[a.pid].nome) + " de " + Math.round(a.tam) + " cm (mínimo " + a.min + " cm)"; }).join(" · ") + ". Peixe abaixo da medida deve voltar para a água; se você soltou, marque \"devolvido\" na captura e ele entra como figurinha Soltei.</small></div></div>";
       h += "<div class='fl-sec'>Por dificuldade</div><div class='alb-difs'>" + porDif(D.F).map(function(x){ return "<div>" + anzHtml(x.n) + "<b>" + esc(x.nome) + "</b><span>" + x.t + " de " + x.de + "</span>" + barra(x.t, x.de) + "</div>"; }).join("") + "</div>";
       h += "<div class='fl-sec'>Edições especiais <em>" + D.edicoes + "</em></div><div class='alb-edl'>" + EDS.map(function(e){ var n2 = D.Fl.filter(function(f){ return f.ed[e.id]; }).length; return "<div><s style='background:" + e.c + "'></s><b>" + e.n + "</b><small>" + esc(e.txt) + "</small><em>" + n2 + "</em></div>"; }).join("") + "</div>";
+      h += "<div class='fl-sec'>Raridade das variações</div><div class='alb-rars'>" + RAR.map(function(x, i){ return "<div style='--rc:" + x.c + "'><s></s><b>" + x.n + "</b><small>" + ["a figurinha normal", "outras fotos e a Noturna", "Brilhante, Lua cheia, Chuva e Mar grosso", "Foto rara e Maior do ano", "1 de 1: só uma vez por peixe"][i] + "</small></div>"; }).join("") + "</div>";
+      h += vitrineHtml(D);
       h += iscasHtml() + extrasHtml(D);
       h += "<div class='fl-sec'>Grupos para completar</div><div class='alb-grupos'>" + D.G.map(function(g){ return "<div class='" + (g.ok ? "ok" : "") + "'><b>" + (g.ok ? I("check", "i-xs") : "") + esc(g.n) + "</b><span>" + g.t + "/" + g.l.length + "</span>" + barra(g.t, g.l.length) + (g.ok ? "<button data-albsel='g:" + g.id + "'>" + I("share", "i-xs") + "Postar</button>" : "<small>" + g.l.filter(function(id){ return !D.F[id]; }).map(function(id){ return esc(CFPeixes.porId[id].nome); }).join(", ") + "</small>") + "</div>"; }).join("") + "</div>";
-      h += "<p class='fx-nota'>Cada peixe pescado vira figurinha. Repetida soma no contador: com 5 vira bronze, 15 prata, 30 ouro e 50 mestre. Figurinha com borda dupla: duas pessoas pegaram a espécie na mesma saída. Selo verde: você devolveu pelo menos um. Peixe abaixo da medida não conta. Brilhante: peixe acima do tamanho médio da espécie ou pego num dia de nota baixa. Edição especial: a mesma espécie pega à noite, na lua cheia, na chuva, com mar grosso ou o maior peixe do ano vale 8 pontos. Página completa vale 50.</p><button class='alb-som' data-albx='som'>" + I("bell", "i-xs") + "Som ao colar: " + (somLigado() ? "ligado" : "desligado") + "</button>";
+      h += "<p class='fx-nota'>Cada peixe pescado vira figurinha. Repetida soma no contador: com 5 vira bronze, 15 prata, 30 ouro e 50 mestre. Figurinha com borda dupla: duas pessoas pegaram a espécie na mesma saída. Selo verde: você devolveu pelo menos um. Peixe abaixo da medida não conta. Brilhante: peixe acima do tamanho médio da espécie ou pego num dia de nota baixa. Edição especial: a mesma espécie pega à noite, na lua cheia, na chuva, com mar grosso ou o maior peixe do ano vale 8 pontos. Página completa vale 50.</p><button class='alb-som' data-albx='som'>" + I("bell", "i-xs") + "Som ao colar: " + (somLigado() ? "ligado" : "desligado") + "</button><button class='alb-som' data-albx='avvar'>" + I("bell", "i-xs") + "Avisar chance de variação: " + (ls(KAV, true) !== false ? "ligado" : "desligado") + "</button>";
     }else if(AB.aba === "des"){
       var Ds = D.Ds;
       h += "<div class='fl-sec'>Desafios de " + Ds.mesN + " </div>" + Ds.mes.map(desHtml).join("");
@@ -564,6 +727,7 @@ var Album = (function(){
       h += "<p class='fx-nota'>" + (pl.length > 1 ? "Conta pelo \"quem pegou\" de cada captura. " : "Marque \"quem pegou\" em cada captura e cadastre quem pesca com você para o placar aparecer. ") + "Só entram você, o seu par e as pessoas cadastradas neste celular.</p>";
     }
     $("albBody").innerHTML = h;
+    if(AB.aba === "fig") document.querySelectorAll("[data-albdc]").forEach(function(inp){ inp.addEventListener("change", function(){ var dc = datasCasal(); dc[inp.getAttribute("data-albdc")] = inp.value; lsSet(KDC, dc); toast("Data salva neste celular."); render(); }); });
     if(AB.aba === "fig"){ var bu = $("albBusca"); if(bu) bu.addEventListener("input", function(){ AB.busca = bu.value; var g = $("albGrade"); if(g) g.innerHTML = gradeHtml(dados(), paginas()); });
       var nvs = {}, subiu = false, nv0 = ls(KNV, null); D.Fl.forEach(function(f){ nvs[f.pid] = f.nv; if(nv0 && nv0[f.pid] !== undefined && f.nv > nv0[f.pid]) subiu = true; });
       if(subiu){ setTimeout(somColar, 500); setTimeout(function(){ var a = ls(KNV, {}); D.Fl.forEach(function(f){ a[f.pid] = f.nv; }); lsSet(KNV, a); }, 2600); }
@@ -595,6 +759,7 @@ var Album = (function(){
     if((b = e.target.closest("[data-albord]"))){ haptic(6); AB.ord = b.getAttribute("data-albord"); var g0 = $("albGrade"); if(g0) g0.innerHTML = gradeHtml(dados(), paginas()); document.querySelectorAll("[data-albord]").forEach(function(x){ x.classList.toggle("on", x === b); }); return; }
     if((b = e.target.closest("[data-albfil]"))){ haptic(6); AB.fil = b.getAttribute("data-albfil"); render(); return; }
     if((b = e.target.closest("[data-albf]"))){ var p = b.getAttribute("data-albf"); haptic(8); if(dados().F[p]) zoom(p); else dicaFalta(p); return; }
+    if((b = e.target.closest("[data-albu]"))){ var pu = b.getAttribute("data-albu").split("|"); haptic(8); zoom(pu[0], "", pu[1]); return; }
     if((b = e.target.closest("[data-albsel]"))){ haptic(8); CF.stories.abrir("conquista", { sel: b.getAttribute("data-albsel") }); return; }
     if((b = e.target.closest("[data-albcmp]"))){ haptic(8); CF.stories.abrir("compara", { amigo: b.getAttribute("data-albcmp") }); return; }
     if((b = e.target.closest("[data-albpost]"))){
@@ -608,6 +773,7 @@ var Album = (function(){
     if((b = e.target.closest("[data-albx]"))){
       var x = b.getAttribute("data-albx");
       if(x === "carrossel"){ carrossel(); return; }
+      if(x === "avvar"){ lsSet(KAV, ls(KAV, true) === false); render(); return; }
       if(x === "som"){ lsSet(KSOM, !somLigado()); if(somLigado()) somColar(); render(); return; }
       if(x === "show"){ apresentar(); return; }
       if(x === "backup"){ try{ backup(); }catch(er){ toast("Use Ajustes, Salvar cópia."); } return; }
@@ -633,7 +799,7 @@ var Album = (function(){
   }
   function anzHtml(n){ var h = "<b class='alb-anz d" + n + "'>"; for(var i = 0; i < 5; i++) h += "<i class='" + (i < n ? "on" : "") + "'></i>"; return h + "</b>"; }
   /* figurinha grande que vira: frente com os dados, verso com as dicas */
-  function zoom(pid, ed0){
+  function zoom(pid, ed0, un0){
     var el = $("albZoom"); if(el) el.remove();
     el = document.createElement("div"); el.id = "albZoom"; el.className = "alb-zoom";
     var p = CFPeixes.porId[pid], d = dificuldade(pid);
@@ -641,13 +807,13 @@ var Album = (function(){
     var holo = br || d.n >= 5 || eds.length, eco = false; try{ eco = modos().economia; }catch(e){}
     var pars = (p.parecidos || []).filter(function(x){ return x !== pid && CFPeixes.porId[x]; });
     el.innerHTML = "<div class='alb-zc" + (eco ? " parado" : "") + "'><div class='alb-zcard" + (holo ? " brilha holo" : "") + "' data-nv='" + (f0 ? f0.nv : 0) + "'><i class='alb-zesp e1'></i><i class='alb-zesp e2'></i><img class='fr' alt=''><img class='vs' alt=''><b class='alb-zbri'><b class='alb-ztex'></b></b></div></div><p class='alb-zdica'>Toque para virar · incline o celular para ver o brilho</p>" + (f0 && (f0.juntos || f0.solto) ? "<p class='alb-zinfo'>" + (f0.juntos ? "<span class='j'>Primeira juntos: " + esc(f0.juntos.nomes.join(" e ")) + "</span>" : "") + (f0.solto ? "<span class='s'>Soltei " + f0.solto + "</span>" : "") + "</p>" : "") + evolHtml(f0) +
-      (f0 && nFotos(pid) > 1 ? "<div class='alb-zvars'><small>Fotos da figurinha " + Object.keys(f0.vars).length + " de " + nFotos(pid) + "</small>" + (function(){ var h2 = ""; for(var v = 0; v < nFotos(pid); v++){ var tem = f0.vars[v], ra = fotoRara(pid, v); h2 += "<button class='" + (tem ? "tem" : "falta") + (ra ? " rara" : "") + (f0.v === v ? " on" : "") + "' data-zv='" + v + "'" + (tem ? "" : " disabled") + ">" + (tem ? fotoMini(pid, v) : I("lock", "i-xs")) + (ra ? "<em>RARA</em>" : "") + "</button>"; } return h2; })() + "</div>" : "") +
-      (eds.length ? "<div class='alb-zeds'><button class='pchip on' data-zed=''>Normal</button>" + eds.map(function(e){ return "<button class='pchip' data-zed='" + e + "'><s style='background:" + EDI[e].c + "'></s>" + EDI[e].n + "</button>"; }).join("") + "</div>" : "") +
-      "<div class='alb-zbts'><button class='btn btn-primary' data-zb='story'>" + I("share", "i-xs") + "Postar no story</button><button class='btn btn-outline' data-zb='status'>" + I("play", "i-xs") + "Status girando</button><button class='btn btn-outline' data-zb='fv'>" + I("layers", "i-xs") + "Frente e verso</button><button class='btn btn-outline' data-zb='png'>" + I("image", "i-xs") + "Adesivo</button><button class='btn btn-outline' data-zb='leg'>" + I("copy", "i-xs") + "Copiar legenda</button>" + (f0 && f0.fotosL.length > 1 ? "<button class='btn btn-outline' data-zb='foto'>" + I("camera", "i-xs") + "Trocar foto (" + f0.fotosL.length + ")</button>" : "") + (pars.length ? "<button class='btn btn-outline' data-zb='cmp'>" + I("search", "i-xs") + "Comparar</button>" : "") + "<button class='btn btn-ghost' data-zb='x'>Fechar</button></div>";
+      trilhaHtml(pid, f0, un0 ? "u:" + un0 : ed0 ? "e:" + ed0 : "") + (false && f0 && nFotos(pid) > 1 ? "<div class='alb-zvars'><small>Fotos da figurinha " + Object.keys(f0.vars).length + " de " + nFotos(pid) + "</small>" + (function(){ var h2 = ""; for(var v = 0; v < nFotos(pid); v++){ var tem = f0.vars[v], ra = fotoRara(pid, v); h2 += "<button class='" + (tem ? "tem" : "falta") + (ra ? " rara" : "") + (f0.v === v ? " on" : "") + "' data-zv='" + v + "'" + (tem ? "" : " disabled") + ">" + (tem ? fotoMini(pid, v) : I("lock", "i-xs")) + (ra ? "<em>RARA</em>" : "") + "</button>"; } return h2; })() + "</div>" : "") +
+      (false && eds.length ? "<div class='alb-zeds'><button class='pchip on' data-zed=''>Normal</button>" + eds.map(function(e){ return "<button class='pchip' data-zed='" + e + "'><s style='background:" + EDI[e].c + "'></s>" + EDI[e].n + "</button>"; }).join("") + "</div>" : "") +
+      "<div class='alb-zbts'><button class='btn btn-primary' data-zb='story'>" + I("share", "i-xs") + "Postar no story</button><button class='btn btn-outline' data-zb='cacavar'>" + I("grid", "i-xs") + "Caça às variações</button><button class='btn btn-outline' data-zb='status'>" + I("play", "i-xs") + "Status girando</button><button class='btn btn-outline' data-zb='fv'>" + I("layers", "i-xs") + "Frente e verso</button><button class='btn btn-outline' data-zb='png'>" + I("image", "i-xs") + "Adesivo</button><button class='btn btn-outline' data-zb='leg'>" + I("copy", "i-xs") + "Copiar legenda</button>" + (f0 && f0.fotosL.length > 1 ? "<button class='btn btn-outline' data-zb='foto'>" + I("camera", "i-xs") + "Trocar foto (" + f0.fotosL.length + ")</button>" : "") + (pars.length ? "<button class='btn btn-outline' data-zb='cmp'>" + I("search", "i-xs") + "Comparar</button>" : "") + "<button class='btn btn-ghost' data-zb='x'>Fechar</button></div>";
     document.body.appendChild(el); requestAnimationFrame(function(){ el.classList.add("show"); });
     var card = el.querySelector(".alb-zcard");
-    var ED = ed0 && f0 && f0.ed[ed0] ? ed0 : "", carrega = function(){ el._png = null; Promise.all([CF.stories.cartaImg(pid, { lado: "frente", ed: ED }), CF.stories.cartaImg(pid, { lado: "verso", ed: ED })]).then(function(r){ el.querySelector(".fr").src = r[0]; el.querySelector(".vs").src = r[1]; el._png = r[0]; }); };
-    if(ED) el.querySelectorAll("[data-zed]").forEach(function(x){ x.classList.toggle("on", x.getAttribute("data-zed") === ED); });
+    var ED = ed0 && f0 && f0.ed[ed0] ? ed0 : "", UN = un0 && f0 && f0.un[un0] ? un0 : "", carrega = function(){ el._png = null; Promise.all([CF.stories.cartaImg(pid, { lado: "frente", ed: ED, un: UN }), CF.stories.cartaImg(pid, { lado: "verso", ed: ED, un: UN })]).then(function(r){ el.querySelector(".fr").src = r[0]; el.querySelector(".vs").src = r[1]; el._png = r[0]; }); };
+    var tri = el.querySelector("#albTriI"), selK = UN ? "u:" + UN : ED ? "e:" + ED : ""; if(tri && selK) tri.innerHTML = triInfo(pid, f0, selK);
     carrega();
     /* inclinar: giroscópio do celular ou o dedo arrastando */
     var zc = el.querySelector(".alb-zc"), inc = function(gx, gy){ zc.style.setProperty("--rx", (-gy * 12).toFixed(1) + "deg"); zc.style.setProperty("--ry", (gx * 14).toFixed(1) + "deg"); zc.style.setProperty("--gx", (50 + gx * 45).toFixed(0) + "%"); zc.style.setProperty("--gy", (50 + gy * 45).toFixed(0) + "%"); };
@@ -659,12 +825,15 @@ var Album = (function(){
     var fecha = function(){ window.removeEventListener("deviceorientation", ori); el.classList.remove("show"); setTimeout(function(){ el.remove(); }, 250); };
     el.addEventListener("click", function(e){
       if(e.target.closest(".alb-zcard")){ haptic(8); card.classList.toggle("virada"); return; }
+      var tv = e.target.closest("[data-tv]"); if(tv){ haptic(6); var k = tv.getAttribute("data-tv"), x = variacoes(pid, f0).filter(function(y){ return y.k === k; })[0]; el.querySelectorAll("[data-tv]").forEach(function(y){ y.classList.toggle("on", y === tv); }); if(tri) tri.innerHTML = triInfo(pid, f0, k);
+        if(x && x.tem){ if(x.tipo === "foto" || x.tipo === "base" && f0.v){ var pv3 = ls(KVAR, {}); pv3[pid] = x.tipo === "foto" ? x.v : 0; lsSet(KVAR, pv3); f0 = dados().F[pid]; } ED = x.tipo === "ed" ? x.ed : ""; UN = x.tipo === "un" ? x.un : ""; carrega(); } return; }
       var bv = e.target.closest("[data-zv]"); if(bv && !bv.disabled){ haptic(6); var pv2 = ls(KVAR, {}); pv2[pid] = +bv.getAttribute("data-zv"); lsSet(KVAR, pv2); el.querySelectorAll("[data-zv]").forEach(function(x){ x.classList.toggle("on", x === bv); }); carrega(); return; }
       var be = e.target.closest("[data-zed]"); if(be){ haptic(6); ED = be.getAttribute("data-zed"); el.querySelectorAll("[data-zed]").forEach(function(x){ x.classList.toggle("on", x === be); }); carrega(); return; }
       var b = e.target.closest("[data-zb]"); if(!b){ if(e.target === el) fecha(); return; }
       var a = b.getAttribute("data-zb"), txt = "Figurinha de " + p.nome + " no meu álbum: dificuldade " + d.n + " de 5 (" + d.nome.toLowerCase() + "). App Pesca CF.";
       if(a === "x"){ fecha(); return; }
-      if(a === "story"){ fecha(); CF.stories.abrir("figurinha", { pid: pid, lado: card.classList.contains("virada") ? "verso" : "frente", ed: ED }); return; }
+      if(a === "cacavar"){ fecha(); CF.stories.abrir("variacoes", { pid: pid }); return; }
+      if(a === "story"){ fecha(); CF.stories.abrir("figurinha", { pid: pid, lado: card.classList.contains("virada") ? "verso" : "frente", ed: ED, un: UN }); return; }
       if(a === "status"){ fecha(); toast("Gerando o vídeo da figurinha girando…"); CF.stories.abrir("figurinha", { pid: pid, video: "1", partes: "1", ed: ED }, "wa"); return; }
       if(a === "foto"){ var pf = ls(KFOTO, {}), Lf = f0.fotosL, ix = (Lf.indexOf(f0.foto) + 1) % Lf.length; pf[pid] = Lf[ix]; lsSet(KFOTO, pf); f0 = dados().F[pid]; toast("Foto " + (ix + 1) + " de " + Lf.length + " na figurinha."); carrega(); return; }
       if(a === "cmp"){ comparaFig(pid, pars); return; }
@@ -679,13 +848,16 @@ var Album = (function(){
     var hb = { praia: "praia", costao: "costão", pier: "píer", mangue: "rio e mangue", barco: "barco" };
     el = document.createElement("div"); el.id = "albZoom"; el.className = "alb-zoom";
     var qs = dados().Q[pid];
-    el.innerHTML = "<div class='alb-falta" + (qs ? " quase" : "") + "'><i>" + fotoMini(pid) + "<em>?</em></i><h3>" + esc(p.nome) + "</h3>" + anzHtml(d.n) + (qs ? "<p class='alb-qs'>Escapou " + qs.n + (qs.n > 1 ? " vezes" : " vez") + ", a última em " + brDate(qs.data) + ". Pegue para completar a figurinha.</p>" : "") + "<p class='alb-ep" + (ep ? " on" : "") + "'>" + (ep ? "Está na época agora" : "Fora de época agora") + "</p>" +
+    var D0 = dados(), rv = revela(pid, D0), PS = pistas(pid, D0);
+    el.innerHTML = "<div class='alb-falta" + (qs ? " quase" : "") + "'><i>" + silh(pid, 0, 0, rv) + "<em>" + I("lock") + "</em></i><h3>" + esc(p.nome) + "</h3>" + anzHtml(d.n) +
+      "<div class='alb-pis'><small>Pistas " + rv + " de 3 · cada uma revela um pedaço da cor</small>" + PS.map(function(x){ return "<p class='" + (x.ok ? "ok" : "") + "'>" + I(x.ok ? "check" : "target", "i-xs") + esc(x.txt) + "</p>"; }).join("") + "</div>" + (qs ? "<p class='alb-qs'>Escapou " + qs.n + (qs.n > 1 ? " vezes" : " vez") + ", a última em " + brDate(qs.data) + ". Pegue para completar a figurinha.</p>" : "") + "<p class='alb-ep" + (ep ? " on" : "") + "'>" + (ep ? "Está na época agora" : "Fora de época agora") + "</p>" +
       "<div class='alb-meses'>" + MS.split("").map(function(l, i){ return "<s class='" + ((p.meses || []).indexOf(i + 1) >= 0 ? "on" : "") + (i + 1 === m ? " hj" : "") + "'>" + l + "</s>"; }).join("") + "</div>" +
-      "<dl><dt>Onde</dt><dd>" + esc(p.onde || p.hab.map(function(x){ return hb[x] || x; }).join(", ")) + "</dd>" + (p.isca ? "<dt>Isca</dt><dd>" + esc(p.isca) + "</dd>" : "") + (p.dica ? "<dt>Dica</dt><dd>" + esc(p.dica) + "</dd>" : "") + (d.porque ? "<dt>Por que é " + esc(d.nome.toLowerCase()) + "</dt><dd>" + esc(d.porque) + "</dd>" : "") + (minLegal(pid) ? "<dt>Medida mínima</dt><dd>" + minLegal(pid) + " cm</dd>" : "") + "</dl>" +
+      "<dl><dt>Onde</dt><dd>" + esc(p.onde || p.hab.map(function(x){ return hb[x] || x; }).join(", ")) + "</dd>" + (p.isca ? "<dt>Isca</dt><dd>" + esc(p.isca) + "</dd>" : "") + (p.dica ? "<dt>Dica</dt><dd>" + esc(p.dica) + "</dd>" : "") + (d.porque ? "<dt>Por que é " + esc(d.nome.toLowerCase()) + "</dt><dd>" + esc(d.porque) + "</dd>" : "") + (minLegal(pid) ? "<dt>Medida mínima</dt><dd>" + minLegal(pid) + " cm</dd>" : "") + "</dl>" + trilhaHtml(pid, null, "") +
       "<div class='alb-zbts'><button class='btn btn-outline' data-zb='ficha'>" + I("fish", "i-xs") + "Ficha completa</button><button class='btn btn-ghost' data-zb='x'>Fechar</button></div></div>";
     document.body.appendChild(el); requestAnimationFrame(function(){ el.classList.add("show"); });
     var fecha = function(){ el.classList.remove("show"); setTimeout(function(){ el.remove(); }, 250); };
-    el.addEventListener("click", function(e){ var b = e.target.closest("[data-zb]"); if(!b){ if(e.target === el) fecha(); return; } fecha(); if(b.getAttribute("data-zb") === "ficha"){ try{ closeSheet("sheetAlbum"); openPeixe(pid); }catch(er){} } });
+    el.addEventListener("click", function(e){ var tv = e.target.closest("[data-tv]"); if(tv){ haptic(6); el.querySelectorAll("[data-tv]").forEach(function(y){ y.classList.toggle("on", y === tv); }); var ti = el.querySelector("#albTriI"); if(ti) ti.innerHTML = triInfo(pid, null, tv.getAttribute("data-tv")); return; }
+      var b = e.target.closest("[data-zb]"); if(!b){ if(e.target === el) fecha(); return; } fecha(); if(b.getAttribute("data-zb") === "ficha"){ try{ closeSheet("sheetAlbum"); openPeixe(pid); }catch(er){} } });
   }
   /* 18: duas figurinhas parecidas lado a lado, com o que diferencia */
   function comparaFig(pid, pars){
@@ -755,7 +927,7 @@ var Album = (function(){
     var pr = $("pxProg"); if(pr && window.MutationObserver) new MutationObserver(function(){ setTimeout(botao, 0); }).observe(pr, { childList: true });
     botao();
   }
-  return { nFotos: nFotos, fotoRara: fotoRara, zoom: zoom, dicaFalta: dicaFalta, EDS: EDS, EDI: EDI, faltaDoDia: faltaDoDia, minLegal: minLegal, LUAS: LUAS, LUGARES: LUGARES, iscasFig: iscasFig, porDif: porDif, quaseCompleta: quaseCompleta, legenda: legenda, dificuldade: dificuldade, DIFN: DIFN, comparar: comparar, turma: turma, doDia: doDia, trocas: trocas, dificeis: dificeis, wire: wire, abrir: abrir, dados: dados, figs: figs, paginas: paginas, grupos: grupos, selos: function(){ return dados().S; }, desafios: function(){ return dados().Ds; }, NIVF: NIVF, NIVEIS: NIVEIS, nivelDe: nivelDe,
+  return { RAR: RAR, UNS: UNS, UNI: UNI, variacoes: variacoes, contaVar: contaVar, trilhaHtml: trilhaHtml, triInfo: triInfo, silh: silh, revela: revela, pistas: pistas, unicasLista: unicasLista, solHoras: solHoras, avisosVar: avisosVar, nFotos: nFotos, fotoRara: fotoRara, zoom: zoom, dicaFalta: dicaFalta, EDS: EDS, EDI: EDI, faltaDoDia: faltaDoDia, minLegal: minLegal, LUAS: LUAS, LUGARES: LUGARES, iscasFig: iscasFig, porDif: porDif, quaseCompleta: quaseCompleta, legenda: legenda, dificuldade: dificuldade, DIFN: DIFN, comparar: comparar, turma: turma, doDia: doDia, trocas: trocas, dificeis: dificeis, wire: wire, abrir: abrir, dados: dados, figs: figs, paginas: paginas, grupos: grupos, selos: function(){ return dados().S; }, desafios: function(){ return dados().Ds; }, NIVF: NIVF, NIVEIS: NIVEIS, nivelDe: nivelDe,
     pacote: pacote, novidades: novidades, avisarNovidades: avisarNovidades, placar: placar, linhaTempo: linhaTempo, aniversario: aniversario, avisos: avisos, estacao: estacao, regiaoDe: regiaoDe, medio: medio };
 })();
 CF.album = Album;

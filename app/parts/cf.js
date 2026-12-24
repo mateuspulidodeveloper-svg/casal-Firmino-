@@ -2055,15 +2055,18 @@ function gradeFigsColecao(lista){
     return CF.stories.cartaImg(pid, { mini: 1 }).then(function(u){ FIGC[pid] = { k: k, u: u }; el.firstChild.innerHTML = "<img src='" + u + "' alt=''>"; }, function(){}); }); }, Promise.resolve());
 }
 /* figurinhas do peixe na ficha da coleção: a normal e cada edição especial que você tem */
+function pxTri(el, id, f){ el.querySelectorAll("[data-tv]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); haptic(6); el.querySelectorAll("[data-tv]").forEach(function(y){ y.classList.toggle("on", y === b); }); var ti = el.querySelector("#albTriI"); if(ti) ti.innerHTML = CF.album.triInfo(id, f, b.getAttribute("data-tv")); }); }); }
 function figsPeixe(id){
   var el = $("pxFigs"); if(!el || !CF.album || !CF.stories) return;
   var D = null; try{ D = CF.album.dados(); }catch(e){ return; }
   var f = D.F[id], p = CFPeixes.porId[id], d = CF.album.dificuldade(id), EDI = CF.album.EDI;
-  if(!f){ var ft = window.CFPeixesFotos && CFPeixesFotos[id];
-    el.innerHTML = "<div class='px-fig-falta'><i>" + (ft ? "<img src='" + ft + "' alt=''>" : "") + "<em>?</em></i><div><b>Falta no seu álbum</b><small>Dificuldade " + d.n + " de 5 · " + esc(d.nome.toLowerCase()) + "</small><button class='btn sm btn-outline' data-pxfig='falta'>" + I("info", "i-xs") + "Dica para pegar</button></div></div>"; return; }
+  if(!f){
+    el.innerHTML = "<div class='px-fig-falta'><i>" + CF.album.silh(id, 0, 0, CF.album.revela(id, D)) + "<em>" + I("lock", "i-xs") + "</em></i><div><b>Falta no seu álbum</b><small>Dificuldade " + d.n + " de 5 · " + esc(d.nome.toLowerCase()) + "</small><button class='btn sm btn-outline' data-pxfig='falta'>" + I("info", "i-xs") + "Dica para pegar</button></div></div>" + CF.album.trilhaHtml(id, null, "");
+    pxTri(el, id, null); return; }
   var eds = [""].concat(Object.keys(f.ed)), NV = CF.album.NIVF[f.nv];
   var info = [(f.nv ? NV.n + " · " : "") + "×" + f.q, f.br ? "brilhante" : "", f.solto ? "soltei " + f.solto : "", f.juntos ? "juntos: " + f.juntos.nomes.join(" e ") : "", Object.keys(f.ed).length ? Object.keys(f.ed).length + (Object.keys(f.ed).length > 1 ? " edições" : " edição") : ""].filter(Boolean).join(" · ");
-  el.innerHTML = "<div class='px-figs-l'>" + eds.map(function(e){ return "<button data-pxfig='" + e + "'><span class='px-fig-img'></span><small>" + (e ? "<s style='background:" + EDI[e].c + "'></s>" + EDI[e].n : "Normal") + "</small></button>"; }).join("") + "</div><p class='px-figs-i'>" + esc(info) + "</p><button class='btn sm btn-outline px-figs-alb' data-pxfig='alb'>" + I("grid", "i-xs") + "Abrir o álbum</button>";
+  el.innerHTML = CF.album.trilhaHtml(id, f, "") + "<div class='px-figs-l'>" + eds.map(function(e){ return "<button data-pxfig='" + e + "'><span class='px-fig-img'></span><small>" + (e ? "<s style='background:" + EDI[e].c + "'></s>" + EDI[e].n : "Normal") + "</small></button>"; }).join("") + "</div><p class='px-figs-i'>" + esc(info) + "</p><button class='btn sm btn-outline px-figs-alb' data-pxfig='alb'>" + I("grid", "i-xs") + "Abrir o álbum</button>";
+  pxTri(el, id, f);
   var bs = el.querySelectorAll(".px-fig-img");
   eds.reduce(function(pr, e, i){ return pr.then(function(){ if(!$("pxFigs") || pxAtual !== id) return; return CF.stories.cartaImg(id, { ed: e }).then(function(u){ bs[i].innerHTML = "<img src='" + u + "' alt=''>"; }, function(){}); }); }, Promise.resolve());
 }

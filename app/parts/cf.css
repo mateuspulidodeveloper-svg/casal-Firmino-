@@ -2634,3 +2634,59 @@ html.ui-txt #header .b-casal{letter-spacing:4px!important}
 .alb-zvars button.on{border-color:#43C5B0}.alb-zvars button.rara{border-color:#ff9fcb}.alb-zvars button.rara.on{box-shadow:0 0 10px rgba(255,159,203,.6)}
 .alb-zvars button em{position:absolute;top:-7px;right:-4px;font-style:normal;font-size:8px;font-weight:900;padding:1px 4px;border-radius:5px;background:linear-gradient(90deg,#ff7ab6,#8fd7ff,#ffe27a);color:#10181b}
 .alb-zvars button:disabled{opacity:.5}
+/* silhuetas e variações */
+.alb-sil{position:relative;display:block;width:100%;height:100%}
+.alb-sil>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.alb-sil img,.alb-sil svg{max-width:100%;max-height:100%;object-fit:contain}
+.alb-sil .s img,.alb-sil .s svg{filter:brightness(0) drop-shadow(0 0 4px var(--rc))!important;opacity:.8!important}
+.alb-sil .c{clip-path:inset(0 0 0 var(--rev,100%));transition:clip-path .8s}
+.alb-sil .c img,.alb-sil .c svg{filter:none!important;opacity:1!important}
+.alb-fig.falta i .alb-sil{position:absolute;inset:4px;width:auto;height:auto}
+.alb-fig.quase2{outline:2px dashed rgba(255,211,106,.55);outline-offset:-3px}
+.alb-fig.unica{box-shadow:0 0 0 2px #ffd36a,0 0 14px rgba(255,211,106,.45)}
+.alb-nf{background:rgba(0,0,0,.6);color:var(--rc,#cfe);border:1px solid var(--rc,transparent)}
+.alb-falta>i .alb-sil{position:absolute;inset:8px 10%;width:auto;height:auto}
+.alb-falta>i em{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.55);right:10px;bottom:10px;font-size:0}
+.alb-falta>i em svg{width:18px;height:18px}
+.alb-pis{text-align:left;margin:10px 0;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04)}
+.alb-pis small{display:block;font-size:10.5px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;color:#ffd36a;margin-bottom:4px}
+.alb-pis p{display:flex;gap:6px;align-items:flex-start;margin:4px 0;font-size:12.5px;color:var(--muted);line-height:1.35}
+.alb-pis p.ok{color:#e9fff9}.alb-pis p.ok svg{color:#43C5B0}
+.alb-tri{width:min(420px,94vw);margin:8px auto;text-align:left}
+.alb-tri-t{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:6px}
+.alb-tri-t b{font-weight:900}.alb-tri-t span{color:var(--muted);font-weight:800}.alb-tri-t .alb-bar{flex:1}
+.alb-tri-l{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 8px;scroll-snap-type:x proximity}
+.alb-tv{flex:0 0 78px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:14px;border:2px solid color-mix(in srgb,var(--rc) 45%,transparent);background:rgba(255,255,255,.04);color:inherit}
+.alb-tv i{position:relative;display:block;width:66px;height:38px}
+.alb-tv i>img{width:100%;height:100%;object-fit:contain}
+.alb-tv u{position:absolute;right:-4px;bottom:-4px;display:flex;width:18px;height:18px;border-radius:50%;align-items:center;justify-content:center;background:#0b1d23;color:var(--rc)}
+.alb-tv s{position:absolute;left:-4px;top:-4px;display:flex;width:18px;height:18px;border-radius:50%;align-items:center;justify-content:center;background:var(--rc);color:#2a1a02}
+.alb-tv u svg,.alb-tv s svg{width:11px;height:11px}
+.alb-tv b{font-size:10.5px;font-weight:800;line-height:1.1;text-align:center;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alb-tv small{font-size:8.5px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;color:var(--rc)}
+.alb-tv.tem{border-color:var(--rc);background:color-mix(in srgb,var(--rc) 12%,transparent)}
+.alb-tv.falta b{color:var(--muted)}
+.alb-tv.on{box-shadow:0 0 0 2px #fff,0 0 12px var(--rc)}
+.alb-tv.r4.tem{background:linear-gradient(135deg,rgba(255,241,184,.25),rgba(217,154,43,.2))}
+.alb-tv.revela i>img{animation:albRevela 1.6s ease-out both}
+@keyframes albRevela{0%{filter:brightness(0) drop-shadow(0 0 6px var(--rc));clip-path:circle(0% at 50% 50%)}35%{clip-path:circle(80% at 50% 50%)}100%{filter:none;clip-path:circle(80% at 50% 50%)}}
+.alb-tri-c{margin-top:4px;padding:10px 12px;border-radius:14px;border:1px solid var(--rc);background:color-mix(in srgb,var(--rc) 10%,#0b1d23);font-size:12.5px;line-height:1.4}
+.alb-tri-c b em{font-style:normal;font-size:10px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;color:var(--rc);margin-left:4px}
+.alb-tri-c p{margin:4px 0;display:flex;gap:5px;align-items:flex-start}.alb-tri-c p.enig{font-style:italic;color:#ffe9a8}
+.alb-tri-c p.sup{color:#ffb38a}
+.alb-tri-c small{display:block;color:var(--muted);font-size:11.5px}
+.alb-rars{display:grid;gap:6px}
+.alb-rars div{display:grid;grid-template-columns:14px 80px 1fr;align-items:center;gap:8px;font-size:12px}
+.alb-rars s{width:14px;height:14px;border-radius:4px;background:var(--rc);box-shadow:0 0 8px var(--rc)}
+.alb-rars b{color:var(--rc);font-weight:900}.alb-rars small{color:var(--muted)}
+.alb-vit{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.alb-vit button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 6px;border-radius:14px;border:2px solid #ffd36a;background:linear-gradient(160deg,rgba(255,241,184,.14),rgba(217,154,43,.08));color:inherit}
+.alb-vit i{position:relative;display:block;width:80px;height:42px}.alb-vit i img{width:100%;height:100%;object-fit:contain}
+.alb-vit i s{position:absolute;left:-6px;top:-6px;display:flex;width:20px;height:20px;border-radius:50%;align-items:center;justify-content:center;background:#ffd36a;color:#2a1a02}
+.alb-vit b{font-size:11.5px;font-weight:900;color:#ffe08a;text-align:center}.alb-vit span{font-size:11px}.alb-vit small{font-size:10px;color:var(--muted);text-align:center}
+.alb-vit em{position:absolute;right:6px;top:4px;font-style:normal;font-size:8.5px;font-weight:900;color:#ffd36a}
+.alb-datas{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:10px 0;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04)}
+.alb-datas b,.alb-datas small{grid-column:1/-1}.alb-datas b{display:flex;gap:6px;align-items:center;font-size:13px}.alb-datas small{color:var(--muted);font-size:11px}
+.alb-datas label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:800;color:var(--muted)}
+.alb-datas input{padding:7px 8px;border-radius:10px;border:1px solid #33464c;background:#0b1d23;color:inherit}
+.px-fig-falta i .alb-sil{position:absolute;inset:6px}
