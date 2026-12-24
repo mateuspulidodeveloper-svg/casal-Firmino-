@@ -702,8 +702,33 @@ public String videoFim(String json) {
 try {
 String r = String.valueOf(cfChamar("CfVideo", "fim", new Class<?>[]{android.content.Context.class}, new Object[]{getApplicationContext()}));
 if (!r.startsWith("ok:")) return r;
+return enviarVideoArquivo(new java.io.File(r.substring(3)), new org.json.JSONObject(json));
+} catch (Throwable e) { return "err:" + e.getMessage(); }
+}
+/* termina o vídeo e guarda pronto no cache, para enviar depois sem esperar */
+@android.webkit.JavascriptInterface
+public String videoPronto() {
+try {
+String r = String.valueOf(cfChamar("CfVideo", "fim", new Class<?>[]{android.content.Context.class}, new Object[]{getApplicationContext()}));
+if (!r.startsWith("ok:")) return r;
+java.io.File f = new java.io.File(r.substring(3)), g = new java.io.File(getCacheDir(), "cf_pronto.mp4");
+if (g.exists()) g.delete();
+if (!f.renameTo(g)) return "err:mover";
+return "ok:" + g.getAbsolutePath();
+} catch (Throwable e) { return "err:" + e.getMessage(); }
+}
+@android.webkit.JavascriptInterface
+public String videoEnviarPronto(String json) {
+try {
 org.json.JSONObject o = new org.json.JSONObject(json);
-final android.net.Uri u = salvarVideo(new java.io.File(r.substring(3)));
+java.io.File f = new java.io.File(getCacheDir(), "cf_pronto.mp4");
+if (!f.exists() || f.length() < 1000) return "err:sem vídeo pronto";
+return enviarVideoArquivo(f, o);
+} catch (Throwable e) { return "err:" + e.getMessage(); }
+}
+String enviarVideoArquivo(java.io.File arq, org.json.JSONObject o) {
+try {
+final android.net.Uri u = salvarVideo(arq);
 if (u == null) return "err:sem permissão";
 if (o.optBoolean("galeria", false)) return "ok:galeria";
 final String texto = o.optString("texto", ""), pacote = o.optString("pacote", "");

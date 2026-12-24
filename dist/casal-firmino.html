@@ -3331,6 +3331,8 @@ html.ui-txt #header .b-casal{letter-spacing:4px!important}
 .alb-zbts .btn{flex:1 1 30%}
 .alb-zbts .btn-primary{flex-basis:100%}
 @media (prefers-reduced-motion:reduce){.alb-zcard{transition-duration:.01s}}
+.st-pre{font-size:11px;font-weight:700;color:var(--muted,#8aa);text-align:center;margin-top:6px;min-height:14px}
+.st-pre.ok{color:#3fd28a}
 
 </style>
 </head>
@@ -16629,6 +16631,38 @@ var Stories = (function(){
     try{ o.jan = CFPrev.janelas().filter(function(j){ return j.tipo === "pesca" && j.ini >= a && j.ini < b; }).sort(function(x, y){ return y.nota - x.nota; })[0] || null; }catch(e){}
     return o;
   }
+  /* cena 2 dos stories longos: o dia hora a hora, com maré, sol, lua e a melhor janela */
+  function cenaDia(o, off){
+    var c = o.c, P = o.P, L = o.L, y = titulo(o, L.top) + 6, r = resumoDia(off), hs = [5, 7, 9, 11, 13, 15, 17, 19, 21], a = dia0(off);
+    var cols = [["hora", 150], ["nota", 300], ["vento", 500], ["onda", 660], ["chuva", 800], ["maré", W - 100]], rh = Math.min(80, (L.fim - y - (o.feed ? 300 : 400)) / (hs.length + 0.6));
+    entra(c, 0.8, function(){ vidro(o, 80, y, W - 160, rh * (hs.length + 0.6) + 20, 32); cols.forEach(function(k, i){ rot(c, k[0], k[1], y + 44, P.f3, i ? "right" : "left", 18); }); });
+    hs.forEach(function(h, i){
+      var ms = a + h * 36e5, cd = {}; try{ cd = CFPrev.conditions(ms) || {}; }catch(e){} var yy = y + 20 + rh * (i + 0.6) + rh * 0.62;
+      entra(c, 1 + i * 0.12, function(){
+        if(i % 2){ c.fillStyle = P.claro ? "rgba(12,29,36,.035)" : "rgba(255,255,255,.035)"; c.fillRect(84, yy - rh * 0.68, W - 168, rh); }
+        tx(c, h + "h", 150, yy, 32, P.fg, 800);
+        if(n(cd.nota)){ c.fillStyle = corNota(cd.nota); c.beginPath(); c.arc(232, yy - 10, 10, 0, TAU); c.fill(); tx(c, String(Math.round(cd.nota)), 300, yy, 34, P.fg, 800, "right"); } else tx(c, "--", 300, yy, 30, P.f3, 700, "right");
+        var gd = String(cd.ventoDir || "").match(/(\d+)\s*°/); tx(c, n(cd.vento) ? Math.round(cd.vento) + (gd ? " " + rosa(+gd[1]) : "") : "--", 500, yy, 27, P.f2, 700, "right");
+        tx(c, n(cd.onda) ? fmtNum(cd.onda, 1) + " m" : "--", 660, yy, 27, P.f2, 700, "right");
+        tx(c, n(cd.chuva) ? Math.round(cd.chuva) + "%" : "--", 800, yy, 27, P.f2, 700, "right");
+        tx(c, cd.mare ? String(cd.mare).split(/[ (]/)[0].toLowerCase() : "--", W - 100, yy, 25, P.f2, 700, "right");
+      });
+    });
+    var yb = y + rh * (hs.length + 0.6) + 44, bw = (W - 160 - 20) / 2, nasc = null, por = null;
+    try{ var dl = st().weather.daily, ix = dl.time.indexOf(new Date(a - new Date(a).getTimezoneOffset() * 6e4).toISOString().slice(0, 10)); if(ix >= 0){ nasc = dl.sunrise && dl.sunrise[ix]; por = dl.sunset && dl.sunset[ix]; } }catch(e){}
+    var alt = r.mares.filter(function(x){ return x.tipo === "alta"; }).map(function(x){ return hh(x.t); }).join(" · "), bx = r.mares.filter(function(x){ return x.tipo !== "alta"; }).map(function(x){ return hh(x.t); }).join(" · "), lua2 = ""; try{ lua2 = CFPrev.conditions(a + 12 * 36e5).lua || ""; }catch(e){}
+    var cx = [["Maré cheia", alt || "--"], ["Maré seca", bx || "--"], ["Sol", nasc && por ? hh(new Date(nasc).getTime()) + " às " + hh(new Date(por).getTime()) : "--"], ["Lua", lua2 || "--"]];
+    cx.forEach(function(q, i){ var x = 80 + (i % 2) * (bw + 20), yy = yb + Math.floor(i / 2) * 120; entra(c, 2.4 + i * 0.15, function(){ vidro(o, x, yy, bw, 104, 26); rot(c, q[0], x + 26, yy + 38, P.f3, "left", 17); tx(c, q[1], x + 26, yy + 82, ajusta(c, q[1], bw - 52, 32, 800), P.fg, 800); }); });
+    if(r.jan) entra(c, 3, function(){ var jy = yb + 244; gancho(o, "Melhor janela: " + hh(r.jan.ini) + " às " + hh(r.jan.fim) + (n(r.jan.nota) ? " · nota " + Math.round(r.jan.nota) : ""), jy, 3); });
+    rodape(o, { aviso: "Nota da pesca de 0 a 100. Vento em km/h, onda em metros, chance de chuva.", cta: "Previsão completa no app Pesca CF" });
+  }
+  function cenaAgua(o, D){
+    var c = o.c, P = o.P, L = o.L, y = titulo(o, L.top) + 6, l = D.l.slice().sort(function(a, b){ return b.nv - a.nv || b.risco - a.risco; }), cols = 2, rows = Math.ceil(l.length / cols), cw = (W - 160 - 20) / cols, rh = Math.min(76, (L.fim - y) / rows);
+    l.forEach(function(a, i){ var x = 80 + Math.floor(i / rows) * (cw + 20), yy = y + (i % rows) * rh, Pr = PRAIAS_AGUA[a.i];
+      entra(c, 1 + i * 0.03, function(){ c.fillStyle = P.claro ? "rgba(12,29,36,.04)" : "rgba(255,255,255,.05)"; rr(c, x, yy, cw, rh - 8, 18); c.fill(); c.fillStyle = NV[a.nv].c; c.beginPath(); c.arc(x + 28, yy + (rh - 8) / 2, 11, 0, TAU); c.fill();
+        var nm = Pr.n.split(" e ")[0]; tx(c, nm, x + 52, yy + (rh - 8) / 2 + 9, ajusta(c, nm, cw - 190, 26, 800), P.fg, 800); tx(c, NV[a.nv].n, x + cw - 20, yy + (rh - 8) / 2 + 9, 22, NV[a.nv].c, 900, "right"); }); });
+    rodape(o, { aviso: "Estimativa pela chuva na serra, ondas, maré e barcos perto dos píeres.", cta: "Mapa da água no app Pesca CF" });
+  }
   function rosa(g){ return n(g) ? ["N", "NE", "L", "SE", "S", "SO", "O", "NO"][Math.round(((g % 360) + 360) % 360 / 45) % 8] : ""; }
   function frase(s, off){
     var q = off === 1 ? "amanhã" : off ? nomeDia(off) : "hoje";
@@ -16649,6 +16683,14 @@ var Stories = (function(){
   function regiao(la, lo){
     var bp = null, bd = 1e9; try{ PRAIAS_AGUA.forEach(function(P){ var d = Math.pow(P.la - la, 2) + Math.pow(P.lo - lo, 2); if(d < bd){ bd = d; bp = P; } }); }catch(e){}
     return bp ? bp.reg + " de Ubatuba" : "Ubatuba";
+  }
+  /* nome do lugar da previsão: um ponto tocado no mapa vira a região (nunca "Ponto no mapa") */
+  function nomeLugar(vazio){
+    var pl = null; try{ pl = CFPrev.place(); }catch(e){}
+    if(!pl) return vazio === undefined ? "Ubatuba" : vazio;
+    var nm = String(pl.nome || "").trim();
+    if(!nm || /ponto no mapa|ponto escolhido|local escolhido|minha localiza|onde estou|^gps|^\s*-?\d+[.,]\d+/i.test(nm)) return n(pl.lat) && n(pl.lon) ? regiao(pl.lat, pl.lon) : (vazio === undefined ? "Ubatuba" : vazio);
+    return nm;
   }
   function capturas(){
     var out = []; listRegs().forEach(function(r){ (r.capturas || []).forEach(function(c, i){ out.push({ r: r, c: c, i: i }); }); });
@@ -16979,7 +17021,7 @@ var Stories = (function(){
   /* valores num lugar escolhido: vento e ondas da grade do mapa, quando houver */
   function noLugar(ms, op){
     var L = op.lugar ? PRAIAS_AGUA.filter(function(p){ return p.id === op.lugar; })[0] : null, cd = {}; try{ cd = CFPrev.conditions(ms) || {}; }catch(e){}
-    var o = { vento: cd.vento, dir: vw("wind_direction_10m", ms), onda: cd.onda, nome: (CFPrev.place() || {}).nome || "Ubatuba" };
+    var o = { vento: cd.vento, dir: vw("wind_direction_10m", ms), onda: cd.onda, nome: nomeLugar() };
     if(L){
       o.nome = L.n.split(" e ")[0];
       try{ var V = CF.marVivo, D = V._D.dados, d = new Date(ms), key = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + "T" + String(d.getHours()).padStart(2, "0") + ":00";
@@ -17086,7 +17128,7 @@ var Stories = (function(){
     return D.off ? cap(q) + " é dia de casa" : "Hoje é dia de casa";
   }
   var M = {};
-  M.mar = { nome: "Mar de hoje", ic: "wave", desc: "Céu e mar do dia, nota da pesca, melhor hora e maré.", tema0: "cor", pode: function(){ return !!(st() && st().weather); },
+  M.mar = { extraTitulo: function(D, op){ return "Hora a hora: " + nomeDia(+op.dia || 0); }, extra: function(o, D){ cenaDia(o, +o.op.dia || 0); }, nome: "Mar de hoje", ic: "wave", desc: "Céu e mar do dia, nota da pesca, melhor hora e maré.", tema0: "cor", pode: function(){ return !!(st() && st().weather); },
     prep: function(op){
       var off = +op.dia || 0, a = dia0(off), D = { off: off, E: envMar(op), r: resumoDia(off) }, best = -1, bi = -1;
       for(var d = 0; d < 7; d++){ var v = d === off ? D.r.nota : resumoDia(d).nota; if(n(v) && v > best){ best = v; bi = d; } }
@@ -17141,7 +17183,7 @@ var Stories = (function(){
   /* ---------- água das praias ---------- */
   var AVISO_AGUA = "Estimativa do app pela chuva, ondas e maré. Não é boletim da CETESB.";
   function nTurvas(l){ return l.filter(function(a){ return a.nv >= 1; }).length; }
-  M.agua = { nome: "Água das praias", ic: "drop", desc: "Mapa limpo com as praias de água turva hoje.", precisa: carregarAgua, pode: function(){ return !!(agua() && agua()._A && agua()._A.dados); },
+  M.agua = { extraTitulo: function(){ return "Todas as praias hoje"; }, extra: function(o, D){ cenaAgua(o, D); }, nome: "Água das praias", ic: "drop", desc: "Mapa limpo com as praias de água turva hoje.", precisa: carregarAgua, pode: function(){ return !!(agua() && agua()._A && agua()._A.dados); },
     prep: function(){ var l = avaliar(Date.now()), on = avaliar(Date.now() - 86400000); return { l: l, suj: nTurvas(l), ontem: on.length ? nTurvas(on) : null }; },
     est: function(D){ return !D.suj ? "bom" : D.l.some(function(a){ return a.nv >= 2; }) ? "perigo" : "atencao"; },
     titulo: function(D){ return D.suj ? "Água turva em " + D.suj + " praia" + (D.suj > 1 ? "s" : "") : "Água limpa hoje"; },
@@ -17157,7 +17199,7 @@ var Stories = (function(){
       entra(c, 3, function(){ vidro(o, 80, yc, W - 160, hm2 + 110); mapa(o, xm, yc + 24, wm, D.l, { k: 3 }); legenda(o, yc + hm2 + 82, 120); });
       rodape(o, { aviso: AVISO_AGUA, cta: "Veja a sua praia no app Pesca CF" });
     } };
-  M.chuva = { nome: "Choveu na serra", ic: "rain", desc: "Quanto choveu e quais rios descem barro.", precisa: carregarAgua,
+  M.chuva = { extraTitulo: function(){ return "Hora a hora: hoje"; }, extra: function(o){ cenaDia(o, 0); }, nome: "Choveu na serra", ic: "rain", desc: "Quanto choveu e quais rios descem barro.", precisa: carregarAgua,
     pode: function(){ return avaliar(Date.now()).some(function(a){ return a.c48 >= 15; }); },
     prep: function(){ var l = avaliar(Date.now()), ord = l.slice().sort(function(a, b){ return b.c48 - a.c48; }), rios = [], vis = {};
       ord.forEach(function(a){ var Pr = PRAIAS_AGUA[a.i]; if(Pr.rio.indexOf("Rio") === 0 && !vis[Pr.rio] && rios.length < 4){ vis[Pr.rio] = 1; rios.push({ rio: Pr.rio, mm: a.c48, praia: Pr.n.split(" e ")[0], nv: a.nv }); } });
@@ -17182,7 +17224,7 @@ var Stories = (function(){
       });
       rodape(o, { aviso: AVISO_AGUA, cta: "Mapa completo no app Pesca CF" });
     } };
-  M.antes = { nome: "Antes e depois", ic: "clock", desc: "A água hoje e daqui a dois dias, lado a lado.", precisa: carregarAgua,
+  M.antes = { extraTitulo: function(D){ return "Todas as praias hoje"; }, extra: function(o, D){ cenaAgua(o, { l: avaliar(Date.now()) }); }, nome: "Antes e depois", ic: "clock", desc: "A água hoje e daqui a dois dias, lado a lado.", precisa: carregarAgua,
     pode: function(){ var l = avaliar(Date.now()); return l.some(function(a){ return a.nv >= 1; }) && avaliar(Date.now() + 48 * 3600000).length > 0; },
     prep: function(){ var a = avaliar(Date.now()), b = avaliar(Date.now() + 48 * 3600000); return { a: a, b: b, na: nTurvas(a), nb: nTurvas(b), nome: cap(dataTxt(Date.now() + 48 * 3600000).split(",")[0]) }; },
     est: function(D){ return D.nb < D.na ? "bom" : "atencao"; },
@@ -17202,7 +17244,7 @@ var Stories = (function(){
     } };
 
   /* ---------- alertas, tainha e semana ---------- */
-  M.alerta = { nome: "Alerta do mar", ic: "alert", desc: "Raio, ressaca ou vento forte: avise a turma.", pode: function(){ return alertas().length > 0; },
+  M.alerta = { extraTitulo: function(){ return "Hora a hora: hoje"; }, extra: function(o){ cenaDia(o, 0); }, nome: "Alerta do mar", ic: "alert", desc: "Raio, ressaca ou vento forte: avise a turma.", pode: function(){ return alertas().length > 0; },
     prep: function(){ return { l: alertas() }; },
     est: function(D){ return D.l.some(function(a){ return a.n >= 2; }) ? "perigo" : "atencao"; },
     titulo: function(){ return "Atenção no mar hoje"; },
@@ -17420,7 +17462,7 @@ var Stories = (function(){
     });
   }
 
-  M.figurinha = { nome: "Figurinha do peixe", ic: "fish", desc: "Card de colecionador: dados do peixe, dificuldade e a sua história.", feed: true, pode: temAlb,
+  M.figurinha = { extraTitulo: function(D){ return "O verso: dicas do " + D.p.nome.toLowerCase(); }, extra: function(o, D){ var c = o.c, L = o.L, y = titulo(o, L.top), ch = L.fim + 60 - y, cw = ch / 1.4; if(cw > W - 160){ cw = W - 160; ch = cw * 1.4; } entra(c, 1, function(){ verso(c, D, (W - cw) / 2, y, cw, ch); }); rodape(o, { cta: "Monte o seu álbum no app Pesca CF" }); }, nome: "Figurinha do peixe", ic: "fish", desc: "Card de colecionador: dados do peixe, dificuldade e a sua história.", feed: true, pode: temAlb,
     prep: function(op){ var D = alb(), f = op.pid && D.F[op.pid] ? D.F[op.pid] : ultimaFig(); if(!f) return Promise.reject("sem");
       return prepCarta(f.pid).then(function(q){ q.estreia = f.n === 1 && Date.now() - f.ini < 14 * 864e5; q.cred = !q.cap && window.CFPeixesFotos && CFPeixesFotos[f.pid] ? creditoPeixes([f.pid]) : ""; return q; }); },
     est: function(D){ return D.f && (D.f.br || D.dif.n >= 4) ? "ouro" : "info"; },
@@ -17441,7 +17483,7 @@ var Stories = (function(){
       rodape(o, { cta: "Monte o seu álbum no app Pesca CF", cred: D.cred });
     } };
 
-  M.figdia = { nome: "Figurinha do dia", ic: "sparkle", desc: "Um peixe da época, com dificuldade e dica. Igual para todo mundo hoje.", feed: true, pode: function(){ return !!CF.album; },
+  M.figdia = { extraTitulo: function(D){ return "Como pegar " + D.p.nome.toLowerCase(); }, extra: function(o, D){ M.figurinha.extra(o, D); }, nome: "Figurinha do dia", ic: "sparkle", desc: "Um peixe da época, com dificuldade e dica. Igual para todo mundo hoje.", feed: true, pode: function(){ return !!CF.album; },
     prep: function(){ return prepCarta(CF.album.doDia()); },
     est: function(D){ return D.dif.n >= 4 ? "ouro" : "info"; },
     titulo: function(D){ return "Hoje é dia de " + D.p.nome.toLowerCase(); },
@@ -18078,8 +18120,8 @@ var Stories = (function(){
     } };
 
   /* ---------- convite, pescando agora e rádio ---------- */
-  M.convite = { nome: "Convite de pescaria", ic: "chat", desc: "Chame a turma com a previsão da hora.", pode: function(){ return !!(st() && st().weather); },
-    prep: function(op){ var t = tConvite(op), cd = {}; try{ cd = CFPrev.conditions(t) || {}; }catch(e){} return { t: t, cd: cd, dia: op.dia === undefined ? 1 : +op.dia, onde: op.onde || ((CFPrev.place() || {}).nome) || "Ubatuba" }; },
+  M.convite = { extraTitulo: function(D){ return "Hora a hora: " + nomeDia(D.dia); }, extra: function(o, D){ cenaDia(o, D.dia); }, nome: "Convite de pescaria", ic: "chat", desc: "Chame a turma com a previsão da hora.", pode: function(){ return !!(st() && st().weather); },
+    prep: function(op){ var t = tConvite(op), cd = {}; try{ cd = CFPrev.conditions(t) || {}; }catch(e){} return { t: t, cd: cd, dia: op.dia === undefined ? 1 : +op.dia, onde: op.onde || nomeLugar() }; },
     est: function(D){ var s = D.cd.nota; return !n(s) ? "info" : s >= 55 ? "bom" : s >= 35 ? "atencao" : "perigo"; },
     titulo: function(D){ return "Bora pescar " + nomeDia(D.dia) + "?"; },
     frases: function(D){ return [M.convite.titulo(D), "Quem vem?", "Partiu pesca " + nomeDia(D.dia)]; },
@@ -18094,7 +18136,7 @@ var Stories = (function(){
       cols.forEach(function(q, i){ item(o, q[0], q[1], q[2], 430 + (i % 2) * cw, yc + 80 + Math.floor(i / 2) * 130, cw - 10, 2.5 + i * 0.5); });
       rodape(o, { aviso: "Previsão do app Pesca CF. Confira de novo antes de sair.", cta: "Responde aí: vai ou não vai?" });
     } };
-  M.agora = { nome: "Pescando agora", ic: "rod", desc: "Mostre que está no mar, só com a região.", pode: function(){ return !!(st() && st().weather); },
+  M.agora = { extraTitulo: function(){ return "Hora a hora: hoje"; }, extra: function(o){ cenaDia(o, 0); }, nome: "Pescando agora", ic: "rod", desc: "Mostre que está no mar, só com a região.", pode: function(){ return !!(st() && st().weather); },
     prep: function(){ var t = Date.now(), cd = {}; try{ cd = CFPrev.conditions(t) || {}; }catch(e){} var pl = CFPrev.place() || { lat: -23.45, lon: -45.07 }, u = null; try{ u = JSON.parse(localStorage.getItem("cf_ult_pos") || "null"); }catch(e){}
       return { t: t, cd: cd, reg: u && n(u.la) ? regiao(u.la, u.lo) : regiao(pl.lat, pl.lon) }; },
     est: function(){ return "info"; },
@@ -18136,16 +18178,21 @@ var Stories = (function(){
     return Promise.all([preparar(), fontes(), costa(), m.precisa ? m.precisa() : null]).then(function(){ return m.prep ? m.prep(op || {}) : {}; }).then(function(D){ return D || {}; });
   }
   function ehFeed(tipo, op){ return !!(op && op.feed && M[tipo] && M[tipo].feed); }
+  /* stories longos: quem tem cena de detalhes vira 2 cenas (vídeo de 15 s ou 2 imagens) */
+  function longo(tipo, op){ return !!(M[tipo] && M[tipo].extra) && String((op || {}).partes || "") !== "1"; }
+  function durDe(tipo, op){ return longo(tipo, op) ? DUR * 2 : DUR; }
   function desenhaEm(cv, tipo, D, op, t, video){
-    var m = M[tipo], feed = ehFeed(tipo, op), H = feed ? 1350 : 1920, k = cv.width / W, c = cv.getContext("2d"), tema = op.tema || m.tema0 || "escuro", est = "info";
+    var m = M[tipo], feed = ehFeed(tipo, op), H = feed ? 1350 : 1920, k = cv.width / W, c = cv.getContext("2d"), tema = op.tema || m.tema0 || "escuro", est = "info", cena = op.cena || 1;
     try{ est = m.est ? m.est(D) : "info"; }catch(e){}
+    if(video && longo(tipo, op) && t >= DUR){ cena = 2; t -= DUR; }
+    if(cena === 2 && !m.extra) cena = 1;
     AN.t = t; AN.video = !!video; AN.ph = video ? (t % DUR) / DUR : 0.25;
     var o = { cv: cv, c: c, k: k, H: H, feed: feed, L: layout(feed), P: paleta(tema, est), op: op, D: D, bl: null, vivo: null, frase: "" };
-    try{ o.frase = op.frase || m.titulo(D, op); }catch(e){ o.frase = m.nome; }
+    try{ o.frase = cena === 2 ? m.extraTitulo(D, op) : op.frase || m.titulo(D, op); }catch(e){ o.frase = m.nome; }
     try{ o.vivo = m.vivo ? m.vivo(D, op) : null; }catch(e){}
     if(m.cena && tema === "cor" && D.E){ o.cena = function(cc, ph){ m.cena(cc, D, ph, H); }; o.sombra = true; }
     c.save(); c.setTransform(k, 0, 0, k, 0, 0); c.globalAlpha = 1;
-    try{ fundo(o); cabecalho(o); m.cont(o, D); adesivo(o); }catch(e){ try{ console.warn("story", tipo, e); }catch(x){} }
+    try{ fundo(o); cabecalho(o); if(cena === 2){ m.extra(o, D); } else { m.cont(o, D); adesivo(o); } }catch(e){ try{ console.warn("story", tipo, e); }catch(x){} }
     c.restore(); AN.t = 99; AN.video = false; AN.ph = 0.25;
   }
   function gerar(tipo, op){
@@ -18155,7 +18202,7 @@ var Stories = (function(){
   function disponiveis(){ return ORDEM.filter(function(k){ try{ return M[k].pode(); }catch(e){ return false; } }); }
 
   /* ---------- folha de criar o post ---------- */
-  var VIS = ["frase", "tema", "adesivo", "video", "feed", "detalhe"];
+  var VIS = ["frase", "tema", "adesivo", "video", "feed", "detalhe", "partes"];
   function chaveDe(tipo, op){ var o = {}; Object.keys(op || {}).forEach(function(k){ if(VIS.indexOf(k) < 0) o[k] = k === "e" && op.e ? (op.e.L ? op.e.L.n : "") : op[k]; }); return tipo + JSON.stringify(o); }
   function grupo(rot2, itens, cls){ return "<div class='st-rot'>" + rot2 + "</div><div class='st-chips" + (cls ? " " + cls : "") + "'>" + itens.join("") + "</div>"; }
   function chip(attr, val, txt, on){ return "<button class='pchip" + (on ? " on" : "") + "' " + attr + "='" + val + "'>" + txt + "</button>"; }
@@ -18165,7 +18212,7 @@ var Stories = (function(){
     if(S.tipo === "mar"){
       h += grupo("Dia", [0, 1, 2].map(function(d){ return chip("data-sto", "dia:" + d, cap(nomeDia(d)), (+op.dia || 0) === d); }));
       h += grupo("Quanto mostrar", [["simples", "Simples"], ["completo", "Completo"], ["ceu", "Só o céu"]].map(function(x){ return chip("data-stos", "detalhe:" + x[0], x[1], (op.detalhe || "completo") === x[0]); }));
-      h += grupo("Lugar", [["", (CFPrev.place() || {}).nome || "Ubatuba"]].concat(PRAIAS_AGUA.map(function(p){ return [p.id, p.n.split(" e ")[0]]; })).map(function(x){ return chip("data-stos", "lugar:" + x[0], esc(x[1]), (op.lugar || "") === x[0]); }), "st-rola");
+      h += grupo("Lugar", [["", nomeLugar()]].concat(PRAIAS_AGUA.map(function(p){ return [p.id, p.n.split(" e ")[0]]; })).map(function(x){ return chip("data-stos", "lugar:" + x[0], esc(x[1]), (op.lugar || "") === x[0]); }), "st-rola");
     }
     try{
       var AD = CF.album.dados();
@@ -18192,6 +18239,7 @@ var Stories = (function(){
     if(sug.length) h += "<div class='st-chips st-rola'>" + sug.map(function(s, i){ return "<button class='pchip" + ((op.frase || (i ? "" : sug[0])) === s ? " on" : "") + "' data-stfr='" + esc(i ? s : "") + "'>" + esc(s) + "</button>"; }).join("") + "</div>";
     h += grupo("Figurinha", [chip("data-stos", "adesivo:", "Nenhuma", !op.adesivo)].concat(ADESIVOS.map(function(s){ return chip("data-stos", "adesivo:" + s, s, op.adesivo === s); })), "st-rola");
     h += grupo("Formato", [chip("data-stos", "video:", I("image", "i-xs") + " Imagem", !op.video), chip("data-stos", "video:1", I("play", "i-xs") + " Vídeo curto", !!op.video)]);
+    if(m.extra) h += grupo("Tamanho do story", [chip("data-stos", "partes:", "Longo: 2 partes" + (op.video ? " (15 s)" : ""), longo(S.tipo, op)), chip("data-stos", "partes:1", "Curto: 1 parte", !longo(S.tipo, op))]);
     if(m.feed) h += grupo("Tamanho", [chip("data-stos", "feed:", "Story 9:16", !op.feed), chip("data-stos", "feed:1", "Feed 4:5", !!op.feed)]);
     (m.opcoes || []).forEach(function(x){ h += "<div class='set-row'><div>" + x[1] + "<small>Se desligado, mostra só a região (Norte, Centro ou Sul).</small></div><label class='switch'><input type='checkbox' data-stck='" + x[0] + "'" + (op[x[0]] ? " checked" : "") + "><i></i></label></div>"; });
     return h;
@@ -18207,7 +18255,7 @@ var Stories = (function(){
   function pararAnim(){ if(PV.raf) cancelAnimationFrame(PV.raf); PV.raf = 0; }
   function animar(cv, tipo, D, op, vivo){
     var t0 = performance.now(), ult = 0;
-    (function q(t){ if(!vivo()){ PV.raf = 0; return; } if(t - ult > 30){ ult = t; desenhaEm(cv, tipo, D, op, ((t - t0) / 1000) % DUR, true); } PV.raf = requestAnimationFrame(q); })(t0);
+    (function q(t){ if(!vivo()){ PV.raf = 0; return; } if(t - ult > 30){ ult = t; desenhaEm(cv, tipo, D, op, ((t - t0) / 1000) % durDe(tipo, op), true); } PV.raf = requestAnimationFrame(q); })(t0);
   }
   function preparaD(){
     var ch = chaveDe(S.tipo, S.op); if(S.D && S.chave === ch) return Promise.resolve(S.D);
@@ -18224,6 +18272,7 @@ var Stories = (function(){
     var feed = ehFeed(S.tipo, S.op), vid = !!S.op.video;
     $("stPrev").innerHTML = "<div class='st-cel" + (feed ? " feed" : "") + "' id='stCel'>" + (feed ? "" : "<div class='st-barras'><i></i><i></i><i></i></div><div class='st-perfil'><b></b>você · agora</div>") + "<canvas id='stCv' width='432' height='" + (feed ? 540 : 768) + "'></canvas>" + (vid ? "<em class='st-play'>" + I("play", "i-xs") + "vídeo " + String(DUR).replace(".", ",") + " s</em>" : "") + "<em class='st-zoom'>" + I("search", "i-xs") + "ampliar</em><div class='st-prog' id='stProg'></div></div>";
     var cv = $("stCv"), tipo = S.tipo, D = S.D, op = S.op;
+    if(vid){ preVideo(); var pe = document.createElement("div"); pe.id = "stPre"; pe.className = "st-pre"; $("stPrev").appendChild(pe); if(PRE.k === chaveVideo() && PRE.st) estadoPre(PRE.st === "pronto" ? 1 : 0); } else cancelaPre();
     if(vid) animar(cv, tipo, D, op, function(){ return !VID.on && !document.querySelector(".st-tela") && $("sheetStory").classList.contains("show") && document.body.contains(cv); });
     else desenhaEm(cv, tipo, D, op, 99, false);
   }
@@ -18243,16 +18292,74 @@ var Stories = (function(){
   function preparaFinal(){
     clearTimeout(PRONTA.t); if(!S.D || S.op.video) return;
     var k = chaveFinal(); if(PRONTA.k === k) return;
-    PRONTA.t = setTimeout(function(){ if(!S.D || chaveFinal() !== k) return; try{ PRONTA.d = imagemCrua(); PRONTA.k = k; }catch(e){} }, 450);
+    PRONTA.t = setTimeout(function(){ if(!S.D || chaveFinal() !== k) return; try{ PRONTA.d = imagemCrua(); PRONTA.k = k; if(longo(S.tipo, S.op)){ PRONTA.d2 = imagemCrua(2); PRONTA.k2 = k; } }catch(e){} }, 450);
   }
   function imagemFinal(){ var k = chaveFinal(); if(PRONTA.k === k && PRONTA.d) return PRONTA.d; PRONTA.d = imagemCrua(); PRONTA.k = k; return PRONTA.d; }
-  function imagemCrua(){ var cv = document.createElement("canvas"); cv.width = W; cv.height = ehFeed(S.tipo, S.op) ? 1350 : 1920; desenhaEm(cv, S.tipo, S.D, S.op, 99, false); return cv.toDataURL("image/jpeg", 0.92); }
+  function imagemCrua(cena){ var cv = document.createElement("canvas"); cv.width = W; cv.height = ehFeed(S.tipo, S.op) ? 1350 : 1920; var op = S.op; if(cena === 2){ op = {}; for(var k in S.op) op[k] = S.op[k]; op.cena = 2; } desenhaEm(cv, S.tipo, S.D, op, 99, false); return cv.toDataURL("image/jpeg", 0.92); }
+  /* as imagens do post: 1 ou 2 partes; a segunda fica pronta junto com a primeira */
+  function imagensFinais(){ var a = [imagemFinal()]; if(longo(S.tipo, S.op)){ var k = chaveFinal(); if(PRONTA.k2 !== k || !PRONTA.d2){ PRONTA.d2 = imagemCrua(2); PRONTA.k2 = k; } a.push(PRONTA.d2); } return a; }
   var VID = { on: false };
   function progresso(p, txt){ var el = $("stProg"); if(!el) return; el.style.display = p === null ? "none" : "flex"; el.innerHTML = p === null ? "" : "<b>" + (txt || "Gerando vídeo") + "</b><i><s style='width:" + Math.round(p * 100) + "%'></s></i>"; }
   function msgEnvio(onde, feed){ return onde === "gal" ? "Salvo na galeria (pasta Casal Firmino)." : onde === "ig" ? (feed ? "No Instagram, escolha Feed (publicação)." : "No Instagram, escolha Story.") : onde === "wa" ? "No WhatsApp, escolha Meu status ou o grupo." : ""; }
-  function enviarVideo(onde){
+  /* o vídeo é gerado sozinho enquanto a pessoa olha a prévia; na hora de enviar já está pronto */
+  var PRE = { k: "", st: "", blob: null, tipoV: "", pend: null, id: 0, t: 0 };
+  function chaveVideo(){ return chaveFinal() + "|" + (S.D && S.D._h || "") + "|" + Math.floor(Date.now() / 6e5); }
+  function preVideo(){
+    clearTimeout(PRE.t); if(!S.D || !S.op.video || VID.on) return;
+    var k = chaveVideo(); if(PRE.k === k && (PRE.st === "pronto" || PRE.st === "gerando")) return;
+    PRE.t = setTimeout(function(){ if(!S.D || !S.op.video || chaveVideo() !== k || VID.on) return; gerarVideo(k); }, 900);
+  }
+  function cancelaPre(){ clearTimeout(PRE.t); if(PRE.st === "gerando"){ PRE.id++; PRE.st = ""; if(APP && APP.videoCancelar) try{ APP.videoCancelar(); }catch(e){} } }
+  function estadoPre(p){ var el = $("stPre"); if(!el) return; el.textContent = p === 1 ? "Vídeo pronto para enviar" : "Preparando o vídeo… " + Math.round(p * 100) + "%"; el.className = "st-pre" + (p === 1 ? " ok" : ""); }
+  function gerarVideo(k){
+    var id = ++PRE.id, tipo = S.tipo, D = S.D, op = {}, feed = ehFeed(tipo, S.op), VW = 720, VH = feed ? 900 : 1280, total = Math.round(FPS * durDe(tipo, S.op));
+    for(var q in S.op) op[q] = S.op[q];
+    var cv = document.createElement("canvas"); cv.width = VW; cv.height = VH;
+    var vivo = function(){ if(id === PRE.id && !(document.getElementById("sheetStory") || { classList: { contains: function(){ return true; } } }).classList.contains("show")){ PRE.id++; PRE.st = ""; try{ if(APP && APP.videoCancelar) APP.videoCancelar(); }catch(e){} } return id === PRE.id; };
+    PRE.k = k; PRE.st = "gerando"; PRE.blob = null; estadoPre(0);
+    var pronto = function(){ if(!vivo()) return; PRE.st = "pronto"; estadoPre(1); if(PRE.pend){ var o2 = PRE.pend; PRE.pend = null; enviarPronto(o2); } };
+    var falhou = function(){ if(!vivo()) return; PRE.st = "erro"; var el = $("stPre"); if(el) el.textContent = ""; if(PRE.pend){ var o3 = PRE.pend; PRE.pend = null; progresso(null); enviarVideo(o3, true); } };
+    if(APP && APP.videoIniciar && APP.videoPronto){
+      if(String(APP.videoIniciar(VW, VH, FPS)).indexOf("ok") !== 0){ falhou(); return; }
+      var i = 0;
+      (function passo(){
+        if(!vivo()) return;
+        var lim = Math.min(total, i + 2);
+        for(; i < lim; i++){ desenhaEm(cv, tipo, D, op, i / FPS, true); if(String(APP.videoQuadro(cv.toDataURL("image/jpeg", 0.86).split(",")[1])).indexOf("ok") !== 0){ try{ APP.videoCancelar(); }catch(e){} falhou(); return; } }
+        estadoPre(i / total); if(PRE.pend) progresso(i / total, "Terminando o vídeo");
+        if(i < total){ setTimeout(passo, 8); return; }
+        String(APP.videoPronto()).indexOf("ok") === 0 ? pronto() : falhou();
+      })();
+      return;
+    }
+    if(!window.MediaRecorder || !cv.captureStream){ PRE.st = ""; return; }
+    var rec, partes = [], tipoV = MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported("video/mp4") ? "video/mp4" : "video/webm";
+    try{ rec = new MediaRecorder(cv.captureStream(FPS), { mimeType: tipoV, videoBitsPerSecond: 5000000 }); }catch(e){ PRE.st = ""; return; }
+    rec.ondataavailable = function(e){ if(e.data && e.data.size) partes.push(e.data); };
+    rec.onstop = function(){ if(!vivo()) return; PRE.blob = new Blob(partes, { type: tipoV }); PRE.tipoV = tipoV; pronto(); };
+    var t0 = performance.now(), dur = durDe(tipo, op); rec.start();
+    (function q2(t){ if(!vivo()){ try{ rec.stop(); }catch(e){} return; } var p = (t - t0) / 1000 / dur; if(p >= 1){ rec.stop(); return; } desenhaEm(cv, tipo, D, op, p * dur, true); estadoPre(p); requestAnimationFrame(q2); })(t0);
+  }
+  function enviarPronto(onde){
+    var tx2 = legendaTxt(), feed = ehFeed(S.tipo, S.op); progresso(null);
+    if(APP && APP.videoEnviarPronto){
+      var rf = String(APP.videoEnviarPronto(JSON.stringify({ texto: tx2, pacote: onde === "ig" ? "com.instagram.android" : "", whatsapp: onde === "wa", galeria: onde === "gal" })));
+      toast(rf.indexOf("ok") !== 0 ? "Não consegui salvar o vídeo (" + rf + ")." : msgEnvio(onde, feed)); return;
+    }
+    var nome = "pesca-cf-post." + (PRE.tipoV === "video/mp4" ? "mp4" : "webm"), f = null;
+    try{ f = new File([PRE.blob], nome, { type: PRE.tipoV }); }catch(e){}
+    if(onde !== "gal" && f && navigator.canShare && navigator.canShare({ files: [f] })){ navigator.share({ files: [f], text: tx2 }).catch(function(){}); return; }
+    var a = document.createElement("a"); a.href = URL.createObjectURL(PRE.blob); a.download = nome; a.click(); toast("Vídeo baixado.");
+  }
+  function enviarVideo(onde, direto){
+    if(!direto){
+      var k = chaveVideo();
+      if(PRE.k === k && PRE.st === "pronto"){ enviarPronto(onde); return; }
+      if(PRE.k === k && PRE.st === "gerando"){ PRE.pend = onde; progresso(0.01, "Terminando o vídeo"); return; }
+      cancelaPre();
+    }
     if(VID.on) return; VID.on = true; pararAnim();
-    var tipo = S.tipo, D = S.D, op = S.op, feed = ehFeed(tipo, op), VW = 720, VH = feed ? 900 : 1280, total = Math.round(FPS * DUR);
+    var tipo = S.tipo, D = S.D, op = S.op, feed = ehFeed(tipo, op), VW = 720, VH = feed ? 900 : 1280, total = Math.round(FPS * durDe(tipo, op));
     var cv = document.createElement("canvas"); cv.width = VW; cv.height = VH;
     var quadro = function(i){ desenhaEm(cv, tipo, D, op, i / FPS, true); };
     var fim = function(msg){ VID.on = false; progresso(null); if(msg) toast(msg); setTimeout(montarPrevia, 300); };
@@ -18286,7 +18393,7 @@ var Stories = (function(){
       var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome; a.click(); fim("Vídeo baixado.");
     };
     var t0 = performance.now(); rec.start();
-    (function q(t){ var p = (t - t0) / 1000 / DUR; if(p >= 1){ rec.stop(); return; } quadro(Math.floor(p * total)); progresso(p, "Gravando vídeo"); requestAnimationFrame(q); })(t0);
+    (function q(t){ var p = (t - t0) / 1000 / durDe(tipo, op); if(p >= 1){ rec.stop(); return; } quadro(Math.floor(p * total)); progresso(p, "Gravando vídeo"); requestAnimationFrame(q); })(t0);
   }
   var ENV = { on: 0 };
   function enviar(onde){
@@ -18300,25 +18407,25 @@ var Stories = (function(){
     requestAnimationFrame(function(){ setTimeout(function(){ try{ enviarJa(onde); }catch(e){ toast("Não consegui compartilhar."); } setTimeout(solta, 900); }, 20); });
   }
   function enviarJa(onde){
-    var d = imagemFinal(), b64 = d.split(",")[1], tx2 = legendaTxt(), feed = ehFeed(S.tipo, S.op);
+    var ds = imagensFinais(), d = ds[0], b64s = ds.map(function(x){ return x.split(",")[1]; }), tx2 = legendaTxt(), feed = ehFeed(S.tipo, S.op);
     if(onde === "gal"){
-      if(APP && APP.salvarGaleria){ var r = APP.salvarGaleria(JSON.stringify({ fotos: [b64] })); if(!(r && r.indexOf("ok:enviando") === 0)) toast(r && r.indexOf("ok") === 0 ? "Salvo na galeria." : "Não consegui salvar (" + r + ")."); else toast("Salvando na galeria…"); }
-      else { var a = document.createElement("a"); a.href = d; a.download = "pesca-cf-post.jpg"; a.click(); }
+      if(APP && APP.salvarGaleria){ var r = APP.salvarGaleria(JSON.stringify({ fotos: b64s })); if(!(r && r.indexOf("ok:enviando") === 0)) toast(r && r.indexOf("ok") === 0 ? "Salvo na galeria." : "Não consegui salvar (" + r + ")."); else toast("Salvando na galeria…"); }
+      else ds.forEach(function(x, i){ var a = document.createElement("a"); a.href = x; a.download = "pesca-cf-post" + (ds.length > 1 ? "-" + (i + 1) : "") + ".jpg"; a.click(); });
       return;
     }
     if(onde === "ig" && APP && APP.compartilharFotos){
-      var r2 = APP.compartilharFotos(JSON.stringify({ texto: tx2, fotos: [b64], pacote: "com.instagram.android" }));
+      var r2 = APP.compartilharFotos(JSON.stringify({ texto: tx2, fotos: b64s, pacote: "com.instagram.android" }));
       if(r2 && r2.indexOf("err") === 0) toast("Não consegui abrir o Instagram.");
-      else toast(msgEnvio("ig", feed) + (feed ? "" : " Dica: use a figurinha de link e cole " + SITE.replace("https://", "")));
+      else toast(ds.length > 1 ? "São 2 partes: no Instagram, escolha Story e poste as duas em sequência." : msgEnvio("ig", feed) + (feed ? "" : " Dica: use a figurinha de link e cole " + SITE.replace("https://", "")));
       try{ navigator.clipboard.writeText(SITE); }catch(e){}
       return;
     }
     if(onde === "wa") toast(msgEnvio("wa"));
-    enviarFotos([d], tx2, onde === "wa");
+    enviarFotos(ds, tx2, onde === "wa");
   }
   function abrir(tipo, op){
     S.tipo = tipo || S.tipo || "mar"; S.op = op || {}; S.D = null; S.chave = "";
-    if(S.tipo === "convite" && !S.op.onde) try{ S.op.onde = CFPrev.place().nome || ""; }catch(e){}
+    if(S.tipo === "convite" && !S.op.onde) S.op.onde = nomeLugar("");
     openSheet("sheetStory"); render();
     carregarAgua().then(function(ok){ if(ok && $("sheetStory").classList.contains("show")) $("stTipos").innerHTML = tiposHtml(); });
   }
@@ -18379,7 +18486,7 @@ var Stories = (function(){
     setTimeout(function(){ toast("Hora de postar: " + (M[v.tipo] ? M[v.tipo].nome : "story"), "Abrir", function(){ abrir(v.tipo, v.tipo === "feriado" ? { fi: v.fi } : {}); }); }, 2500);
   }
   var GAL = { raf: 0, vis: {}, D: {} };
-  function opPadrao(k){ return k === "convite" ? { dia: 1, hora: 6, onde: (CFPrev.place() || {}).nome || "" } : {}; }
+  function opPadrao(k){ return k === "convite" ? { dia: 1, hora: 6, onde: nomeLugar("") } : {}; }
   function menu(){
     var f = $("sheetCompart"); if(!f) return;
     var tipos = ordenarSug(disponiveis()); GAL.vis = {}; GAL.D = {};
@@ -18407,7 +18514,7 @@ var Stories = (function(){
     var f = $("sheetStory"); if(!f) return;
     f.addEventListener("click", function(e){
       var b;
-      if((b = e.target.closest("[data-stt]"))){ haptic(6); S.tipo = b.getAttribute("data-stt"); S.op = S.tipo === "convite" ? { onde: (CFPrev.place() || {}).nome || "", video: S.op.video } : { video: S.op.video }; S.D = null; render(); return; }
+      if((b = e.target.closest("[data-stt]"))){ haptic(6); S.tipo = b.getAttribute("data-stt"); S.op = S.tipo === "convite" ? { onde: nomeLugar(""), video: S.op.video } : { video: S.op.video }; S.D = null; render(); return; }
       if((b = e.target.closest("[data-stos]"))){ haptic(6); var kv = b.getAttribute("data-stos"), i = kv.indexOf(":"), k = kv.slice(0, i), v = kv.slice(i + 1); if(v) S.op[k] = v; else delete S.op[k]; $("stOpc").innerHTML = opcoesHtml(); desenhar(); return; }
       if((b = e.target.closest("[data-sto]"))){ haptic(6); var kv2 = b.getAttribute("data-sto").split(":"); S.op[kv2[0]] = +kv2[1]; $("stOpc").innerHTML = opcoesHtml(); desenhar(); return; }
       if((b = e.target.closest("[data-stfr]"))){ haptic(6); var fr = b.getAttribute("data-stfr"); if(fr) S.op.frase = fr; else delete S.op.frase; $("stOpc").innerHTML = opcoesHtml(); desenhar(); return; }

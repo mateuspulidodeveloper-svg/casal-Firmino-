@@ -2455,3 +2455,5 @@ html.ui-txt #header .b-casal{letter-spacing:4px!important}
 .alb-zbts .btn{flex:1 1 30%}
 .alb-zbts .btn-primary{flex-basis:100%}
 @media (prefers-reduced-motion:reduce){.alb-zcard{transition-duration:.01s}}
+.st-pre{font-size:11px;font-weight:700;color:var(--muted,#8aa);text-align:center;margin-top:6px;min-height:14px}
+.st-pre.ok{color:#3fd28a}
