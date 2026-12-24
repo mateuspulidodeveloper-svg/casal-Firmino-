@@ -139,7 +139,7 @@ var Feriados = (function(){
     if(tp) h += "<div class='fer-box'><b>" + I("sun", "i-xs") + (tp === "alta" ? "Alta temporada" : "Temporada de verão") + "</b><ul>" +
       "<li>Raio no fim da tarde é comum no verão: saia do mar e do costão ao primeiro trovão.</li>" +
       "<li>Calor forte: água, chapéu e protetor; leve gelo para o peixe.</li>" +
-      "<li>Com mar quente aparece água-viva: avise no mapa da água para a turma saber.</li>" +
+      "<li>Com mar quente aparece água-viva: marque no mapa da água para lembrar onde estava.</li>" +
       "<li>Trânsito na Rio-Santos e na Oswaldo Cruz: saia bem cedo.</li></ul></div>";
     h += "<div class='fer-box'><b>" + I("check", "i-xs") + "Antes de pescar</b><p>Confira o defeso e o tamanho mínimo dos peixes.</p><button class='btn sm btn-outline' data-legal='1'>" + I("check") + "Pesca legal em Ubatuba</button></div>";
     h += "<div class='set-row'><div>Lembrar 2 dias antes<small>Aviso no celular com a previsão do feriado.</small></div><label class='switch'><input type='checkbox' id='ferAv'" + (avisoLigado() ? " checked" : "") + "><i></i></label></div>";
