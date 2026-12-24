@@ -1,0 +1,26 @@
+{
+ "robalo_1": {
+  "arquivo": "File:Centropomus.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Centropomus.jpg/960px-Centropomus.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Centropomus.jpg",
+  "autor": "Matthew Hoelscher",
+  "licenca": "CC BY-SA 2.0",
+  "rara": true
+ },
+ "robalo_2": {
+  "arquivo": "File:Centropomus undecimalis1.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/60/Centropomus_undecimalis1.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Centropomus_undecimalis1.jpg",
+  "autor": "Desconhecido",
+  "licenca": "Public domain",
+  "rara": false
+ },
+ "corvina_1": {
+  "arquivo": "File:Espécie marinha Corvina – Micropogonias furnieri (5257755728).jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Esp%C3%A9cie_marinha_Corvina_%E2%80%93_Micropogonias_furnieri_%285257755728%29.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Esp%C3%A9cie_marinha_Corvina_%E2%80%93_Micropogonias_furnieri_(5257755728).jpg",
+  "autor": "Secretaria de Agricultura e Abastecimento",
+  "licenca": "CC BY 2.0",
+  "rara": false
+ }
+}

@@ -74,7 +74,9 @@ def medidas(quadro):
     import cv2
     n, _, st, _ = cv2.connectedComponentsWithStats(a.astype(np.uint8))
     areas = sorted(st[1:, cv2.CC_STAT_AREA], reverse=True) if n > 1 else [0]
-    return {"enchimento": round(a.sum() / float(bw * bh), 3), "aspecto": round(bw / float(bh), 2), "pedacos": int(sum(1 for x in areas if x > 0.03 * a.sum())), "area": int(a.sum())}
+    rgb = np.array(quadro.convert("RGB")).astype(float)[a]
+    sat = float((rgb.max(axis=1) - rgb.min(axis=1)).mean())
+    return {"cor": round(sat, 1), "enchimento": round(a.sum() / float(bw * bh), 3), "aspecto": round(bw / float(bh), 2), "pedacos": int(sum(1 for x in areas if x > 0.03 * a.sum())), "area": int(a.sum())}
 
 
 def da_categoria(nome, n=50):
@@ -141,7 +143,7 @@ def candidatos(pasta, so):
             except Exception as e:
                 print("  recorte falhou", t, e); continue
             m = medidas(q0)
-            if not m or m["pedacos"] > 1 or m["aspecto"] < 1.15 or m["enchimento"] < 0.3:
+            if not m or m["pedacos"] > 1 or m["aspecto"] < 1.4 or m["enchimento"] < 0.3 or m["cor"] < 14 or m["aspecto"] > 5:
                 print("  descartada (forma)", t, m); continue
             k = len(lista) + 1
             arq = "%s_c%d.webp" % (pid, k)
@@ -180,6 +182,7 @@ def aplicar(pasta, esc_path):
             im.save(os.path.join(PASTA_VAR, nome), "WEBP", quality=74, method=6)
             inf.pop("cand", None); inf.pop("medidas", None)
             inf["rara"] = bool(rara)
+            inf["url"] = inf.get("url", "").split("?")[0]
             cred[nome[:-5]] = inf
     json.dump(cred, open(cp, "w"), ensure_ascii=False, indent=1)
     print("aplicadas", len(cred))
