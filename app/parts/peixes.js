@@ -274,7 +274,9 @@ window.CFPeixes = {
     return f ? "<img class='peixe-svg peixe-foto' src='" + f + "' alt='" + p.nome + "' draggable='false'>" : desenho(p);
   },
   desenhoSvg: function(id){ var p = porId[id]; return p ? desenho(p) : ""; },
-  credito: function(id){ var c = window.CFPeixesCreditos && CFPeixesCreditos[id]; return c || null; },
+  credito: function(id, v){ if(v){ var cv = window.CFPeixesCreditosVar && CFPeixesCreditosVar[id + "_" + v]; if(cv) return cv; } var c = window.CFPeixesCreditos && CFPeixesCreditos[id]; return c || null; },
+  /* fotos da espécie: 0 = a principal; 1, 2… = variações (algumas raras) */
+  fotos: function(id){ var l = [{ src: window.CFPeixesFotos && CFPeixesFotos[id], rara: false }]; ((window.CFPeixesFotosVar || {})[id] || []).forEach(function(x){ l.push(x); }); return l.filter(function(x){ return x.src; }); },
   mais: function(novos, info){
     (novos || []).forEach(function(p){
       if(porId[p.id]) return;

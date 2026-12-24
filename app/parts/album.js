@@ -110,8 +110,17 @@ var Album = (function(){
   /* medida mínima (o menor valor da regra, em cm) */
   function minLegal(pid){ var L = typeof LEGAL_PEIXES !== "undefined" && LEGAL_PEIXES[pid]; if(!L || L.n !== "tamanho") return 0; var m = String(L.min || "").match(/\d+(?=\s*cm)/g); return m ? Math.min.apply(null, m.map(Number)) : 0; }
   function abaixo(c){ var pid = pidDe(c), mn = pid ? minLegal(pid) : 0; return !!(mn && +c.tam > 0 && +c.tam < mn && !c.solto); }
+  /* foto sorteada em cada captura: as raras só saem para peixe raro ou momento raro (edição especial ou peixe grande) */
+  function hashStr(t){ var h = 2166136261; for(var i = 0; i < t.length; i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }
+  function nFotos(pid){ return 1 + (((window.CFPeixesFotosVar || {})[pid]) || []).length; }
+  function fotoRara(pid, v){ var l = (window.CFPeixesFotosVar || {})[pid] || []; return v > 0 && !!(l[v - 1] && l[v - 1].rara); }
+  function sorteiaFoto(pid, chave, raro){
+    var n = nFotos(pid), pool = []; if(n <= 1) return 0;
+    for(var v = 0; v < n; v++){ var r = fotoRara(pid, v); if(r && !raro) continue; pool.push(v); if(r) pool.push(v); }
+    return pool[Math.floor(hashStr(chave) * pool.length) % pool.length];
+  }
   /* álbum de uma pessoa da casa ("" = de todos) */
-  var QUEM = "", KFOTO = "cf_alb_foto", KNV = "cf_alb_nv";
+  var QUEM = "", KFOTO = "cf_alb_foto", KNV = "cf_alb_nv", KVAR = "cf_alb_var";
   function daPessoa(c){ return !QUEM || (c.quem || nomeEu2()) === QUEM; }
   function figs(semId){
     var F = {}, anoMax = {};
@@ -120,10 +129,12 @@ var Album = (function(){
       var jt = {};
       (r.capturas || []).forEach(function(c){
         var pid = pidDe(c); if(!pid || !CFPeixes.porId[pid] || !daPessoa(c) || abaixo(c)) return;
-        var p = CFPeixes.porId[pid], f = F[pid] || (F[pid] = { pid: pid, q: 0, vezes: {}, ini: null, rIni: null, ult: 0, peso: null, tam: null, foto: null, fotoT: 0, br: false, brPor: "", quem: {}, melhor: null, mv: -1, ed: {}, regs: {}, hist: [], solto: 0, juntos: null, fotosL: [] });
+        var p = CFPeixes.porId[pid], f = F[pid] || (F[pid] = { pid: pid, q: 0, vezes: {}, ini: null, rIni: null, ult: 0, peso: null, tam: null, foto: null, fotoT: 0, br: false, brPor: "", quem: {}, melhor: null, mv: -1, ed: {}, regs: {}, hist: [], solto: 0, juntos: null, fotosL: [], vars: {}, v: 0, vt: -1 });
         f.q += +c.qtd || 1; f.vezes[r.id] = 1;
         var t = tsR(r); if(+c.tam > 0) f.hist.push([t, +c.tam]); if(c.solto) f.solto += +c.qtd || 1;
-        var jq = c.quem || nomeEu2(); (jt[pid] || (jt[pid] = {}))[jq] = 1; if(f.ini === null || t < f.ini){ f.ini = t; f.rIni = r; } if(t > f.ult) f.ult = t;
+        var jq = c.quem || nomeEu2(); (jt[pid] || (jt[pid] = {}))[jq] = 1;
+        var md0 = medio(p), raroM = dificuldade(pid).n >= 4 || edicoesDe(r, c).length > 0 || (md0 && +c.tam > md0), vf = sorteiaFoto(pid, (c.cid || r.id + ":" + (r.capturas || []).indexOf(c)) + ":" + pid, raroM);
+        if(!f.vars[vf] || t < f.vars[vf].t) f.vars[vf] = { t: t, rara: fotoRara(pid, vf) }; if(t >= f.vt){ f.vt = t; f.v = vf; } if(f.ini === null || t < f.ini){ f.ini = t; f.rIni = r; } if(t > f.ult) f.ult = t;
         edicoesDe(r, c).forEach(function(e){ if(!f.ed[e] || t < f.ed[e].t) f.ed[e] = { t: t, data: r.data }; });
         var rg = regiaoDe(r); if(rg) f.regs[rg] = 1;
         var mv0 = (+c.peso || 0) * 1000 + (+c.tam || 0), ano = new Date(t).getFullYear(); if(mv0 > 0 && (!anoMax[ano] || mv0 > anoMax[ano].mv)) anoMax[ano] = { mv: mv0, pid: pid, t: t, data: r.data };
@@ -140,7 +151,7 @@ var Album = (function(){
       /* primeira juntos: duas pessoas pegaram a mesma espécie na mesma saída */
       Object.keys(jt).forEach(function(pid){ var ns = Object.keys(jt[pid]), f = F[pid], t = tsR(r); if(ns.length >= 2 && f && (!f.juntos || t < f.juntos.t)) f.juntos = { t: t, data: r.data, nomes: ns.slice(0, 2) }; });
     });
-    var pf = ls(KFOTO, {}); Object.keys(F).forEach(function(k){ if(pf[k] && F[k].fotosL.indexOf(pf[k]) >= 0) F[k].foto = pf[k]; });
+    var pf = ls(KFOTO, {}), pv = ls(KVAR, {}); Object.keys(F).forEach(function(k){ if(pf[k] && F[k].fotosL.indexOf(pf[k]) >= 0) F[k].foto = pf[k]; if(pv[k] !== undefined && F[k].vars[pv[k]]) F[k].v = pv[k]; });
     Object.keys(anoMax).forEach(function(a){ var m = anoMax[a]; if(F[m.pid]) F[m.pid].ed.ano = { t: m.t, data: m.data, ano: +a }; });
     var ord = regs().filter(function(r){ return r.id !== semId; }).map(tsR).sort(function(a, b){ return a - b; });
     Object.keys(F).forEach(function(k){ var f = F[k]; f.hist.sort(function(a, b){ return a[0] - b[0]; }); f.n = Object.keys(f.vezes).length; f.nv = nivF(f.q); f.dif = dificuldade(k); f.ate = ord.filter(function(t){ return t <= f.ini; }).length; });
@@ -320,7 +331,7 @@ var Album = (function(){
   /* ---------- tudo junto ---------- */
   var CACHE = { k: "", D: null };
   function dados(){
-    var R = regs(), k = QUEM + ":" + R.length + ":" + R.reduce(function(s, r){ return s + (r.editado || r.ts || 0) % 1e6 + (r.capturas || []).length; }, 0) + ":" + localStorage.getItem(KD) + ":" + localStorage.getItem(KFOTO);
+    var R = regs(), k = QUEM + ":" + R.length + ":" + R.reduce(function(s, r){ return s + (r.editado || r.ts || 0) % 1e6 + (r.capturas || []).length; }, 0) + ":" + localStorage.getItem(KD) + ":" + localStorage.getItem(KFOTO) + ":" + localStorage.getItem(KVAR);
     if(CACHE.k === k && CACHE.D) return CACHE.D;
     var F = figs(), Fl = Object.keys(F).map(function(p){ return F[p]; }), S = selos(R, F), G = grupos(F), Ds = desafios(R);
     var feitos = ls(KD, {}), mudou = false;
@@ -356,17 +367,17 @@ var Album = (function(){
     var pids = []; (r.capturas || []).forEach(function(c){ var p = pidDe(c); if(p && CFPeixes.porId[p] && pids.indexOf(p) < 0) pids.push(p); });
     if(!pids.length) return false;
     var A = figs(r.id), B = dados().F;
-    var cartas = pids.map(function(p){ var a = A[p], b = B[p] || { q: 0, nv: 0 }, P = CFPeixes.porId[p];
-      return { pid: p, nome: P.nome, r: P.r, nova: !a, q: b.q, br: b.br && !(a && a.br), sobe: a && b.nv > a.nv ? NIVF[b.nv].n : "" }; });
+    var cartas = pids.map(function(p){ var a = A[p], b = B[p] || { q: 0, nv: 0, vars: {} }, P = CFPeixes.porId[p], nv2 = Object.keys(b.vars || {}).filter(function(v){ return !a || !a.vars[v]; }), vr = nv2.filter(function(v){ return fotoRara(p, +v); })[0];
+      return { pid: p, nome: P.nome, r: P.r, nova: !a, q: b.q, br: b.br && !(a && a.br), sobe: a && b.nv > a.nv ? NIVF[b.nv].n : "", v: nv2.length ? +nv2[nv2.length - 1] : b.v || 0, fotoNova: a && nv2.length > 0, fotoRara: vr !== undefined }; });
     var raro = cartas.filter(function(x){ return x.nova && x.r === 3; })[0];
     try{ lsSet(KCOLA, ls(KCOLA, []).concat(cartas.filter(function(x){ return x.nova; }).map(function(x){ return x.pid; })).slice(-12)); }catch(e){}
     var nov = novidades();
     var el = $("albPack"); if(el) el.remove();
     el = document.createElement("div"); el.id = "albPack"; el.className = "alb-pack" + (raro ? " raro" : "");
-    var fotoP = function(p){ var f = window.CFPeixesFotos && CFPeixesFotos[p]; return f ? "<img src='" + f + "' alt=''>" : (CFPeixes.desenho ? CFPeixes.desenho(p) : ""); };
+    var fotoP = function(p, v){ return fotoMini(p, v); };
     el.innerHTML = "<div class='alb-pk-box'>" + (raro ? "<div class='alb-raios'></div>" : "") +
       "<small>" + (raro ? "Peixe raro!" : "Pacote da pescaria") + "</small><b>" + (raro ? esc(raro.nome) + " no álbum" : cartas.length + (cartas.length > 1 ? " figurinhas" : " figurinha")) + "</b>" +
-      "<div class='alb-pk-cartas'>" + cartas.map(function(x, i){ return "<div class='alb-carta r" + x.r + (x.br ? " br" : "") + "' style='animation-delay:" + (0.25 + i * 0.22) + "s'><i>" + fotoP(x.pid) + "</i><span>" + esc(x.nome) + "</span><em>" + (x.nova ? "NOVA" : x.br ? "BRILHANTE" : x.sobe ? x.sobe.toUpperCase() : "×" + x.q) + "</em></div>"; }).join("") + "</div>" +
+      "<div class='alb-pk-cartas'>" + cartas.map(function(x, i){ return "<div class='alb-carta r" + x.r + (x.br ? " br" : "") + "' style='animation-delay:" + (0.25 + i * 0.22) + "s'><i>" + fotoP(x.pid, x.v) + "</i><span>" + esc(x.nome) + "</span><em>" + (x.fotoRara ? "FOTO RARA" : x.nova ? "NOVA" : x.fotoNova ? "FOTO NOVA" : x.br ? "BRILHANTE" : x.sobe ? x.sobe.toUpperCase() : "×" + x.q) + "</em></div>"; }).join("") + "</div>" +
       (nov.length ? "<ul class='alb-pk-nov'>" + nov.slice(0, 3).map(function(n){ return "<li>" + I(n.k === "nivel" ? "star" : n.k === "desafio" ? "flag" : "medal", "i-xs") + esc(n.txt) + "</li>"; }).join("") + "</ul>" : "") +
       "<div class='alb-pk-bts'><button class='btn btn-primary' data-pk='post'>" + I("share", "i-xs") + (raro ? "Postar o peixe raro" : "Postar o pacote") + "</button>" + (nov.length ? "<button class='btn btn-outline' data-pk='alb'>" + I("grid", "i-xs") + "Colar no álbum</button><button class='btn btn-outline' data-pk='nov'>" + I("medal", "i-xs") + "Postar conquista</button>" : "") + "<button class='btn btn-ghost' data-pk='x'>Fechar</button></div></div>";
     document.body.appendChild(el); haptic(raro ? 120 : 60);
@@ -466,7 +477,7 @@ var Album = (function(){
   }
   var KCOLA = "cf_alb_colar";
   function figHtml(p, D, nova){ var f = D.F[p.id], ne = f ? Object.keys(f.ed).length : 0, ep = !f && (p.meses || []).indexOf(new Date().getMonth() + 1) >= 0, qs = !f && D.Q[p.id], nv0 = ls(KNV, null), sobe = f && nv0 && f.nv > (nv0[p.id] || 0) && nv0[p.id] !== undefined;
-    return "<button class='alb-fig r" + p.r + (f ? " tem n" + f.nv : " falta") + (ep ? " epoca" : "") + (qs ? " quase" : "") + (sobe ? " sobe" : "") + (f && f.juntos ? " juntos" : "") + (f && f.br ? " br" : "") + (nova ? " colar" : "") + "'" + (sobe ? " data-sobe='" + NIVF[f.nv].n.toUpperCase() + "!'" : "") + (qs ? " data-quase='escapou ×" + qs.n + "'" : "") + " data-albf='" + p.id + "'>" + (f && f.solto ? "<u class='alb-solto'>" + I("release", "i-xs") + "</u>" : "") + "<i>" + fotoMini(p.id) + "</i><span>" + (f ? esc(p.nome) : "?") + "</span>" + anzHtml(dificuldade(p.id).n) + (f ? "<em>×" + f.q + "</em>" : "") + (ne ? "<u class='alb-eds'>" + Object.keys(f.ed).map(function(e){ return "<s style='background:" + EDI[e].c + "'></s>"; }).join("") + "</u>" : "") + "</button>"; }
+    return "<button class='alb-fig r" + p.r + (f ? " tem n" + f.nv : " falta") + (ep ? " epoca" : "") + (qs ? " quase" : "") + (sobe ? " sobe" : "") + (f && f.juntos ? " juntos" : "") + (f && f.br ? " br" : "") + (nova ? " colar" : "") + "'" + (sobe ? " data-sobe='" + NIVF[f.nv].n.toUpperCase() + "!'" : "") + (qs ? " data-quase='escapou ×" + qs.n + "'" : "") + " data-albf='" + p.id + "'>" + (f && f.solto ? "<u class='alb-solto'>" + I("release", "i-xs") + "</u>" : "") + "<i>" + fotoMini(p.id, f ? f.v : 0) + "</i><span>" + (f ? esc(p.nome) : "?") + "</span>" + (f && nFotos(p.id) > 1 ? "<s class='alb-nf" + (Object.keys(f.vars).some(function(v){ return f.vars[v].rara; }) ? " rara" : "") + "'>" + Object.keys(f.vars).length + "/" + nFotos(p.id) + "</s>" : "") + anzHtml(dificuldade(p.id).n) + (f ? "<em>×" + f.q + "</em>" : "") + (ne ? "<u class='alb-eds'>" + Object.keys(f.ed).map(function(e){ return "<s style='background:" + EDI[e].c + "'></s>"; }).join("") + "</u>" : "") + "</button>"; }
   function filtrados(D){
     var q = AB.busca.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), mes = new Date().getMonth() + 1;
     return CFPeixes.lista.filter(function(p){
@@ -514,7 +525,7 @@ var Album = (function(){
     $("albBody").addEventListener("click", clique);
   }
   function barra(v, t){ return "<i class='alb-bar'><em style='width:" + Math.round(Math.min(1, t ? v / t : 0) * 100) + "%'></em></i>"; }
-  function fotoMini(p){ var f = window.CFPeixesFotos && CFPeixesFotos[p]; return f ? "<img src='" + f + "' alt='' loading='lazy'>" : (CFPeixes.desenho ? CFPeixes.desenho(p) : ""); }
+  function fotoMini(p, v){ var f = v ? (((window.CFPeixesFotosVar || {})[p] || [])[v - 1] || {}).src : null; f = f || (window.CFPeixesFotos && CFPeixesFotos[p]); return f ? "<img src='" + f + "' alt='' loading='lazy'>" : (CFPeixes.desenho ? CFPeixes.desenho(p) : ""); }
   function render(){
     var pl0 = placar(); if(QUEM && !pl0.some(function(x){ return x.n === QUEM; })) QUEM = "";
     var D = dados(), nv = D.nv, h = "", PG = paginas(), X = D.X;
@@ -630,6 +641,7 @@ var Album = (function(){
     var holo = br || d.n >= 5 || eds.length, eco = false; try{ eco = modos().economia; }catch(e){}
     var pars = (p.parecidos || []).filter(function(x){ return x !== pid && CFPeixes.porId[x]; });
     el.innerHTML = "<div class='alb-zc" + (eco ? " parado" : "") + "'><div class='alb-zcard" + (holo ? " brilha holo" : "") + "' data-nv='" + (f0 ? f0.nv : 0) + "'><i class='alb-zesp e1'></i><i class='alb-zesp e2'></i><img class='fr' alt=''><img class='vs' alt=''><b class='alb-zbri'><b class='alb-ztex'></b></b></div></div><p class='alb-zdica'>Toque para virar · incline o celular para ver o brilho</p>" + (f0 && (f0.juntos || f0.solto) ? "<p class='alb-zinfo'>" + (f0.juntos ? "<span class='j'>Primeira juntos: " + esc(f0.juntos.nomes.join(" e ")) + "</span>" : "") + (f0.solto ? "<span class='s'>Soltei " + f0.solto + "</span>" : "") + "</p>" : "") + evolHtml(f0) +
+      (f0 && nFotos(pid) > 1 ? "<div class='alb-zvars'><small>Fotos da figurinha " + Object.keys(f0.vars).length + " de " + nFotos(pid) + "</small>" + (function(){ var h2 = ""; for(var v = 0; v < nFotos(pid); v++){ var tem = f0.vars[v], ra = fotoRara(pid, v); h2 += "<button class='" + (tem ? "tem" : "falta") + (ra ? " rara" : "") + (f0.v === v ? " on" : "") + "' data-zv='" + v + "'" + (tem ? "" : " disabled") + ">" + (tem ? fotoMini(pid, v) : I("lock", "i-xs")) + (ra ? "<em>RARA</em>" : "") + "</button>"; } return h2; })() + "</div>" : "") +
       (eds.length ? "<div class='alb-zeds'><button class='pchip on' data-zed=''>Normal</button>" + eds.map(function(e){ return "<button class='pchip' data-zed='" + e + "'><s style='background:" + EDI[e].c + "'></s>" + EDI[e].n + "</button>"; }).join("") + "</div>" : "") +
       "<div class='alb-zbts'><button class='btn btn-primary' data-zb='story'>" + I("share", "i-xs") + "Postar no story</button><button class='btn btn-outline' data-zb='status'>" + I("play", "i-xs") + "Status girando</button><button class='btn btn-outline' data-zb='fv'>" + I("layers", "i-xs") + "Frente e verso</button><button class='btn btn-outline' data-zb='png'>" + I("image", "i-xs") + "Adesivo</button><button class='btn btn-outline' data-zb='leg'>" + I("copy", "i-xs") + "Copiar legenda</button>" + (f0 && f0.fotosL.length > 1 ? "<button class='btn btn-outline' data-zb='foto'>" + I("camera", "i-xs") + "Trocar foto (" + f0.fotosL.length + ")</button>" : "") + (pars.length ? "<button class='btn btn-outline' data-zb='cmp'>" + I("search", "i-xs") + "Comparar</button>" : "") + "<button class='btn btn-ghost' data-zb='x'>Fechar</button></div>";
     document.body.appendChild(el); requestAnimationFrame(function(){ el.classList.add("show"); });
@@ -647,6 +659,7 @@ var Album = (function(){
     var fecha = function(){ window.removeEventListener("deviceorientation", ori); el.classList.remove("show"); setTimeout(function(){ el.remove(); }, 250); };
     el.addEventListener("click", function(e){
       if(e.target.closest(".alb-zcard")){ haptic(8); card.classList.toggle("virada"); return; }
+      var bv = e.target.closest("[data-zv]"); if(bv && !bv.disabled){ haptic(6); var pv2 = ls(KVAR, {}); pv2[pid] = +bv.getAttribute("data-zv"); lsSet(KVAR, pv2); el.querySelectorAll("[data-zv]").forEach(function(x){ x.classList.toggle("on", x === bv); }); carrega(); return; }
       var be = e.target.closest("[data-zed]"); if(be){ haptic(6); ED = be.getAttribute("data-zed"); el.querySelectorAll("[data-zed]").forEach(function(x){ x.classList.toggle("on", x === be); }); carrega(); return; }
       var b = e.target.closest("[data-zb]"); if(!b){ if(e.target === el) fecha(); return; }
       var a = b.getAttribute("data-zb"), txt = "Figurinha de " + p.nome + " no meu álbum: dificuldade " + d.n + " de 5 (" + d.nome.toLowerCase() + "). App Pesca CF.";
@@ -742,7 +755,7 @@ var Album = (function(){
     var pr = $("pxProg"); if(pr && window.MutationObserver) new MutationObserver(function(){ setTimeout(botao, 0); }).observe(pr, { childList: true });
     botao();
   }
-  return { zoom: zoom, dicaFalta: dicaFalta, EDS: EDS, EDI: EDI, faltaDoDia: faltaDoDia, minLegal: minLegal, LUAS: LUAS, LUGARES: LUGARES, iscasFig: iscasFig, porDif: porDif, quaseCompleta: quaseCompleta, legenda: legenda, dificuldade: dificuldade, DIFN: DIFN, comparar: comparar, turma: turma, doDia: doDia, trocas: trocas, dificeis: dificeis, wire: wire, abrir: abrir, dados: dados, figs: figs, paginas: paginas, grupos: grupos, selos: function(){ return dados().S; }, desafios: function(){ return dados().Ds; }, NIVF: NIVF, NIVEIS: NIVEIS, nivelDe: nivelDe,
+  return { nFotos: nFotos, fotoRara: fotoRara, zoom: zoom, dicaFalta: dicaFalta, EDS: EDS, EDI: EDI, faltaDoDia: faltaDoDia, minLegal: minLegal, LUAS: LUAS, LUGARES: LUGARES, iscasFig: iscasFig, porDif: porDif, quaseCompleta: quaseCompleta, legenda: legenda, dificuldade: dificuldade, DIFN: DIFN, comparar: comparar, turma: turma, doDia: doDia, trocas: trocas, dificeis: dificeis, wire: wire, abrir: abrir, dados: dados, figs: figs, paginas: paginas, grupos: grupos, selos: function(){ return dados().S; }, desafios: function(){ return dados().Ds; }, NIVF: NIVF, NIVEIS: NIVEIS, nivelDe: nivelDe,
     pacote: pacote, novidades: novidades, avisarNovidades: avisarNovidades, placar: placar, linhaTempo: linhaTempo, aniversario: aniversario, avisos: avisos, estacao: estacao, regiaoDe: regiaoDe, medio: medio };
 })();
 CF.album = Album;

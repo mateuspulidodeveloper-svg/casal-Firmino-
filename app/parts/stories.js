@@ -134,9 +134,10 @@ var Stories = (function(){
     return out;
   }
   function primeiras(){ var p = {}; listRegs().slice().reverse().forEach(function(r){ (r.capturas || []).forEach(function(c){ var id = pidDe(c); if(id && !p[id]) p[id] = r.ts || 0; }); }); return p; }
-  function fotoPeixe(pid){ var f = window.CFPeixesFotos && CFPeixesFotos[pid]; return f ? img(f) : desenhoPeixe(pid, 560); }
+  var VUSADA = {};
+  function fotoPeixe(pid, v){ var fv = v ? (((window.CFPeixesFotosVar || {})[pid] || [])[v - 1] || {}).src : null; VUSADA[pid] = fv ? v : 0; var f = fv || (window.CFPeixesFotos && CFPeixesFotos[pid]); return f ? img(f) : desenhoPeixe(pid, 560); }
   function creditoPeixes(ids){
-    var l = []; (ids || []).forEach(function(id){ var cr = CFPeixes.credito ? CFPeixes.credito(id) : null; if(cr && cr.autor && window.CFPeixesFotos && CFPeixesFotos[id]) l.push((CFPeixes.porId[id] ? CFPeixes.porId[id].nome + ": " : "") + cr.autor.replace(/\s+/g, " ").slice(0, 40) + " (" + (cr.licenca || "licença livre") + ")"); });
+    var l = []; (ids || []).forEach(function(id){ var cr = CFPeixes.credito ? CFPeixes.credito(id, VUSADA[id] || 0) : null; if(cr && cr.autor && window.CFPeixesFotos && CFPeixesFotos[id]) l.push((CFPeixes.porId[id] ? CFPeixes.porId[id].nome + ": " : "") + cr.autor.replace(/\s+/g, " ").slice(0, 40) + " (" + (cr.licenca || "licença livre") + ")"); });
     return l.length ? "Foto " + l.join(" · ") + ", Wikimedia Commons" : "";
   }
   /* fundo do peixe recortado: sem branco, só um brilho suave e a sombra no chão */
@@ -814,13 +815,13 @@ var Stories = (function(){
   }
   function faixaTam(p){ var m = String(p.tam || "").replace(",", ".").match(/([\d.]+)\D+([\d.]+)\s*(cm|m)/); if(!m) return null; var k = m[3] === "m" ? 100 : 1; return [+m[1] * k, +m[2] * k]; }
   function slug(s){ return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, ""); }
-  function prepCartaEd(pid, ed){ return prepCarta(pid).then(function(q){ if(ed && q.f && q.f.ed && q.f.ed[ed]) q.ed = ed; return q; }); }
-  function prepCarta(pid){
-    var A = CF.album, D = A.dados(), f = D.F[pid] || null, p = CFPeixes.porId[pid];
-    return Promise.all([fotoPeixe(pid), costa(), f && f.foto ? fotoGet(f.foto).then(function(x){ return img(x ? x.data : null); }, function(){ return null; }) : null].concat(p.hab.slice(0, 4).map(function(h){ return HABI[h] ? icone(HABI[h][0], "#ffffff", 64) : null; }))).then(function(r){
+  function prepCartaEd(pid, ed, v){ return prepCarta(pid, v).then(function(q){ if(ed && q.f && q.f.ed && q.f.ed[ed]) q.ed = ed; return q; }); }
+  function prepCarta(pid, v){
+    var A = CF.album, D = A.dados(), f = D.F[pid] || null, p = CFPeixes.porId[pid], vv = v !== undefined && v !== null ? v : f ? f.v : 0;
+    return Promise.all([fotoPeixe(pid, vv), costa(), f && f.foto ? fotoGet(f.foto).then(function(x){ return img(x ? x.data : null); }, function(){ return null; }) : null].concat(p.hab.slice(0, 4).map(function(h){ return HABI[h] ? icone(HABI[h][0], "#ffffff", 64) : null; }))).then(function(r){
       var ic = {}; p.hab.slice(0, 4).forEach(function(h, i){ ic[h] = r[3 + i]; });
       return Promise.resolve(null).then(function(){
-      return { pid: pid, p: p, f: f, im: r[0], cap: r[2], ic: ic, num: f ? ordemEsp()[pid] : 0, tot: CFPeixes.lista.length, dif: A.dificuldade(pid), lg: legalDe(pid) }; });
+      return { v: vv, pid: pid, p: p, f: f, im: r[0], cap: r[2], ic: ic, num: f ? ordemEsp()[pid] : 0, tot: CFPeixes.lista.length, dif: A.dificuldade(pid), lg: legalDe(pid) }; });
     });
   }
   /* textura de papel (ruído fino), feita uma vez */
@@ -891,6 +892,8 @@ var Stories = (function(){
     if(f && f.br){ estrelaS(c, px + 34 * u, fy + 34 * u, 22 * u, "#f2c45a"); }
     if(q.ed){ var en = "EDIÇÃO " + CF.album.EDI[q.ed].n.toUpperCase(), ew = larg(c, en, 19 * u, 900, 2 * u) + 34 * u, ex = px + (f && f.br ? 66 : 14) * u; c.fillStyle = cor; rr(c, ex, fy + 14 * u, ew, 40 * u, 20 * u); c.fill(); tx(c, en, ex + 17 * u, fy + 41 * u, 19 * u, "#10161a", 900, "left", null, 2 * u); }
     else if(f && f.ed){ var ek = Object.keys(f.ed); ek.forEach(function(e, i){ c.fillStyle = CF.album.EDI[e].c; c.beginPath(); c.arc(px + (f.br ? 70 : 30) * u + i * 24 * u, fy + 34 * u, 8 * u, 0, TAU); c.fill(); c.strokeStyle = "rgba(0,0,0,.4)"; c.lineWidth = 2 * u; c.stroke(); }); }
+    /* foto rara */
+    if(f && CF.album.fotoRara(q.pid, q.v)){ var fr = "FOTO RARA", fw = larg(c, fr, 16 * u, 900, 2 * u) + 30 * u, fy0 = fy + fh - 48 * u; c.save(); var gr = c.createLinearGradient(px + pw - fw - 14 * u, 0, px + pw - 14 * u, 0); gr.addColorStop(0, "#ff7ab6"); gr.addColorStop(0.5, "#8fd7ff"); gr.addColorStop(1, "#ffe27a"); c.fillStyle = gr; rr(c, px + pw - fw - 14 * u, fy0, fw, 34 * u, 17 * u); c.fill(); c.restore(); tx(c, fr, px + pw - fw / 2 - 14 * u, fy0 + 23 * u, 16 * u, "#10181b", 900, "center", null, 2 * u); }
     /* primeira juntos: borda dupla e os dois nomes; soltei: selo verde */
     if(f && f.juntos){ c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = 3 * u; rr(c, x + 12 * u, y + 12 * u, w - 24 * u, h - 24 * u, rad - 8 * u); c.stroke(); c.strokeStyle = cor; c.lineWidth = 2 * u; rr(c, x + 20 * u, y + 20 * u, w - 40 * u, h - 40 * u, rad - 14 * u); c.stroke();
       var jn = "JUNTOS: " + f.juntos.nomes.join(" & ").toUpperCase(), jw = Math.min(pw - 28 * u, larg(c, jn, 17 * u, 900, 2 * u) + 34 * u); c.fillStyle = "rgba(255,255,255,.92)"; rr(c, px + pw - jw - 14 * u, fy + 62 * u, jw, 36 * u, 18 * u); c.fill(); tx(c, jn, px + pw - jw / 2 - 14 * u, fy + 86 * u, ajusta(c, jn, jw - 24 * u, 17 * u, 900), "#0c1d24", 900, "center", null, 2 * u); }
@@ -997,7 +1000,7 @@ var Stories = (function(){
   /* imagem só da carta: adesivo PNG transparente ou quadrado 1:1 para carrossel */
   function cartaImg(pid, op){
     op = op || {};
-    return prepCartaEd(pid, op.ed).then(function(q){
+    return prepCartaEd(pid, op.ed, op.v).then(function(q){
       var quad = op.fundo === "quadrado", cv = document.createElement("canvas"), c = cv.getContext("2d");
       if(quad){ cv.width = 1080; cv.height = 1080; var P = paleta("escuro", "info"), g = c.createLinearGradient(0, 0, 0, 1080); g.addColorStop(0, rgba(mixc([11, 42, 51], hexRgb(DIFC[q.dif.n]), 0.18))); g.addColorStop(1, "#030d11"); c.fillStyle = g; c.fillRect(0, 0, 1080, 1080);
         var h = 960, w = h / 1.4; AN.t = 99; AN.video = false; AN.ph = 0.35; (op.lado === "verso" ? verso : frente)(c, q, (1080 - w) / 2, 40, w, h);

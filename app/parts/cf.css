@@ -2621,3 +2621,16 @@ html.ui-txt #header .b-casal{letter-spacing:4px!important}
 .pxfig-s img{max-width:80%;max-height:40%;filter:brightness(0);opacity:.45}.pxfig-s em{position:absolute;font-style:normal;font-weight:900;font-size:24px;color:rgba(255,255,255,.6)}
 .pxfig b{font-size:11px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.alb-zcard.brilha::before,.alb-zc.auto .alb-zbri,.alb-fig.sobe,.alb-fig.sobe::before{animation:none}}
+/* lateral da carta dentro da arte (não aparece como risco branco na borda) */
+.alb-zesp{top:4.6%;bottom:4.6%;background:linear-gradient(#2a3a3e,#17262a 50%,#2a3a3e)}
+.alb-zesp.e1{left:3.7%}.alb-zesp.e2{right:3.7%}
+/* fotos da figurinha */
+.alb-nf{position:absolute;left:6px;bottom:24px;text-decoration:none;font-size:8.5px;font-weight:900;padding:1px 5px;border-radius:6px;background:rgba(0,0,0,.55);color:#cfe}
+.alb-nf.rara{background:linear-gradient(90deg,#ff7ab6,#8fd7ff,#ffe27a);color:#10181b}
+.alb-zvars{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:380px}
+.alb-zvars small{width:100%;text-align:center;font-size:11px;color:var(--muted);font-weight:800}
+.alb-zvars button{position:relative;width:64px;height:40px;border-radius:10px;border:2px solid #33464c;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;padding:2px;color:var(--muted)}
+.alb-zvars button img{max-width:100%;max-height:100%;object-fit:contain}
+.alb-zvars button.on{border-color:#43C5B0}.alb-zvars button.rara{border-color:#ff9fcb}.alb-zvars button.rara.on{box-shadow:0 0 10px rgba(255,159,203,.6)}
+.alb-zvars button em{position:absolute;top:-7px;right:-4px;font-style:normal;font-size:8px;font-weight:900;padding:1px 4px;border-radius:5px;background:linear-gradient(90deg,#ff7ab6,#8fd7ff,#ffe27a);color:#10181b}
+.alb-zvars button:disabled{opacity:.5}
