@@ -1733,7 +1733,7 @@ function openPlace(){
 
 function backup(auto){
   if(auto !== true){ auto = false; toast("Preparando a cópia..."); }
-  var out = { app: "casal-firmino", versao: 2, criado: new Date().toISOString(), por: cfg.dono || "", regs: Object.keys(regs).map(function(k){ return regs[k]; }), fotos: [], ajustes: { familia: cfg.familia, juntosDesde: cfg.juntosDesde || "" } };
+  var out = { app: "casal-firmino", versao: 2, criado: new Date().toISOString(), por: cfg.dono || "", regs: Object.keys(regs).map(function(k){ return regs[k]; }), fotos: [], ajustes: { familia: cfg.familia, juntosDesde: cfg.juntosDesde || "" }, album: (function(){ var a = {}; try{ for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(/^cf_alb_/.test(k)) a[k] = localStorage.getItem(k); } }catch(e){} return a; })() };
   fotoIds().then(function(ids){ return Promise.all(ids.map(function(id){ return fotoGet(id); })); }).then(function(fs){
     out.fotos = fs.filter(Boolean).filter(function(f){ return !f.audio; }).map(function(f){ return f.video ? { id: f.id, video: true, data: f.data, mini: f.mini, mime: f.mime, dur: f.dur } : f; });
     var json = JSON.stringify(out), nome = "casal-firmino-" + isoDate(new Date()) + ".json";
@@ -1761,6 +1761,7 @@ function restore(file){
     var chain = Promise.resolve();
     (d.fotos || []).forEach(function(f){ chain = chain.then(function(){ return fotoGet(f.id).then(function(old){ if(f.video && !f.blob){ if(old && old.blob) return; vidPend(f.id, true); } return fotoPut(f); }); }); });
     chain.then(function(){ return dbPutRegs(novos); }).then(function(){
+      if(d.album && typeof d.album === "object") Object.keys(d.album).forEach(function(k){ if(/^cf_alb_/.test(k) && typeof d.album[k] === "string" && !localStorage.getItem(k)) try{ localStorage.setItem(k, d.album[k]); }catch(e){} });
       if(d.ajustes){ (d.ajustes.familia || []).forEach(function(p){ if(cfg.familia.indexOf(p) < 0) cfg.familia.push(p); }); if(!cfg.juntosDesde && d.ajustes.juntosDesde) cfg.juntosDesde = d.ajustes.juntosDesde; saveCfg(); }
       lastChange = Date.now();
       refreshAll(); renderAjustes();

@@ -262,12 +262,32 @@ function desenharWidget(){
   var j = R && R.janela;
   var hmj = function(ms){ return String(new Date(ms).getHours()).padStart(2, "0") + "h"; };
   tx(!j ? "Sem hora boa na previsão dos próximos dias" : j.ini <= Date.now() ? "Hora boa agora, até " + hmj(j.fim) + " (nota " + j.nota + ")" : "Próxima hora boa: " + quandoTxt(j.ini) + " (nota " + j.nota + ")", 268, H - 34, 20, j ? "#ffd58a" : "rgba(220,240,238,.5)", 700, "left", W - 300);
-  tx("CASAL FIRMINO", 132, H - 34, 15, "rgba(220,240,238,.35)", 900, "center");
+  var fd = null; try{ if(modos().wgFig && CF.album) fd = CF.album.faltaDoDia(); }catch(e){}
+  if(fd && !(Hc - H >= 110)) tx("FALTA: " + fd.nome.toUpperCase(), 132, H - 34, 15, "rgba(242,196,90,.8)", 900, "center", 230);
+  else tx("CASAL FIRMINO", 132, H - 34, 15, "rgba(220,240,238,.35)", 900, "center");
   c.translate(-ox, 0);
-  if(Hc - H >= 110) painelHorasWidget(c, F, 36, H - 6, Wc - 72, Hc - H - 24);
+  if(Hc - H >= 110){ if(fd) painelFigWidget(c, F, 36, H - 6, Wc - 72, Hc - H - 24, fd); else painelHorasWidget(c, F, 36, H - 6, Wc - 72, Hc - H - 24); }
   c.restore();
   cv._tam = T.k;
   return cv;
+}
+CF._wg = function(fig){ if(fig !== undefined){ var m = modos(); m.wgFig = !!fig; cfg.modos = Object.assign(cfg.modos || {}, { wgFig: !!fig }); } return desenharWidget(); };
+/* espaço extra do widget alto: a figurinha do dia que falta no álbum */
+var WG_IMG = {};
+function painelFigWidget(c, F, x, y, w, h, p){
+  rr(c, x - 4, y - 4, w + 8, h + 8, 26); c.fillStyle = "rgba(255,255,255,.05)"; c.fill();
+  var im = WG_IMG[p.id];
+  if(!im && window.CFPeixesFotos && CFPeixesFotos[p.id]){ im = WG_IMG[p.id] = new Image(); im.onload = function(){ atualizarWidget(true); }; im.src = CFPeixesFotos[p.id]; }
+  var aw = Math.min(w * 0.45, h * 1.6), ok = im && im.complete && im.naturalWidth;
+  var g = c.createRadialGradient(x + aw / 2, y + h / 2, 4, x + aw / 2, y + h / 2, aw * 0.6); g.addColorStop(0, "rgba(67,197,176,.3)"); g.addColorStop(1, "rgba(67,197,176,0)"); c.fillStyle = g; c.fillRect(x, y, aw, h);
+  if(ok){ var iw = aw * 0.86, ih = iw * im.naturalHeight / im.naturalWidth; if(ih > h * 0.8){ ih = h * 0.8; iw = ih * im.naturalWidth / im.naturalHeight; } c.save(); c.filter = "brightness(0)"; c.globalAlpha = 0.55; c.drawImage(im, x + (aw - iw) / 2, y + (h - ih) / 2, iw, ih); c.restore(); }
+  var f = function(s, sz, cor, peso, xx, yy){ c.font = (peso || 700) + " " + sz + "px " + F; c.fillStyle = cor; c.textAlign = "left"; c.fillText(s, xx, yy); };
+  var tx0 = x + aw + 20, k = Math.max(0.75, Math.min(1.4, h / 180));
+  f("FIGURINHA DO DIA", 16 * k, "rgba(242,196,90,.9)", 800, tx0, y + h / 2 - 44 * k);
+  f(p.nome, 40 * k, "#fff", 900, tx0, y + h / 2 + 4 * k);
+  var d = 1; try{ d = CF.album.dificuldade(p.id).n; }catch(e){}
+  f("Falta no seu álbum · dificuldade " + d + " de 5", 18 * k, "rgba(220,240,238,.7)", 700, tx0, y + h / 2 + 36 * k);
+  f("Está na época agora", 18 * k, "#43C5B0", 800, tx0, y + h / 2 + 64 * k);
 }
 /* espaço extra do widget alto: próximas horas */
 function painelHorasWidget(c, F, x, y, w, h){

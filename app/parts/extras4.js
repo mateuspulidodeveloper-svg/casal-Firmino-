@@ -1,5 +1,5 @@
 
-function modos(){ var m = cfg.modos || {}; return { sol: !!m.sol, noite: !!m.noite, telaLigada: m.telaLigada !== false, trilha: m.trilha !== false, economia: !!m.economia, backupAuto: m.backupAuto !== false }; }
+function modos(){ var m = cfg.modos || {}; return { sol: !!m.sol, noite: !!m.noite, telaLigada: m.telaLigada !== false, trilha: m.trilha !== false, economia: !!m.economia, backupAuto: m.backupAuto !== false, wgFig: !!m.wgFig }; }
 function salvarModos(m){ cfg.modos = m; saveCfg(); aplicarModos(); }
 function aplicarModos(){
   var m = modos(), h = document.documentElement;
@@ -26,6 +26,7 @@ function renderModos(){
     sw("telaLigada", "Tela sempre ligada na pescaria", "Enquanto a pescaria estiver em andamento.") +
     sw("trilha", "Gravar o caminho", "Guarda o trajeto da pescaria em andamento (com o app aberto).") +
     sw("economia", "Modo economia", "Para o fundo animado e as animações para poupar bateria.") +
+    sw("wgFig", "Figurinha do dia no widget", "Mostra um peixe da época que ainda falta no seu álbum.") +
     sw("backupAuto", "Cópia de segurança toda semana", "Salva sozinha na pasta Downloads." + (cfg.ultimoBackup ? " Última: " + brDate(isoDate(new Date(cfg.ultimoBackup))) + "." : ""));
 }
 
@@ -269,7 +270,7 @@ function wireExtras4(){
   aplicarModos();
   wireCalor();
   var mb = $("modosBox");
-  if(mb) mb.addEventListener("change", function(e){ var k = e.target.getAttribute("data-modo"); if(!k) return; var m = modos(); m[k] = e.target.checked; if(k === "sol" && m.sol) m.noite = false; if(k === "noite" && m.noite) m.sol = false; salvarModos(m); renderModos(); vivoUI(); });
+  if(mb) mb.addEventListener("change", function(e){ var k = e.target.getAttribute("data-modo"); if(!k) return; var m = modos(); m[k] = e.target.checked; if(k === "sol" && m.sol) m.noite = false; if(k === "noite" && m.noite) m.sol = false; salvarModos(m); renderModos(); vivoUI(); if(k === "wgFig") try{ atualizarWidget(true); }catch(er){} });
   document.addEventListener("click", function(e){
     var a = e.target.closest && e.target.closest("[data-audio]");
     if(a){ e.stopPropagation(); tocarAudio(a.getAttribute("data-audio"), a); return; }

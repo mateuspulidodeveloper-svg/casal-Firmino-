@@ -860,6 +860,10 @@ var Stories = (function(){
     if(f && f.br){ estrelaS(c, px + 34 * u, fy + 34 * u, 22 * u, "#f2c45a"); }
     if(q.ed){ var en = "EDIÇÃO " + CF.album.EDI[q.ed].n.toUpperCase(), ew = larg(c, en, 19 * u, 900, 2 * u) + 34 * u, ex = px + (f && f.br ? 66 : 14) * u; c.fillStyle = cor; rr(c, ex, fy + 14 * u, ew, 40 * u, 20 * u); c.fill(); tx(c, en, ex + 17 * u, fy + 41 * u, 19 * u, "#10161a", 900, "left", null, 2 * u); }
     else if(f && f.ed){ var ek = Object.keys(f.ed); ek.forEach(function(e, i){ c.fillStyle = CF.album.EDI[e].c; c.beginPath(); c.arc(px + (f.br ? 70 : 30) * u + i * 24 * u, fy + 34 * u, 8 * u, 0, TAU); c.fill(); c.strokeStyle = "rgba(0,0,0,.4)"; c.lineWidth = 2 * u; c.stroke(); }); }
+    /* primeira juntos: borda dupla e os dois nomes; soltei: selo verde */
+    if(f && f.juntos){ c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = 3 * u; rr(c, x + 12 * u, y + 12 * u, w - 24 * u, h - 24 * u, rad - 8 * u); c.stroke(); c.strokeStyle = cor; c.lineWidth = 2 * u; rr(c, x + 20 * u, y + 20 * u, w - 40 * u, h - 40 * u, rad - 14 * u); c.stroke();
+      var jn = "JUNTOS: " + f.juntos.nomes.join(" & ").toUpperCase(), jw = Math.min(pw - 28 * u, larg(c, jn, 17 * u, 900, 2 * u) + 34 * u); c.fillStyle = "rgba(255,255,255,.92)"; rr(c, px + pw - jw - 14 * u, fy + 62 * u, jw, 36 * u, 18 * u); c.fill(); tx(c, jn, px + pw - jw / 2 - 14 * u, fy + 86 * u, ajusta(c, jn, jw - 24 * u, 17 * u, 900), "#0c1d24", 900, "center", null, 2 * u); }
+    if(f && f.solto){ var sn = "SOLTEI " + f.solto, sw2 = larg(c, sn, 17 * u, 900, 2 * u) + 34 * u, sy = fy + (f.juntos ? 106 : 62) * u; c.fillStyle = "#3fbf7f"; rr(c, px + pw - sw2 - 14 * u, sy, sw2, 36 * u, 18 * u); c.fill(); tx(c, sn, px + pw - sw2 / 2 - 14 * u, sy + 24 * u, 17 * u, "#06221a", 900, "center", null, 2 * u); }
     /* carimbo com a data e a assinatura de quem pegou */
     if(f){ var dtC = q.ed && f.ed[q.ed] ? f.ed[q.ed].t : f.ini, dC = new Date(dtC), crr = 62 * u, ccx = px + crr + 20 * u, ccy = fy + fh - crr - 18 * u;
       c.save(); c.translate(ccx, ccy); c.rotate(-0.22); c.globalAlpha = 0.9; c.fillStyle = "rgba(8,20,26,.55)"; c.beginPath(); c.arc(0, 0, crr, 0, TAU); c.fill();
@@ -927,7 +931,11 @@ var Stories = (function(){
     rot(c, tam ? "o seu maior" : "tamanho comum", rx, y + 30 * u, cor, "left", 15 * u);
     if(ref){ var pal = ref / 20, txp = (tam ? Math.round(tam) + " cm" : Math.round(ref) + " cm") + " = " + fmtNum(pal, pal < 10 ? 1 : 0) + (pal >= 2 ? " palmos" : " palmo"); tx(c, txp, rx, y + 64 * u, ajusta(c, txp, rw - 10 * u, 24 * u, 900), "#fff", 900);
       var n2 = Math.min(12, Math.ceil(pal)), pw2 = Math.min(42 * u, (rw - 10 * u) / Math.max(4, n2)); for(var i = 0; i < n2; i++){ var fr = Math.min(1, pal - i), bx = rx + i * pw2, by = y + 86 * u; c.save(); c.globalAlpha = 0.9; c.fillStyle = rgba(hexRgb(cor), 0.25); rr(c, bx + 2 * u, by, pw2 - 4 * u, 46 * u, 8 * u); c.fill(); c.fillStyle = cor; rr(c, bx + 2 * u, by, (pw2 - 4 * u) * fr, 46 * u, 8 * u); c.fill(); c.restore(); }
-      tx(c, "1 palmo ≈ 20 cm · vara de 2 m = 10 palmos", rx, y + 160 * u, ajusta(c, "1 palmo ≈ 20 cm · vara de 2 m = 10 palmos", rw - 10 * u, 15 * u, 700), "rgba(255,255,255,.6)", 700); }
+      if(f.hist && f.hist.length >= 2){ var Hs = f.hist.slice(-10), hm = Math.max.apply(null, Hs.map(function(z){ return z[1]; })), hn = Math.min.apply(null, Hs.map(function(z){ return z[1]; })), gx0 = rx + 4 * u, gw = rw - 20 * u, gy0 = y + 146 * u, gh = 36 * u;
+        tx(c, "evolução", gx0, gy0 - 2 * u, 13 * u, "rgba(255,255,255,.55)", 800); c.strokeStyle = cor; c.lineWidth = 3 * u; c.beginPath();
+        Hs.forEach(function(z, i){ var qx = gx0 + 70 * u + i * (gw - 70 * u) / (Hs.length - 1), qy = gy0 + gh - 6 * u - (hm === hn ? 0.5 : (z[1] - hn) / (hm - hn)) * (gh - 10 * u) - 14 * u; if(i) c.lineTo(qx, qy); else c.moveTo(qx, qy); }); c.stroke();
+        Hs.forEach(function(z, i){ var qx = gx0 + 70 * u + i * (gw - 70 * u) / (Hs.length - 1), qy = gy0 + gh - 6 * u - (hm === hn ? 0.5 : (z[1] - hn) / (hm - hn)) * (gh - 10 * u) - 14 * u; c.fillStyle = "#fff"; c.beginPath(); c.arc(qx, qy, 4 * u, 0, TAU); c.fill(); }); }
+      else tx(c, "1 palmo ≈ 20 cm · vara de 2 m = 10 palmos", rx, y + 160 * u, ajusta(c, "1 palmo ≈ 20 cm · vara de 2 m = 10 palmos", rw - 10 * u, 15 * u, 700), "rgba(255,255,255,.6)", 700); }
     else tx(c, "Anote o tamanho na próxima", rx, y + 64 * u, 19 * u, "rgba(255,255,255,.7)", 700);
   }
   /* desenha a carta virando (no vídeo: frente, gira, verso, gira de volta) */
@@ -965,6 +973,38 @@ var Stories = (function(){
       pg.l.forEach(function(p, j){ var f = D.F[p.id]; carta(o, { pid: p.id, f: f, im: r[1][j][0], falta: !f, num: f ? ordemEsp()[p.id] : 0 }, 70 + (j % 3) * (cw + gp), 230 + Math.floor(j / 3) * (chh + gp), cw, chh, 0); });
       tx(c, "Pesca CF · álbum de peixes de Ubatuba · fotos: Wikimedia Commons", W / 2, Hk - 40, 22, "rgba(255,255,255,.5)", 700, "center");
       return cv.toDataURL("image/jpeg", 0.92);
+    });
+  }
+  /* 12: livro do ano: capa, páginas com as figurinhas do ano, recordes e contracapa (1080 × 1350 cada) */
+  function livroAno(ano){
+    var D = alb(), A = D.X.anos[ano]; if(!A) return Promise.reject("sem");
+    var pids = Object.keys(A.pids).sort(function(a, b){ return (ordemEsp()[a] || 0) - (ordemEsp()[b] || 0); });
+    return Promise.all([fontes(), fotosFig(pids, false)]).then(function(r){
+      var ims = {}; pids.forEach(function(p, i){ ims[p] = r[1][i][0]; });
+      var out = [], Wd = 1080, Hd = 1350, P = paleta("escuro", "ouro"), nova = function(){ var cv = document.createElement("canvas"); cv.width = Wd; cv.height = Hd; var c = cv.getContext("2d"), g = c.createLinearGradient(0, 0, 0, Hd); g.addColorStop(0, "#0d3340"); g.addColorStop(1, "#04131a"); c.fillStyle = g; c.fillRect(0, 0, Wd, Hd); AN.t = 99; AN.video = false; AN.ph = 0.25; return { c: c, cv: cv, k: 1, P: P, L: layout(true), op: {}, feed: true }; };
+      var pe = function(o, n){ tx(o.c, "Pesca CF · livro de " + ano + (n ? " · " + n : ""), W / 2, Hd - 36, 20, "rgba(255,255,255,.45)", 700, "center"); out.push(o.cv.toDataURL("image/jpeg", 0.9)); };
+      /* capa */
+      var o = nova(), c = o.c; raios(c, W / 2, 560, W * 0.8, [242, 196, 90], 30);
+      tx(c, "MEU ANO DE PESCA", W / 2, 200, 34, "#f2c45a", 900, "center", null, 6); tx(c, String(ano), W / 2, 380, 190, "#fff", 900, "center");
+      var top3 = pids.slice().sort(function(a, b){ return CF.album.dificuldade(b).n - CF.album.dificuldade(a).n; }).slice(0, 3);
+      top3.forEach(function(p, i){ var im = ims[p]; if(!im) return; var iw = 300, ih = iw * im.height / im.width, cx = W / 2 + (i - 1) * 320; c.save(); sombraPx(c, 20); c.drawImage(im, cx - iw / 2, 600 - ih / 2, iw, ih); c.restore(); });
+      [[pids.length, "espécies"], [A.q, "peixes"], [Object.keys(A.saidas).length, "saídas"]].forEach(function(x, i){ var cx = W / 2 + (i - 1) * 300; tx(c, String(x[0]), cx, 860, 96, "#fff", 900, "center"); tx(c, x[1], cx, 910, 30, "rgba(255,255,255,.7)", 800, "center"); });
+      if(A.maior){ var mp = CFPeixes.porId[A.maior.pid].nome, mt = "Maior do ano: " + mp + (A.maior.tam ? " de " + Math.round(A.maior.tam) + " cm" : "") + (A.maior.peso ? " · " + fmtNum(A.maior.peso, 1) + " kg" : ""); tx(c, mt, W / 2, 1030, ajusta(c, mt, W - 160, 36, 800), "#f2c45a", 800, "center"); }
+      tx(c, "Álbum de peixes de Ubatuba", W / 2, 1120, 30, "rgba(255,255,255,.75)", 700, "center"); pe(o, "capa");
+      /* páginas: 9 figurinhas cada */
+      for(var i = 0; i < pids.length; i += 9){ o = nova(); c = o.c; var l = pids.slice(i, i + 9), gp = 20, chh = (Hd - 200 - 90 - gp * 2) / 3, cw = chh / 1.36, gx0 = (W - cw * 3 - gp * 2) / 2;
+        tx(c, "Figurinhas de " + ano, 60, 110, 52, "#fff", 800); tx(c, (i + 1) + " a " + (i + l.length) + " de " + pids.length, 60, 156, 26, "rgba(255,255,255,.65)", 700);
+        l.forEach(function(p, j){ carta(o, { pid: p, f: D.F[p], im: ims[p], falta: false, num: ordemEsp()[p] }, gx0 + (j % 3) * (cw + gp), 200 + Math.floor(j / 3) * (chh + gp), cw, chh, 0); });
+        pe(o, "página " + (i / 9 + 1)); }
+      /* recordes e contracapa */
+      o = nova(); c = o.c; var X = D.X, rec = pids.map(function(p){ return D.F[p]; }).filter(function(f){ return f && (f.tam || f.peso); }).sort(function(a, b){ return (b.tam || 0) - (a.tam || 0); }).slice(0, 6);
+      tx(c, "Recordes de " + ano, 60, 120, 56, "#fff", 800); var yy = 190;
+      rec.forEach(function(f, j){ var p = CFPeixes.porId[f.pid], im = ims[f.pid], ry = yy + j * 112; c.fillStyle = "rgba(255,255,255,.06)"; rr(c, 60, ry, W - 120, 96, 24); c.fill(); if(im){ var iw = 150, ih = Math.min(80, iw * im.height / im.width); c.drawImage(im, 80, ry + 48 - ih / 2, ih * im.width / im.height, ih); } tx(c, p.nome, 260, ry + 58, 34, "#fff", 800); tx(c, [f.tam ? Math.round(f.tam) + " cm" : "", f.peso ? fmtNum(f.peso, 1) + " kg" : ""].filter(Boolean).join(" · "), W - 90, ry + 60, 32, "#f2c45a", 900, "right"); });
+      yy += Math.max(1, rec.length) * 112 + 40; tx(c, "Contracapa", 60, yy, 40, "#fff", 800); yy += 30;
+      var ic = X.iscaTop && window.CFIscas ? (CFIscas.lista.filter(function(x){ return x.id === X.iscaTop.k; })[0] || {}).nome : "";
+      [[Math.round(X.mins / 60) + "h", "pescando"], [X.soltos, "devolvidos"], [D.edicoes, "edições"], [ic || "--", "melhor isca"], [X.mareTop ? X.mareTop.k : "--", "melhor maré"], [X.horaTop ? String(X.horaTop.k).padStart(2, "0") + "h" : "--", "melhor hora"]].forEach(function(x, j){ var bx = 60 + (j % 3) * ((W - 120) / 3), by = yy + Math.floor(j / 3) * 150; c.fillStyle = "rgba(255,255,255,.06)"; rr(c, bx + 6, by, (W - 120) / 3 - 12, 136, 24); c.fill(); var t0 = String(x[0]); tx(c, t0, bx + (W - 120) / 6, by + 70, ajusta(c, t0, (W - 120) / 3 - 40, 46, 900), "#fff", 900, "center"); tx(c, x[1], bx + (W - 120) / 6, by + 108, 24, "rgba(255,255,255,.65)", 700, "center"); });
+      pe(o, "recordes");
+      return out;
     });
   }
   /* folhas A4 (300 dpi) com as figurinhas que você tem, 9 por folha, com marcas de corte */
@@ -2353,7 +2393,7 @@ var Stories = (function(){
       if(false){}
     });
   }
-  return { paginaHD: paginaHD, folhaA4: folhaA4, cartaImg: cartaImg, wire: wire, abrir: abrir, menu: menu, gerar: gerar, disponiveis: disponiveis, desenhaEm: desenhaEm, prep: prep, M: M, _S: S, _AN: AN, _resumoDia: resumoDia, lembretes: lembretes, sugestao: function(){ return ordenarSug(disponiveis()); } };
+  return { livroAno: livroAno, paginaHD: paginaHD, folhaA4: folhaA4, cartaImg: cartaImg, wire: wire, abrir: abrir, menu: menu, gerar: gerar, disponiveis: disponiveis, desenhaEm: desenhaEm, prep: prep, M: M, _S: S, _AN: AN, _resumoDia: resumoDia, lembretes: lembretes, sugestao: function(){ return ordenarSug(disponiveis()); } };
 })();
 CF.stories = Stories;
 function wireStories(){ try{ Stories.wire(); }catch(e){} }
