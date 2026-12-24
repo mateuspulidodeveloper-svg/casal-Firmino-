@@ -429,13 +429,17 @@ var Agua = (function(){
     var x = avaliar(pl.x.i, t0()) || pl.x, P = PRAIAS_AGUA[x.i], N = NIV[x.nv], k = idxHora(t0()), s = A.dados.serra[x.i];
     var rs = riosDa(P), perto = null, pd = 1e9;
     rs.forEach(function(r){ var d = distM(la, lo, r.foz[0], r.foz[1]); if(d < pd){ pd = d; perto = r; } });
-    var nomeRio = perto && perto.n ? perto.n : P.rio;
-    var h = "<div class='mm-pop at-pop at-mancha'><small>Água turva · estimativa</small><b>Por que a água está suja aqui</b>" +
-      "<div class='at-nv'><i style='background:" + N.c + "'></i><span>" + N.t + " em " + esc(P.n.split(" e ")[0]) + "</span><em>" + x.risco + "/100</em></div>";
-    var causa = x.R >= x.O * 0.6
+    var nomeRio = perto && perto.n ? perto.n : P.rio, praia = esc(P.n.split(" e ")[0]);
+    var tit = x.nv === 2 ? "Por que a água está suja aqui" : x.nv === 1 ? "Por que a água está turva aqui" : "Água da boca do rio";
+    var causa = x.nv === 0
+      ? "Pouca chuva na serra: o <b>" + esc(nomeRio) + "</b> está jogando pouco barro e a água segue limpa neste ponto."
+      : x.R >= x.O * 0.6
       ? "A chuva na serra desceu pelo <b>" + esc(nomeRio) + "</b> e o rio está jogando barro e folhas no mar neste ponto."
-      : "As ondas estão revirando a areia e o barro do fundo perto de " + esc(P.n.split(" e ")[0]) + ".";
+      : "As ondas estão revirando a areia e o barro do fundo perto de " + praia + ".";
+    var h = "<div class='atc-cab'><i style='background:" + N.c + "'></i><div><small>" + tit + "</small><b>" + N.t + " em " + praia + "</b></div><em>" + x.risco + "<small>/100</small></em>" +
+      "<button class='atc-x' data-atcx='1' aria-label='Fechar'>" + I("close", "i-xs") + "</button></div>";
     h += "<p class='at-causa'>" + causa + "</p>";
+    h += "<div class='atc-mais'>";
     h += "<div class='sec-mini'>" + I("route", "i-xs") + "Rio que chega aqui</div><div class='at-rios-l'>" +
       (rs.length ? rs.map(function(r){ return "<div class='" + (r === perto ? "on" : "") + "'><span>" + esc(r.n || "Riacho sem nome") + "</span><em>" + fmtNum(r.km, r.km < 3 ? 1 : 0) + " km de leito" + (r === perto ? " · deságua neste ponto" : "") + "</em></div>"; }).join("")
         : "<div class='on'><span>" + esc(P.rio) + "</span><em>deságua neste ponto</em></div>") + "</div>";
@@ -448,31 +452,52 @@ var Agua = (function(){
     if(x.vz) extra.push("maré vazante empurrando a água do rio para fora");
     if(x.bc) extra.push("barcos parados " + x.bc.pe + " escurecendo a água");
     if(extra.length) h += "<p class='mm-dica'>Também: " + esc(extra.join(" · ")) + ".</p>";
-    if(x.limpaEm >= 12 && x.nv) h += "<p class='mm-dica'>" + I("clock", "i-xs") + " Se não chover mais, deve limpar em " + (x.limpaEm >= 36 ? "cerca de " + Math.round(x.limpaEm / 24) + " dias" : "cerca de " + x.limpaEm + " h") + ".</p>";
-    if(perto) h += "<button class='at-verio' data-atverio='1'>" + I("route", "i-xs") + "Ver o rio inteiro</button>";
     h += "<p class='mm-ap'>Chuva medida por modelo do tempo, não é pluviômetro. Rios do OpenStreetMap.</p></div>";
+    if(x.limpaEm >= 12 && x.nv) h += "<p class='mm-dica atc-limpa'>" + I("clock", "i-xs") + " Se não chover mais, deve limpar em " + (x.limpaEm >= 36 ? "cerca de " + Math.round(x.limpaEm / 24) + " dias" : "cerca de " + x.limpaEm + " h") + ".</p>";
+    h += "<div class='atc-bts'><button data-atcm='1'>" + I("down", "i-xs") + "<span>Detalhes</span></button>" + (perto ? "<button data-atverio='1'>" + I("route", "i-xs") + "Ver o rio</button>" : "") + "</div>";
     return { h: h, rios: rs, perto: perto };
+  }
+  /* cartão da mancha: fica no rodapé, pequeno, e não cobre o mapa (antes era um balão grande no meio) */
+  function fecharMancha(){
+    var c = $("atCard"); if(c){ c.classList.remove("on", "aberto"); c.innerHTML = ""; }
+    document.body.classList.remove("at-card-on"); var bb = $("atBar"); if(bb && !document.querySelector(".leaflet-popup")) bb.classList.remove("mini");
+    var m = M() && M().map; if(m && A.destaque){ m.removeLayer(A.destaque); A.destaque = null; }
+  }
+  function posCard(){
+    var c = $("atCard"); if(!c) return;
+    var d = document.querySelector(".bt-dock.bt-at"), hd = d && d.offsetParent ? d.offsetHeight + 18 : 12;
+    c.style.bottom = (document.body.classList.contains("mapa-limpo") ? 14 : hd) + "px";
   }
   function abrirMancha(pl, ll){
     var m = M() && M().map; if(!m) return;
     var r = popMancha(pl, ll.lat, ll.lng);
+    m.closePopup();
     if(A.destaque){ m.removeLayer(A.destaque); A.destaque = null; }
     var g = L.layerGroup().addTo(m);
     r.rios.forEach(function(rr){ L.polyline(rr.l, { color: "#ff7b00", weight: rr === r.perto ? 11 : 8, opacity: 0.95, interactive: false, lineCap: "round", lineJoin: "round", className: "at-rio-dest" }).addTo(g); });
     r.rios.forEach(function(rr){ L.polyline(rr.l, { color: "#fff", weight: rr === r.perto ? 4 : 3, opacity: 1, interactive: false, lineCap: "round", lineJoin: "round" }).addTo(g); });
     if(r.perto) L.circleMarker(r.perto.foz, { radius: 9, color: "#ff7b00", weight: 3, fillColor: "#04131a", fillOpacity: 0.7, interactive: false, className: "at-foz pulsa" }).addTo(g);
+    L.circleMarker(ll, { radius: 6, color: "#fff", weight: 2, fillColor: NIV[(avaliar(pl.x.i, t0()) || pl.x).nv].c, fillOpacity: 1, interactive: false }).addTo(g);
     A.destaque = g;
-    var pop = L.popup({ maxWidth: 280, minWidth: 240, className: "qa-pop", autoPanPaddingTopLeft: L.point(10, barH() + 20), autoPanPaddingBottomRight: L.point(10, 60) }).setLatLng(ll).setContent(r.h).openOn(m);
-    pop.on("remove", function(){ if(A.destaque === g){ m.removeLayer(g); A.destaque = null; } });
-    var el = pop.getElement();
-    if(el) el.addEventListener("click", function(e){
-      if(!e.target.closest("[data-atverio]") || !r.perto) return;
-      var b = L.latLngBounds([r.perto.foz, ll]); r.perto.l.forEach(function(ln){ ln.forEach(function(p){ b.extend(p); }); });
-      m.closePopup(pop); A.destaque = g; g.addTo(m);
-      m.fitBounds(b.pad(0.15), { paddingTopLeft: [10, barH() + 10], paddingBottomRight: [10, 90] });
-      haptic(6);
-      setTimeout(function(){ var limpa = function(){ m.off("click", limpa); if(A.destaque === g){ m.removeLayer(g); A.destaque = null; } }; m.on("click", limpa); }, 400);
-    });
+    var c = $("atCard");
+    if(!c){
+      var cm = $("cfMap"); c = document.createElement("div"); c.id = "atCard"; c.className = "at-card at-mancha"; cm.parentNode.appendChild(c);
+      ["touchstart", "mousedown", "pointerdown", "dblclick", "wheel"].forEach(function(ev){ c.addEventListener(ev, function(e){ e.stopPropagation(); }, { passive: true }); });
+      c.addEventListener("click", function(e){
+        e.stopPropagation();
+        if(e.target.closest("[data-atcx]")){ fecharMancha(); haptic(5); return; }
+        if(e.target.closest("[data-atcm]")){ var ab = c.classList.toggle("aberto"); var sp = c.querySelector("[data-atcm] span"); if(sp) sp.textContent = ab ? "Menos" : "Detalhes"; haptic(5); return; }
+        if(e.target.closest("[data-atverio]") && c._r && c._r.perto){
+          var rr = c._r, b = L.latLngBounds([rr.perto.foz, c._ll]); rr.perto.l.forEach(function(ln){ ln.forEach(function(p){ b.extend(p); }); });
+          c.classList.remove("aberto"); var sp2 = c.querySelector("[data-atcm] span"); if(sp2) sp2.textContent = "Detalhes";
+          var mm = M().map; mm.fitBounds(b.pad(0.15), { paddingTopLeft: [10, (document.body.classList.contains("mapa-limpo") ? 0 : barH()) + 10], paddingBottomRight: [10, c.offsetHeight + 30] });
+          haptic(6);
+        }
+      });
+    }
+    c._r = r; c._ll = ll; c.innerHTML = r.h; c.classList.remove("aberto"); c.classList.add("on"); document.body.classList.add("at-card-on"); if($("atBar")) $("atBar").classList.add("mini"); posCard();
+    var pt = m.latLngToContainerPoint(ll), lim = m.getSize().y - c.offsetHeight - parseInt(c.style.bottom || 0, 10) - 20;
+    if(pt.y > lim) m.panBy([0, pt.y - lim], { animate: true });
     haptic(8);
   }
   /* altura da barra do painel: medir força o navegador a refazer o layout, então só mede com a data parada */
@@ -565,7 +590,7 @@ var Agua = (function(){
     A.on = false; var m = M() && M().map;
     $("atBar").classList.remove("on", "mini"); $("atAbrir").style.display = ""; var mb = $("mvAbrir"); if(mb) mb.style.visibility = "";
     if(m){ if(A.camada) m.removeLayer(A.camada); if(A.manchas) m.removeLayer(A.manchas); if(A.rios) m.removeLayer(A.rios); if(A.campo) m.removeLayer(A.campo); }
-    if(m && A.destaque) m.removeLayer(A.destaque);
+    fecharMancha();
     A.camada = null; A.manchas = null; A.rios = null; A.campo = null; A.destaque = null; A.plumas = null; A._sigRP = A._sigCM = A._html = null;
   }
   function atualizar(){
@@ -675,7 +700,7 @@ var Agua = (function(){
     if(MC){
       var t1 = MC.toque;
       MC.toque = function(ll){
-        if(A.on && A.dados){ var pl = manchaEm(ll.lat, ll.lng); if(pl){ abrirMancha(pl, ll); return; } }
+        if(A.on && A.dados){ var pl = manchaEm(ll.lat, ll.lng); if(pl){ abrirMancha(pl, ll); return; } if($("atCard") && $("atCard").classList.contains("on")){ fecharMancha(); return; } }
         t1.apply(MC, arguments);
         try{
           if(!A.dados || !MC.toqueMk) return;
@@ -687,7 +712,7 @@ var Agua = (function(){
       };
     }
   }
-  return { _plumas: function(){ return A.plumas || []; }, wire: wire, favoritas: function(){ return favs().slice(); }, ehFav: ehFav, NIV: NIV, filtros: A.f, linhaTempo: linhaTempo, serie: serie, enquadrar: enquadrar, atualizar: atualizar, avaliar: avaliar, avaliarTodas: avaliarTodas, carregar: carregar, abrir: abrir, fechar: fechar, _A: A, previsao: previsao, raio: raio };
+  return { _plumas: function(){ return A.plumas || []; }, wire: wire, favoritas: function(){ return favs().slice(); }, ehFav: ehFav, NIV: NIV, filtros: A.f, linhaTempo: linhaTempo, serie: serie, enquadrar: enquadrar, atualizar: atualizar, avaliar: avaliar, avaliarTodas: avaliarTodas, carregar: carregar, abrir: abrir, fechar: fechar, fecharMancha: fecharMancha, posCard: posCard, _A: A, previsao: previsao, raio: raio };
 })();
 CF.agua = Agua;
 function wireAgua(){ try{ Agua.wire(); }catch(e){} }

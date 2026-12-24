@@ -1,33 +1,129 @@
 {
- "robalo_1": {
-  "arquivo": "robalo_1.webp",
-  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Centropomus.jpg/960px-Centropomus.jpg",
-  "pagina": "https://commons.wikimedia.org/wiki/File:Centropomus.jpg",
-  "autor": "Matthew Hoelscher",
-  "licenca": "CC BY-SA 2.0",
-  "rara": true,
+ "agulha_1": {
+  "autor": "Gary John Peresta",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/10247410",
+  "fonte": "iNaturalist",
+  "tipo": "Strongylura marina",
+  "dif": 2,
+  "rara": false,
+  "tipoNome": "Agulha tipo 2",
+  "arquivo": "agulha_1.webp"
+ },
+ "agulhao_1": {
+  "autor": "Matteo Cassella",
+  "licenca": "CC BY-SA 4.0",
+  "pagina": "https://www.inaturalist.org/photos/58762414",
+  "fonte": "iNaturalist",
+  "tipo": "Istiophorus platypterus",
   "dif": 3,
-  "fonte": "Wikimedia Commons"
+  "rara": true,
+  "arquivo": "agulhao_1.webp"
  },
- "robalo_2": {
-  "arquivo": "robalo_2.webp",
-  "url": "https://upload.wikimedia.org/wikipedia/commons/6/60/Centropomus_undecimalis1.jpg",
-  "pagina": "https://commons.wikimedia.org/wiki/File:Centropomus_undecimalis1.jpg",
-  "autor": "Desconhecido",
-  "licenca": "Public domain",
-  "rara": false,
+ "anchova_1": {
+  "autor": "Jacki Young",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/490876434",
+  "fonte": "iNaturalist",
+  "tipo": "Pomatomus saltatrix",
   "dif": 1,
-  "fonte": "Wikimedia Commons"
+  "rara": false,
+  "arquivo": "anchova_1.webp"
  },
- "corvina_1": {
-  "arquivo": "corvina_1.webp",
-  "url": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Esp%C3%A9cie_marinha_Corvina_%E2%80%93_Micropogonias_furnieri_%285257755728%29.jpg",
-  "pagina": "https://commons.wikimedia.org/wiki/File:Esp%C3%A9cie_marinha_Corvina_%E2%80%93_Micropogonias_furnieri_(5257755728).jpg",
-  "autor": "Secretaria de Agricultura e Abastecimento",
-  "licenca": "CC BY 2.0",
+ "anchova_2": {
+  "autor": "Morten Rosenvold Villadsen",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/490795978",
+  "fonte": "iNaturalist",
+  "tipo": "Pomatomus saltatrix",
+  "dif": 2,
   "rara": false,
+  "arquivo": "anchova_2.webp"
+ },
+ "atum_1": {
+  "autor": "Zac Peterson",
+  "licenca": "CC BY 4.0",
+  "pagina": "https://www.inaturalist.org/photos/575332674",
+  "fonte": "iNaturalist",
+  "tipo": "Thunnus albacares",
   "dif": 1,
-  "fonte": "Wikimedia Commons"
+  "rara": false,
+  "arquivo": "atum_1.webp"
+ },
+ "atum_2": {
+  "autor": "Bobby McCabe",
+  "licenca": "CC BY 4.0",
+  "pagina": "https://www.inaturalist.org/photos/302883168",
+  "fonte": "iNaturalist",
+  "tipo": "Thunnus albacares",
+  "dif": 2,
+  "rara": false,
+  "arquivo": "atum_2.webp"
+ },
+ "badejo_1": {
+  "autor": "Bernard Picton",
+  "licenca": "CC BY 4.0",
+  "pagina": "https://www.inaturalist.org/photos/110707938",
+  "fonte": "iNaturalist",
+  "tipo": "Mycteroperca acutirostris",
+  "dif": 2,
+  "rara": false,
+  "tipoNome": "Badejo-mira",
+  "arquivo": "badejo_1.webp"
+ },
+ "badejo_2": {
+  "autor": "TheMongrelKoi",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/71786652",
+  "fonte": "iNaturalist",
+  "tipo": "Mycteroperca bonaci",
+  "dif": 3,
+  "rara": true,
+  "tipoNome": "Badejo-quadrado",
+  "arquivo": "badejo_2.webp"
+ },
+ "bagre_1": {
+  "autor": "Mati Mántaras",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/473866582",
+  "fonte": "iNaturalist",
+  "tipo": "Genidens barbus",
+  "dif": 2,
+  "rara": false,
+  "tipoNome": "Bagre-branco",
+  "arquivo": "bagre_1.webp"
+ },
+ "bagre_2": {
+  "autor": "Analía Belaus",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/177337419",
+  "fonte": "iNaturalist",
+  "tipo": "Genidens barbus",
+  "dif": 1,
+  "rara": false,
+  "arquivo": "bagre_2.webp"
+ },
+ "baiacu_1": {
+  "autor": "Tsssss",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/344709920",
+  "fonte": "iNaturalist",
+  "tipo": "Sphoeroides greeleyi",
+  "dif": 1,
+  "rara": false,
+  "tipoNome": "Baiacu tipo 2",
+  "arquivo": "baiacu_1.webp"
+ },
+ "baiacu_2": {
+  "autor": "Tiago Lubiana",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/351495369",
+  "fonte": "iNaturalist",
+  "tipo": "Sphoeroides camila",
+  "dif": 2,
+  "rara": false,
+  "tipoNome": "Baiacu tipo 3",
+  "arquivo": "baiacu_2.webp"
  },
  "betara_1": {
   "arquivo": "betara_1.webp",
@@ -69,295 +165,6 @@
   "dif": 3,
   "fonte": "Wikimedia Commons"
  },
- "corvina_2": {
-  "autor": "Vinicius Cerutti",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/610827863",
-  "fonte": "iNaturalist",
-  "tipo": "Micropogonias furnieri",
-  "dif": 2,
-  "rara": false,
-  "arquivo": "corvina_2.webp"
- },
- "pampo_1": {
-  "autor": "Lucas Rodrigues",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/386086329",
-  "fonte": "iNaturalist",
-  "tipo": "Trachinotus goodei",
-  "dif": 2,
-  "rara": false,
-  "tipoNome": "Pampo-galhudo",
-  "arquivo": "pampo_1.webp"
- },
- "xerelete_1": {
-  "autor": "Lucas Rodrigues",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/221229046",
-  "fonte": "iNaturalist",
-  "tipo": "Caranx latus",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "xerelete_1.webp"
- },
- "xerelete_2": {
-  "autor": "Lucas Rodrigues",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/581312608",
-  "fonte": "iNaturalist",
-  "tipo": "Caranx latus",
-  "dif": 2,
-  "rara": false,
-  "arquivo": "xerelete_2.webp"
- },
- "espada_1": {
-  "autor": "James Hussey",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/388794003",
-  "fonte": "iNaturalist",
-  "tipo": "Trichiurus lepturus",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "espada_1.webp"
- },
- "espada_2": {
-  "autor": "Leonardo Biz Villar",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/340525517",
-  "fonte": "iNaturalist",
-  "tipo": "Trichiurus lepturus",
-  "dif": 2,
-  "rara": false,
-  "arquivo": "espada_2.webp"
- },
- "bagre_1": {
-  "autor": "Mati Mántaras",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/473866582",
-  "fonte": "iNaturalist",
-  "tipo": "Genidens barbus",
-  "dif": 2,
-  "rara": false,
-  "tipoNome": "Bagre-branco",
-  "arquivo": "bagre_1.webp"
- },
- "marimba_1": {
-  "autor": "filipeprates",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/466421352",
-  "fonte": "iNaturalist",
-  "tipo": "Diplodus argenteus",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "marimba_1.webp"
- },
- "salema_1": {
-  "autor": "Lucas Rodrigues",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/178225608",
-  "fonte": "iNaturalist",
-  "tipo": "Anisotremus virginicus",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "salema_1.webp"
- },
- "sororoca_1": {
-  "autor": "Diogo Luiz",
-  "licenca": "CC BY 4.0",
-  "pagina": "https://www.inaturalist.org/photos/522114779",
-  "fonte": "iNaturalist",
-  "tipo": "Scomberomorus brasiliensis",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "sororoca_1.webp"
- },
- "carapau_1": {
-  "autor": "Lucas Rodrigues",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/356521735",
-  "fonte": "iNaturalist",
-  "tipo": "Caranx crysos",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "carapau_1.webp"
- },
- "lula_1": {
-  "autor": "Diogo Luiz",
-  "licenca": "CC BY 4.0",
-  "pagina": "https://www.inaturalist.org/photos/497079826",
-  "fonte": "iNaturalist",
-  "tipo": "Doryteuthis pleii",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "lula_1.webp"
- },
- "baiacu_1": {
-  "autor": "Tsssss",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/344709920",
-  "fonte": "iNaturalist",
-  "tipo": "Sphoeroides greeleyi",
-  "dif": 1,
-  "rara": false,
-  "tipoNome": "Baiacu tipo 2",
-  "arquivo": "baiacu_1.webp"
- },
- "baiacu_2": {
-  "autor": "Tiago Lubiana",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/351495369",
-  "fonte": "iNaturalist",
-  "tipo": "Sphoeroides camila",
-  "dif": 2,
-  "rara": false,
-  "tipoNome": "Baiacu tipo 3",
-  "arquivo": "baiacu_2.webp"
- },
- "baiacu_3": {
-  "autor": "Max G.W. Verheij",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/167719689",
-  "fonte": "iNaturalist",
-  "tipo": "Sphoeroides psittacus",
-  "dif": 3,
-  "rara": true,
-  "tipoNome": "Baiacu tipo 4",
-  "arquivo": "baiacu_3.webp"
- },
- "garoupa_1": {
-  "autor": "Paulo Mascaretti",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/628212494",
-  "fonte": "iNaturalist",
-  "tipo": "Epinephelus marginatus",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "garoupa_1.webp"
- },
- "garoupa_2": {
-  "autor": "Andra Waagmeester",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/640297690",
-  "fonte": "iNaturalist",
-  "tipo": "Epinephelus marginatus",
-  "dif": 3,
-  "rara": true,
-  "arquivo": "garoupa_2.webp"
- },
- "anchova_1": {
-  "autor": "Jacki Young",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/490876434",
-  "fonte": "iNaturalist",
-  "tipo": "Pomatomus saltatrix",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "anchova_1.webp"
- },
- "anchova_2": {
-  "autor": "Morten Rosenvold Villadsen",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/490795978",
-  "fonte": "iNaturalist",
-  "tipo": "Pomatomus saltatrix",
-  "dif": 2,
-  "rara": false,
-  "arquivo": "anchova_2.webp"
- },
- "badejo_1": {
-  "autor": "Bernard Picton",
-  "licenca": "CC BY 4.0",
-  "pagina": "https://www.inaturalist.org/photos/110707938",
-  "fonte": "iNaturalist",
-  "tipo": "Mycteroperca acutirostris",
-  "dif": 2,
-  "rara": false,
-  "tipoNome": "Badejo-mira",
-  "arquivo": "badejo_1.webp"
- },
- "badejo_2": {
-  "autor": "TheMongrelKoi",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/71786652",
-  "fonte": "iNaturalist",
-  "tipo": "Mycteroperca bonaci",
-  "dif": 3,
-  "rara": true,
-  "tipoNome": "Badejo-quadrado",
-  "arquivo": "badejo_2.webp"
- },
- "olhodeboi_1": {
-  "autor": "Hubert Lagrange",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/448219578",
-  "fonte": "iNaturalist",
-  "tipo": "Seriola dumerili",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "olhodeboi_1.webp"
- },
- "olhodeboi_2": {
-  "autor": "Jean-Paul Boerekamps",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/470827850",
-  "fonte": "iNaturalist",
-  "tipo": "Seriola dumerili",
-  "dif": 2,
-  "rara": false,
-  "arquivo": "olhodeboi_2.webp"
- },
- "peixegalo_1": {
-  "autor": "filipeprates",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/461677058",
-  "fonte": "iNaturalist",
-  "tipo": "Selene vomer",
-  "dif": 2,
-  "rara": false,
-  "tipoNome": "Galo-de-penacho",
-  "arquivo": "peixegalo_1.webp"
- },
- "enxada_1": {
-  "autor": "saito",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/671595526",
-  "fonte": "iNaturalist",
-  "tipo": "Chaetodipterus faber",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "enxada_1.webp"
- },
- "roncador_1": {
-  "autor": "Tiago Lubiana",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/263799712",
-  "fonte": "iNaturalist",
-  "tipo": "Conodon nobilis",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "roncador_1.webp"
- },
- "roncador_2": {
-  "autor": "Lucas Rodrigues",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/633741068",
-  "fonte": "iNaturalist",
-  "tipo": "Conodon nobilis",
-  "dif": 2,
-  "rara": false,
-  "arquivo": "roncador_2.webp"
- },
- "corcoroca_1": {
-  "autor": "Lucas Rodrigues",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/525046235",
-  "fonte": "iNaturalist",
-  "tipo": "Haemulon atlanticus",
-  "dif": 2,
-  "rara": false,
-  "tipoNome": "Corcoroca tipo 2",
-  "arquivo": "corcoroca_1.webp"
- },
  "bicuda_1": {
   "autor": "Amber M. King",
   "licenca": "CC BY 4.0",
@@ -367,28 +174,6 @@
   "dif": 1,
   "rara": false,
   "arquivo": "bicuda_1.webp"
- },
- "agulha_1": {
-  "autor": "Diego Blanco",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/139903809",
-  "fonte": "iNaturalist",
-  "tipo": "Strongylura notata",
-  "dif": 1,
-  "rara": false,
-  "tipoNome": "Agulha tipo 2",
-  "arquivo": "agulha_1.webp"
- },
- "agulha_2": {
-  "autor": "Gary John Peresta",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/10247410",
-  "fonte": "iNaturalist",
-  "tipo": "Strongylura marina",
-  "dif": 2,
-  "rara": false,
-  "tipoNome": "Agulha tipo 3",
-  "arquivo": "agulha_2.webp"
  },
  "bonito_1": {
   "autor": "Tiago Lubiana",
@@ -411,120 +196,27 @@
   "tipoNome": "Bonito-listrado",
   "arquivo": "bonito_2.webp"
  },
- "sardinha_1": {
-  "autor": "Diogo Luiz",
+ "budiao_1": {
+  "autor": "João D'Andretta",
   "licenca": "CC BY 4.0",
-  "pagina": "https://www.inaturalist.org/photos/64775822",
+  "pagina": "https://www.inaturalist.org/photos/170668294",
   "fonte": "iNaturalist",
-  "tipo": "Sardinella aurita",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "sardinha_1.webp"
- },
- "siri_1": {
-  "autor": "madruga",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/12100792",
-  "fonte": "iNaturalist",
-  "tipo": "Callinectes danae",
-  "dif": 1,
-  "rara": false,
-  "tipoNome": "Siri tipo 2",
-  "arquivo": "siri_1.webp"
- },
- "siri_2": {
-  "autor": "Vinicius Cerutti",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/584524221",
-  "fonte": "iNaturalist",
-  "tipo": "Callinectes ornatus",
+  "tipo": "Sparisoma axillare",
   "dif": 2,
   "rara": false,
-  "tipoNome": "Siri tipo 3",
-  "arquivo": "siri_2.webp"
+  "tipoNome": "Budião tipo 2",
+  "arquivo": "budiao_1.webp"
  },
- "polvo_1": {
-  "autor": "Mirela",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/150621894",
-  "fonte": "iNaturalist",
-  "tipo": "Octopus vulgaris",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "polvo_1.webp"
- },
- "polvo_2": {
-  "autor": "TheMongrelKoi",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/72790260",
-  "fonte": "iNaturalist",
-  "tipo": "Octopus insularis",
-  "dif": 2,
-  "rara": false,
-  "tipoNome": "Polvo tipo 2",
-  "arquivo": "polvo_2.webp"
- },
- "porquinho_1": {
-  "autor": "Mirela",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/204433059",
-  "fonte": "iNaturalist",
-  "tipo": "Stephanolepis hispida",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "porquinho_1.webp"
- },
- "porquinho_2": {
-  "autor": "Jean-Paul Boerekamps",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/256393679",
-  "fonte": "iNaturalist",
-  "tipo": "Stephanolepis hispida",
-  "dif": 2,
-  "rara": false,
-  "arquivo": "porquinho_2.webp"
- },
- "voador_1": {
-  "autor": "Charlotte Kirchner",
+ "budiao_2": {
+  "autor": "João D'Andretta",
   "licenca": "CC BY 4.0",
-  "pagina": "https://www.inaturalist.org/photos/436556245",
+  "pagina": "https://www.inaturalist.org/photos/107515535",
   "fonte": "iNaturalist",
-  "tipo": "Cheilopogon furcatus",
-  "dif": 1,
-  "rara": false,
-  "tipoNome": "Voador tipo 2",
-  "arquivo": "voador_1.webp"
- },
- "voador_2": {
-  "autor": "Jan Ebr & Ivana Ebrová",
-  "licenca": "CC BY 4.0",
-  "pagina": "https://www.inaturalist.org/photos/108180508",
-  "fonte": "iNaturalist",
-  "tipo": "Hirundichthys rondeletii",
-  "dif": 2,
-  "rara": false,
-  "tipoNome": "Voador tipo 3",
-  "arquivo": "voador_2.webp"
- },
- "peixeporco_1": {
-  "autor": "filipeprates",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/461676788",
-  "fonte": "iNaturalist",
-  "tipo": "Balistes capriscus",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "peixeporco_1.webp"
- },
- "peixeporco_2": {
-  "autor": "saito",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/687259651",
-  "fonte": "iNaturalist",
-  "tipo": "Balistes capriscus",
-  "dif": 2,
-  "rara": false,
-  "arquivo": "peixeporco_2.webp"
+  "tipo": "Sparisoma tuiupiranga",
+  "dif": 3,
+  "rara": true,
+  "tipoNome": "Budião tipo 3",
+  "arquivo": "budiao_2.webp"
  },
  "cabrinha_1": {
   "autor": "Lucas Rodrigues",
@@ -546,148 +238,55 @@
   "rara": false,
   "arquivo": "cabrinha_2.webp"
  },
- "peixerei_1": {
-  "autor": "Kahio Tiberio Mazon",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/57288206",
-  "fonte": "iNaturalist",
-  "tipo": "Atherinella brasiliensis",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "peixerei_1.webp"
- },
- "peixerei_2": {
-  "autor": "Diogo Luiz",
-  "licenca": "CC BY 4.0",
-  "pagina": "https://www.inaturalist.org/photos/45706844",
-  "fonte": "iNaturalist",
-  "tipo": "Atherinella brasiliensis",
-  "dif": 2,
-  "rara": false,
-  "arquivo": "peixerei_2.webp"
- },
- "palombeta_1": {
-  "autor": "Lucas Rodrigues",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/597020332",
-  "fonte": "iNaturalist",
-  "tipo": "Chloroscombrus chrysurus",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "palombeta_1.webp"
- },
- "palombeta_2": {
-  "autor": "Lucas Rodrigues",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/386084319",
-  "fonte": "iNaturalist",
-  "tipo": "Chloroscombrus chrysurus",
-  "dif": 2,
-  "rara": false,
-  "arquivo": "palombeta_2.webp"
- },
- "ubarana_1": {
-  "autor": "Adam Redmer",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/7348978",
-  "fonte": "iNaturalist",
-  "tipo": "Elops saurus",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "ubarana_1.webp"
- },
- "ubarana_2": {
-  "autor": "Allan Harris",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/13755279",
-  "fonte": "iNaturalist",
-  "tipo": "Elops saurus",
-  "dif": 2,
-  "rara": false,
-  "arquivo": "ubarana_2.webp"
- },
- "budiao_1": {
-  "autor": "João D'Andretta",
-  "licenca": "CC BY 4.0",
-  "pagina": "https://www.inaturalist.org/photos/107515557",
-  "fonte": "iNaturalist",
-  "tipo": "Sparisoma amplum",
-  "dif": 1,
-  "rara": false,
-  "tipoNome": "Budião tipo 2",
-  "arquivo": "budiao_1.webp"
- },
- "budiao_2": {
-  "autor": "João D'Andretta",
-  "licenca": "CC BY 4.0",
-  "pagina": "https://www.inaturalist.org/photos/170668294",
-  "fonte": "iNaturalist",
-  "tipo": "Sparisoma axillare",
-  "dif": 2,
-  "rara": false,
-  "tipoNome": "Budião tipo 3",
-  "arquivo": "budiao_2.webp"
- },
- "budiao_3": {
-  "autor": "João D'Andretta",
-  "licenca": "CC BY 4.0",
-  "pagina": "https://www.inaturalist.org/photos/107515535",
-  "fonte": "iNaturalist",
-  "tipo": "Sparisoma tuiupiranga",
-  "dif": 3,
-  "rara": true,
-  "tipoNome": "Budião tipo 4",
-  "arquivo": "budiao_3.webp"
- },
- "pargo_1": {
-  "autor": "Mirela",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/255945248",
-  "fonte": "iNaturalist",
-  "tipo": "Pagrus pagrus",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "pargo_1.webp"
- },
- "dentao_1": {
-  "autor": "Lucas Rodrigues",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/386087361",
-  "fonte": "iNaturalist",
-  "tipo": "Lutjanus jocu",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "dentao_1.webp"
- },
- "dentao_2": {
+ "caranha_1": {
   "autor": "TheMongrelKoi",
   "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/72981078",
+  "pagina": "https://www.inaturalist.org/photos/71786332",
   "fonte": "iNaturalist",
-  "tipo": "Lutjanus jocu",
+  "tipo": "Lutjanus cyanopterus",
   "dif": 2,
   "rara": false,
-  "arquivo": "dentao_2.webp"
+  "arquivo": "caranha_1.webp"
  },
- "xareu_1": {
-  "autor": "Allan Harris",
+ "carapau_1": {
+  "autor": "Lucas Rodrigues",
   "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/13755392",
+  "pagina": "https://www.inaturalist.org/photos/356521735",
   "fonte": "iNaturalist",
-  "tipo": "Caranx hippos",
+  "tipo": "Caranx crysos",
   "dif": 1,
   "rara": false,
-  "arquivo": "xareu_1.webp"
+  "arquivo": "carapau_1.webp"
  },
- "xareu_2": {
-  "autor": "Brian Dickerson",
+ "carapau_2": {
+  "autor": "schneepschnorp",
   "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/24607082",
+  "pagina": "https://www.inaturalist.org/photos/572928662",
   "fonte": "iNaturalist",
-  "tipo": "Caranx hippos",
+  "tipo": "Caranx crysos",
   "dif": 2,
   "rara": false,
-  "arquivo": "xareu_2.webp"
+  "arquivo": "carapau_2.webp"
+ },
+ "cavala_1": {
+  "autor": "Shearwaters",
+  "licenca": "CC BY 4.0",
+  "pagina": "https://www.inaturalist.org/photos/386016792",
+  "fonte": "iNaturalist",
+  "tipo": "Scomberomorus cavalla",
+  "dif": 1,
+  "rara": false,
+  "arquivo": "cavala_1.webp"
+ },
+ "cavala_2": {
+  "autor": "Robin White",
+  "licenca": "CC BY 4.0",
+  "pagina": "https://www.inaturalist.org/photos/235646115",
+  "fonte": "iNaturalist",
+  "tipo": "Scomberomorus cavalla",
+  "dif": 2,
+  "rara": false,
+  "arquivo": "cavala_2.webp"
  },
  "cherne_1": {
   "autor": "Ryan Watson",
@@ -709,26 +308,256 @@
   "rara": true,
   "arquivo": "cherne_2.webp"
  },
- "raiaviola_1": {
-  "autor": "Martin",
+ "cioba_1": {
+  "autor": "Francesco Cecere",
   "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/56393545",
+  "pagina": "https://www.inaturalist.org/photos/419307059",
   "fonte": "iNaturalist",
-  "tipo": "Pseudobatos horkelii",
+  "tipo": "Lutjanus analis",
   "dif": 1,
   "rara": false,
-  "arquivo": "raiaviola_1.webp"
+  "arquivo": "cioba_1.webp"
  },
- "raiaviola_2": {
-  "autor": "Agustina Medina",
-  "licenca": "CC BY 4.0",
-  "pagina": "https://www.inaturalist.org/photos/348526094",
+ "cioba_2": {
+  "autor": "Justin Philbois",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/594239754",
   "fonte": "iNaturalist",
-  "tipo": "Zapteryx brevirostris",
+  "tipo": "Lutjanus analis",
   "dif": 2,
   "rara": false,
-  "tipoNome": "Raia-viola tipo 2",
-  "arquivo": "raiaviola_2.webp"
+  "arquivo": "cioba_2.webp"
+ },
+ "coio_1": {
+  "autor": "Diogo Luiz",
+  "licenca": "CC BY 4.0",
+  "pagina": "https://www.inaturalist.org/photos/46525630",
+  "fonte": "iNaturalist",
+  "tipo": "Dactylopterus volitans",
+  "dif": 2,
+  "rara": false,
+  "arquivo": "coio_1.webp"
+ },
+ "corcoroca_1": {
+  "autor": "Lucas Rodrigues",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/525046235",
+  "fonte": "iNaturalist",
+  "tipo": "Haemulon atlanticus",
+  "dif": 2,
+  "rara": false,
+  "tipoNome": "Corcoroca tipo 2",
+  "arquivo": "corcoroca_1.webp"
+ },
+ "corvina_1": {
+  "arquivo": "corvina_1.webp",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Esp%C3%A9cie_marinha_Corvina_%E2%80%93_Micropogonias_furnieri_%285257755728%29.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Esp%C3%A9cie_marinha_Corvina_%E2%80%93_Micropogonias_furnieri_(5257755728).jpg",
+  "autor": "Secretaria de Agricultura e Abastecimento",
+  "licenca": "CC BY 2.0",
+  "rara": false,
+  "dif": 1,
+  "fonte": "Wikimedia Commons"
+ },
+ "corvina_2": {
+  "autor": "Vinicius Cerutti",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/610827863",
+  "fonte": "iNaturalist",
+  "tipo": "Micropogonias furnieri",
+  "dif": 2,
+  "rara": false,
+  "arquivo": "corvina_2.webp"
+ },
+ "dentao_1": {
+  "autor": "Lucas Rodrigues",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/386087361",
+  "fonte": "iNaturalist",
+  "tipo": "Lutjanus jocu",
+  "dif": 1,
+  "rara": false,
+  "arquivo": "dentao_1.webp"
+ },
+ "dentao_2": {
+  "autor": "TheMongrelKoi",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/72981078",
+  "fonte": "iNaturalist",
+  "tipo": "Lutjanus jocu",
+  "dif": 2,
+  "rara": false,
+  "arquivo": "dentao_2.webp"
+ },
+ "dourado_1": {
+  "autor": "Diogo Luiz",
+  "licenca": "CC BY 4.0",
+  "pagina": "https://www.inaturalist.org/photos/118153064",
+  "fonte": "iNaturalist",
+  "tipo": "Coryphaena hippurus",
+  "dif": 1,
+  "rara": false,
+  "arquivo": "dourado_1.webp"
+ },
+ "dourado_2": {
+  "autor": "Dominic Alianelli",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/178653930",
+  "fonte": "iNaturalist",
+  "tipo": "Coryphaena hippurus",
+  "dif": 3,
+  "rara": true,
+  "arquivo": "dourado_2.webp"
+ },
+ "enxada_1": {
+  "autor": "saito",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/671595526",
+  "fonte": "iNaturalist",
+  "tipo": "Chaetodipterus faber",
+  "dif": 1,
+  "rara": false,
+  "arquivo": "enxada_1.webp"
+ },
+ "enxada_2": {
+  "autor": "Chris Spain",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/684967117",
+  "fonte": "iNaturalist",
+  "tipo": "Chaetodipterus faber",
+  "dif": 2,
+  "rara": false,
+  "arquivo": "enxada_2.webp"
+ },
+ "espada_1": {
+  "autor": "James Hussey",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/388794003",
+  "fonte": "iNaturalist",
+  "tipo": "Trichiurus lepturus",
+  "dif": 1,
+  "rara": false,
+  "arquivo": "espada_1.webp"
+ },
+ "espada_2": {
+  "autor": "Leonardo Biz Villar",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/340525517",
+  "fonte": "iNaturalist",
+  "tipo": "Trichiurus lepturus",
+  "dif": 2,
+  "rara": false,
+  "arquivo": "espada_2.webp"
+ },
+ "garoupa_1": {
+  "autor": "Paulo Mascaretti",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/628212494",
+  "fonte": "iNaturalist",
+  "tipo": "Epinephelus marginatus",
+  "dif": 1,
+  "rara": false,
+  "arquivo": "garoupa_1.webp"
+ },
+ "garoupa_2": {
+  "autor": "Andra Waagmeester",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/640297690",
+  "fonte": "iNaturalist",
+  "tipo": "Epinephelus marginatus",
+  "dif": 3,
+  "rara": true,
+  "arquivo": "garoupa_2.webp"
+ },
+ "lula_1": {
+  "autor": "Diogo Luiz",
+  "licenca": "CC BY 4.0",
+  "pagina": "https://www.inaturalist.org/photos/497079826",
+  "fonte": "iNaturalist",
+  "tipo": "Doryteuthis pleii",
+  "dif": 1,
+  "rara": false,
+  "arquivo": "lula_1.webp"
+ },
+ "lula_2": {
+  "autor": "P Holroyd",
+  "licenca": "CC BY 4.0",
+  "pagina": "https://www.inaturalist.org/photos/49444946",
+  "fonte": "iNaturalist",
+  "tipo": "Doryteuthis pleii",
+  "dif": 2,
+  "rara": false,
+  "arquivo": "lula_2.webp"
+ },
+ "mangaga_1": {
+  "autor": "Chris Spain",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/431704040",
+  "fonte": "iNaturalist",
+  "tipo": "Scorpaena plumieri",
+  "dif": 1,
+  "rara": false,
+  "arquivo": "mangaga_1.webp"
+ },
+ "mangaga_2": {
+  "autor": "Andra Waagmeester",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/167807530",
+  "fonte": "iNaturalist",
+  "tipo": "Scorpaena plumieri",
+  "dif": 2,
+  "rara": false,
+  "arquivo": "mangaga_2.webp"
+ },
+ "marimba_1": {
+  "autor": "filipeprates",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/466421352",
+  "fonte": "iNaturalist",
+  "tipo": "Diplodus argenteus",
+  "dif": 1,
+  "rara": false,
+  "arquivo": "marimba_1.webp"
+ },
+ "marimba_2": {
+  "autor": "Fabrício Mil Homens Riella",
+  "licenca": "CC BY 4.0",
+  "pagina": "https://www.inaturalist.org/photos/353553650",
+  "fonte": "iNaturalist",
+  "tipo": "Diplodus argenteus",
+  "dif": 1,
+  "rara": false,
+  "arquivo": "marimba_2.webp"
+ },
+ "mero_1": {
+  "autor": "Jill DeVito, PhD",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/57201232",
+  "fonte": "iNaturalist",
+  "tipo": "Epinephelus itajara",
+  "dif": 3,
+  "rara": true,
+  "arquivo": "mero_1.webp"
+ },
+ "mero_2": {
+  "autor": "Robert Webster",
+  "licenca": "CC BY-SA 4.0",
+  "pagina": "https://www.inaturalist.org/photos/56572300",
+  "fonte": "iNaturalist",
+  "tipo": "Epinephelus itajara",
+  "dif": 1,
+  "rara": false,
+  "arquivo": "mero_2.webp"
+ },
+ "mero_3": {
+  "autor": "Dan Schofield",
+  "licenca": "CC BY 4.0",
+  "pagina": "https://www.inaturalist.org/photos/240094246",
+  "fonte": "iNaturalist",
+  "tipo": "Epinephelus itajara",
+  "dif": 2,
+  "rara": false,
+  "arquivo": "mero_3.webp"
  },
  "moreia_1": {
   "autor": "Gabriel Cardoso Fialho",
@@ -740,15 +569,88 @@
   "rara": false,
   "arquivo": "moreia_1.webp"
  },
- "mero_1": {
-  "autor": "Jill DeVito, PhD",
+ "moreia_2": {
+  "autor": "TheMongrelKoi",
   "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/57201232",
+  "pagina": "https://www.inaturalist.org/photos/73152311",
   "fonte": "iNaturalist",
-  "tipo": "Epinephelus itajara",
+  "tipo": "Gymnothorax moringa",
+  "dif": 1,
+  "rara": false,
+  "tipoNome": "Moreia tipo 2",
+  "arquivo": "moreia_2.webp"
+ },
+ "moreia_3": {
+  "autor": "TheMongrelKoi",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/72980132",
+  "fonte": "iNaturalist",
+  "tipo": "Gymnothorax funebris",
   "dif": 3,
   "rara": true,
-  "arquivo": "mero_1.webp"
+  "tipoNome": "Moreia-verde",
+  "arquivo": "moreia_3.webp"
+ },
+ "olhete_1": {
+  "autor": "n_armstrong",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/112631074",
+  "fonte": "iNaturalist",
+  "tipo": "Seriola lalandi",
+  "dif": 1,
+  "rara": false,
+  "arquivo": "olhete_1.webp"
+ },
+ "olhodeboi_1": {
+  "autor": "Hubert Lagrange",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/448219578",
+  "fonte": "iNaturalist",
+  "tipo": "Seriola dumerili",
+  "dif": 1,
+  "rara": false,
+  "arquivo": "olhodeboi_1.webp"
+ },
+ "olhodeboi_2": {
+  "autor": "Jean-Paul Boerekamps",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/470827850",
+  "fonte": "iNaturalist",
+  "tipo": "Seriola dumerili",
+  "dif": 2,
+  "rara": false,
+  "arquivo": "olhodeboi_2.webp"
+ },
+ "palombeta_1": {
+  "autor": "Lucas Rodrigues",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/597020332",
+  "fonte": "iNaturalist",
+  "tipo": "Chloroscombrus chrysurus",
+  "dif": 1,
+  "rara": false,
+  "arquivo": "palombeta_1.webp"
+ },
+ "palombeta_2": {
+  "autor": "Lucas Rodrigues",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/386084319",
+  "fonte": "iNaturalist",
+  "tipo": "Chloroscombrus chrysurus",
+  "dif": 2,
+  "rara": false,
+  "arquivo": "palombeta_2.webp"
+ },
+ "pampo_1": {
+  "autor": "Lucas Rodrigues",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/386086329",
+  "fonte": "iNaturalist",
+  "tipo": "Trachinotus goodei",
+  "dif": 2,
+  "rara": false,
+  "tipoNome": "Pampo-galhudo",
+  "arquivo": "pampo_1.webp"
  },
  "pampo_2": {
   "autor": "sunny tyson",
@@ -780,105 +682,36 @@
   "rara": false,
   "arquivo": "parati_2.webp"
  },
- "bagre_2": {
-  "autor": "Analía Belaus",
+ "pargo_1": {
+  "autor": "Mirela",
   "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/177337419",
+  "pagina": "https://www.inaturalist.org/photos/255945248",
   "fonte": "iNaturalist",
-  "tipo": "Genidens barbus",
+  "tipo": "Pagrus pagrus",
   "dif": 1,
   "rara": false,
-  "arquivo": "bagre_2.webp"
+  "arquivo": "pargo_1.webp"
  },
- "sargo_1": {
-  "autor": "Zoltán Stekkelpak",
+ "pargo_2": {
+  "autor": "Diogo Luiz",
+  "licenca": "CC BY 4.0",
+  "pagina": "https://www.inaturalist.org/photos/258887443",
+  "fonte": "iNaturalist",
+  "tipo": "Pagrus pagrus",
+  "dif": 2,
+  "rara": false,
+  "arquivo": "pargo_2.webp"
+ },
+ "peixegalo_1": {
+  "autor": "filipeprates",
   "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/42734626",
+  "pagina": "https://www.inaturalist.org/photos/461677058",
   "fonte": "iNaturalist",
-  "tipo": "Archosargus probatocephalus",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "sargo_1.webp"
- },
- "sargo_2": {
-  "autor": "Edwin Wilke",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/417392346",
-  "fonte": "iNaturalist",
-  "tipo": "Archosargus probatocephalus",
+  "tipo": "Selene vomer",
   "dif": 2,
   "rara": false,
-  "arquivo": "sargo_2.webp"
- },
- "marimba_2": {
-  "autor": "Fabrício Mil Homens Riella",
-  "licenca": "CC BY 4.0",
-  "pagina": "https://www.inaturalist.org/photos/353553650",
-  "fonte": "iNaturalist",
-  "tipo": "Diplodus argenteus",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "marimba_2.webp"
- },
- "cavala_1": {
-  "autor": "Shearwaters",
-  "licenca": "CC BY 4.0",
-  "pagina": "https://www.inaturalist.org/photos/386016792",
-  "fonte": "iNaturalist",
-  "tipo": "Scomberomorus cavalla",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "cavala_1.webp"
- },
- "cavala_2": {
-  "autor": "Robin White",
-  "licenca": "CC BY 4.0",
-  "pagina": "https://www.inaturalist.org/photos/235646115",
-  "fonte": "iNaturalist",
-  "tipo": "Scomberomorus cavalla",
-  "dif": 2,
-  "rara": false,
-  "arquivo": "cavala_2.webp"
- },
- "sororoca_2": {
-  "autor": "desertnaturalist",
-  "licenca": "CC BY 4.0",
-  "pagina": "https://www.inaturalist.org/photos/73802327",
-  "fonte": "iNaturalist",
-  "tipo": "Scomberomorus brasiliensis",
-  "dif": 2,
-  "rara": false,
-  "arquivo": "sororoca_2.webp"
- },
- "carapau_2": {
-  "autor": "schneepschnorp",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/572928662",
-  "fonte": "iNaturalist",
-  "tipo": "Caranx crysos",
-  "dif": 2,
-  "rara": false,
-  "arquivo": "carapau_2.webp"
- },
- "lula_2": {
-  "autor": "P Holroyd",
-  "licenca": "CC BY 4.0",
-  "pagina": "https://www.inaturalist.org/photos/49444946",
-  "fonte": "iNaturalist",
-  "tipo": "Doryteuthis pleii",
-  "dif": 2,
-  "rara": false,
-  "arquivo": "lula_2.webp"
- },
- "olhete_1": {
-  "autor": "n_armstrong",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/112631074",
-  "fonte": "iNaturalist",
-  "tipo": "Seriola lalandi",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "olhete_1.webp"
+  "tipoNome": "Galo-de-penacho",
+  "arquivo": "peixegalo_1.webp"
  },
  "peixegalo_2": {
   "autor": "Pablo Cauã da Silva Toledo",
@@ -891,15 +724,65 @@
   "tipoNome": "Galo-de-penacho",
   "arquivo": "peixegalo_2.webp"
  },
- "enxada_2": {
-  "autor": "Chris Spain",
+ "peixeporco_1": {
+  "autor": "filipeprates",
   "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/684967117",
+  "pagina": "https://www.inaturalist.org/photos/461676788",
   "fonte": "iNaturalist",
-  "tipo": "Chaetodipterus faber",
+  "tipo": "Balistes capriscus",
+  "dif": 1,
+  "rara": false,
+  "arquivo": "peixeporco_1.webp"
+ },
+ "peixeporco_2": {
+  "autor": "saito",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/687259651",
+  "fonte": "iNaturalist",
+  "tipo": "Balistes capriscus",
   "dif": 2,
   "rara": false,
-  "arquivo": "enxada_2.webp"
+  "arquivo": "peixeporco_2.webp"
+ },
+ "peixerei_1": {
+  "autor": "Kahio Tiberio Mazon",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/57288206",
+  "fonte": "iNaturalist",
+  "tipo": "Atherinella brasiliensis",
+  "dif": 1,
+  "rara": false,
+  "arquivo": "peixerei_1.webp"
+ },
+ "peixerei_2": {
+  "autor": "Diogo Luiz",
+  "licenca": "CC BY 4.0",
+  "pagina": "https://www.inaturalist.org/photos/45706844",
+  "fonte": "iNaturalist",
+  "tipo": "Atherinella brasiliensis",
+  "dif": 2,
+  "rara": false,
+  "arquivo": "peixerei_2.webp"
+ },
+ "porquinho_1": {
+  "autor": "Mirela",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/204433059",
+  "fonte": "iNaturalist",
+  "tipo": "Stephanolepis hispida",
+  "dif": 1,
+  "rara": false,
+  "arquivo": "porquinho_1.webp"
+ },
+ "porquinho_2": {
+  "autor": "Jean-Paul Boerekamps",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/256393679",
+  "fonte": "iNaturalist",
+  "tipo": "Stephanolepis hispida",
+  "dif": 2,
+  "rara": false,
+  "arquivo": "porquinho_2.webp"
  },
  "prejereba_1": {
   "autor": "CK2AZ",
@@ -921,117 +804,6 @@
   "rara": false,
   "arquivo": "prejereba_2.webp"
  },
- "corcoroca_2": {
-  "autor": "Diego Blanco",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/139903866",
-  "fonte": "iNaturalist",
-  "tipo": "Haemulon parra",
-  "dif": 1,
-  "rara": false,
-  "tipoNome": "Corcoroca tipo 3",
-  "arquivo": "corcoroca_2.webp"
- },
- "dourado_1": {
-  "autor": "Diogo Luiz",
-  "licenca": "CC BY 4.0",
-  "pagina": "https://www.inaturalist.org/photos/118153064",
-  "fonte": "iNaturalist",
-  "tipo": "Coryphaena hippurus",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "dourado_1.webp"
- },
- "dourado_2": {
-  "autor": "Dominic Alianelli",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/178653930",
-  "fonte": "iNaturalist",
-  "tipo": "Coryphaena hippurus",
-  "dif": 3,
-  "rara": true,
-  "arquivo": "dourado_2.webp"
- },
- "sardinha_2": {
-  "autor": "Zakqary Roy",
-  "licenca": "CC BY 4.0",
-  "pagina": "https://www.inaturalist.org/photos/315763302",
-  "fonte": "iNaturalist",
-  "tipo": "Sardinella aurita",
-  "dif": 2,
-  "rara": false,
-  "arquivo": "sardinha_2.webp"
- },
- "coio_1": {
-  "autor": "Diogo Luiz",
-  "licenca": "CC BY 4.0",
-  "pagina": "https://www.inaturalist.org/photos/46525630",
-  "fonte": "iNaturalist",
-  "tipo": "Dactylopterus volitans",
-  "dif": 2,
-  "rara": false,
-  "arquivo": "coio_1.webp"
- },
- "pargo_2": {
-  "autor": "Diogo Luiz",
-  "licenca": "CC BY 4.0",
-  "pagina": "https://www.inaturalist.org/photos/258887443",
-  "fonte": "iNaturalist",
-  "tipo": "Pagrus pagrus",
-  "dif": 2,
-  "rara": false,
-  "arquivo": "pargo_2.webp"
- },
- "cioba_1": {
-  "autor": "Francesco Cecere",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/419307059",
-  "fonte": "iNaturalist",
-  "tipo": "Lutjanus analis",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "cioba_1.webp"
- },
- "cioba_2": {
-  "autor": "Justin Philbois",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/594239754",
-  "fonte": "iNaturalist",
-  "tipo": "Lutjanus analis",
-  "dif": 2,
-  "rara": false,
-  "arquivo": "cioba_2.webp"
- },
- "atum_1": {
-  "autor": "Zac Peterson",
-  "licenca": "CC BY 4.0",
-  "pagina": "https://www.inaturalist.org/photos/575332674",
-  "fonte": "iNaturalist",
-  "tipo": "Thunnus albacares",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "atum_1.webp"
- },
- "atum_2": {
-  "autor": "Bobby McCabe",
-  "licenca": "CC BY 4.0",
-  "pagina": "https://www.inaturalist.org/photos/302883168",
-  "fonte": "iNaturalist",
-  "tipo": "Thunnus albacares",
-  "dif": 2,
-  "rara": false,
-  "arquivo": "atum_2.webp"
- },
- "agulhao_1": {
-  "autor": "Matteo Cassella",
-  "licenca": "CC BY-SA 4.0",
-  "pagina": "https://www.inaturalist.org/photos/58762414",
-  "fonte": "iNaturalist",
-  "tipo": "Istiophorus platypterus",
-  "dif": 3,
-  "rara": true,
-  "arquivo": "agulhao_1.webp"
- },
  "raiamanteiga_1": {
   "autor": "Rafael Rosa",
   "licenca": "CC BY-SA 4.0",
@@ -1052,76 +824,197 @@
   "rara": false,
   "arquivo": "raiamanteiga_2.webp"
  },
- "moreia_2": {
-  "autor": "TheMongrelKoi",
+ "raiaviola_1": {
+  "autor": "Martin",
   "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/73152311",
+  "pagina": "https://www.inaturalist.org/photos/56393545",
   "fonte": "iNaturalist",
-  "tipo": "Gymnothorax moringa",
+  "tipo": "Pseudobatos horkelii",
   "dif": 1,
   "rara": false,
-  "tipoNome": "Moreia tipo 2",
-  "arquivo": "moreia_2.webp"
+  "arquivo": "raiaviola_1.webp"
  },
- "moreia_3": {
-  "autor": "TheMongrelKoi",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/72980132",
-  "fonte": "iNaturalist",
-  "tipo": "Gymnothorax funebris",
-  "dif": 3,
-  "rara": true,
-  "tipoNome": "Moreia-verde",
-  "arquivo": "moreia_3.webp"
- },
- "mangaga_1": {
-  "autor": "Chris Spain",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/431704040",
-  "fonte": "iNaturalist",
-  "tipo": "Scorpaena plumieri",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "mangaga_1.webp"
- },
- "mangaga_2": {
-  "autor": "Andra Waagmeester",
-  "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/167807530",
-  "fonte": "iNaturalist",
-  "tipo": "Scorpaena plumieri",
-  "dif": 2,
-  "rara": false,
-  "arquivo": "mangaga_2.webp"
- },
- "mero_2": {
-  "autor": "Robert Webster",
-  "licenca": "CC BY-SA 4.0",
-  "pagina": "https://www.inaturalist.org/photos/56572300",
-  "fonte": "iNaturalist",
-  "tipo": "Epinephelus itajara",
-  "dif": 1,
-  "rara": false,
-  "arquivo": "mero_2.webp"
- },
- "mero_3": {
-  "autor": "Dan Schofield",
+ "raiaviola_2": {
+  "autor": "Agustina Medina",
   "licenca": "CC BY 4.0",
-  "pagina": "https://www.inaturalist.org/photos/240094246",
+  "pagina": "https://www.inaturalist.org/photos/348526094",
   "fonte": "iNaturalist",
-  "tipo": "Epinephelus itajara",
+  "tipo": "Zapteryx brevirostris",
   "dif": 2,
   "rara": false,
-  "arquivo": "mero_3.webp"
+  "tipoNome": "Raia-viola tipo 2",
+  "arquivo": "raiaviola_2.webp"
  },
- "caranha_1": {
-  "autor": "TheMongrelKoi",
+ "robalo_1": {
+  "arquivo": "robalo_1.webp",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Centropomus.jpg/960px-Centropomus.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Centropomus.jpg",
+  "autor": "Matthew Hoelscher",
+  "licenca": "CC BY-SA 2.0",
+  "rara": true,
+  "dif": 3,
+  "fonte": "Wikimedia Commons"
+ },
+ "robalo_2": {
+  "arquivo": "robalo_2.webp",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/60/Centropomus_undecimalis1.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Centropomus_undecimalis1.jpg",
+  "autor": "Desconhecido",
+  "licenca": "Public domain",
+  "rara": false,
+  "dif": 1,
+  "fonte": "Wikimedia Commons"
+ },
+ "roncador_1": {
+  "autor": "Tiago Lubiana",
   "licenca": "CC0 (domínio público)",
-  "pagina": "https://www.inaturalist.org/photos/71786332",
+  "pagina": "https://www.inaturalist.org/photos/263799712",
   "fonte": "iNaturalist",
-  "tipo": "Lutjanus cyanopterus",
+  "tipo": "Conodon nobilis",
+  "dif": 1,
+  "rara": false,
+  "arquivo": "roncador_1.webp"
+ },
+ "roncador_2": {
+  "autor": "Lucas Rodrigues",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/633741068",
+  "fonte": "iNaturalist",
+  "tipo": "Conodon nobilis",
   "dif": 2,
   "rara": false,
-  "arquivo": "caranha_1.webp"
+  "arquivo": "roncador_2.webp"
+ },
+ "salema_1": {
+  "autor": "Lucas Rodrigues",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/178225608",
+  "fonte": "iNaturalist",
+  "tipo": "Anisotremus virginicus",
+  "dif": 1,
+  "rara": false,
+  "arquivo": "salema_1.webp"
+ },
+ "sardinha_1": {
+  "autor": "Diogo Luiz",
+  "licenca": "CC BY 4.0",
+  "pagina": "https://www.inaturalist.org/photos/64775822",
+  "fonte": "iNaturalist",
+  "tipo": "Sardinella aurita",
+  "dif": 1,
+  "rara": false,
+  "arquivo": "sardinha_1.webp"
+ },
+ "sardinha_2": {
+  "autor": "Zakqary Roy",
+  "licenca": "CC BY 4.0",
+  "pagina": "https://www.inaturalist.org/photos/315763302",
+  "fonte": "iNaturalist",
+  "tipo": "Sardinella aurita",
+  "dif": 2,
+  "rara": false,
+  "arquivo": "sardinha_2.webp"
+ },
+ "sargo_1": {
+  "autor": "Zoltán Stekkelpak",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/42734626",
+  "fonte": "iNaturalist",
+  "tipo": "Archosargus probatocephalus",
+  "dif": 1,
+  "rara": false,
+  "arquivo": "sargo_1.webp"
+ },
+ "sargo_2": {
+  "autor": "Edwin Wilke",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/417392346",
+  "fonte": "iNaturalist",
+  "tipo": "Archosargus probatocephalus",
+  "dif": 2,
+  "rara": false,
+  "arquivo": "sargo_2.webp"
+ },
+ "siri_1": {
+  "autor": "madruga",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/12100792",
+  "fonte": "iNaturalist",
+  "tipo": "Callinectes danae",
+  "dif": 1,
+  "rara": false,
+  "tipoNome": "Siri tipo 2",
+  "arquivo": "siri_1.webp"
+ },
+ "siri_2": {
+  "autor": "Vinicius Cerutti",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/584524221",
+  "fonte": "iNaturalist",
+  "tipo": "Callinectes ornatus",
+  "dif": 2,
+  "rara": false,
+  "tipoNome": "Siri tipo 3",
+  "arquivo": "siri_2.webp"
+ },
+ "sororoca_1": {
+  "autor": "Diogo Luiz",
+  "licenca": "CC BY 4.0",
+  "pagina": "https://www.inaturalist.org/photos/522114779",
+  "fonte": "iNaturalist",
+  "tipo": "Scomberomorus brasiliensis",
+  "dif": 1,
+  "rara": false,
+  "arquivo": "sororoca_1.webp"
+ },
+ "sororoca_2": {
+  "autor": "desertnaturalist",
+  "licenca": "CC BY 4.0",
+  "pagina": "https://www.inaturalist.org/photos/73802327",
+  "fonte": "iNaturalist",
+  "tipo": "Scomberomorus brasiliensis",
+  "dif": 2,
+  "rara": false,
+  "arquivo": "sororoca_2.webp"
+ },
+ "xareu_1": {
+  "autor": "Allan Harris",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/13755392",
+  "fonte": "iNaturalist",
+  "tipo": "Caranx hippos",
+  "dif": 1,
+  "rara": false,
+  "arquivo": "xareu_1.webp"
+ },
+ "xareu_2": {
+  "autor": "Brian Dickerson",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/24607082",
+  "fonte": "iNaturalist",
+  "tipo": "Caranx hippos",
+  "dif": 2,
+  "rara": false,
+  "arquivo": "xareu_2.webp"
+ },
+ "xerelete_1": {
+  "autor": "Lucas Rodrigues",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/221229046",
+  "fonte": "iNaturalist",
+  "tipo": "Caranx latus",
+  "dif": 1,
+  "rara": false,
+  "arquivo": "xerelete_1.webp"
+ },
+ "xerelete_2": {
+  "autor": "Lucas Rodrigues",
+  "licenca": "CC0 (domínio público)",
+  "pagina": "https://www.inaturalist.org/photos/581312608",
+  "fonte": "iNaturalist",
+  "tipo": "Caranx latus",
+  "dif": 2,
+  "rara": false,
+  "arquivo": "xerelete_2.webp"
  }
 }

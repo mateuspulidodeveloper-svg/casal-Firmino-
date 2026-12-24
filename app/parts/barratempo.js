@@ -123,10 +123,31 @@ var BarraTempo = (function(){
       rb.addEventListener("click", function(e){ e.stopPropagation(); var on = !bar.classList.contains("rec"); try{ localStorage.setItem(k, on ? "1" : "0"); }catch(er){} ap(); haptic && haptic(5); });
       var x = tabs.querySelector(".mv-x"); tabs.insertBefore(rb, x); ap();
     });
+    /* mapa em tela cheia: some painel, barra de horário, cabeçalho e menu; as camadas continuam ligadas */
+    var fabs = document.querySelector("#screen-mapa .map-fabs");
+    if(fabs && !$("mapTela")){
+      var tb = document.createElement("button"); tb.id = "mapTela"; tb.className = "map-fab"; tb.title = "Mapa em tela cheia"; tb.setAttribute("aria-label", "Mapa em tela cheia");
+      tb.innerHTML = I("tela"); fabs.insertBefore(tb, fabs.firstChild);
+      var sai = document.createElement("button"); sai.id = "mapTelaSai"; sai.className = "map-tela-sai"; sai.innerHTML = I("tela-sai", "i-xs") + "<span>Sair da tela cheia</span>";
+      fabs.parentNode.appendChild(sai);
+      var telaCheia = function(on){
+        document.body.classList.toggle("mapa-limpo", on);
+        tb.innerHTML = I(on ? "tela-sai" : "tela"); tb.title = on ? "Sair da tela cheia" : "Mapa em tela cheia";
+        try{ if(CF.agua && CF.agua.posCard) CF.agua.posCard(); }catch(e){}
+        setTimeout(function(){ try{ MapC.map.invalidateSize(); }catch(e){} }, 60);
+        setTimeout(function(){ try{ MapC.map.invalidateSize(); }catch(e){} }, 320);
+        haptic && haptic(6);
+      };
+      tb.addEventListener("click", function(e){ e.stopPropagation(); telaCheia(!document.body.classList.contains("mapa-limpo")); });
+      sai.addEventListener("click", function(e){ e.stopPropagation(); telaCheia(false); });
+      document.addEventListener("cf:aba", function(e){ if(e.detail !== "tabMapa" && document.body.classList.contains("mapa-limpo")) telaCheia(false); });
+      CF.mapaTela = telaCheia;
+    }
     var obs = new MutationObserver(function(){
       lista.forEach(function(B){ if(B.el.offsetParent) B.atualizar(); else { B.parar(); B.el.classList.remove("dias"); } });
       var on = ["mvBar", "atBar"].some(function(id){ var e = $(id); return e && e.classList.contains("on"); });
       document.body.classList.toggle("mapa-foco", on);
+      try{ if(CF.agua && CF.agua.posCard) CF.agua.posCard(); }catch(e){}
       setTimeout(function(){ try{ MapC.map.invalidateSize(); }catch(e){} }, 260);
     });
     ["mvBar", "atBar"].forEach(function(id){ var e = $(id); if(e) obs.observe(e, { attributes: true, attributeFilter: ["class"] }); });

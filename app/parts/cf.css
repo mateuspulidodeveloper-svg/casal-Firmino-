@@ -2703,3 +2703,36 @@ html.ui-txt #header .b-casal{letter-spacing:4px!important}
 .px-hero:has(.pxf-l) .pxh-svg{height:150px;display:flex;align-items:center;justify-content:center}
 .px-hero:has(.pxf-l) .pxh-svg img{max-height:150px;object-fit:contain}
 .px-hero:has(.pxf-l) .pxh-nossas{top:12px;bottom:auto}
+
+/* cartão da mancha de água turva: rodapé compacto em vez de balão grande */
+.at-card{position:absolute;left:10px;right:62px;bottom:12px;z-index:1150;display:none;flex-direction:column;gap:6px;max-height:34%;overflow:auto;padding:10px 12px;border-radius:16px;background:rgba(7,20,27,.95);border:1px solid rgba(217,160,102,.45);box-shadow:0 10px 26px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.at-card.on{display:flex;animation:cfIn .18s ease both}
+.at-card.aberto{max-height:62%}
+.at-card .atc-cab{display:flex;align-items:center;gap:9px}
+.at-card .atc-cab>i{width:12px;height:12px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 3px rgba(255,255,255,.08)}
+.at-card .atc-cab>div{flex:1;min-width:0}
+.at-card .atc-cab small{display:block;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#d9a066}
+.at-card .atc-cab b{display:block;font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.at-card .atc-cab em{font-style:normal;font-weight:900;font-size:16px}
+.at-card .atc-cab em small{display:inline;font-size:10px;color:var(--muted);letter-spacing:0}
+.at-card .atc-x{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--text);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.at-card .at-causa{margin:0;font-size:12px;line-height:1.4}
+.at-card .at-causa b{color:#ffd166}
+.at-card .atc-mais{display:none}
+.at-card.aberto .atc-mais{display:block}
+.at-card .mm-dica{font-size:11.5px;color:var(--muted);margin:4px 0;line-height:1.4}
+.at-card .mm-ap{font-size:10px;color:#f2c45a;font-style:italic;margin:6px 0 0}
+.at-card .atc-bts{display:flex;gap:6px}
+.at-card .atc-bts button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 8px;border-radius:10px;font-size:12px;font-weight:800;border:1px solid rgba(127,231,214,.3);background:rgba(127,231,214,.08);color:var(--text)}
+.at-card .atc-bts [data-atverio]{border-color:rgba(255,209,102,.4);background:rgba(255,209,102,.1);color:#ffd166}
+.at-card.aberto [data-atcm] .i{transform:rotate(180deg)}
+/* mapa em tela cheia */
+.map-tela-sai{display:none}
+body.mapa-limpo #screen-mapa .cfmap-wrap{position:fixed!important;inset:0!important;margin:0!important;border-radius:0!important;border:none!important;z-index:3000}
+body.mapa-limpo #header,body.mapa-limpo #cfNav,body.mapa-limpo #cfRadioFab,body.mapa-limpo #screen-mapa .map-top{visibility:hidden}
+body.mapa-limpo #screen-mapa .cfmap-wrap .mv-bar,body.mapa-limpo #screen-mapa .cfmap-wrap .bt-dock,body.mapa-limpo #screen-mapa .cfmap-wrap .mv-abrir,body.mapa-limpo #screen-mapa .cfmap-wrap .map-count,body.mapa-limpo #screen-mapa .cfmap-wrap .cfmap-hint,body.mapa-limpo #screen-mapa .map-fabs>*:not(#mapTela):not(#mapMe){display:none!important}
+body.mapa-limpo #screen-mapa .map-fabs{bottom:calc(16px + env(safe-area-inset-bottom))}
+body.mapa-limpo .map-tela-sai{display:flex;position:absolute;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:1200;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(7,20,27,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--text);font-size:12px;font-weight:800;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+body.mapa-limpo .at-card{right:62px}
+body.at-card-on #cfRadioFab{visibility:hidden!important;pointer-events:none}
+.at-card .sec-mini{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:8px 0 4px}
