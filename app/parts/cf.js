@@ -951,7 +951,7 @@ function renderForm(){
   $("fPessoas").innerHTML = pessoasTodas().map(function(p){ return "<button class='pchip " + (F.pessoas.indexOf(p) >= 0 ? "on" : "") + "' data-pes='" + esc(p) + "'>" + avatar(p) + esc(apelidoDe(p) || p) + "</button>"; }).join("") + "<button class='pchip add' id='fAddPes'>" + I("plus") + "pessoa</button>";
   $("fModo").innerHTML = MODOS.map(function(m){ return "<button class='pchip " + (F.modo === m[0] ? "on" : "") + "' data-modo='" + m[0] + "'>" + m[1] + "</button>"; }).join("");
   $("fClima").innerHTML = CLIMA.map(function(c){ return "<button class='pchip " + (F.clima.indexOf(c[0]) >= 0 ? "on" : "") + "' data-cli='" + c[0] + "'>" + I(c[2]) + c[1] + "</button>"; }).join("");
-  $("fCapturas").innerHTML = F.capturas.map(function(c, i){ return catchRow(c, i, true); }).join("");
+  $("fCapturas").innerHTML = F.capturas.map(function(c, i){ return catchRow(c, i, true); }).join("") + (F.escapes || []).map(function(x, i){ return "<div class='catch esc' data-esc='" + i + "'><div class='cth'>" + (x.pid ? CFPeixes.desenho(x.pid) : I("fish")) + "</div><div class='ci'><b>Escapou: " + esc(x.pid ? CFPeixes.porId[x.pid].nome : x.esp) + "</b><div class='cic'>" + (x.hora ? "<span>" + I("clock") + x.hora + "</span>" : "") + "<span>não conta como pescado</span></div></div><span class='cgo'>" + I("trash", "i-xs") + "</span></div>"; }).join("");
   bgFill($("fCapturas"), "data-cth");
   $("fNota").innerHTML = [1,2,3,4,5].map(function(n){ return "<button data-nota='" + n + "' class='" + (F.nota >= n ? "on" : "") + "'>" + I("star") + "</button>"; }).join("");
   $("fFav").classList.toggle("on", !!F.fav); $("fFav").querySelector("span").textContent = F.fav ? "Favorito" : "Marcar";
@@ -1001,6 +1001,7 @@ function openCatch(i){
   renderEspChips();
   $("cQtd").value = C.qtd || 1; $("cPeso").value = C.peso || ""; $("cTam").value = C.tam || ""; $("cIsca").value = C.isca || "";
   $("cHora").value = C.hora || ""; $("cObs").value = C.obs || ""; $("cSolto").checked = !!C.solto;
+  if($("cEscapou")){ $("cEscapou").checked = false; $("cEscRow").style.display = i >= 0 ? "none" : ""; }
   $("cTitle").textContent = i >= 0 ? "Editar peixe" : "Peixe pescado";
   $("cSave").textContent = i >= 0 ? "SALVAR PEIXE" : "ADICIONAR";
   $("cDel").style.display = i >= 0 ? "flex" : "none";
@@ -1044,6 +1045,7 @@ function wireForm(){
     else if(b.hasAttribute("data-cat")){ var c = b.getAttribute("data-cat"); F.categoria = F.categoria === c ? "" : c; renderForm(); }
     else if(b.hasAttribute("data-cli")){ var k = b.getAttribute("data-cli"), j = F.clima.indexOf(k); if(j >= 0) F.clima.splice(j, 1); else F.clima.push(k); renderForm(); }
     else if(b.hasAttribute("data-ci")){ openCatch(+b.getAttribute("data-ci")); return; }
+    else if(b.hasAttribute("data-esc")){ if(confirm("Apagar este \"escapou\"?")){ F.escapes.splice(+b.getAttribute("data-esc"), 1); renderForm(); saveDraft(); } return; }
     else if(b.hasAttribute("data-nota")){ var n = +b.getAttribute("data-nota"); F.nota = F.nota === n ? 0 : n; renderForm(); haptic(); }
     else if(b.hasAttribute("data-delf")){ F.fotos.splice(+b.getAttribute("data-delf"), 1); renderFotos(); e.stopPropagation(); }
     else if(b.id === "fAddFoto"){ $("fFotoInput").click(); return; }
@@ -1108,6 +1110,13 @@ function wireForm(){
     if(!C.esp){ toast("Escolha o peixe ou escreva o nome."); $("cEsp").focus(); return; }
     if(C.pid) C.esp = CFPeixes.porId[C.pid].nome; C.qtd = Math.max(1, Math.round(num($("cQtd").value) || 1)); C.peso = num($("cPeso").value); C.tam = num($("cTam").value);
     C.isca = $("cIsca").value.trim(); C.hora = $("cHora").value; C.obs = $("cObs").value.trim(); C.solto = $("cSolto").checked;
+    /* escapou: fica anotado à parte, não conta como peixe pescado */
+    if(Cidx < 0 && $("cEscapou") && $("cEscapou").checked){
+      var E = { pid: C.pid || null, esp: C.esp, hora: C.hora, obs: C.obs, t: Date.now() }, msgE = "Escapou " + (C.pid ? "um " + CFPeixes.porId[C.pid].nome.toLowerCase() : C.esp.toLowerCase()) + ". A figurinha rasgada entra no álbum.";
+      (F.escapes = F.escapes || []).push(E);
+      if(F._aoVivo){ var rvE = F; F = null; C = null; delete rvE._aoVivo; closeSheet("sheetCatch"); salvarVivo(rvE).then(function(){ toast(msgE); }); return; }
+      C = null; closeSheet("sheetCatch"); renderForm(); saveDraft(); haptic(20); toast(msgE); return;
+    }
     if(Cidx < 0 && !C.cid) C.cid = newId("c");
     if(Cidx >= 0) F.capturas[Cidx] = C; else F.capturas.push(C);
     if(F._aoVivo){
@@ -2001,6 +2010,9 @@ function renderPeixes(){
   if(pxTab === "iscas"){ renderIscas(); return; }
   if(pxTab === "equip"){ renderEquips(); return; }
   var ch = function(v, t){ return "<button class='chip " + (pxFiltro === v ? "on" : "") + "' data-pf='" + v + "'>" + t + "</button>"; };
+  var nFig = 0; try{ nFig = CF.album.dados().especies; }catch(e){}
+  if(!$("pxVista")){ var pv = document.createElement("div"); pv.id = "pxVista"; $("pxBib").insertBefore(pv, $("pxGrid")); pv.addEventListener("click", function(e){ var b = e.target.closest("[data-pxv]"); if(!b) return; haptic(6); var v = b.getAttribute("data-pxv"); if(v === "alb"){ if(CF.album) CF.album.abrir("fig"); return; } pxVista = v; renderPeixes(); }); }
+  $("pxVista").innerHTML = "<div class='px-vista'><div class='seg2'><button data-pxv='fotos' class='" + (pxVista === "fotos" ? "on" : "") + "'>" + I("fish", "i-xs") + "Peixes</button><button data-pxv='figs' class='" + (pxVista === "figs" ? "on" : "") + "'>" + I("layers", "i-xs") + "Nossas figurinhas</button></div><button class='px-alb' data-pxv='alb'>" + I("book", "i-xs") + "Álbum <b>" + nFig + "/" + L.length + "</b></button></div>";
   $("pxChips").innerHTML = ch("todos", "Todos") + ch("tem", "Na coleção") + ch("falta", "Faltando") + ch("estacao", "Da estação") + ch("r3", "Raros") + ch("cuidado", "Cuidado ao pegar") + ch("protegido", "Protegidos") + Object.keys(CFPeixes.HAB).map(function(k){ return ch(k, CFPeixes.HAB[k]); }).join("");
   var q = norm(pxBusca);
   var lista = L.filter(function(p){
@@ -2017,6 +2029,8 @@ function renderPeixes(){
   var cont = {}; listRegs().forEach(function(r){ (r.capturas || []).forEach(function(c){ var p = pidDe(c); if(p) cont[p] = (cont[p] || 0) + (+c.qtd || 1); }); });
   var nFotos = {};
   listRegs().forEach(function(r){ (r.capturas || []).forEach(function(c){ var p = pidDe(c); if(p && (c.fotos || []).length) nFotos[p] = (nFotos[p] || 0) + c.fotos.length; }); });
+  $("pxGrid").classList.toggle("figs", pxVista === "figs");
+  if(pxVista === "figs"){ gradeFigsColecao(lista); $("pxNota").textContent = "As figurinhas de vocês. Toque numa para ver de perto, virar e postar."; return; }
   $("pxGrid").innerHTML = lista.length ? lista.map(function(p){
     var ok = !!col[p.id];
     return "<div class='pxc r" + p.r + (ok ? "" : " lock") + "' data-px='" + p.id + "'><div class='pxa'>" + CFPeixes.desenho(p.id) + "</div>" +
@@ -2029,7 +2043,17 @@ function renderPeixes(){
   for(var k=0;k<fs.length;k++) (function(el){ fotoMini(el.getAttribute("data-pxf")).then(function(src){ if(src){ el.style.backgroundImage = "url(" + src + ")"; el.innerHTML = ""; } }); })(fs[k]);
   $("pxNota").textContent = "Fotos reais de cada espécie, recortadas e no mesmo padrão. Toque num peixe para conhecer.";
 }
-var pxAtual = null, pxModo = "";
+var pxAtual = null, pxModo = "", pxVista = "fotos", FIGC = {};
+/* coleção vista como figurinhas: as que vocês têm em carta, as que faltam em silhueta */
+function gradeFigsColecao(lista){
+  var D = null; try{ D = CF.album.dados(); }catch(e){} if(!D || !CF.stories){ pxVista = "fotos"; return; }
+  $("pxGrid").innerHTML = lista.length ? lista.map(function(p){ var f = D.F[p.id], ft = window.CFPeixesFotos && CFPeixesFotos[p.id];
+    return "<button class='pxfig" + (f ? "" : " falta") + "' data-pxfg='" + p.id + "'>" + (f ? "<span class='pxfig-c'></span>" : "<span class='pxfig-s'>" + (ft ? "<img src='" + ft + "' alt=''>" : "") + "<em>?</em></span><b>" + esc(p.nome) + "</b>") + "</button>"; }).join("") : "<div class='empty-big' style='grid-column:1/-1'><b>Nenhum peixe</b>Tente outro filtro.</div>";
+  var els = $("pxGrid").querySelectorAll(".pxfig:not(.falta)");
+  Array.prototype.reduce.call(els, function(pr, el){ return pr.then(function(){ if(pxVista !== "figs" || !document.body.contains(el)) return; var pid = el.getAttribute("data-pxfg"), f = D.F[pid], k = pid + ":" + f.q + ":" + f.nv + ":" + Object.keys(f.ed).length + ":" + (f.foto || "");
+    if(FIGC[pid] && FIGC[pid].k === k){ el.firstChild.innerHTML = "<img src='" + FIGC[pid].u + "' alt=''>"; return; }
+    return CF.stories.cartaImg(pid, { mini: 1 }).then(function(u){ FIGC[pid] = { k: k, u: u }; el.firstChild.innerHTML = "<img src='" + u + "' alt=''>"; }, function(){}); }); }, Promise.resolve());
+}
 /* figurinhas do peixe na ficha da coleção: a normal e cada edição especial que você tem */
 function figsPeixe(id){
   var el = $("pxFigs"); if(!el || !CF.album || !CF.stories) return;
@@ -2252,7 +2276,7 @@ function wirePeixes(){
   $("pxTabs").addEventListener("click", function(e){ var b = e.target.closest("[data-pt]"); if(b){ pxTab = b.getAttribute("data-pt"); renderPeixes(); } });
   $("pxChips").addEventListener("click", function(e){ var b = e.target.closest("[data-pf]"); if(b){ pxFiltro = b.getAttribute("data-pf"); renderPeixes(); } });
   $("pxBusca").addEventListener("input", function(){ pxBusca = this.value; renderPeixes(); });
-  $("pxGrid").addEventListener("click", function(e){ var c = e.target.closest("[data-px]"); if(c) openPeixe(c.getAttribute("data-px")); });
+  $("pxGrid").addEventListener("click", function(e){ var g = e.target.closest("[data-pxfg]"); if(g){ haptic(8); var gp = g.getAttribute("data-pxfg"); if(g.classList.contains("falta")) openPeixe(gp); else CF.album.zoom(gp); return; } var c = e.target.closest("[data-px]"); if(c) openPeixe(c.getAttribute("data-px")); });
   $("btnNovaMeta").addEventListener("click", function(){ openMeta(); });
   $("metasSug").addEventListener("click", function(e){ var b = e.target.closest("[data-sug]"); if(!b) return; var sg = JSON.parse(JSON.stringify(SUGESTOES[+b.getAttribute("data-sug")])); sg.id = newId("m"); sg.tipo = "meta"; sg.quem = "casal"; sg.ts = Date.now(); sg.autor = cfg.dono || ""; saveLocal(sg).then(function(){ toast("Meta criada: " + metaTitulo(sg)); checkMetas(); }); });
   $("metasList").addEventListener("click", function(e){

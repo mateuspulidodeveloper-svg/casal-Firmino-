@@ -2560,3 +2560,64 @@ html.ui-txt #header .b-casal{letter-spacing:4px!important}
 .px-fig-falta img{max-width:90%;max-height:90%;filter:brightness(0);opacity:.55}.px-fig-falta em{position:absolute;font-style:normal;font-weight:900;font-size:26px;color:rgba(255,255,255,.8)}
 .px-fig-falta b{display:block;font-size:14px}.px-fig-falta small{display:block;font-size:11.5px;color:var(--muted);margin:2px 0 8px}
 .px-fig-falta .btn{display:inline-flex;gap:6px;align-items:center}
+/* ===== brilho das figurinhas: faixa diagonal suave, sem foco redondo ===== */
+@property --gx{syntax:'<percentage>';inherits:true;initial-value:50%}
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+.alb-zcard{--bc:255,255,255}
+.alb-zcard[data-nv="1"]{--bc:255,200,150}.alb-zcard[data-nv="2"]{--bc:225,240,255}.alb-zcard[data-nv="3"]{--bc:255,226,140}.alb-zcard[data-nv="4"]{--bc:215,170,255}
+.alb-zcard .alb-zbri,.alb-zcard.brilha .alb-zbri{opacity:1;mix-blend-mode:screen;border-radius:4.5%;
+  background:linear-gradient(115deg,rgba(var(--bc),0) calc(var(--gx,50%) - 32%),rgba(var(--bc),.05) calc(var(--gx,50%) - 18%),rgba(var(--bc),.2) var(--gx,50%),rgba(var(--bc),.05) calc(var(--gx,50%) + 18%),rgba(var(--bc),0) calc(var(--gx,50%) + 32%));
+  background-size:100% 100%;
+  -webkit-mask-image:linear-gradient(to bottom,#000,rgba(0,0,0,.35) 10%,rgba(0,0,0,.35) 90%,#000),linear-gradient(to right,#000,rgba(0,0,0,0) 9%,rgba(0,0,0,0) 91%,#000);
+  mask-image:linear-gradient(to bottom,#000,rgba(0,0,0,.35) 10%,rgba(0,0,0,.35) 90%,#000),linear-gradient(to right,#000,rgba(0,0,0,0) 9%,rgba(0,0,0,0) 91%,#000);
+  transform:translateZ(4px);backface-visibility:hidden}
+.alb-zcard.holo .alb-zbri{background:linear-gradient(115deg,rgba(var(--bc),0) calc(var(--gx,50%) - 32%),rgba(var(--bc),.06) calc(var(--gx,50%) - 18%),rgba(var(--bc),.26) var(--gx,50%),rgba(var(--bc),.06) calc(var(--gx,50%) + 18%),rgba(var(--bc),0) calc(var(--gx,50%) + 32%)),
+  linear-gradient(115deg,rgba(255,90,170,0) calc(var(--gx,50%) - 40%),rgba(255,90,170,.16) calc(var(--gx,50%) - 20%),rgba(110,210,255,.18) var(--gx,50%),rgba(255,230,120,.16) calc(var(--gx,50%) + 20%),rgba(255,230,120,0) calc(var(--gx,50%) + 40%))}
+.alb-ztex{position:absolute;inset:0;border-radius:inherit;display:none;opacity:.55;
+  background:radial-gradient(circle at 50% 0,transparent 4px,rgba(255,255,255,.35) 5px,transparent 6px) 0 0/12px 9px,radial-gradient(circle at 50% 0,transparent 4px,rgba(255,255,255,.35) 5px,transparent 6px) 6px 4.5px/12px 9px;
+  -webkit-mask-image:linear-gradient(115deg,transparent calc(var(--gx,50%) - 22%),#000 var(--gx,50%),transparent calc(var(--gx,50%) + 22%));mask-image:linear-gradient(115deg,transparent calc(var(--gx,50%) - 22%),#000 var(--gx,50%),transparent calc(var(--gx,50%) + 22%))}
+.alb-zcard.holo .alb-ztex{display:block}
+.alb-zc.auto .alb-zbri,.alb-zc.auto .alb-ztex{animation:albVarre 5s ease-in-out infinite}
+@keyframes albVarre{0%,100%{--gx:5%}50%{--gx:95%}}
+.alb-zc.parado .alb-zbri,.alb-zc.parado .alb-ztex,.alb-zc.parado .alb-zcard::before{animation:none!important}
+/* contorno que acende */
+.alb-zcard.brilha::before{content:"";position:absolute;inset:-2px;border-radius:5%;padding:3px;transform:translateZ(4.5px);backface-visibility:hidden;pointer-events:none;
+  background:conic-gradient(from var(--ang),rgba(var(--bc),0) 0deg,rgba(var(--bc),0) 250deg,rgba(var(--bc),.95) 300deg,rgba(var(--bc),0) 340deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:albContorno 3.2s linear infinite}
+@keyframes albContorno{to{--ang:360deg}}
+/* espessura da carta ao girar */
+.alb-zcard img.fr{transform:translateZ(3px)}.alb-zcard img.vs{transform:rotateY(180deg) translateZ(3px)}
+.alb-zesp{position:absolute;top:3.5%;bottom:3.5%;width:6px;background:linear-gradient(#f1ead2,#b9b196 50%,#f1ead2);transform:rotateY(90deg);border-radius:2px}
+.alb-zesp.e1{left:calc(2.6% - 3px)}.alb-zesp.e2{right:calc(2.6% - 3px)}
+.alb-zcard{transition:transform .55s cubic-bezier(.3,1.2,.4,1)}
+/* brilho do álbum seguindo o celular */
+#albBody.inclina .alb-fig.br::after{animation:none;background:linear-gradient(115deg,transparent calc(var(--gx,50%) - 22%),rgba(255,240,200,.38) var(--gx,50%),transparent calc(var(--gx,50%) + 22%));background-size:100% 100%}
+/* figurinha que subiu de nível */
+.alb-fig.sobe{animation:albSobe 1.8s ease-out both;z-index:2}
+.alb-fig.sobe::before{content:attr(data-sobe);position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:12px;font-weight:900;letter-spacing:1px;color:#1a1206;background:var(--fc,#f2c45a);padding:3px 8px;border-radius:8px;z-index:3;animation:albSobeT 2.2s ease-out both}
+@keyframes albSobe{0%{transform:scale(1);box-shadow:0 0 0 0 var(--fc)}30%{transform:scale(1.12);box-shadow:0 0 26px 6px var(--fc)}100%{transform:none}}
+@keyframes albSobeT{0%,70%{opacity:1}100%{opacity:0}}
+/* figurinha rasgada: o peixe que escapou */
+.alb-fig.quase{border-style:dashed;border-color:#8a7a5a}
+.alb-fig.quase i{clip-path:polygon(0 0,58% 0,52% 18%,61% 34%,49% 52%,60% 70%,50% 86%,57% 100%,0 100%)}
+.alb-fig.quase i img{filter:grayscale(.6) brightness(.8)!important;opacity:1!important}
+.alb-fig.quase::after{content:attr(data-quase);position:absolute;left:50%;bottom:26px;transform:translateX(-50%);white-space:nowrap;font-size:9px;font-weight:900;padding:2px 6px;border-radius:6px;background:#8a7a5a;color:#fff}
+.alb-falta.quase>i{clip-path:polygon(0 0,58% 0,52% 18%,61% 34%,49% 52%,60% 70%,50% 86%,57% 100%,0 100%)}
+.alb-qs{margin:6px 0;font-size:12px;color:#e6cf9a}
+.catch.esc{opacity:.75;border-style:dashed}
+/* comparar */
+.alb-cmp{width:min(420px,94vw);max-height:90vh;overflow:auto;padding:14px;border-radius:22px;background:#0f2a33;border:1px solid #33464c;text-align:center}
+.alb-cmp-c{display:grid;grid-template-columns:1fr 1fr;gap:8px}.alb-cmp-c img{width:100%;aspect-ratio:820/1148}
+.alb-cmp h4{margin:10px 0 4px;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:#43C5B0}.alb-cmp p{font-size:13px;line-height:1.45;margin:0 0 10px;text-align:left}
+/* coleção vista como figurinhas */
+.px-vista{display:flex;gap:8px;align-items:center;margin:0 0 10px}.px-vista .seg2{flex:1;margin:0}.px-vista .seg2 button{display:flex;align-items:center;justify-content:center;gap:5px}
+.px-alb{flex:0 0 auto;display:flex;align-items:center;gap:5px;border:1px solid #f2c45a;color:#f2c45a;background:rgba(242,196,90,.08);font:inherit;font-size:12px;font-weight:800;padding:9px 10px;border-radius:12px}
+.px-alb b{color:#fff}
+.px-grid.figs{grid-template-columns:repeat(3,1fr)}
+.pxfig{border:0;background:none;padding:0;color:var(--text);font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px}
+.pxfig-c{display:block;width:100%;aspect-ratio:820/1148;border-radius:10px;background:rgba(255,255,255,.04)}
+.pxfig-c img{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
+.pxfig-s{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:820/1148;border-radius:10px;border:2px dashed #33464c}
+.pxfig-s img{max-width:80%;max-height:40%;filter:brightness(0);opacity:.45}.pxfig-s em{position:absolute;font-style:normal;font-weight:900;font-size:24px;color:rgba(255,255,255,.6)}
+.pxfig b{font-size:11px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.alb-zcard.brilha::before,.alb-zc.auto .alb-zbri,.alb-fig.sobe,.alb-fig.sobe::before{animation:none}}
