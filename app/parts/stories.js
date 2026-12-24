@@ -819,11 +819,12 @@ var Stories = (function(){
   }
   function faixaTam(p){ var m = String(p.tam || "").replace(",", ".").match(/([\d.]+)\D+([\d.]+)\s*(cm|m)/); if(!m) return null; var k = m[3] === "m" ? 100 : 1; return [+m[1] * k, +m[2] * k]; }
   function slug(s){ return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, ""); }
+  function prepCartaEd(pid, ed){ return prepCarta(pid).then(function(q){ if(ed && q.f && q.f.ed && q.f.ed[ed]) q.ed = ed; return q; }); }
   function prepCarta(pid){
     var A = CF.album, D = A.dados(), f = D.F[pid] || null, p = CFPeixes.porId[pid];
-    return Promise.all([fotoPeixe(pid), f && f.foto ? fotoGet(f.foto).then(function(x){ return img(x ? x.data : null); }, function(){ return null; }) : null].concat(p.hab.slice(0, 4).map(function(h){ return HABI[h] ? icone(HABI[h][0], "#ffffff", 64) : null; }))).then(function(r){
-      var ic = {}; p.hab.slice(0, 4).forEach(function(h, i){ ic[h] = r[2 + i]; });
-      return { pid: pid, p: p, f: f, im: r[0], cap: r[1], ic: ic, num: f ? ordemEsp()[pid] : 0, tot: CFPeixes.lista.length, dif: A.dificuldade(pid), lg: legalDe(pid) };
+    return Promise.all([fotoPeixe(pid), costa(), f && f.foto ? fotoGet(f.foto).then(function(x){ return img(x ? x.data : null); }, function(){ return null; }) : null].concat(p.hab.slice(0, 4).map(function(h){ return HABI[h] ? icone(HABI[h][0], "#ffffff", 64) : null; }))).then(function(r){
+      var ic = {}; p.hab.slice(0, 4).forEach(function(h, i){ ic[h] = r[3 + i]; });
+      return { pid: pid, p: p, f: f, im: r[0], cap: r[2], ic: ic, num: f ? ordemEsp()[pid] : 0, tot: CFPeixes.lista.length, dif: A.dificuldade(pid), lg: legalDe(pid) };
     });
   }
   function fundoCarta(c, q, x, y, w, h, rad, u){
@@ -831,10 +832,16 @@ var Stories = (function(){
     g.addColorStop(0, rgba(mixc(hc, [10, 34, 42], 0.45))); g.addColorStop(0.5, rgba(mixc(hc, [6, 22, 28], 0.72))); g.addColorStop(1, rgba(mixc(hc, [3, 12, 16], 0.86)));
     c.save(); if(q.dif.n >= 5){ c.shadowColor = DIFC[5]; c.shadowBlur = 40 * u; } else { c.shadowColor = "rgba(0,0,0,.4)"; c.shadowBlur = 30 * u; c.shadowOffsetY = 12 * u; }
     c.fillStyle = g; rr(c, x, y, w, h, rad); c.fill(); c.restore();
-    var cor = q.f && q.f.br ? "#f2c45a" : DIFC[q.dif.n];
+    var cor = q.ed ? CF.album.EDI[q.ed].c : q.f && q.f.br ? "#f2c45a" : DIFC[q.dif.n];
+    if(q.ed){ c.save(); rr(c, x, y, w, h, rad); c.clip(); var ge = c.createRadialGradient(x + w / 2, y + h * 0.3, 10, x + w / 2, y + h * 0.3, h * 0.8); ge.addColorStop(0, rgba(hexRgb(cor), 0.28)); ge.addColorStop(1, rgba(hexRgb(cor), 0)); c.fillStyle = ge; c.fillRect(x, y, w, h);
+      if(q.ed === "noite"){ for(var si = 0; si < 40; si++){ var sx0 = x + ((si * 97) % 100) / 100 * w, sy0 = y + ((si * 61) % 100) / 100 * h * 0.5; c.fillStyle = "rgba(255,255,255," + (0.25 + (si % 3) * 0.2) + ")"; c.beginPath(); c.arc(sx0, sy0, (1 + si % 2) * u * 1.6, 0, TAU); c.fill(); } }
+      if(q.ed === "chuva"){ c.strokeStyle = "rgba(160,210,240,.22)"; c.lineWidth = 2 * u; for(var ri = 0; ri < 46; ri++){ var rx0 = x + ((ri * 53) % 100) / 100 * w, ry0 = y + ((ri * 37) % 100) / 100 * h; c.beginPath(); c.moveTo(rx0, ry0); c.lineTo(rx0 - 8 * u, ry0 + 26 * u); c.stroke(); } }
+      if(q.ed === "mar"){ c.strokeStyle = "rgba(120,230,210,.2)"; c.lineWidth = 3 * u; for(var wi = 0; wi < 4; wi++){ c.beginPath(); for(var wx = 0; wx <= w; wx += 10 * u){ var wy = y + h * (0.62 + wi * 0.09) + Math.sin(wx / (40 * u) + wi) * 10 * u; if(wx) c.lineTo(x + wx, wy); else c.moveTo(x, wy); } c.stroke(); } }
+      if(q.ed === "lua"){ c.fillStyle = "rgba(255,248,220,.16)"; c.beginPath(); c.arc(x + w * 0.78, y + h * 0.16, 90 * u, 0, TAU); c.fill(); }
+      c.restore(); }
     c.strokeStyle = cor; c.lineWidth = 6 * u; rr(c, x + 3 * u, y + 3 * u, w - 6 * u, h - 6 * u, rad); c.stroke();
     if(q.dif.n >= 3){ c.globalAlpha = 0.5; c.lineWidth = 2 * u; rr(c, x + 14 * u, y + 14 * u, w - 28 * u, h - 28 * u, rad * 0.7); c.stroke(); c.globalAlpha = 1; }
-    if(q.dif.n >= 4) [[x + 14 * u, y + 14 * u], [x + w - 14 * u, y + 14 * u], [x + 14 * u, y + h - 14 * u], [x + w - 14 * u, y + h - 14 * u]].forEach(function(o){ c.fillStyle = cor; c.save(); c.translate(o[0], o[1]); c.rotate(Math.PI / 4); c.fillRect(-9 * u, -9 * u, 18 * u, 18 * u); c.restore(); });
+    if(q.dif.n >= 4 || q.ed) [[x + 14 * u, y + 14 * u], [x + w - 14 * u, y + 14 * u], [x + 14 * u, y + h - 14 * u], [x + w - 14 * u, y + h - 14 * u]].forEach(function(o){ c.fillStyle = cor; c.save(); c.translate(o[0], o[1]); c.rotate(Math.PI / 4); c.fillRect(-9 * u, -9 * u, 18 * u, 18 * u); c.restore(); });
     return cor;
   }
   function frente(c, q, x, y, w, h){
@@ -851,6 +858,15 @@ var Stories = (function(){
     var tg = f ? (q.lg && q.lg.solte ? "SOLTO ×" + f.q : (f.nv ? CF.album.NIVF[f.nv].n.toUpperCase() + " " : "") + "×" + f.q) : "AINDA NÃO PEGUEI";
     var tw = larg(c, tg, 20 * u, 900) + 30 * u; c.fillStyle = f ? cor : "rgba(0,0,0,.55)"; rr(c, px + pw - tw - 14 * u, fy + 14 * u, tw, 40 * u, 20 * u); c.fill(); tx(c, tg, px + pw - tw / 2 - 14 * u, fy + 41 * u, 20 * u, f ? "#1a1206" : "#fff", 900, "center");
     if(f && f.br){ estrelaS(c, px + 34 * u, fy + 34 * u, 22 * u, "#f2c45a"); }
+    if(q.ed){ var en = "EDIÇÃO " + CF.album.EDI[q.ed].n.toUpperCase(), ew = larg(c, en, 19 * u, 900, 2 * u) + 34 * u, ex = px + (f && f.br ? 66 : 14) * u; c.fillStyle = cor; rr(c, ex, fy + 14 * u, ew, 40 * u, 20 * u); c.fill(); tx(c, en, ex + 17 * u, fy + 41 * u, 19 * u, "#10161a", 900, "left", null, 2 * u); }
+    else if(f && f.ed){ var ek = Object.keys(f.ed); ek.forEach(function(e, i){ c.fillStyle = CF.album.EDI[e].c; c.beginPath(); c.arc(px + (f.br ? 70 : 30) * u + i * 24 * u, fy + 34 * u, 8 * u, 0, TAU); c.fill(); c.strokeStyle = "rgba(0,0,0,.4)"; c.lineWidth = 2 * u; c.stroke(); }); }
+    /* carimbo com a data e a assinatura de quem pegou */
+    if(f){ var dtC = q.ed && f.ed[q.ed] ? f.ed[q.ed].t : f.ini, dC = new Date(dtC), crr = 62 * u, ccx = px + crr + 20 * u, ccy = fy + fh - crr - 18 * u;
+      c.save(); c.translate(ccx, ccy); c.rotate(-0.22); c.globalAlpha = 0.9; c.fillStyle = "rgba(8,20,26,.55)"; c.beginPath(); c.arc(0, 0, crr, 0, TAU); c.fill();
+      c.strokeStyle = cor; c.lineWidth = 3 * u; c.setLineDash([6 * u, 4 * u]); c.beginPath(); c.arc(0, 0, crr - 4 * u, 0, TAU); c.stroke(); c.setLineDash([]); c.beginPath(); c.arc(0, 0, crr - 14 * u, 0, TAU); c.stroke();
+      tx(c, "UBATUBA", 0, -18 * u, 13 * u, cor, 900, "center", null, 2 * u); tx(c, String(dC.getDate()).padStart(2, "0") + "/" + String(dC.getMonth() + 1).padStart(2, "0"), 0, 10 * u, 26 * u, "#fff", 900, "center"); tx(c, String(dC.getFullYear()), 0, 32 * u, 15 * u, cor, 900, "center", null, 2 * u); c.restore();
+      var qn = Object.keys(f.quem).sort(function(a, b){ return f.quem[b] - f.quem[a]; })[0];
+      if(qn){ c.save(); c.translate(ccx + crr + 14 * u, ccy + 30 * u); c.rotate(-0.08); c.shadowColor = "rgba(0,0,0,.7)"; c.shadowBlur = 8 * u; tx(c, qn, 0, 0, 40 * u, "#fff", 700, "left", "'CF Playfair', serif"); c.shadowBlur = 0; c.strokeStyle = "rgba(255,255,255,.8)"; c.lineWidth = 2 * u; var lw0 = larg(c, qn, 40 * u, 700, null, "'CF Playfair', serif"); c.beginPath(); c.moveTo(-4 * u, 10 * u); c.quadraticCurveTo(lw0 * 0.5, 18 * u, lw0 + 12 * u, 4 * u); c.stroke(); c.restore(); } }
     /* nome */
     var ny = fy + fh + 62 * u; tx(c, p.nome, px, ny, ajusta(c, p.nome, pw, 54 * u, 800), "#fff", 800);
     tx(c, p.sci || "", px, ny + 34 * u, ajusta(c, p.sci || "", pw, 23 * u, 600), "rgba(255,255,255,.75)", 600, "left", "'CF Playfair', serif");
@@ -888,9 +904,31 @@ var Stories = (function(){
     var secs = [["Por que é " + q.dif.nome.toLowerCase(), q.dif.porque]];
     if(f && f.melhor){ var m = f.melhor, cd = [m.tam ? Math.round(m.tam) + " cm" : "", m.peso ? fmtNum(m.peso, 2) + " kg" : "", m.mare ? "maré " + String(m.mare).toLowerCase() : "", m.lua ? String(m.lua).toLowerCase() : "", m.hora ? m.hora.replace(":00", "h") : ""].filter(Boolean).join(" · "); if(cd) secs.push(["O seu melhor", cd + (f.ate ? ". Levou " + f.ate + (f.ate > 1 ? " saídas" : " saída") + " até o primeiro." : "")]); }
     secs = secs.concat([["Dica do caiçara", p.dica], ["Como diferenciar", p.difere], ["Onde achar", p.onde], ["Época", p.epoca], ["Na cozinha", p.cozinha], ["Curiosidade", p.sobre]]).filter(function(s){ return s[1]; });
-    var lim = y + h - 60 * u;
+    var tira = f ? 200 * u : 0, lim = y + h - 60 * u - tira;
+    if(tira) tiraVerso(c, q, x + 30 * u, lim + 10 * u, w - 60 * u, tira - 20 * u, u, cor);
     secs.forEach(function(s){ if(yy + 80 * u > lim) return; yy += 34 * u; rot(c, s[0], px, yy, cor, "left", 17 * u); fnt(c, 22 * u, 600); var l = quebra(c, s[1], pw), cab = Math.max(1, Math.floor((lim - yy - 10 * u) / (29 * u))); l = l.slice(0, Math.min(4, cab)); l.forEach(function(t, k){ tx(c, t, px, yy + 32 * u + k * 29 * u, 22 * u, "rgba(255,255,255,.88)", 600); }); yy += 32 * u + (l.length - 1) * 29 * u + 12 * u; });
     tx(c, "Pesca CF · álbum de peixes de Ubatuba", x + w / 2, y + h - 30 * u, 16 * u, "rgba(255,255,255,.45)", 800, "center");
+  }
+  /* verso: o tamanho em palmos e as regiões da cidade onde já pegou (só a região, nunca o ponto) */
+  function tiraVerso(c, q, x, y, w, h, u, cor){
+    var f = q.f, mw = w * 0.42, rx = x + mw + 24 * u, rw = w - mw - 24 * u;
+    c.fillStyle = "rgba(0,0,0,.25)"; rr(c, x, y, w, h, 20 * u); c.fill();
+    /* mapa */
+    rot(c, "onde já peguei", x + 16 * u, y + 30 * u, cor, "left", 15 * u);
+    var my0 = y + 42 * u, mh0 = h - 54 * u, m = mascara("#2a4a52");
+    if(m && typeof COSTA_UBA !== "undefined"){ var C = COSTA_UBA, pxl = (C.lo1 - C.lo0) / C.w, pyl = (C.la1 - C.la0) / C.h, ar = (REG.lo1 - REG.lo0) / (REG.la1 - REG.la0) * Math.cos(23.45 * Math.PI / 180), dw = Math.min(mw - 24 * u, mh0 * ar), dh = dw / ar, dx = x + 12 * u + (mw - 24 * u - dw) / 2, dy = my0 + (mh0 - dh) / 2;
+      c.fillStyle = "rgba(20,70,85,.6)"; rr(c, dx, dy, dw, dh, 10 * u); c.fill();
+      c.drawImage(m, (REG.lo0 - C.lo0) / pxl, (C.la1 - REG.la1) / pyl, (REG.lo1 - REG.lo0) / pxl, (REG.la1 - REG.la0) / pyl, dx, dy, dw, dh);
+      ["Norte", "Centro", "Sul"].forEach(function(rg){ var ps = PRAIAS_AGUA.filter(function(P){ return P.reg === rg; }); if(!ps.length) return; var la = ps.reduce(function(s2, P){ return s2 + P.la; }, 0) / ps.length, lo = ps.reduce(function(s2, P){ return s2 + P.lo; }, 0) / ps.length, qx = dx + (lo - REG.lo0) / (REG.lo1 - REG.lo0) * dw, qy = dy + (REG.la1 - la) / (REG.la1 - REG.la0) * dh, on = f.regs && f.regs[rg];
+        if(on){ var gg = c.createRadialGradient(qx, qy, 1, qx, qy, 34 * u); gg.addColorStop(0, rgba(hexRgb(cor), 0.75)); gg.addColorStop(1, rgba(hexRgb(cor), 0)); c.fillStyle = gg; c.beginPath(); c.arc(qx, qy, 34 * u, 0, TAU); c.fill(); }
+        c.fillStyle = on ? "#fff" : "rgba(255,255,255,.3)"; c.beginPath(); c.arc(qx, qy, 6 * u, 0, TAU); c.fill(); tx(c, rg, qx + (rg === "Norte" ? -10 : 10) * u, qy + (rg === "Norte" ? -12 : 6) * u, 15 * u, on ? "#fff" : "rgba(255,255,255,.45)", 900, rg === "Norte" ? "right" : "left"); }); }
+    /* palmos */
+    var tam = f.tam || (f.melhor && f.melhor.tam) || 0, fx = faixaTam(q.p), ref = tam || (fx ? (fx[0] + fx[1]) / 2 : 0);
+    rot(c, tam ? "o seu maior" : "tamanho comum", rx, y + 30 * u, cor, "left", 15 * u);
+    if(ref){ var pal = ref / 20, txp = (tam ? Math.round(tam) + " cm" : Math.round(ref) + " cm") + " = " + fmtNum(pal, pal < 10 ? 1 : 0) + (pal >= 2 ? " palmos" : " palmo"); tx(c, txp, rx, y + 64 * u, ajusta(c, txp, rw - 10 * u, 24 * u, 900), "#fff", 900);
+      var n2 = Math.min(12, Math.ceil(pal)), pw2 = Math.min(42 * u, (rw - 10 * u) / Math.max(4, n2)); for(var i = 0; i < n2; i++){ var fr = Math.min(1, pal - i), bx = rx + i * pw2, by = y + 86 * u; c.save(); c.globalAlpha = 0.9; c.fillStyle = rgba(hexRgb(cor), 0.25); rr(c, bx + 2 * u, by, pw2 - 4 * u, 46 * u, 8 * u); c.fill(); c.fillStyle = cor; rr(c, bx + 2 * u, by, (pw2 - 4 * u) * fr, 46 * u, 8 * u); c.fill(); c.restore(); }
+      tx(c, "1 palmo ≈ 20 cm · vara de 2 m = 10 palmos", rx, y + 160 * u, ajusta(c, "1 palmo ≈ 20 cm · vara de 2 m = 10 palmos", rw - 10 * u, 15 * u, 700), "rgba(255,255,255,.6)", 700); }
+    else tx(c, "Anote o tamanho na próxima", rx, y + 64 * u, 19 * u, "rgba(255,255,255,.7)", 700);
   }
   /* desenha a carta virando (no vídeo: frente, gira, verso, gira de volta) */
   function cartaGira(c, q, x, y, w, h, lado){
@@ -903,7 +941,7 @@ var Stories = (function(){
   /* imagem só da carta: adesivo PNG transparente ou quadrado 1:1 para carrossel */
   function cartaImg(pid, op){
     op = op || {};
-    return prepCarta(pid).then(function(q){
+    return prepCartaEd(pid, op.ed).then(function(q){
       var quad = op.fundo === "quadrado", cv = document.createElement("canvas"), c = cv.getContext("2d");
       if(quad){ cv.width = 1080; cv.height = 1080; var P = paleta("escuro", "info"), g = c.createLinearGradient(0, 0, 0, 1080); g.addColorStop(0, rgba(mixc([11, 42, 51], hexRgb(DIFC[q.dif.n]), 0.18))); g.addColorStop(1, "#030d11"); c.fillStyle = g; c.fillRect(0, 0, 1080, 1080);
         var h = 960, w = h / 1.4; AN.t = 99; AN.video = false; AN.ph = 0.35; (op.lado === "verso" ? verso : frente)(c, q, (1080 - w) / 2, 40, w, h);
@@ -913,11 +951,43 @@ var Stories = (function(){
     });
   }
 
+  /* página do álbum em alta resolução (2160 × 2880) para salvar ou imprimir */
+  function paginaHD(i){
+    var PG = CF.album.paginas(), pg = PG[i] || PG[0], D = alb();
+    return Promise.all([fontes(), fotosFig(pg.l.map(function(p){ return p.id; }), false)]).then(function(r){
+      var Wd = 2160, Hd = 2880, cv = document.createElement("canvas"); cv.width = Wd; cv.height = Hd; var c = cv.getContext("2d"), k = Wd / W, P = paleta("escuro", "info");
+      var g = c.createLinearGradient(0, 0, 0, Hd); g.addColorStop(0, "#0d3340"); g.addColorStop(1, "#04131a"); c.fillStyle = g; c.fillRect(0, 0, Wd, Hd);
+      c.setTransform(k, 0, 0, k, 0, 0); AN.t = 99; AN.video = false; AN.ph = 0.25;
+      var o = { c: c, cv: cv, k: k, P: P, L: layout(false), op: {}, feed: false }, t = pg.l.filter(function(p){ return D.F[p.id]; }).length, Hk = Hd / k;
+      tx(c, "Página " + pg.n, 70, 120, 70, "#fff", 800); tx(c, t + " de " + pg.l.length + " figurinhas · álbum " + D.especies + " de " + CFPeixes.lista.length, 70, 172, 30, "rgba(255,255,255,.7)", 700);
+      if(t === pg.l.length){ var cw0 = larg(c, "PÁGINA COMPLETA", 26, 900, 3) + 50; c.fillStyle = "#f2c45a"; rr(c, W - 70 - cw0, 90, cw0, 54, 27); c.fill(); tx(c, "PÁGINA COMPLETA", W - 70 - cw0 / 2, 126, 26, "#1a1206", 900, "center", null, 3); }
+      var gp = 22, cols = 3, rows = Math.ceil(pg.l.length / cols), cw = (W - 140 - gp * 2) / 3, chh = Math.min(cw * 1.36, (Hk - 300 - gp * (rows - 1)) / rows);
+      pg.l.forEach(function(p, j){ var f = D.F[p.id]; carta(o, { pid: p.id, f: f, im: r[1][j][0], falta: !f, num: f ? ordemEsp()[p.id] : 0 }, 70 + (j % 3) * (cw + gp), 230 + Math.floor(j / 3) * (chh + gp), cw, chh, 0); });
+      tx(c, "Pesca CF · álbum de peixes de Ubatuba · fotos: Wikimedia Commons", W / 2, Hk - 40, 22, "rgba(255,255,255,.5)", 700, "center");
+      return cv.toDataURL("image/jpeg", 0.92);
+    });
+  }
+  /* folhas A4 (300 dpi) com as figurinhas que você tem, 9 por folha, com marcas de corte */
+  function folhaA4(){
+    var l = alb().Fl.slice().sort(function(a, b){ return (ordemEsp()[a.pid] || 0) - (ordemEsp()[b.pid] || 0); });
+    return l.reduce(function(pr, f){ return pr.then(function(out){ return cartaImg(f.pid, {}).then(function(d){ return img(d).then(function(im){ out.push(im); return out; }); }, function(){ return out; }); }); }, Promise.resolve([])).then(function(ims){
+      var folhas = [], PW = 2480, PH = 3508, cw = 740, chh = Math.round(cw * 1148 / 820), mx = (PW - cw * 3) / 2, my = (PH - chh * 3) / 2 - 40;
+      for(var i = 0; i < ims.length; i += 9){
+        var cv = document.createElement("canvas"); cv.width = PW; cv.height = PH; var c = cv.getContext("2d"); c.fillStyle = "#fff"; c.fillRect(0, 0, PW, PH);
+        ims.slice(i, i + 9).forEach(function(im, j){ var x = mx + (j % 3) * cw, y = my + Math.floor(j / 3) * chh; c.drawImage(im, x, y, cw, chh); });
+        c.strokeStyle = "#999"; c.lineWidth = 2; c.setLineDash([18, 14]);
+        for(var a = 0; a <= 3; a++){ c.beginPath(); c.moveTo(mx + a * cw, my - 50); c.lineTo(mx + a * cw, my + chh * 3 + 50); c.stroke(); c.beginPath(); c.moveTo(mx - 50, my + a * chh); c.lineTo(mx + cw * 3 + 50, my + a * chh); c.stroke(); }
+        c.setLineDash([]); tx(c, "Pesca CF · figurinhas para recortar · folha " + (i / 9 + 1) + " de " + Math.ceil(ims.length / 9) + " · imprima em A4, tamanho real (100%)", PW / 2, PH - 90, 34, "#666", 700, "center");
+        folhas.push(cv.toDataURL("image/jpeg", 0.9));
+      }
+      return folhas;
+    });
+  }
   M.figurinha = { extraTitulo: function(D){ return "O verso: dicas do " + D.p.nome.toLowerCase(); }, extra: function(o, D){ var c = o.c, L = o.L, y = titulo(o, L.top), ch = L.fim + 60 - y, cw = ch / 1.4; if(cw > W - 160){ cw = W - 160; ch = cw * 1.4; } entra(c, 1, function(){ verso(c, D, (W - cw) / 2, y, cw, ch); }); rodape(o, { cta: "Monte o seu álbum no app Pesca CF" }); }, nome: "Figurinha do peixe", ic: "fish", desc: "Card de colecionador: dados do peixe, dificuldade e a sua história.", feed: true, pode: temAlb,
     prep: function(op){ var D = alb(), f = op.pid && D.F[op.pid] ? D.F[op.pid] : ultimaFig(); if(!f) return Promise.reject("sem");
-      return prepCarta(f.pid).then(function(q){ q.estreia = f.n === 1 && Date.now() - f.ini < 14 * 864e5; q.cred = !q.cap && window.CFPeixesFotos && CFPeixesFotos[f.pid] ? creditoPeixes([f.pid]) : ""; return q; }); },
+      return prepCartaEd(f.pid, op.ed).then(function(q){ q.estreia = f.n === 1 && Date.now() - f.ini < 14 * 864e5; q.cred = !q.cap && window.CFPeixesFotos && CFPeixesFotos[f.pid] ? creditoPeixes([f.pid]) : ""; return q; }); },
     est: function(D){ return D.f && (D.f.br || D.dif.n >= 4) ? "ouro" : "info"; },
-    titulo: function(D){ var n = D.p.nome.toLowerCase(); return D.estreia ? "Meu primeiro " + n + "!" : D.f.br ? "Figurinha brilhante: " + n : "Figurinha: " + n; },
+    titulo: function(D){ var n = D.p.nome.toLowerCase(); if(D.ed) return CF.album.EDI[D.ed].n + ": " + n; return D.estreia ? "Meu primeiro " + n + "!" : D.f.br ? "Figurinha brilhante: " + n : "Figurinha: " + n; },
     frases: function(D){ return [M.figurinha.titulo(D), D.dif.n + (D.dif.n > 1 ? " anzóis" : " anzol") + ": " + D.dif.nome.toLowerCase(), "Mais uma no álbum", "Quem tem essa?"]; },
     vivo: function(D){ return D.f.br ? "Brilhante" : D.estreia ? "Estreia" : D.dif.nome; },
     tags: function(D){ return ["#" + slug(D.p.nome), "#albumdepeixes"]; },
@@ -1011,18 +1081,42 @@ var Stories = (function(){
     prep: function(op){ var PG = CF.album.paginas(), D = alb(), i = op.pg !== undefined ? +op.pg : (function(){ var b = 0, bt = -1; PG.forEach(function(p, k){ var t = p.l.filter(function(q){ return D.F[q.id]; }).length; if(t > bt){ bt = t; b = k; } }); return b; })(), pg = PG[i] || PG[0];
       return fotosFig(pg.l.map(function(p){ return p.id; }), false).then(function(r){ return { pg: pg, i: i, D: D, ims: r.map(function(x){ return x[0]; }), t: pg.l.filter(function(p){ return D.F[p.id]; }).length, num: ordemEsp() }; }); },
     est: function(D){ return D.t >= D.pg.l.length ? "ouro" : "info"; },
-    titulo: function(D){ return "Página " + D.pg.n + ": " + D.t + " de " + D.pg.l.length; },
+    titulo: function(D){ return D.t >= D.pg.l.length ? "Completei a página " + D.pg.n + "!" : "Página " + D.pg.n + ": " + D.t + " de " + D.pg.l.length; },
     frases: function(D){ return [M.album.titulo(D), D.t >= D.pg.l.length ? "Página completa!" : "Faltam " + (D.pg.l.length - D.t) + " nessa página", "Meu álbum de peixes"]; },
     texto: function(op, D){ return "Página " + D.pg.n + " do meu álbum de peixes de Ubatuba: " + D.t + " de " + D.pg.l.length + ". No total, " + D.D.especies + " de " + CFPeixes.lista.length + "."; },
     cont: function(o, D){
       cantoSeq(o);
-      var c = o.c, P = o.P, L = o.L, y = titulo(o, L.top); y = gancho(o, "Álbum: " + D.D.especies + " de " + CFPeixes.lista.length + " figurinhas", y, 1);
+      var c = o.c, P = o.P, L = o.L, y = titulo(o, L.top), ok = D.t >= D.pg.l.length; y = gancho(o, ok ? "Página completa! +50 pontos" : "Álbum: " + D.D.especies + " de " + CFPeixes.lista.length + " figurinhas", y, 1);
+      if(ok){ entra(c, 0.6, function(){ raios(c, W / 2, (y + L.fim) / 2, W * 0.7, [242, 196, 90], 36); }); confete(o); }
       var g = 16, cols = 3, rows = Math.ceil(D.pg.l.length / cols), cw = (W - 160 - g * (cols - 1)) / cols, chh = Math.min(cw * 1.32, (L.fim + 40 - y - g * (rows - 1)) / rows); cw = Math.min(cw, chh / 1.32);
       var x0 = (W - (cw * cols + g * (cols - 1))) / 2;
       D.pg.l.forEach(function(p, i){ var f = D.D.F[p.id]; carta(o, { pid: p.id, f: f, im: D.ims[i], falta: !f, num: f ? D.num[p.id] : 0 }, x0 + (i % cols) * (cw + g), y + Math.floor(i / cols) * (chh + g), cw, chh, 1.4 + i * 0.12); });
       rodape(o, { cta: "Monte o seu álbum no app Pesca CF", cred: "Fotos dos peixes: Wikimedia Commons, licenças livres." });
     } };
 
+  /* contagem para completar: a página que falta menos, com as que faltam em silhueta */
+  M.faltam = { nome: "Falta pouco", ic: "flag", desc: "A página quase completa e as figurinhas que faltam.", feed: true, pode: function(){ return temAlb() && !!CF.album.quaseCompleta(alb().F); },
+    prep: function(){ var Q = CF.album.quaseCompleta(alb().F); if(!Q) return Promise.reject("sem"); var mes = new Date().getMonth() + 1;
+      return fotosFig(Q.falta.map(function(p){ return p.id; }), false).then(function(r){ return { Q: Q, ims: r.map(function(x){ return x[0]; }), ep: Q.falta.map(function(p){ return (p.meses || []).indexOf(mes) >= 0; }), D: alb() }; }); },
+    est: function(D){ return D.Q.falta.length <= 2 ? "ouro" : "info"; },
+    titulo: function(D){ var n = D.Q.falta.length; return "Falta" + (n > 1 ? "m " + n : " 1") + " para completar a página " + D.Q.pg.n; },
+    frases: function(D){ return [M.faltam.titulo(D), "Quase lá!", "Só falta" + (D.Q.falta.length > 1 ? "m essas" : " essa")]; },
+    texto: function(op, D){ return M.faltam.titulo(D) + " do meu álbum de peixes: " + D.Q.falta.map(function(p){ return p.nome.toLowerCase(); }).join(", ") + "."; },
+    tags: function(D){ return D.Q.falta.slice(0, 3).map(function(p){ return "#" + slug(p.nome); }); },
+    cont: function(o, D){
+      var c = o.c, P = o.P, L = o.L, Q = D.Q, y = titulo(o, L.top), n = Q.falta.length, tot = Q.pg.l.length;
+      y = gancho(o, Q.tem + " de " + tot + " na página · " + D.D.especies + " de " + CFPeixes.lista.length + " no álbum", y, 1);
+      entra(c, 1, function(){ var bw = W - 160, seg = bw / tot; for(var i = 0; i < tot; i++){ c.fillStyle = i < Q.tem ? P.a : (P.claro ? "rgba(12,29,36,.1)" : "rgba(255,255,255,.12)"); rr(c, 80 + i * seg + 3, y, seg - 6, 26, 13); c.fill(); } });
+      y += 70;
+      var cols = n <= 2 ? n : n <= 4 ? 2 : 3, rows = Math.ceil(n / cols), g = 22, cw = (W - 160 - g * (cols - 1)) / cols, ch = Math.min(cw * 1.1, (L.fim - y - g * (rows - 1)) / rows); cw = Math.min(cw, ch / 0.9 + 40);
+      var x0 = (W - (cw * cols + g * (cols - 1))) / 2;
+      Q.falta.forEach(function(p, i){ var x = x0 + (i % cols) * (cw + g), yy = y + Math.floor(i / cols) * (ch + g), im = D.ims[i], d = CF.album.dificuldade(p.id);
+        entra(c, 1.4 + i * 0.2, function(){ vidro(o, x, yy, cw, ch, 28); palcoPx(c, x + 12, yy + 12, cw - 24, ch * 0.58, 20, null, P.claro);
+          if(im){ var iw = (cw - 24) * 0.84, ih = iw * im.height / im.width; if(ih > ch * 0.5){ ih = ch * 0.5; iw = ih * im.width / im.height; } c.save(); c.filter = "brightness(0)"; c.globalAlpha = P.claro ? 0.35 : 0.6; c.drawImage(im, x + (cw - iw) / 2, yy + 12 + (ch * 0.58 - ih) / 2, iw, ih); c.restore(); tx(c, "?", x + cw / 2, yy + 12 + ch * 0.29 + 26, 72, P.claro ? "rgba(12,29,36,.5)" : "rgba(255,255,255,.75)", 900, "center"); }
+          var ny = yy + ch * 0.58 + 58; tx(c, p.nome, x + cw / 2, ny, ajusta(c, p.nome, cw - 30, 34, 800), P.fg, 800, "center"); anzois(c, x + cw / 2, ny + 44, 26, d.n, "center");
+          tx(c, D.ep[i] ? "na época agora" : "fora de época", x + cw / 2, ny + 86, 22, D.ep[i] ? P.a : P.f3, 800, "center"); }); });
+      rodape(o, { cta: "Monte o seu álbum no app Pesca CF" });
+    } };
   M.pacote = { nome: "Pacote da pescaria", ic: "layers", desc: "As figurinhas que vieram na última saída.", feed: true,
     pode: function(){ return !!saidaComPeixe(); },
     prep: function(op){ var r = saidaComPeixe(op.rid); if(!r) return Promise.reject("sem");
@@ -1857,7 +1951,7 @@ var Stories = (function(){
       if(D.hoje) entra(c, 0.8 + n2 * 0.5, function(){ var yh = L.fim - 110; c.fillStyle = P.pilF; rr(c, 80, yh, W - 160, 96, 30); c.fill(); fnt(c, 27, 800); var lh2 = quebra(c, D.hoje, W - 230).slice(0, 2); lh2.forEach(function(t, i){ tx(c, t, 110, yh + (lh2.length > 1 ? 40 : 58) + i * 34, 27, P.pilT, 800); }); });
       rodape(o, { aviso: D.x.s === 1 ? "Estimativa do app. Balneabilidade (se dá para nadar) é medida pela CETESB." : "", cta: "Mais no app grátis Pesca CF" });
     } };
-  var ORDEM = ["mar", "feriado", "fds", "agua", "alerta", "chuva", "antes", "semana", "sabia", "tainha", "pescaria", "pacote", "figurinha", "figdia", "album", "dificeis", "trocas", "compara", "conquista", "carteira", "mural", "mapa", "desafio", "placar", "duelopx", "linha", "aniver", "trofeu", "recorde", "colecao", "lugar", "mes", "duelo", "convite", "agora", "radio", "novidades", "cartaz"];
+  var ORDEM = ["mar", "feriado", "fds", "agua", "alerta", "chuva", "antes", "semana", "sabia", "tainha", "pescaria", "pacote", "figurinha", "figdia", "album", "faltam", "dificeis", "trocas", "compara", "conquista", "carteira", "mural", "mapa", "desafio", "placar", "duelopx", "linha", "aniver", "trofeu", "recorde", "colecao", "lugar", "mes", "duelo", "convite", "agora", "radio", "novidades", "cartaz"];
 
   /* ---------- desenho de um quadro ---------- */
   function preparar(){ return LOGO ? Promise.resolve() : svg(LOGO_CF, 256).then(function(i){ LOGO = i; }); }
@@ -1929,6 +2023,7 @@ var Stories = (function(){
     try{
       var AD = CF.album.dados();
       if(S.tipo === "figurinha" && AD.Fl.length > 1) h += grupo("Qual figurinha", AD.Fl.slice().sort(function(a, b){ return b.ini - a.ini; }).map(function(f){ return chip("data-stos", "pid:" + f.pid, esc(CFPeixes.porId[f.pid].nome) + (f.br ? " (brilhante)" : ""), (op.pid || (D.f && D.f.pid)) === f.pid); }), "st-rola");
+      if(S.tipo === "figurinha" && D.f && D.f.ed && Object.keys(D.f.ed).length) h += grupo("Edição", [chip("data-stos", "ed:", "Normal", !op.ed)].concat(Object.keys(D.f.ed).map(function(e){ return chip("data-stos", "ed:" + e, CF.album.EDI[e].n, op.ed === e); })), "st-rola");
       if(S.tipo === "figurinha" || S.tipo === "figdia") h += grupo("Lado", [["frente", "Frente"], ["verso", "Verso (dicas)"]].map(function(x){ return chip("data-stos", "lado:" + x[0], x[1], (op.lado || "frente") === x[0]); }));
       if(S.tipo === "compara"){ var TM = CF.album.turma(); if(TM.length > 1) h += grupo("Amigo", TM.map(function(a){ return chip("data-stos", "amigo:" + a.n, esc(a.n), (op.amigo || (D.a && D.a.n)) === a.n); }), "st-rola"); }
       if(S.tipo === "album") h += grupo("Página", CF.album.paginas().map(function(pg, i){ var t = pg.l.filter(function(q){ return AD.F[q.id]; }).length; return chip("data-sto", "pg:" + i, esc(pg.n) + " " + t + "/" + pg.l.length, D.i === i); }), "st-rola");
@@ -1990,6 +2085,8 @@ var Stories = (function(){
     var feed = ehFeed(S.tipo, S.op), vid = !!S.op.video;
     $("stPrev").innerHTML = "<div class='st-cel" + (feed ? " feed" : "") + "' id='stCel'>" + (feed ? "" : "<div class='st-barras'><i></i><i></i><i></i></div><div class='st-perfil'><b></b>você · agora</div>") + "<canvas id='stCv' width='432' height='" + (feed ? 540 : 768) + "'></canvas>" + (vid ? "<em class='st-play'>" + I("play", "i-xs") + "vídeo " + String(DUR).replace(".", ",") + " s</em>" : "") + "<em class='st-zoom'>" + I("search", "i-xs") + "ampliar</em><div class='st-prog' id='stProg'></div></div>";
     var cv = $("stCv"), tipo = S.tipo, D = S.D, op = S.op;
+    if(vid && S.auto){ var au = S.auto; S.auto = ""; setTimeout(function(){ enviarVideo(au); }, 400); }
+    else if(S.auto && !vid){ var au2 = S.auto; S.auto = ""; setTimeout(function(){ enviar(au2); }, 400); }
     if(vid){ preVideo(); var pe = document.createElement("div"); pe.id = "stPre"; pe.className = "st-pre"; $("stPrev").appendChild(pe); if(PRE.k === chaveVideo() && PRE.st) estadoPre(PRE.st === "pronto" ? 1 : 0); } else cancelaPre();
     if(vid) animar(cv, tipo, D, op, function(){ return !VID.on && !document.querySelector(".st-tela") && $("sheetStory").classList.contains("show") && document.body.contains(cv); });
     else desenhaEm(cv, tipo, D, op, 99, false);
@@ -2141,8 +2238,8 @@ var Stories = (function(){
     if(onde === "wa") toast(msgEnvio("wa"));
     enviarFotos(ds, tx2, onde === "wa");
   }
-  function abrir(tipo, op){
-    S.tipo = tipo || S.tipo || "mar"; S.op = op || {}; S.D = null; S.chave = "";
+  function abrir(tipo, op, auto){
+    S.tipo = tipo || S.tipo || "mar"; S.op = op || {}; S.D = null; S.chave = ""; S.auto = auto || "";
     if(S.tipo === "convite" && !S.op.onde) S.op.onde = nomeLugar("");
     openSheet("sheetStory"); render();
     carregarAgua().then(function(ok){ if(ok && $("sheetStory").classList.contains("show")) $("stTipos").innerHTML = tiposHtml(); });
@@ -2259,7 +2356,7 @@ var Stories = (function(){
       else if(e.target.closest("#cpMsg")){ haptic(10); closeSheet("sheetCompart"); indicarApp(); }
     });
   }
-  return { cartaImg: cartaImg, wire: wire, abrir: abrir, menu: menu, gerar: gerar, disponiveis: disponiveis, desenhaEm: desenhaEm, prep: prep, M: M, _S: S, _AN: AN, _resumoDia: resumoDia, lembretes: lembretes, sugestao: function(){ return ordenarSug(disponiveis()); } };
+  return { paginaHD: paginaHD, folhaA4: folhaA4, cartaImg: cartaImg, wire: wire, abrir: abrir, menu: menu, gerar: gerar, disponiveis: disponiveis, desenhaEm: desenhaEm, prep: prep, M: M, _S: S, _AN: AN, _resumoDia: resumoDia, lembretes: lembretes, sugestao: function(){ return ordenarSug(disponiveis()); } };
 })();
 CF.stories = Stories;
 function wireStories(){ try{ Stories.wire(); }catch(e){} }
