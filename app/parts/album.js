@@ -90,7 +90,9 @@ var Album = (function(){
     { id: "lua", n: "Lua cheia", c: "#efe6c4", txt: "pego na lua cheia" },
     { id: "chuva", n: "Na chuva", c: "#5fb3d9", txt: "pego com chance de chuva alta (60% ou mais)" },
     { id: "mar", n: "Mar grosso", c: "#35c2b0", txt: "pego com ondas de 1,5 m ou mais" },
-    { id: "ano", n: "Maior do ano", c: "#f2c45a", txt: "o maior peixe do ano, de todas as espécies" }
+    { id: "ano", n: "Maior do ano", c: "#f2c45a", txt: "o maior peixe do ano, de todas as espécies" },
+    { id: "saopedro", n: "São Pedro", c: "#ff9b6b", txt: "pego na semana do Dia do Pescador (22/6 a 6/7)" },
+    { id: "tainha", n: "Temporada da tainha", c: "#7fb6d9", txt: "tainha ou parati pegos de maio a julho", pids: ["tainha", "parati"] }
   ];
   var EDI = {}; EDS.forEach(function(e){ EDI[e.id] = e; });
   function edicoesDe(r, c){
@@ -99,6 +101,7 @@ var Album = (function(){
     if(/cheia/i.test(String(cd.lua || ""))) o.push("lua");
     if(num(cd.chuva) && cd.chuva >= 60) o.push("chuva");
     if(num(cd.onda) && cd.onda >= 1.5) o.push("mar");
+    try{ o = o.concat(CF.caicara.edicoes(r, c)); }catch(e){}
     return o;
   }
   /* figurinhas de isca: pela isca anotada em cada captura */
@@ -131,7 +134,7 @@ var Album = (function(){
 
   /* ---------- variações da figurinha: raridade, como desbloquear e Únicas ---------- */
   var RAR = [{ n: "Comum", c: "#9fb3b8" }, { n: "Incomum", c: "#5fd39a" }, { n: "Rara", c: "#5fb3ff" }, { n: "Épica", c: "#c792ff" }, { n: "Única", c: "#ffd36a" }];
-  var EDR = { noite: 1, lua: 2, chuva: 2, mar: 2, ano: 3 };
+  var EDR = { noite: 1, lua: 2, chuva: 2, mar: 2, ano: 3, saopedro: 2, tainha: 2 };
   var UNS = [
     { id: "juntos", n: "Primeiro juntos", ic: "users", txt: "duas pessoas da casa pegam esta espécie na mesma saída" },
     { id: "recorde", n: "Recorde da casa", ic: "trophy", txt: "o maior já registrado neste celular, acima do tamanho médio. Se alguém passar, a figurinha muda de dono" },
@@ -185,7 +188,7 @@ var Album = (function(){
     for(var v = 1; v < nFotos(pid); v++){ var fi = fotoInfo(pid, v) || {}, dd = fotoDif(pid, v), ch = chanceFoto(pid, v), tipoT = fi.tn ? "outro tipo de " + p.nome.toLowerCase() + (fi.sci ? " (" + fi.sci + ")" : "") + ". " : "";
       l.push({ k: "f" + v, tipo: "foto", v: v, n: fi.tn || (dd >= 3 ? "Foto rara" : "Foto " + (v + 1)), sci: fi.sci || "", r: dd >= 3 ? 3 : dd === 2 ? 2 : 1, txt: tipoT + (dd >= 3 ? "Sai no sorteio só em peixe muito difícil, numa edição especial ou acima do tamanho médio (chance de " + ch.raro + "% nesses momentos)" : "Sai no sorteio de cada captura: chance de " + ch.comum + "% em cada peixe" + (dd === 2 ? ", foto difícil" : "")), tem: f && f.vars[v] ? f.vars[v] : null }); }
     l.push({ k: "br", tipo: "br", n: "Brilhante", r: 2, txt: "pegue acima do tamanho médio" + (md ? " (" + Math.round(md) + " cm)" : "") + " ou num dia de nota de pesca baixa", tem: f && f.br ? { t: f.ini } : null });
-    EDS.forEach(function(e){ l.push({ k: "e:" + e.id, tipo: "ed", ed: e.id, n: e.n, r: EDR[e.id], txt: e.txt, tem: f && f.ed[e.id] ? f.ed[e.id] : null }); });
+    EDS.forEach(function(e){ if(e.pids && e.pids.indexOf(pid) < 0) return; l.push({ k: "e:" + e.id, tipo: "ed", ed: e.id, n: e.n, r: EDR[e.id], txt: e.txt, tem: f && f.ed[e.id] ? f.ed[e.id] : null }); });
     UNS.forEach(function(u){ var tem = f && f.un && f.un[u.id] ? f.un[u.id] : null; l.push({ k: "u:" + u.id, tipo: "un", un: u.id, n: u.n, r: 4, ic: u.ic, txt: u.txt, sec: u.sec && !tem && !temU ? u.sec : "", tem: tem }); });
     return l;
   }

@@ -211,6 +211,7 @@ function medalhas(){
   var col = colecaoPids(), L = CFPeixes.lista, n = Object.keys(col).length;
   return (CFPeixes.MEDALHAS || []).map(function(m){
     var alvo, tem;
+    if(m.fn){ var v = [0, 1]; try{ v = m.fn(listRegs().filter(function(r){ return r.tipo === "pesca"; })); }catch(e){} return { m: m, ok: v[0] >= v[1], prog: Math.min(v[0], v[1]) + "/" + v[1] }; }
     if(m.hab){ alvo = L.filter(function(p){ return p.hab.indexOf(m.hab) >= 0; }); tem = alvo.filter(function(p){ return col[p.id]; }).length; return { m: m, ok: tem >= alvo.length, prog: tem + "/" + alvo.length }; }
     if(m.pids){ tem = m.pids.filter(function(p){ return col[p]; }).length; return { m: m, ok: tem >= m.pids.length, prog: tem + "/" + m.pids.length }; }
     var meta = m.n || Math.ceil(L.length * m.frac); return { m: m, ok: n >= meta, prog: Math.min(n, meta) + "/" + meta };
