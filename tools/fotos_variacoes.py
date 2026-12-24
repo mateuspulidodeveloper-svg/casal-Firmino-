@@ -18,14 +18,14 @@ _get0 = FP.get
 def _get_devagar(url, tent=8):
     """devagar e com pausa longa quando o Commons pede (429): respeita o limite do site"""
     for k in range(6):
-        time.sleep(3)
+        time.sleep(5)
         try:
             return _get0(url, 3)
         except Exception as e:
             if "falhou" not in str(e) and "429" not in str(e):
                 raise
-            print("  Commons pediu pausa, esperando 2 min…", flush=True)
-            time.sleep(120)
+            print("  Commons pediu pausa, esperando 5 min…", flush=True)
+            time.sleep(300)
     raise RuntimeError("falhou: " + url)
 FP.get = _get_devagar
 
