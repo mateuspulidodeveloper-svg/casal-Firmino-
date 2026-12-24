@@ -2120,10 +2120,23 @@ function openPeixe(id){
   };
   openSheet("sheetPeixe");
 }
+function pxFotosHtml(p){
+  var L = CFPeixes.fotos ? CFPeixes.fotos(p.id) : []; if(L.length < 2) return "";
+  var f = null; try{ f = CF.album.dados().F[p.id]; }catch(e){}
+  var RR = CF.album.RAR, rar = function(d){ return d >= 3 ? 3 : d === 2 ? 2 : d === 1 ? 1 : 0; };
+  return "<div class='pxf-l'>" + L.map(function(x, i){ var r = rar(x.dif || 0), tem = f && f.vars && f.vars[i];
+    return "<button class='pxf" + (i ? "" : " on") + "' data-pxf='" + i + "' style='--rc:" + RR[r].c + "'><img src='" + x.src + "' alt=''><b>" + esc(x.tn || (i ? (x.dif >= 3 ? "Foto rara" : "Foto " + (i + 1)) : p.nome)) + "</b><small>" + RR[r].n + (tem ? " · na figurinha" : "") + "</small></button>"; }).join("") + "</div><p class='pxf-i' id='pxFi'></p>";
+}
+function pxFotoInfo(p, i){
+  var L = CFPeixes.fotos(p.id), x = L[i] || {}, cr = CFPeixes.credito(p.id, i) || {}, ch = i && CF.album.chanceFoto ? CF.album.chanceFoto(p.id, i) : null;
+  return (x.sci ? "<i>" + esc(x.sci) + "</i> · " : i ? "" : "<i>" + esc(p.sci) + "</i> · ") + (i ? (x.dif >= 3 ? "figurinha rara: só em peixe raro ou momento raro (" + ch.raro + "%)" : "figurinha: " + ch.comum + "% de chance a cada captura") : "foto principal da figurinha") + (cr.autor ? "<br><small>Foto: " + esc(cr.autor.slice(0, 50)) + " · " + esc(cr.licenca || "") + " · " + esc(cr.fonte || "Wikimedia Commons") + "</small>" : "");
+}
 function renderPxHero(p, st){
-  $("pxHero").innerHTML = "<div class='pxh-svg'>" + CFPeixes.desenho(p.id) + "</div>" +
+  $("pxHero").innerHTML = "<div class='pxh-svg'>" + CFPeixes.desenho(p.id) + "</div>" + pxFotosHtml(p) +
     (st.fotos.length ? "<button class='pxh-nossas' data-pxir='1'>" + I("camera") + st.fotos.length + " foto" + (st.fotos.length > 1 ? "s" : "") + " de vocês</button>" : "");
-  $("pxHero").onclick = function(e){ if(e.target.closest("[data-pxir]")){ var g = $("pxNossas"); if(g) g.scrollIntoView({ behavior: "smooth", block: "start" }); } };
+  var fi0 = $("pxFi"); if(fi0) fi0.innerHTML = pxFotoInfo(p, 0);
+  $("pxHero").onclick = function(e){ var bf = e.target.closest("[data-pxf]"); if(bf){ haptic(6); var i = +bf.getAttribute("data-pxf"), im = $("pxHero").querySelector(".pxh-svg img"); if(im) im.src = CFPeixes.fotos(p.id)[i].src; $("pxHero").querySelectorAll("[data-pxf]").forEach(function(b){ b.classList.toggle("on", b === bf); }); var fi = $("pxFi"); if(fi) fi.innerHTML = pxFotoInfo(p, i); return; }
+    if(e.target.closest("[data-pxir]")){ var g = $("pxNossas"); if(g) g.scrollIntoView({ behavior: "smooth", block: "start" }); } };
 }
 
 var Wiki = {

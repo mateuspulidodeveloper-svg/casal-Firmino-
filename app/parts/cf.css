@@ -2690,3 +2690,16 @@ html.ui-txt #header .b-casal{letter-spacing:4px!important}
 .alb-datas label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:800;color:var(--muted)}
 .alb-datas input{padding:7px 8px;border-radius:10px;border:1px solid #33464c;background:#0b1d23;color:inherit}
 .px-fig-falta i .alb-sil{position:absolute;inset:6px}
+/* ficha do peixe: fotos e tipos */
+.px-hero .pxf-l{display:flex;gap:8px;overflow-x:auto;width:100%;padding:8px 12px 2px;justify-content:flex-start}
+.pxf{flex:0 0 96px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;border-radius:14px;border:2px solid color-mix(in srgb,var(--rc) 50%,transparent);background:rgba(0,0,0,.25);color:inherit}
+.pxf img{width:84px;height:42px;object-fit:contain}
+.pxf b{font-size:10.5px;font-weight:800;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pxf small{font-size:8.5px;font-weight:900;letter-spacing:.3px;text-transform:uppercase;color:var(--rc)}
+.pxf.on{border-color:var(--rc);box-shadow:0 0 10px color-mix(in srgb,var(--rc) 60%,transparent)}
+.pxf-i{margin:4px 14px 0;font-size:12px;line-height:1.35;color:var(--muted);text-align:center}
+.pxf-i small{font-size:10.5px}
+.px-hero:has(.pxf-l){height:auto;min-height:210px;flex-direction:column;padding:14px 0 10px}
+.px-hero:has(.pxf-l) .pxh-svg{height:150px;display:flex;align-items:center;justify-content:center}
+.px-hero:has(.pxf-l) .pxh-svg img{max-height:150px;object-fit:contain}
+.px-hero:has(.pxf-l) .pxh-nossas{top:12px;bottom:auto}

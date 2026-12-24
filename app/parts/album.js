@@ -113,11 +113,20 @@ var Album = (function(){
   /* foto sorteada em cada captura: as raras só saem para peixe raro ou momento raro (edição especial ou peixe grande) */
   function hashStr(t){ var h = 2166136261; for(var i = 0; i < t.length; i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }
   function nFotos(pid){ return 1 + (((window.CFPeixesFotosVar || {})[pid]) || []).length; }
-  function fotoRara(pid, v){ var l = (window.CFPeixesFotosVar || {})[pid] || []; return v > 0 && !!(l[v - 1] && l[v - 1].rara); }
+  /* dificuldade de cada foto: 0 a principal, 1 comum (3 chances), 2 difícil (1 chance), 3 rara (só em peixe raro ou momento raro) */
+  function fotoInfo(pid, v){ var l = (window.CFPeixesFotosVar || {})[pid] || []; return v > 0 ? l[v - 1] || null : null; }
+  function fotoDif(pid, v){ var x = fotoInfo(pid, v); return x ? (x.dif || (x.rara ? 3 : 1)) : 0; }
+  function fotoRara(pid, v){ return fotoDif(pid, v) >= 3; }
+  var PESO = [4, 3, 1, 1];
   function sorteiaFoto(pid, chave, raro){
     var n = nFotos(pid), pool = []; if(n <= 1) return 0;
-    for(var v = 0; v < n; v++){ var r = fotoRara(pid, v); if(r && !raro) continue; pool.push(v); if(r) pool.push(v); }
+    for(var v = 0; v < n; v++){ var d = fotoDif(pid, v); if(d >= 3 && !raro) continue; for(var k = 0; k < PESO[d]; k++) pool.push(v); }
     return pool[Math.floor(hashStr(chave) * pool.length) % pool.length];
+  }
+  /* chance de sair cada foto numa captura comum e num momento raro (em %) */
+  function chanceFoto(pid, v){
+    var n = nFotos(pid), t0 = 0, t1 = 0; for(var i = 0; i < n; i++){ var d = fotoDif(pid, i); t1 += PESO[d]; if(d < 3) t0 += PESO[d]; }
+    var d0 = fotoDif(pid, v); return { comum: d0 >= 3 ? 0 : Math.round(PESO[d0] / t0 * 100), raro: Math.round(PESO[d0] / t1 * 100) };
   }
 
   /* ---------- variações da figurinha: raridade, como desbloquear e Únicas ---------- */
@@ -173,7 +182,8 @@ var Album = (function(){
   function variacoes(pid, f){
     var p = CFPeixes.porId[pid], md = medio(p), mn = minLegal(pid), l = [], temU = !!(f && f.un && Object.keys(f.un).length);
     l.push({ k: "base", tipo: "base", n: "Normal", r: 0, txt: "pegue um " + p.nome.toLowerCase() + (mn ? " de " + mn + " cm ou mais" : ""), tem: f ? { t: f.ini, data: f.rIni && f.rIni.data } : null });
-    for(var v = 1; v < nFotos(pid); v++){ var ra = fotoRara(pid, v); l.push({ k: "f" + v, tipo: "foto", v: v, n: ra ? "Foto rara" : "Foto " + (v + 1), r: ra ? 3 : 1, txt: ra ? "sai no sorteio só em peixe muito difícil, numa edição especial ou acima do tamanho médio" : "sai no sorteio de cada captura: pesque de novo para tentar a sorte", tem: f && f.vars[v] ? f.vars[v] : null }); }
+    for(var v = 1; v < nFotos(pid); v++){ var fi = fotoInfo(pid, v) || {}, dd = fotoDif(pid, v), ch = chanceFoto(pid, v), tipoT = fi.tn ? "outro tipo de " + p.nome.toLowerCase() + (fi.sci ? " (" + fi.sci + ")" : "") + ". " : "";
+      l.push({ k: "f" + v, tipo: "foto", v: v, n: fi.tn || (dd >= 3 ? "Foto rara" : "Foto " + (v + 1)), sci: fi.sci || "", r: dd >= 3 ? 3 : dd === 2 ? 2 : 1, txt: tipoT + (dd >= 3 ? "Sai no sorteio só em peixe muito difícil, numa edição especial ou acima do tamanho médio (chance de " + ch.raro + "% nesses momentos)" : "Sai no sorteio de cada captura: chance de " + ch.comum + "% em cada peixe" + (dd === 2 ? ", foto difícil" : "")), tem: f && f.vars[v] ? f.vars[v] : null }); }
     l.push({ k: "br", tipo: "br", n: "Brilhante", r: 2, txt: "pegue acima do tamanho médio" + (md ? " (" + Math.round(md) + " cm)" : "") + " ou num dia de nota de pesca baixa", tem: f && f.br ? { t: f.ini } : null });
     EDS.forEach(function(e){ l.push({ k: "e:" + e.id, tipo: "ed", ed: e.id, n: e.n, r: EDR[e.id], txt: e.txt, tem: f && f.ed[e.id] ? f.ed[e.id] : null }); });
     UNS.forEach(function(u){ var tem = f && f.un && f.un[u.id] ? f.un[u.id] : null; l.push({ k: "u:" + u.id, tipo: "un", un: u.id, n: u.n, r: 4, ic: u.ic, txt: u.txt, sec: u.sec && !tem && !temU ? u.sec : "", tem: tem }); });
@@ -927,7 +937,7 @@ var Album = (function(){
     var pr = $("pxProg"); if(pr && window.MutationObserver) new MutationObserver(function(){ setTimeout(botao, 0); }).observe(pr, { childList: true });
     botao();
   }
-  return { RAR: RAR, UNS: UNS, UNI: UNI, variacoes: variacoes, contaVar: contaVar, trilhaHtml: trilhaHtml, triInfo: triInfo, silh: silh, revela: revela, pistas: pistas, unicasLista: unicasLista, solHoras: solHoras, avisosVar: avisosVar, nFotos: nFotos, fotoRara: fotoRara, zoom: zoom, dicaFalta: dicaFalta, EDS: EDS, EDI: EDI, faltaDoDia: faltaDoDia, minLegal: minLegal, LUAS: LUAS, LUGARES: LUGARES, iscasFig: iscasFig, porDif: porDif, quaseCompleta: quaseCompleta, legenda: legenda, dificuldade: dificuldade, DIFN: DIFN, comparar: comparar, turma: turma, doDia: doDia, trocas: trocas, dificeis: dificeis, wire: wire, abrir: abrir, dados: dados, figs: figs, paginas: paginas, grupos: grupos, selos: function(){ return dados().S; }, desafios: function(){ return dados().Ds; }, NIVF: NIVF, NIVEIS: NIVEIS, nivelDe: nivelDe,
+  return { fotoDif: fotoDif, fotoInfo: fotoInfo, chanceFoto: chanceFoto, RAR: RAR, UNS: UNS, UNI: UNI, variacoes: variacoes, contaVar: contaVar, trilhaHtml: trilhaHtml, triInfo: triInfo, silh: silh, revela: revela, pistas: pistas, unicasLista: unicasLista, solHoras: solHoras, avisosVar: avisosVar, nFotos: nFotos, fotoRara: fotoRara, zoom: zoom, dicaFalta: dicaFalta, EDS: EDS, EDI: EDI, faltaDoDia: faltaDoDia, minLegal: minLegal, LUAS: LUAS, LUGARES: LUGARES, iscasFig: iscasFig, porDif: porDif, quaseCompleta: quaseCompleta, legenda: legenda, dificuldade: dificuldade, DIFN: DIFN, comparar: comparar, turma: turma, doDia: doDia, trocas: trocas, dificeis: dificeis, wire: wire, abrir: abrir, dados: dados, figs: figs, paginas: paginas, grupos: grupos, selos: function(){ return dados().S; }, desafios: function(){ return dados().Ds; }, NIVF: NIVF, NIVEIS: NIVEIS, nivelDe: nivelDe,
     pacote: pacote, novidades: novidades, avisarNovidades: avisarNovidades, placar: placar, linhaTempo: linhaTempo, aniversario: aniversario, avisos: avisos, estacao: estacao, regiaoDe: regiaoDe, medio: medio };
 })();
 CF.album = Album;

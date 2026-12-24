@@ -137,8 +137,8 @@ var Stories = (function(){
   var VUSADA = {};
   function fotoPeixe(pid, v){ var fv = v ? (((window.CFPeixesFotosVar || {})[pid] || [])[v - 1] || {}).src : null; VUSADA[pid] = fv ? v : 0; var f = fv || (window.CFPeixesFotos && CFPeixesFotos[pid]); return f ? img(f) : desenhoPeixe(pid, 560); }
   function creditoPeixes(ids){
-    var l = []; (ids || []).forEach(function(id){ var cr = CFPeixes.credito ? CFPeixes.credito(id, VUSADA[id] || 0) : null; if(cr && cr.autor && window.CFPeixesFotos && CFPeixesFotos[id]) l.push((CFPeixes.porId[id] ? CFPeixes.porId[id].nome + ": " : "") + cr.autor.replace(/\s+/g, " ").slice(0, 40) + " (" + (cr.licenca || "licença livre") + ")"); });
-    return l.length ? "Foto " + l.join(" · ") + ", Wikimedia Commons" : "";
+    var l = [], fo = {}; (ids || []).forEach(function(id){ var cr = CFPeixes.credito ? CFPeixes.credito(id, VUSADA[id] || 0) : null; if(cr && cr.autor && window.CFPeixesFotos && CFPeixesFotos[id]){ fo[cr.fonte || "Wikimedia Commons"] = 1; l.push((CFPeixes.porId[id] ? CFPeixes.porId[id].nome + ": " : "") + cr.autor.replace(/\s+/g, " ").slice(0, 40) + " (" + (cr.licenca || "licença livre") + ")"); } });
+    return l.length ? "Foto " + l.join(" · ") + ", " + Object.keys(fo).join(" e ") : "";
   }
   /* fundo do peixe recortado: sem branco, só um brilho suave e a sombra no chão */
   function palcoPx(c, x, y, w, h, r, cor, claro){
@@ -1026,7 +1026,7 @@ var Stories = (function(){
       if(t === pg.l.length){ var cw0 = larg(c, "PÁGINA COMPLETA", 26, 900, 3) + 50; c.fillStyle = "#f2c45a"; rr(c, W - 70 - cw0, 90, cw0, 54, 27); c.fill(); tx(c, "PÁGINA COMPLETA", W - 70 - cw0 / 2, 126, 26, "#1a1206", 900, "center", null, 3); }
       var gp = 22, cols = 3, rows = Math.ceil(pg.l.length / cols), cw = (W - 140 - gp * 2) / 3, chh = Math.min(cw * 1.36, (Hk - 300 - gp * (rows - 1)) / rows);
       pg.l.forEach(function(p, j){ var f = D.F[p.id]; carta(o, { pid: p.id, f: f, im: r[1][j][0], falta: !f, num: f ? ordemEsp()[p.id] : 0 }, 70 + (j % 3) * (cw + gp), 230 + Math.floor(j / 3) * (chh + gp), cw, chh, 0); });
-      tx(c, "Pesca CF · álbum de peixes de Ubatuba · fotos: Wikimedia Commons", W / 2, Hk - 40, 22, "rgba(255,255,255,.5)", 700, "center");
+      tx(c, "Pesca CF · álbum de peixes de Ubatuba · fotos: Wikimedia Commons e iNaturalist", W / 2, Hk - 40, 22, "rgba(255,255,255,.5)", 700, "center");
       return cv.toDataURL("image/jpeg", 0.92);
     });
   }
@@ -1186,7 +1186,7 @@ var Stories = (function(){
       var g = 16, cols = 3, rows = Math.ceil(D.pg.l.length / cols), cw = (W - 160 - g * (cols - 1)) / cols, chh = Math.min(cw * 1.32, (L.fim + 40 - y - g * (rows - 1)) / rows); cw = Math.min(cw, chh / 1.32);
       var x0 = (W - (cw * cols + g * (cols - 1))) / 2;
       D.pg.l.forEach(function(p, i){ var f = D.D.F[p.id]; carta(o, { pid: p.id, f: f, im: D.ims[i], falta: !f, num: f ? D.num[p.id] : 0 }, x0 + (i % cols) * (cw + g), y + Math.floor(i / cols) * (chh + g), cw, chh, 1.4 + i * 0.12); });
-      rodape(o, { cta: "Monte o seu álbum no app Pesca CF", cred: "Fotos dos peixes: Wikimedia Commons, licenças livres." });
+      rodape(o, { cta: "Monte o seu álbum no app Pesca CF", cred: "Fotos dos peixes: Wikimedia Commons e iNaturalist, licenças livres." });
     } };
 
   /* contagem para completar: a página que falta menos, com as que faltam em silhueta */
@@ -1706,7 +1706,7 @@ var Stories = (function(){
         c.save(); c.globalAlpha *= p; c.fillStyle = ok ? rgba(P.ar, 0.2) : P.claro ? "rgba(12,29,36,.05)" : "rgba(0,0,0,.2)"; rr(c, x + 3, yy + 3, cw - 6, ch - 6, 12); c.fill();
         if(im){ var iw = cw - 14, ih = iw * im.height / im.width; if(ih > ch - 12){ ih = ch - 12; iw = ih * im.width / im.height; } if(!ok){ c.filter = "brightness(0)"; c.globalAlpha *= P.claro ? 0.2 : 0.45; } c.drawImage(im, x + (cw - iw) / 2, yy + (ch - ih) / 2, iw, ih); }
         c.restore(); });
-      rodape(o, { cta: "Monte a sua coleção no app Pesca CF", cred: "Fotos dos peixes: Wikimedia Commons, licenças livres (autores na ficha de cada peixe, no app)." });
+      rodape(o, { cta: "Monte a sua coleção no app Pesca CF", cred: "Fotos dos peixes: Wikimedia Commons e iNaturalist, licenças livres (autores na ficha de cada peixe, no app)." });
     } };
   M.lugar = { nome: "Lugar desbloqueado", ic: "flag", desc: "Medalha de bronze, prata ou ouro do lugar.", feed: true, pode: function(){ return !!ultimoLugar(); },
     prep: function(op){ var e = op.e || ultimoLugar(), R = null; try{ R = CF.conquistas.resumo(); }catch(er){} return { e: e, R: R }; },

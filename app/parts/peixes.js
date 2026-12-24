@@ -276,7 +276,7 @@ window.CFPeixes = {
   desenhoSvg: function(id){ var p = porId[id]; return p ? desenho(p) : ""; },
   credito: function(id, v){ if(v){ var cv = window.CFPeixesCreditosVar && CFPeixesCreditosVar[id + "_" + v]; if(cv) return cv; } var c = window.CFPeixesCreditos && CFPeixesCreditos[id]; return c || null; },
   /* fotos da espécie: 0 = a principal; 1, 2… = variações (algumas raras) */
-  fotos: function(id){ var l = [{ src: window.CFPeixesFotos && CFPeixesFotos[id], rara: false }]; ((window.CFPeixesFotosVar || {})[id] || []).forEach(function(x){ l.push(x); }); return l.filter(function(x){ return x.src; }); },
+  fotos: function(id){ var l = [{ src: window.CFPeixesFotos && CFPeixesFotos[id], rara: false, dif: 0 }]; ((window.CFPeixesFotosVar || {})[id] || []).forEach(function(x){ l.push(x); }); return l.filter(function(x){ return x.src; }); },
   mais: function(novos, info){
     (novos || []).forEach(function(p){
       if(porId[p.id]) return;

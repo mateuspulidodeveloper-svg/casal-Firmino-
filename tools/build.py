@@ -53,8 +53,12 @@ def fotos_var():
         k = os.path.basename(f)[:-5]
         pid, n = k.rsplit("_", 1)
         v = cred.get(k, {})
-        fotos.setdefault(pid, []).append((int(n), {"src": "data:image/webp;base64," + base64.b64encode(open(f, "rb").read()).decode(), "rara": bool(v.get("rara"))}))
-        creds[k] = {"autor": v.get("autor", "")[:80], "licenca": v.get("licenca", ""), "pagina": v.get("pagina", "")}
+        dif = int(v.get("dif") or (3 if v.get("rara") else 1))
+        it = {"src": "data:image/webp;base64," + base64.b64encode(open(f, "rb").read()).decode(), "rara": dif >= 3, "dif": dif}
+        if v.get("tipo"): it["sci"] = v["tipo"]
+        if v.get("tipoNome"): it["tn"] = v["tipoNome"]
+        fotos.setdefault(pid, []).append((int(n), it))
+        creds[k] = {"autor": v.get("autor", "")[:80], "licenca": v.get("licenca", ""), "pagina": v.get("pagina", ""), "fonte": v.get("fonte", "Wikimedia Commons")}
     fotos = {p: [x[1] for x in sorted(l, key=lambda y: y[0])] for p, l in fotos.items()}
     return "<script>window.CFPeixesFotosVar=" + json.dumps(fotos) + ";window.CFPeixesCreditosVar=" + json.dumps(creds, ensure_ascii=False) + ";</script>\n"
 
