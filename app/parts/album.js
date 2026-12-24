@@ -184,7 +184,7 @@ var Album = (function(){
   }
   function variacoes(pid, f){
     var p = CFPeixes.porId[pid], md = medio(p), mn = minLegal(pid), l = [], temU = !!(f && f.un && Object.keys(f.un).length);
-    l.push({ k: "base", tipo: "base", n: "Normal", r: 0, txt: "pegue um " + p.nome.toLowerCase() + (mn ? " de " + mn + " cm ou mais" : ""), tem: f ? { t: f.ini, data: f.rIni && f.rIni.data } : null });
+    l.push({ k: "base", tipo: "base", n: "Normal", r: 0, txt: "pegue qualquer " + p.nome.toLowerCase() + (mn ? " de " + mn + " cm ou mais" : ""), tem: f ? { t: f.ini, data: f.rIni && f.rIni.data } : null });
     for(var v = 1; v < nFotos(pid); v++){ var fi = fotoInfo(pid, v) || {}, dd = fotoDif(pid, v), ch = chanceFoto(pid, v), tipoT = fi.tn ? "outro tipo de " + p.nome.toLowerCase() + (fi.sci ? " (" + fi.sci + ")" : "") + ". " : "";
       l.push({ k: "f" + v, tipo: "foto", v: v, n: fi.tn || (dd >= 3 ? "Foto rara" : "Foto " + (v + 1)), sci: fi.sci || "", r: dd >= 3 ? 3 : dd === 2 ? 2 : 1, txt: tipoT + (dd >= 3 ? "Sai no sorteio só em peixe muito difícil, numa edição especial ou acima do tamanho médio (chance de " + ch.raro + "% nesses momentos)" : "Sai no sorteio de cada captura: chance de " + ch.comum + "% em cada peixe" + (dd === 2 ? ", foto difícil" : "")), tem: f && f.vars[v] ? f.vars[v] : null }); }
     l.push({ k: "br", tipo: "br", n: "Brilhante", r: 2, txt: "pegue acima do tamanho médio" + (md ? " (" + Math.round(md) + " cm)" : "") + " ou num dia de nota de pesca baixa", tem: f && f.br ? { t: f.ini } : null });

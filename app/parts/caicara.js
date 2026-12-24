@@ -424,6 +424,7 @@ var Caicara = (function(){
 
   function wire(){
     try{ if(CFPeixes.MEDALHAS && !CFPeixes.MEDALHAS.some(function(m){ return m.id === "uba_vigia"; })) CFPeixes.MEDALHAS = CFPeixes.MEDALHAS.concat(MEDS); }catch(e){}
+    CFPeixes.lista.forEach(function(p){ if(!p.outros) return; var vis = {}; p.outros = p.outros.split(/,\s*/).filter(function(x){ var k = norm(x); if(!k || vis[k]) return false; vis[k] = 1; return true; }).join(", "); });
     Object.keys(APELIDOS).forEach(function(k){ var p = CFPeixes.porId[k]; if(!p) return; var a = APELIDOS[k]; if(norm(p.outros || "").indexOf(norm(a.split(" (")[0])) < 0) p.outros = (p.outros ? p.outros + ", " : "") + a; });
     document.addEventListener("click", function(e){
       var b = e.target.closest("[data-ccabre]"); if(!b) return; e.preventDefault(); haptic(8);
