@@ -17852,8 +17852,8 @@ var Stories = (function(){
     var A = CF.album, D = A.dados(), f = D.F[pid] || null, p = CFPeixes.porId[pid];
     return Promise.all([fotoPeixe(pid), costa(), f && f.foto ? fotoGet(f.foto).then(function(x){ return img(x ? x.data : null); }, function(){ return null; }) : null].concat(p.hab.slice(0, 4).map(function(h){ return HABI[h] ? icone(HABI[h][0], "#ffffff", 64) : null; }))).then(function(r){
       var ic = {}; p.hab.slice(0, 4).forEach(function(h, i){ ic[h] = r[3 + i]; });
-      return img("data:image/svg+xml;charset=utf-8," + encodeURIComponent(CFPeixes.desenhoSvg ? CFPeixes.desenhoSvg(pid).replace("<svg ", "<svg width='412' height='224' ") : "")).then(function(x){ return x; }, function(){ return null; }).then(function(rx){
-      return { rx: rx, pid: pid, p: p, f: f, im: r[0], cap: r[2], ic: ic, num: f ? ordemEsp()[pid] : 0, tot: CFPeixes.lista.length, dif: A.dificuldade(pid), lg: legalDe(pid) }; });
+      return Promise.resolve(null).then(function(){
+      return { pid: pid, p: p, f: f, im: r[0], cap: r[2], ic: ic, num: f ? ordemEsp()[pid] : 0, tot: CFPeixes.lista.length, dif: A.dificuldade(pid), lg: legalDe(pid) }; });
     });
   }
   /* textura de papel (ruído fino), feita uma vez */
@@ -17972,12 +17972,22 @@ var Stories = (function(){
     var secs = [["Por que é " + q.dif.nome.toLowerCase(), q.dif.porque]];
     if(f && f.melhor){ var m = f.melhor, cd = [m.tam ? Math.round(m.tam) + " cm" : "", m.peso ? fmtNum(m.peso, 2) + " kg" : "", m.mare ? "maré " + String(m.mare).toLowerCase() : "", m.lua ? String(m.lua).toLowerCase() : "", m.hora ? m.hora.replace(":00", "h") : ""].filter(Boolean).join(" · "); if(cd) secs.push(["O seu melhor", cd + (f.ate ? ". Levou " + f.ate + (f.ate > 1 ? " saídas" : " saída") + " até o primeiro." : "")]); }
     secs = secs.concat([["Dica do caiçara", p.dica], ["Como diferenciar", p.difere], ["Onde achar", p.onde], ["Época", p.epoca], ["Na cozinha", p.cozinha], ["Curiosidade", p.sobre]]).filter(function(s){ return s[1]; });
-    if(q.rx){ var rh = 128 * u, ry0 = yy + 6 * u; c.fillStyle = "rgba(0,0,0,.3)"; rr(c, px, ry0, pw, rh, 18 * u); c.fill();
+    if(q.im){ var rh = 128 * u, ry0 = yy + 6 * u; c.fillStyle = "rgba(0,0,0,.3)"; rr(c, px, ry0, pw, rh, 18 * u); c.fill();
       c.save(); rr(c, px, ry0, pw, rh, 18 * u); c.clip(); c.strokeStyle = "rgba(120,220,255,.08)"; c.lineWidth = 1 * u; for(var gx2 = px; gx2 < px + pw; gx2 += 16 * u){ c.beginPath(); c.moveTo(gx2, ry0); c.lineTo(gx2, ry0 + rh); c.stroke(); } c.restore();
-      var dw = pw * 0.62, dh = dw * q.rx.height / q.rx.width; if(dh > rh - 16 * u){ dh = rh - 16 * u; dw = dh * q.rx.width / q.rx.height; } var dx = px + (pw - dw) / 2, dy = ry0 + (rh - dh) / 2;
-      c.save(); c.filter = "grayscale(1) invert(1) brightness(1.1) contrast(1.4)"; c.globalAlpha = 0.6; c.globalCompositeOperation = "screen"; c.drawImage(q.rx, dx, dy, dw, dh); c.restore();
+      var dw = pw * 0.6, dh = dw * q.im.height / q.im.width; if(dh > rh - 14 * u){ dh = rh - 14 * u; dw = dh * q.im.width / q.im.height; } var dx = px + (pw - dw) / 2, dy = ry0 + (rh - dh) / 2;
+      /* raio-X sobre a foto real: negativo em tons de azul, com brilho nas bordas do corpo */
+      var xr = document.createElement("canvas"); xr.width = Math.max(1, Math.round(dw)); xr.height = Math.max(1, Math.round(dh)); var xc = xr.getContext("2d");
+      xc.filter = "grayscale(1) invert(1) contrast(1.7) brightness(1.05)"; xc.drawImage(q.im, 0, 0, xr.width, xr.height); xc.filter = "none";
+      xc.globalCompositeOperation = "source-atop"; xc.fillStyle = "rgba(90,200,255,.38)"; xc.fillRect(0, 0, xr.width, xr.height);
+      /* contorno do peixe pela transparência da foto: ponta da boca, topo da nadadeira e ponta da cauda */
+      var bx0 = 0, bx1 = xr.width - 1, my0 = xr.height / 2, my1 = xr.height / 2, nx = xr.width * 0.45, ny = 0;
+      try{ var dd = xc.getImageData(0, 0, xr.width, xr.height).data, W2 = xr.width, H2 = xr.height, col = function(xx){ var a = -1, b = -1; for(var yy2 = 0; yy2 < H2; yy2++){ if(dd[(yy2 * W2 + xx) * 4 + 3] > 60){ if(a < 0) a = yy2; b = yy2; } } return a < 0 ? null : [a, b]; };
+        while(bx0 < W2 - 1 && !col(bx0)) bx0++; while(bx1 > 0 && !col(bx1)) bx1--; var c0 = col(bx0), c1 = col(bx1); if(c0) my0 = (c0[0] + c0[1]) / 2; if(c1) my1 = (c1[0] + c1[1]) / 2;
+        ny = H2; for(var xx2 = Math.round(bx0 + (bx1 - bx0) * 0.3); xx2 < bx0 + (bx1 - bx0) * 0.7; xx2 += 2){ var cc = col(xx2); if(cc && cc[0] < ny){ ny = cc[0]; nx = xx2; } } }catch(e){}
+      var kx = dw / xr.width, PT = { boca: [dx + bx0 * kx, dy + my0 * kx], nad: [dx + nx * kx, dy + ny * kx], cauda: [dx + bx1 * kx, dy + my1 * kx] };
+      c.save(); c.shadowColor = "rgba(120,220,255,.8)"; c.shadowBlur = 14 * u; c.globalAlpha = 0.85; c.globalCompositeOperation = "screen"; c.drawImage(xr, dx, dy, dw, dh); c.restore();
       rot(c, "raio-x", px + 14 * u, ry0 + 24 * u, cor, "left", 14 * u);
-      [["boca", dx + dw * 0.16, dy + dh * 0.5, px + 14 * u, ry0 + rh - 14 * u, "left"], ["nadadeira", dx + dw * 0.5, dy + dh * 0.3, px + pw * 0.5 + 120 * u, ry0 + 24 * u, "left"], ["cauda", dx + dw * 0.9, dy + dh * 0.5, px + pw - 14 * u, ry0 + rh - 14 * u, "right"]].forEach(function(L){ c.strokeStyle = "rgba(255,255,255,.45)"; c.lineWidth = 1.5 * u; c.beginPath(); c.moveTo(L[1], L[2]); c.lineTo(L[0] === "nadadeira" ? L[3] - 6 * u : L[3] + (L[5] === "left" ? 30 : -30) * u, L[0] === "nadadeira" ? L[4] - 6 * u : L[4] - 8 * u); c.stroke(); c.fillStyle = "#fff"; c.beginPath(); c.arc(L[1], L[2], 3 * u, 0, TAU); c.fill(); tx(c, L[0], L[3], L[4], 14 * u, "rgba(255,255,255,.8)", 800, L[5]); });
+      [["boca", PT.boca[0], PT.boca[1], px + 14 * u, ry0 + rh - 14 * u, "left"], ["nadadeira", PT.nad[0], PT.nad[1], px + pw * 0.5 + 120 * u, ry0 + 24 * u, "left"], ["cauda", PT.cauda[0], PT.cauda[1], px + pw - 14 * u, ry0 + rh - 14 * u, "right"]].forEach(function(L){ c.strokeStyle = "rgba(255,255,255,.45)"; c.lineWidth = 1.5 * u; c.beginPath(); c.moveTo(L[1], L[2]); c.lineTo(L[0] === "nadadeira" ? L[3] - 6 * u : L[3] + (L[5] === "left" ? 30 : -30) * u, L[0] === "nadadeira" ? L[4] - 6 * u : L[4] - 8 * u); c.stroke(); c.fillStyle = "#fff"; c.beginPath(); c.arc(L[1], L[2], 3 * u, 0, TAU); c.fill(); tx(c, L[0], L[3], L[4], 14 * u, "rgba(255,255,255,.8)", 800, L[5]); });
       yy = ry0 + rh; }
     var tira = f ? 200 * u : 0, lim = y + h - 60 * u - tira;
     if(tira) tiraVerso(c, q, x + 30 * u, lim + 10 * u, w - 60 * u, tira - 20 * u, u, cor);
