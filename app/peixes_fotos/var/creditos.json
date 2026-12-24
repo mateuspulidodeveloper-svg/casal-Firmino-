@@ -22,5 +22,37 @@
   "autor": "Secretaria de Agricultura e Abastecimento",
   "licenca": "CC BY 2.0",
   "rara": false
+ },
+ "betara_1": {
+  "arquivo": "File:Menticirrhus americanus.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Menticirrhus_americanus.jpg/960px-Menticirrhus_americanus.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Menticirrhus_americanus.jpg",
+  "autor": "Cláudio D. Timm",
+  "licenca": "CC BY 2.0",
+  "rara": false
+ },
+ "betara_2": {
+  "arquivo": "File:Menticirrhus americanus2.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Menticirrhus_americanus2.jpg/960px-Menticirrhus_americanus2.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Menticirrhus_americanus2.jpg",
+  "autor": "SEFSC Pascagoula Laboratory; Collection of Brandi Noble, NOAA/NMFS/SEFSC",
+  "licenca": "Public domain",
+  "rara": false
+ },
+ "betara_3": {
+  "arquivo": "File:Menticirrhus americanus SERC 09-26-16 (29339884383).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Menticirrhus_americanus_SERC_09-26-16_%2829339884383%29.jpg/960px-Menticirrhus_americanus_SERC_09-26-16_%2829339884383%29.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Menticirrhus_americanus_SERC_09-26-16_(29339884383).jpg",
+  "autor": "Smithsonian Environmental Research Center",
+  "licenca": "CC BY 2.0",
+  "rara": false
+ },
+ "betara_4": {
+  "arquivo": "File:Menticirrhus americanus (FDA 094).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Menticirrhus_americanus_%28FDA_094%29.jpg/960px-Menticirrhus_americanus_%28FDA_094%29.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Menticirrhus_americanus_(FDA_094).jpg",
+  "autor": "The U.S. Food and Drug Administration",
+  "licenca": "Public domain",
+  "rara": true
  }
 }
