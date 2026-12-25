@@ -5,7 +5,7 @@
     android:minResizeWidth="180dp"
     android:minResizeHeight="150dp"
     android:resizeMode="horizontal|vertical"
-    android:updatePeriodMillis="0"
+    android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/cf_widget_r"
     android:previewImage="@drawable/cf_radio_logo"
     android:widgetCategory="home_screen" />

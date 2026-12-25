@@ -6,7 +6,7 @@ var Semana = (function(){
   var hmS = function(ms){ var d = new Date(ms); return p2(d.getHours()) + ":" + p2(d.getMinutes()); };
   var hS = function(ms){ return p2(new Date(ms).getHours()) + "h"; };
   var iso = function(ms){ var d = new Date(ms); return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()); };
-  var corNota = function(n){ return !isFinite(n) ? "#7b9aa3" : n >= 75 ? "#43C5B0" : n >= 55 ? "#8fd16a" : n >= 35 ? "#E0B85C" : "#E0645A"; };
+  var corNota = function(n){ return n == null || !isFinite(n) ? "#7b9aa3" : n >= 75 ? "#3fd28a" : n >= 55 ? "#5fd6c2" : n >= 35 ? "#f2c45a" : "#ff6b6b"; };
   var num1 = function(v){ return String(Math.round(v * 10) / 10).replace(".", ","); };
   var sul = function(g){ return g != null && g >= 135 && g <= 250; };
 
@@ -14,16 +14,17 @@ var Semana = (function(){
   function dados(){
     var st = window.CFPrev && CFPrev.state, W = st && st.weather;
     if(!W || !W.daily || !W.daily.time || !W.hourly) return null;
-    var M = st.marine || null, k = (st.atualizadoEm || "") + "|" + W.daily.time[0] + "|" + new Date().getHours() + "|" + (CFPrev.place().nome || "");
+    var M = st.marine || null, k = (st.atualizadoEm || "") + "|" + W.daily.time[0] + "|" + iso(Date.now()) + "|" + new Date().getHours() + "|" + (CFPrev.place().nome || "");
     if(CACHE.k === k && CACHE.v) return CACHE.v;
     var D = W.daily, H = W.hourly, MH = M && M.hourly, MD = M && M.daily, mt = MH && MH.time || [];
     var mares = []; try{ mares = CFPrev.mares() || []; }catch(e){}
     var fer = []; try{ fer = CF.feriados ? CF.feriados.blocos() : []; }catch(e){}
-    var agora = Date.now(), dias = [];
-    for(var i = 0; i < Math.min(7, D.time.length); i++){
-      var d0 = new Date(D.time[i] + "T00:00:00").getTime(), dt = new Date(d0), di = { i: i, d0: d0, iso: D.time[i], dow: dt.getDay() };
-      di.nome = i === 0 ? "hoje" : i === 1 ? "amanhã" : DN[di.dow];
-      di.curto = i === 0 ? "HOJE" : DC[di.dow];
+    var agora = Date.now(), dias = [], b0 = D.time.indexOf(iso(agora));
+    if(b0 < 0){ if(agora < new Date(D.time[0] + "T00:00:00").getTime()) b0 = 0; else return null; }
+    for(var i = b0; i < Math.min(b0 + 7, D.time.length); i++){
+      var r = i - b0, d0 = new Date(D.time[i] + "T00:00:00").getTime(), dt = new Date(d0), di = { i: r, ix: i, d0: d0, iso: D.time[i], dow: dt.getDay() };
+      di.nome = r === 0 ? "hoje" : r === 1 ? "amanhã" : DN[di.dow];
+      di.curto = r === 0 ? "HOJE" : DC[di.dow];
       di.data = p2(dt.getDate()) + "/" + p2(dt.getMonth() + 1);
       di.tmax = D.temperature_2m_max ? D.temperature_2m_max[i] : null;
       di.tmin = D.temperature_2m_min ? D.temperature_2m_min[i] : null;
@@ -147,6 +148,7 @@ var Semana = (function(){
     c.setAttribute("data-semana", "1");
     c.addEventListener("click", function(){ entrar(); });
     wrap.appendChild(c);
+    var q = document.createElement("button"); q.className = "ajuda sm-chip-aj"; q.setAttribute("data-ajuda", "dias"); q.setAttribute("aria-label", "Ajuda"); q.textContent = "?"; wrap.appendChild(q);
     if(modo) wrap.querySelectorAll(".chip[data-day]").forEach(function(x){ x.classList.remove("active"); });
   }
   function box(){
@@ -190,10 +192,10 @@ var Semana = (function(){
     var V = dados();
     if(!V){ el.innerHTML = "<div class='sm-card'><p class='sm-vazio'>A previsão da semana aparece depois que o app baixar os dados.</p></div>"; return; }
     var h = "<div class='sm-card'>";
-    h += "<div class='sm-top'><div><div class='sm-k'>" + I("calendar") + "Semana em " + esc(CFPrev.place().nome || "Ubatuba") + "</div><p class='sm-frase'>" + esc(V.frase) + "</p></div></div>";
-    if(V.frente) h += "<button class='sm-alerta' data-sd='" + V.frente.i + "'>" + I("wind") + "<div><b>Frente fria " + (V.frente.i === 1 ? "amanhã" : (V.frente.dow % 6 === 0 ? "no " : "na ") + DN[V.frente.dow]) + "</b><span>Queda de " + V.frente.queda + "°" + (sul(V.frente.ventoDir) ? ", vento sul até " + Math.round(V.frente.ventoMax) + " km/h" : "") + (V.frente.prob >= 45 ? ", chuva " + V.frente.prob + "%" : "") + ". O mar costuma virar rápido.</span></div></button>";
+    h += "<div class='sm-top'><div><div class='sm-k'>" + I("calendar") + "Semana em " + esc(CFPrev.place().nome || "Ubatuba") + "<button class='ajuda' data-ajuda='sem_geral' aria-label='Ajuda'>?</button></div><p class='sm-frase'>" + esc(V.frase) + "</p></div></div>";
+    if(V.frente) h += "<button class='sm-alerta' data-sd='" + V.frente.ix + "'>" + I("wind") + "<div><b>Frente fria " + (V.frente.i === 1 ? "amanhã" : (V.frente.dow % 6 === 0 ? "no " : "na ") + DN[V.frente.dow]) + "</b><span>Queda de " + V.frente.queda + "°" + (sul(V.frente.ventoDir) ? ", vento sul até " + Math.round(V.frente.ventoMax) + " km/h" : "") + (V.frente.prob >= 45 ? ", chuva " + V.frente.prob + "%" : "") + ". O mar costuma virar rápido.</span></div></button>";
     var abas = [["dias", "Dias"], ["graf", "Gráfico"], ["mar", "Mar"], ["lua", "Lua e sol"], ["fds", "Fim de semana"]];
-    h += "<div class='sm-abas'>" + abas.map(function(a){ return "<button class='" + (aba === a[0] ? "on" : "") + "' data-sma='" + a[0] + "'>" + a[1] + "</button>"; }).join("") + "</div>";
+    h += "<div class='sm-abas'>" + abas.map(function(a){ return "<button class='" + (aba === a[0] ? "on" : "") + "' data-sma='" + a[0] + "'>" + a[1] + "</button>"; }).join("") + "<button class='ajuda sm-aj' data-ajuda='sem_" + aba + "' aria-label='O que quer dizer cada parte'>?</button></div>";
     h += ({ dias: abaDias, graf: abaGraf, mar: abaMar, lua: abaLua, fds: abaFds }[aba] || abaDias)(V);
     h += "<div class='sm-pe'><span>Toque num dia para ver hora a hora</span><button data-smx='1'>Voltar para o dia</button></div></div>";
     el.innerHTML = h;
@@ -214,14 +216,14 @@ var Semana = (function(){
     V.dias.forEach(function(d){
       var a = (d.tmin - V.lo) / rng * 100, b = (d.tmax - V.lo) / rng * 100, best = V.melhor === d;
       var ponto = d.i === 0 && isFinite(V.agoraT) ? "<i class='sm-agora' style='left:" + Math.max(0, Math.min(100, (V.agoraT - V.lo) / rng * 100)).toFixed(1) + "%'></i>" : "";
-      h += "<button class='sm-dia" + (best ? " best" : "") + (d.frente ? " frente" : "") + "' data-sd='" + d.i + "'>";
+      h += "<button class='sm-dia" + (best ? " best" : "") + (d.frente ? " frente" : "") + "' data-sd='" + d.ix + "'>";
       h += "<div class='sm-dn'><b>" + (d.i === 0 ? "Hoje" : d.i === 1 ? "Amanhã" : DN[d.dow].charAt(0).toUpperCase() + DN[d.dow].slice(1)) + "</b><small>" + d.data + "</small></div>";
       h += "<div class='sm-ic'>" + svgCeu(d.icone) + "<small class='" + (d.prob >= 45 ? "on" : "") + "'>" + (d.prob >= 20 ? d.prob + "%" : "") + "</small></div>";
       h += "<span class='sm-tmin'>" + Math.round(d.tmin) + "°</span><div class='sm-barra'><i style='left:" + a.toFixed(1) + "%;width:" + Math.max(4, b - a).toFixed(1) + "%;background:linear-gradient(90deg," + corT(d.tmin) + "," + corT(d.tmax) + ")'></i>" + ponto + "</div><span class='sm-tmax'>" + Math.round(d.tmax) + "°</span>";
       h += "<span class='sm-nota' style='--c:" + corNota(d.nota) + "'>" + (best ? "<svg viewBox='0 0 24 24' class='sm-coroa'><path d='M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z' fill='#f2c45a'/></svg>" : "") + (d.nota != null ? d.nota : "--") + "</span>";
       h += "</button>" + badges(d);
     });
-    h += "</div><div class='sm-leg'><span><i class='sm-agora'></i>agora</span><span><b style='color:#43C5B0'>82</b> melhor nota de pesca do dia</span></div>";
+    h += "</div><div class='sm-leg'><span><i class='sm-agora'></i>agora</span><span><b style='color:#3fd28a'>82</b> melhor nota de pesca do dia</span><span>Barra: da mínima à máxima, cor da temperatura</span></div>";
     return h;
   }
   function corT(t){ var s = [[14, [90, 150, 230]], [20, [95, 200, 210]], [25, [240, 205, 90]], [30, [250, 150, 70]], [35, [235, 85, 70]]], i = 0; if(t <= s[0][0]) return "rgb(" + s[0][1] + ")"; for(i = 0; i < s.length - 1 && t > s[i + 1][0]; i++); if(i >= s.length - 1) return "rgb(" + s[s.length - 1][1] + ")"; var f = (t - s[i][0]) / (s[i + 1][0] - s[i][0]), c = s[i][1].map(function(v, k){ return Math.round(v + (s[i + 1][1][k] - v) * f); }); return "rgb(" + c + ")"; }
@@ -242,7 +244,7 @@ var Semana = (function(){
       s += "<rect x='" + (x - 8).toFixed(1) + "' y='" + (172 - ch).toFixed(1) + "' width='16' height='" + Math.max(1.5, ch).toFixed(1) + "' rx='3' fill='" + (d.prob >= 45 ? "#4ea8ff" : "rgba(110,180,255,.45)") + "'/>";
       s += "<text x='" + x.toFixed(1) + "' y='" + (168 - ch).toFixed(1) + "' class='vch' text-anchor='middle'>" + (d.prob >= 10 ? d.prob + "%" : "") + "</text>";
       s += "<text x='" + x.toFixed(1) + "' y='190' class='dx' text-anchor='middle'>" + d.curto + "</text>";
-      s += "<rect x='" + (x - 20).toFixed(1) + "' y='0' width='40' height='" + Hh + "' fill='transparent' data-sd='" + d.i + "'/>";
+      s += "<rect x='" + (x - 20).toFixed(1) + "' y='0' width='40' height='" + Hh + "' fill='transparent' data-sd='" + d.ix + "'/>";
     });
     s += "</svg>";
     return s + "<div class='sm-leg'><span><i style='background:#ff9b6b'></i>máxima</span><span><i style='background:#5fb3ff'></i>mínima</span><span><i style='background:#4ea8ff;border-radius:2px'></i>chance de chuva</span></div>";
@@ -252,7 +254,7 @@ var Semana = (function(){
     var h = "<div class='sm-mar'><div class='sm-mh'><span></span><span>Ondas</span><span>Vento</span><span>Água</span></div>";
     var omax = Math.max(1.5, Math.max.apply(null, V.dias.map(function(d){ return d.onda || 0; })));
     V.dias.forEach(function(d){
-      h += "<button class='sm-mr" + (d.marGrosso ? " grosso" : "") + "' data-sd='" + d.i + "'><span class='sm-mn'><b>" + d.curto + "</b><small>" + d.data + "</small></span>";
+      h += "<button class='sm-mr" + (d.marGrosso ? " grosso" : "") + "' data-sd='" + d.ix + "'><span class='sm-mn'><b>" + d.curto + "</b><small>" + d.data + "</small></span>";
       h += "<span class='sm-oc'><span class='sm-ob'><i style='width:" + ((d.onda || 0) / omax * 100).toFixed(0) + "%'></i></span><b>" + (d.onda != null ? num1(d.onda) + " m" : "--") + "</b>" + seta(d.ondaDir, "#7fd3ff") + "</span>";
       h += "<span class='sm-vc'>" + seta(d.ventoDir, sul(d.ventoDir) ? "#ff9b6b" : "#8fd9cb") + "<b>" + (d.ventoMax != null ? Math.round(d.ventoMax) : "--") + "</b><small>km/h</small></span>";
       h += "<span class='sm-ag'>" + (d.agua != null ? Math.round(d.agua) + "°" : "--") + "</span></button>";
@@ -265,7 +267,7 @@ var Semana = (function(){
     var h = "<div class='sm-lua-l'>";
     V.dias.forEach(function(d){
       var dour = d.nascer && d.por ? hmS(d.nascer) + "–" + hmS(d.nascer + 1800000) + " e " + hmS(d.por - 1800000) + "–" + hmS(d.por) : "--";
-      h += "<button class='sm-lr" + (d.mareForte ? " forte" : "") + "' data-sd='" + d.i + "'><span class='sm-mn'><b>" + d.curto + "</b><small>" + d.data + "</small></span>";
+      h += "<button class='sm-lr" + (d.mareForte ? " forte" : "") + "' data-sd='" + d.ix + "'><span class='sm-mn'><b>" + d.curto + "</b><small>" + d.data + "</small></span>";
       h += "<span class='sm-lf'>" + svgLua(d.luaIlum, d.luaIdade, 26) + "<span><b>" + esc(d.lua.replace(/^Lua /, "")) + "</b><small>" + Math.round(d.luaIlum * 100) + "% iluminada" + (d.mareForte ? " · maré forte (perto da " + d.mareFase + ")" : "") + "</small></span></span>";
       h += "<span class='sm-mt'><small>Preamar</small><b>" + (d.preamares.length ? d.preamares.map(hmS).join(" · ") : "--") + "</b><small>Baixa " + (d.baixamares.length ? d.baixamares.map(hmS).join(" · ") : "--") + "</small></span>";
       h += "<span class='sm-sol'><small>" + I("sun") + (d.nascer ? hmS(d.nascer) : "--") + " – " + (d.por ? hmS(d.por) : "--") + "</small><small class='dour'>Hora dourada " + dour + "</small></span></button>";
@@ -277,7 +279,7 @@ var Semana = (function(){
   function cartaoFds(d, outro){
     if(!d) return "<div class='sm-fc vazio'><b>Fora da previsão</b><p>Ainda não há previsão para este dia.</p></div>";
     var melhorQue = outro && d.nota != null && outro.nota != null && d.nota > outro.nota;
-    var h = "<button class='sm-fc" + (melhorQue ? " best" : "") + "' data-sd='" + d.i + "'>";
+    var h = "<button class='sm-fc" + (melhorQue ? " best" : "") + "' data-sd='" + d.ix + "'>";
     h += "<div class='sm-fh'><b>" + (d.dow === 6 ? "Sábado" : "Domingo") + "</b><small>" + d.data + "</small>" + (melhorQue ? "<span class='sm-b ok'>Melhor</span>" : "") + "</div>";
     h += "<div class='sm-fi'>" + svgCeu(d.icone, "g") + "<div><b>" + Math.round(d.tmin) + "° – " + Math.round(d.tmax) + "°</b><small>" + d.ceu + (d.prob >= 20 ? " · chuva " + d.prob + "%" : "") + "</small></div></div>";
     h += "<div class='sm-fn' style='--c:" + corNota(d.nota) + "'><b>" + (d.nota != null ? d.nota : "--") + "</b><span>nota de pesca" + (d.melhor ? "<br>melhor às " + hS(d.melhor.t) : "") + "</span></div>";
@@ -449,7 +451,44 @@ var Semana = (function(){
     if(!APP || !APP.widgetSFixar){ toast("Na tela inicial do celular: segure num espaço vazio > Widgets > " + nome + "."); return; }
     var r = ""; try{ r = APP.widgetSFixar(t); }catch(e){}
     if(r !== "ok") toast("Segure num espaço vazio da tela inicial > Widgets > " + nome + ".");
-    setTimeout(function(){ atualizarWidgets(true); }, 2500);
+    setTimeout(function(){ atualizarWidgets(true); gerarQuadros(true); }, 2500);
+  }
+
+  /* ---------- quadros: imagens futuras para o widget seguir certo sem abrir o app ---------- */
+  function comRelogio(T, fn){
+    var R = Date;
+    function F(){ if(!(this instanceof F)) return new R(T).toString(); if(!arguments.length) return new R(T); return new (Function.prototype.bind.apply(R, [null].concat([].slice.call(arguments))))(); }
+    F.now = function(){ return T; }; F.UTC = R.UTC; F.parse = R.parse; F.prototype = R.prototype;
+    window.Date = F;
+    try{ return fn(); } finally { window.Date = R; CACHE.k = ""; }
+  }
+  function tempos(tipo){
+    var st = window.CFPrev && CFPrev.state, H = st && st.weather && st.weather.hourly; if(!H || !H.time || !H.time.length) return [];
+    var fimP = new Date(H.time[H.time.length - 1]).getTime(), h = 3600000, b = new Date(); b.setMinutes(0, 0, 0); b = b.getTime();
+    var passos = tipo === "semana" ? [[24, 3], [999, 6]] : [[12, 1], [36, 2], [72, 4], [999, 8]], out = [], t = b;
+    while(t <= fimP){ out.push(t); var dh = (t - b) / h, p = passos.filter(function(x){ return dh < x[0]; })[0] || passos[passos.length - 1]; t += p[1] * h; }
+    return out;
+  }
+  function imagem(cv){ var u = cv.toDataURL("image/webp", 0.82); if(u.indexOf("data:image/webp") !== 0) u = cv.toDataURL("image/png"); return u.split(",")[1]; }
+  function desenharTipo(t, w, h){ if(t === "r") return typeof desenharWidget === "function" ? desenharWidget() : null; return desenhar(t, w, h); }
+  var GQ = { tok: 0, ult: 0 };
+  function gerarQuadros(forcar){
+    try{ if(!APP || !APP.widgetQuadro || !APP.widgetSTams) return; }catch(e){ return; }
+    if(!forcar && Date.now() - GQ.ult < 30 * 60000) return;
+    var tam = ""; try{ tam = String(APP.widgetSTams()); }catch(e){ return; }
+    var fila = [];
+    tam.split(";").forEach(function(p){ var kv = p.split("="), t = kv[0], wh = (kv[1] || "0,0").split(","), w = +wh[0], h = +wh[1]; if(t && w > 0) fila.push({ t: t, w: w, h: h, ts: tempos(t), k: 0 }); });
+    if(!fila.length) return;
+    GQ.ult = Date.now(); var tok = ++GQ.tok, qi = 0;
+    try{ APP.widgetQuadroIni(fila[0].t); }catch(e){}
+    (function passo(){
+      if(tok !== GQ.tok) return;
+      var q = fila[qi]; if(!q) return;
+      if(q.k >= q.ts.length){ try{ APP.widgetQuadroFim(q.t); }catch(e){} qi++; if(fila[qi]) try{ APP.widgetQuadroIni(fila[qi].t); }catch(e){} return setTimeout(passo, 60); }
+      var T = q.ts[q.k++];
+      try{ var cv = comRelogio(T, function(){ return desenharTipo(q.t, q.w, q.h); }); if(cv) APP.widgetQuadro(q.t, String(T), imagem(cv)); }catch(e){}
+      setTimeout(passo, document.hidden ? 15 : 45);
+    })();
   }
 
   /* bloco dos widgets nos Ajustes */
@@ -473,14 +512,17 @@ var Semana = (function(){
 
   function wire(){
     var ant = CF.aoPrev;
-    CF.aoPrev = function(){ try{ if(ant) ant.apply(this, arguments); }catch(e){} CACHE.k = ""; try{ atualizarWidgets(false); }catch(e){} if(modo) render(); try{ previas(); }catch(e){} };
-    document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(function(){ atualizarWidgets(false); }, 2000); });
+    var prevK = "";
+    CF.aoPrev = function(){ try{ if(ant) ant.apply(this, arguments); }catch(e){} CACHE.k = ""; try{ atualizarWidgets(false); }catch(e){} if(modo) render(); try{ previas(); }catch(e){}
+      var st = CFPrev.state, k = (st && st.atualizadoEm || "") + "|" + (CFPrev.place().nome || "");
+      setTimeout(function(){ gerarQuadros(k !== prevK); prevK = k; }, 5000); };
+    document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(function(){ atualizarWidgets(false); gerarQuadros(false); }, 2000); });
     ajustes();
     setTimeout(previas, 2500);
     setTimeout(function(){ atualizarWidgets(true); }, 6000);
   }
 
-  return { wire: wire, dados: dados, entrar: entrar, sair: sair, chip: chip, render: render, desenhar: desenhar, atualizar: atualizarWidgets, ativo: function(){ return modo; }, frase: function(){ var V = dados(); return V ? V.frase : ""; } };
+  return { wire: wire, quadros: gerarQuadros, tempos: tempos, comRelogio: comRelogio, dados: dados, entrar: entrar, sair: sair, chip: chip, render: render, desenhar: desenhar, atualizar: atualizarWidgets, ativo: function(){ return modo; }, frase: function(){ var V = dados(); return V ? V.frase : ""; } };
 })();
 CF.semana = Semana;
 function wireSemana(){ try{ Semana.wire(); }catch(e){ console.log(e); } }

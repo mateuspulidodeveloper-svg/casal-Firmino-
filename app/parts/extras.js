@@ -212,7 +212,7 @@ function desenharWidget(){
     c.fillStyle = cor; c.textAlign = al || "left"; c.fillText(t, x, y);
   };
   var C = R && R.c || {}, nota = C.nota, temNota = isFinite(nota);
-  var corNota = !temNota ? "#7b9aa3" : nota >= 75 ? "#43C5B0" : nota >= 55 ? "#8fd16a" : nota >= 35 ? "#E0B85C" : "#E0645A";
+  var corNota = !temNota ? "#7b9aa3" : nota >= 75 ? "#3fd28a" : nota >= 55 ? "#5fd6c2" : nota >= 35 ? "#f2c45a" : "#ff6b6b";
   c.fillStyle = "#43C5B0"; c.beginPath(); c.arc(50, 52, 7, 0, 7); c.fill();
   tx((R && R.local ? R.local : "Ubatuba").slice(0, 30), 66, 61, 27, "#e8f4f2", 800);
   var at = R && R.atualizado ? new Date(R.atualizado) : null;
@@ -298,7 +298,7 @@ function painelHorasWidget(c, F, x, y, w, h){
   var top = y + 40, alt = h - 48, k = Math.max(0.7, Math.min(1.5, alt / 170)), dy = Math.max(0, (alt - 160 * k) / 2);
   for(var i = 0; i < n; i++){
     var ms = t0 + i * 2 * 3600000, C = {}; try{ C = CFPrev.conditions(ms) || {}; }catch(e){}
-    var cx = x + i * (cw + 12), mx = cx + cw / 2, nota = C.nota, cor = !isFinite(nota) ? "#7b9aa3" : nota >= 75 ? "#43C5B0" : nota >= 55 ? "#8fd16a" : nota >= 35 ? "#E0B85C" : "#E0645A";
+    var cx = x + i * (cw + 12), mx = cx + cw / 2, nota = C.nota, cor = !isFinite(nota) ? "#7b9aa3" : nota >= 75 ? "#3fd28a" : nota >= 55 ? "#5fd6c2" : nota >= 35 ? "#f2c45a" : "#ff6b6b";
     rr(c, cx, top, cw, alt, 20); c.fillStyle = "rgba(255,255,255,.06)"; c.fill(); var top0 = top; top = top0 + dy;
     f(String(new Date(ms).getHours()).padStart(2, "0") + "h", 22 * k, "#fff", 800, mx, top + 34 * k);
     c.fillStyle = cor; rr(c, cx + 16, top + 48 * k, cw - 32, 10 * k, 5 * k); c.fill();

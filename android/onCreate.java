@@ -908,6 +908,18 @@ return String.valueOf(cfChamar("CfWidgetR", "atualizar", new Class<?>[]{android.
 } catch (Throwable e) { return "err:" + e.getMessage(); }
 }
 @android.webkit.JavascriptInterface
+public String widgetQuadroIni(String tipo) {
+try { return String.valueOf(cfChamar("CfQuadros", "ini", new Class<?>[]{android.content.Context.class, String.class}, new Object[]{getApplicationContext(), tipo})); } catch (Throwable e) { return "err:" + e.getMessage(); }
+}
+@android.webkit.JavascriptInterface
+public String widgetQuadro(String tipo, String t, String base64) {
+try { return String.valueOf(cfChamar("CfQuadros", "quadro", new Class<?>[]{android.content.Context.class, String.class, String.class, String.class}, new Object[]{getApplicationContext(), tipo, t, base64})); } catch (Throwable e) { return "err:" + e.getMessage(); }
+}
+@android.webkit.JavascriptInterface
+public String widgetQuadroFim(String tipo) {
+try { return String.valueOf(cfChamar("CfQuadros", "fim", new Class<?>[]{android.content.Context.class, String.class}, new Object[]{getApplicationContext(), tipo})); } catch (Throwable e) { return "err:" + e.getMessage(); }
+}
+@android.webkit.JavascriptInterface
 public String widgetSTams() {
 try { return String.valueOf(cfChamar("CfWidgetS", "tams", new Class<?>[]{android.content.Context.class}, new Object[]{getApplicationContext()})); } catch (Throwable e) { return ""; }
 }

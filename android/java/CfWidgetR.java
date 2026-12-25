@@ -6,6 +6,7 @@ public class CfWidgetR extends android.appwidget.AppWidgetProvider {
     public void onUpdate(android.content.Context ctx, android.appwidget.AppWidgetManager m, int[] ids) {
         salvarTam(ctx, m, ids);
         atualizar(ctx);
+        try { CfQuadros.agendar(ctx); } catch (Throwable e) { }
     }
 
     @Override
@@ -59,8 +60,12 @@ public class CfWidgetR extends android.appwidget.AppWidgetProvider {
             int lay = id(ctx, "cf_widget_r", "layout"), img = id(ctx, "cf_wr_img", "id"), txt = id(ctx, "cf_wr_txt", "id");
             int status = id(ctx, "cf_wr_status", "id"), play = id(ctx, "cf_wr_play", "id"), barra = id(ctx, "cf_wr_barra", "id");
             if (lay == 0 || img == 0 || play == 0) return "err:layout";
+            android.graphics.Bitmap bm = null;
+            try { bm = CfQuadros.escolher(ctx, "r"); } catch (Throwable e) { }
+            boolean velho = false;
+            try { velho = bm == null && CfQuadros.velho(ctx, "r"); } catch (Throwable e) { }
             java.io.File f = new java.io.File(ctx.getFilesDir(), "cf_widget.png");
-            android.graphics.Bitmap bm = f.exists() ? android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath()) : null;
+            if (bm == null && !velho && f.exists()) bm = android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath());
 
             int fl = android.app.PendingIntent.FLAG_UPDATE_CURRENT | (android.os.Build.VERSION.SDK_INT >= 23 ? android.app.PendingIntent.FLAG_IMMUTABLE : 0);
             android.app.PendingIntent abrirMar = android.app.PendingIntent.getActivity(ctx, 7301, abrirApp(ctx, null), fl);
@@ -88,7 +93,11 @@ public class CfWidgetR extends android.appwidget.AppWidgetProvider {
                 android.widget.RemoteViews rv = new android.widget.RemoteViews(pk, lay);
                 if (bm != null) {
                     rv.setImageViewBitmap(img, bm);
+                    rv.setViewVisibility(img, android.view.View.VISIBLE);
                     if (txt != 0) rv.setViewVisibility(txt, android.view.View.GONE);
+                } else if (velho) {
+                    rv.setViewVisibility(img, android.view.View.GONE);
+                    if (txt != 0) { rv.setViewVisibility(txt, android.view.View.VISIBLE); rv.setTextViewText(txt, "Pesca CF\nA previsão acabou.\nAbra o app com internet para baixar a nova."); }
                 }
                 rv.setOnClickPendingIntent(img, abrirMar);
                 if (txt != 0) rv.setOnClickPendingIntent(txt, abrirMar);

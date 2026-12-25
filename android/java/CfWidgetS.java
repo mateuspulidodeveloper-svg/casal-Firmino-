@@ -19,9 +19,16 @@ public class CfWidgetS extends android.appwidget.AppWidgetProvider {
     }
 
     @Override
+    public void onReceive(android.content.Context ctx, android.content.Intent it) {
+        if (it != null && CfQuadros.TICK.equals(it.getAction())) { CfQuadros.atualizarTodos(ctx); return; }
+        super.onReceive(ctx, it);
+    }
+
+    @Override
     public void onUpdate(android.content.Context ctx, android.appwidget.AppWidgetManager m, int[] ids) {
         salvarTam(ctx, m, ids, tipo());
         atualizar(ctx, tipo());
+        CfQuadros.agendar(ctx);
     }
 
     @Override
@@ -61,6 +68,12 @@ public class CfWidgetS extends android.appwidget.AppWidgetProvider {
             if (sb.length() > 0) sb.append(";");
             sb.append(t).append("=").append(n > 0 ? sp.getInt(t + "_w", 0) + "," + sp.getInt(t + "_h", 0) : "0,0");
         }
+        try {
+            android.appwidget.AppWidgetManager m = android.appwidget.AppWidgetManager.getInstance(ctx);
+            int[] r = m.getAppWidgetIds(new android.content.ComponentName(ctx, CfWidgetR.class));
+            sb.append(";r=").append(r != null && r.length > 0 ? CfWidgetR.tam(ctx) : "0,0");
+        } catch (Throwable e) {
+        }
         return sb.toString();
     }
 
@@ -71,8 +84,10 @@ public class CfWidgetS extends android.appwidget.AppWidgetProvider {
             if (ids == null || ids.length == 0) return "ok:0";
             int lay = CfWidgetR.id(ctx, "cf_widget_s", "layout"), img = CfWidgetR.id(ctx, "cf_ws_img", "id"), txt = CfWidgetR.id(ctx, "cf_ws_txt", "id");
             if (lay == 0 || img == 0) return "err:layout";
+            android.graphics.Bitmap bm = CfQuadros.escolher(ctx, tipo);
+            boolean velho = bm == null && CfQuadros.velho(ctx, tipo);
             java.io.File f = new java.io.File(ctx.getFilesDir(), "cf_ws_" + tipo + ".png");
-            android.graphics.Bitmap bm = f.exists() ? android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath()) : null;
+            if (bm == null && !velho && f.exists()) bm = android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath());
             int fl = android.app.PendingIntent.FLAG_UPDATE_CURRENT | (android.os.Build.VERSION.SDK_INT >= 23 ? android.app.PendingIntent.FLAG_IMMUTABLE : 0);
             int cod = "hoje".equals(tipo) ? 7311 : "melhor".equals(tipo) ? 7313 : 7312;
             android.app.PendingIntent abrir = android.app.PendingIntent.getActivity(ctx, cod, CfWidgetR.abrirApp(ctx, "hoje".equals(tipo) ? null : "semana"), fl);
@@ -80,7 +95,14 @@ public class CfWidgetS extends android.appwidget.AppWidgetProvider {
                 android.widget.RemoteViews rv = new android.widget.RemoteViews(ctx.getPackageName(), lay);
                 if (bm != null) {
                     rv.setImageViewBitmap(img, bm);
+                    rv.setViewVisibility(img, android.view.View.VISIBLE);
                     if (txt != 0) rv.setViewVisibility(txt, android.view.View.GONE);
+                } else {
+                    rv.setViewVisibility(img, android.view.View.GONE);
+                    if (txt != 0) {
+                        rv.setViewVisibility(txt, android.view.View.VISIBLE);
+                        rv.setTextViewText(txt, velho ? "Pesca CF\nA previsão acabou.\nAbra o app com internet para baixar a nova." : "Pesca CF\nAbra o app para ver a semana");
+                    }
                 }
                 rv.setOnClickPendingIntent(img, abrir);
                 if (txt != 0) rv.setOnClickPendingIntent(txt, abrir);

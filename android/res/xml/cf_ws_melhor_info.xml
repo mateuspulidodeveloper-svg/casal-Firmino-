@@ -5,7 +5,7 @@
     android:minResizeWidth="160dp"
     android:minResizeHeight="70dp"
     android:resizeMode="horizontal|vertical"
-    android:updatePeriodMillis="0"
+    android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/cf_widget_s"
     android:previewImage="@drawable/cf_ws_prev_melhor"
     android:widgetCategory="home_screen" />
