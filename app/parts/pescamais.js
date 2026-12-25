@@ -371,7 +371,9 @@ var PescaMais = (function(){
     var ra = renderAvisos;
     renderAvisos = function(){ ra.apply(this, arguments); try{ ligarAjustes(); }catch(e){} };
     var rh = renderHoje;
-    renderHoje = function(){ rh.apply(this, arguments); try{ render(); }catch(e){} };
+    /* o cartão fica mais embaixo e a conta é pesada: junta vários pedidos (barra de horas sendo arrastada) num só, com o app livre */
+    var ag = null;
+    renderHoje = function(){ rh.apply(this, arguments); if(ag) clearTimeout(ag); ag = setTimeout(function(){ ag = null; var f = function(){ try{ render(); }catch(e){} }; if(window.requestIdleCallback) requestIdleCallback(f, { timeout: 1500 }); else f(); }, $("pmCard") ? 450 : 1200); };
     document.addEventListener("cf:hora", function(){ });
     setTimeout(function(){ baixarExtra().catch(function(){}); pedirMarinha(false); try{ render(); }catch(e){} }, 3000);
     setInterval(function(){ try{ if(telaAtiva("screen-home")) render(); }catch(e){} }, 60000);

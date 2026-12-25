@@ -200,11 +200,17 @@ function desenharWidget(){
   var T = tamWidget(), Wc = T.W, Hc = T.H, ox = Math.round((Wc - 880) / 2);
   var W = 880, H = 440, cv = document.createElement("canvas"); cv.width = Wc; cv.height = Hc;
   var c = cv.getContext("2d"), F = "Inter, Roboto, 'Segoe UI', sans-serif";
-  rr(c, 0, 0, Wc, Hc, 44); c.save(); c.clip();
+  /* aparência escolhida nos Ajustes (cantos e fundo) */
+  var raioW = 44, transpW = false;
+  try{ if(CF.wtema){ var wdp = 0; try{ wdp = +String(APP.widgetTam()).split(",")[0] - 8; }catch(e2){} if(wdp > 40) CF.wtema.zk(Wc / wdp); raioW = CF.wtema.raio(Wc, Hc); transpW = CF.wtema.cfg().tema === "transp"; } }catch(e){}
+  rr(c, 0, 0, Wc, Hc, raioW); c.save(); c.clip();
+  if(transpW){ c.fillStyle = "rgba(4,18,24,.38)"; c.fillRect(0, 0, Wc, Hc); }
+  else {
   var g = c.createLinearGradient(0, 0, Wc, Hc); g.addColorStop(0, "#0f3b4a"); g.addColorStop(.55, "#0a2733"); g.addColorStop(1, "#061820"); c.fillStyle = g; c.fillRect(0, 0, Wc, Hc);
   var sol = c.createRadialGradient(Wc * .86, 44, 10, Wc * .86, 44, 300); sol.addColorStop(0, "rgba(255,190,110,.32)"); sol.addColorStop(1, "rgba(255,190,110,0)"); c.fillStyle = sol; c.fillRect(0, 0, Wc, Hc);
   c.strokeStyle = "rgba(120,220,205,.07)"; c.lineWidth = 3;
   for(var k=0;k<4;k++){ c.beginPath(); for(var x=0;x<=Wc;x+=10){ var y = Hc - 26 - k * 18 + Math.sin(x / 70 + k) * 6; if(x) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke(); }
+  }
   c.translate(ox, 0);
   var tx = function(t, x, y, sz, cor, peso, al, max){
     c.font = (peso || 600) + " " + sz + "px " + F;
@@ -314,7 +320,7 @@ function atualizarWidget(forcar){
   var tk = ""; try{ tk = tamWidget().k; }catch(e){}
   if(!forcar && tk === tamWidgetUlt && Date.now() - ultimoWidget < 5 * 60000) return;
   ultimoWidget = Date.now(); tamWidgetUlt = tk;
-  try{ var d = desenharWidget().toDataURL("image/png").split(",")[1]; APP.widget(d); }catch(e){}
+  try{ var cvw = desenharWidget(); if(CF.wtema) cvw = CF.wtema.acab(cvw); var d = cvw.toDataURL("image/png").split(",")[1]; APP.widget(d); }catch(e){}
 }
 CF.aoPrev = function(){
   try{ agendarAvisos(false); }catch(e){}

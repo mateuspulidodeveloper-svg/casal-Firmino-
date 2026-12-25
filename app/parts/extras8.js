@@ -211,19 +211,23 @@ function radioFechar(){ var c = $("cfRadioCard"); if(c) c.classList.remove("show
 
 function radioArrastar(f){
   var pos = null; try{ pos = JSON.parse(localStorage.getItem("cf_radio_pos") || "null"); }catch(e){}
+  /* recolhida: só a pontinha aparece na borda da tela (arraste até a borda para recolher; toque para abrir) */
+  var rec = pos && typeof pos.rec === "boolean" ? pos.rec : (innerWidth < 360 || (innerWidth > innerHeight && innerHeight < 520));
   var aplica = function(lado, y){
     y = Math.max(90, Math.min(innerHeight - 170, y));
     f.style.top = y + "px"; f.style.left = lado === "e" ? "12px" : "auto"; f.style.right = lado === "e" ? "auto" : "12px";
-    f.setAttribute("data-lado", lado);
+    f.setAttribute("data-lado", lado); f.classList.toggle("rd-recolhida", rec);
+    f.setAttribute("aria-label", rec ? "Rádio Costa Azul (recolhida): toque para abrir" : "Rádio Costa Azul ao vivo");
   };
-  aplica(pos ? pos.lado : "e", pos ? pos.y * innerHeight : innerHeight - 250);
+  var guarda = function(lado, y){ try{ localStorage.setItem("cf_radio_pos", JSON.stringify({ lado: lado, y: y / innerHeight, rec: rec })); }catch(er){} };
+  aplica(pos ? pos.lado : (innerWidth > innerHeight ? "d" : "e"), pos ? pos.y * innerHeight : innerHeight - 250);
   var ini = null, moveu = false;
   f.addEventListener("pointerdown", function(e){ ini = { x: e.clientX, y: e.clientY, top: f.getBoundingClientRect().top }; moveu = false; try{ f.setPointerCapture(e.pointerId); }catch(er){} });
   f.addEventListener("pointermove", function(e){
     if(!ini) return;
     var dx = e.clientX - ini.x, dy = e.clientY - ini.y;
     if(!moveu && Math.abs(dx) + Math.abs(dy) < 10) return;
-    moveu = true; f.classList.add("rd-arrastando"); radioFechar();
+    moveu = true; f.classList.add("rd-arrastando"); f.classList.remove("rd-recolhida"); radioFechar();
     f.style.left = (e.clientX - f.offsetWidth / 2) + "px"; f.style.right = "auto";
     f.style.top = Math.max(60, Math.min(innerHeight - 120, ini.top + dy)) + "px";
   });
@@ -231,9 +235,11 @@ function radioArrastar(f){
     if(!ini) return;
     if(moveu){
       var lado = e.clientX < innerWidth / 2 ? "e" : "d", y = f.getBoundingClientRect().top;
-      f.classList.remove("rd-arrastando"); aplica(lado, y);
-      try{ localStorage.setItem("cf_radio_pos", JSON.stringify({ lado: lado, y: y / innerHeight })); }catch(er){}
-    }else{ if(RADIO.aberto) radioFechar(); else radioAbrir(); }
+      rec = e.clientX < 26 || e.clientX > innerWidth - 26;
+      f.classList.remove("rd-arrastando"); aplica(lado, y); guarda(lado, y);
+      if(rec) try{ toast("Rádio recolhida no canto. Toque nela para abrir."); }catch(er){}
+    }else if(rec){ rec = false; aplica(f.getAttribute("data-lado") || "e", f.getBoundingClientRect().top); guarda(f.getAttribute("data-lado") || "e", f.getBoundingClientRect().top); radioAbrir(); }
+    else { if(RADIO.aberto) radioFechar(); else radioAbrir(); }
     ini = null;
   };
   f.addEventListener("pointerup", solta); f.addEventListener("pointercancel", function(){ ini = null; f.classList.remove("rd-arrastando"); });
@@ -241,7 +247,7 @@ function radioArrastar(f){
 }
 
 function radioAjusteHtml(){
-  return "<div class='set-row'><div>Rádio Costa Azul (teste)<small>Botão flutuante para ouvir a rádio ao vivo. Arraste para mudar de lugar.</small></div><label class='switch'><input type='checkbox' id='swRadio'" + (radioLigada() ? " checked" : "") + "><i></i></label></div>";
+  return "<div class='set-row'><div>Rádio Costa Azul (teste)<small>Botão flutuante para ouvir a rádio ao vivo. Arraste para mudar de lugar ou até a borda da tela para recolher.</small></div><label class='switch'><input type='checkbox' id='swRadio'" + (radioLigada() ? " checked" : "") + "><i></i></label></div>";
 }
 function radioAplicar(){
   var f = $("cfRadioFab");
@@ -255,7 +261,7 @@ function wireExtras8(){
     d.addEventListener("change", function(e){ if(e.target.id !== "swRadio") return; try{ localStorage.setItem("cf_radio", e.target.checked ? "1" : "0"); }catch(er){} radioAplicar(); toast(e.target.checked ? "Rádio ligada: toque no botão flutuante." : "Rádio desligada."); });
   }
   radioAplicar();
-  if(!RADIO.conferindo){ RADIO.conferindo = setInterval(function(){ radioVigiaConferir(); radioTimerTick(); }, 2000); }
+  if(!RADIO.conferindo){ var vg = function(){ radioVigiaConferir(); radioTimerTick(); }; vg.cfSempre = 1; RADIO.conferindo = setInterval(vg, 2000); }
 }
 function radioOuvir(){
   try{ localStorage.setItem("cf_radio", "1"); }catch(e){}

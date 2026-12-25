@@ -271,7 +271,7 @@ window.CFPeixes = {
   desenho: function(id){
     var p = porId[id]; if(!p) return "";
     var f = window.CFPeixesFotos && CFPeixesFotos[id];
-    return f ? "<img class='peixe-svg peixe-foto' src='" + f + "' alt='" + p.nome + "' draggable='false'>" : desenho(p);
+    return f ? "<img class='peixe-svg peixe-foto' loading='lazy' decoding='async' src='" + f + "' alt='" + p.nome + "' draggable='false'>" : desenho(p);
   },
   desenhoSvg: function(id){ var p = porId[id]; return p ? desenho(p) : ""; },
   credito: function(id, v){ if(v){ var cv = window.CFPeixesCreditosVar && CFPeixesCreditosVar[id + "_" + v]; if(cv) return cv; } var c = window.CFPeixesCreditos && CFPeixesCreditos[id]; return c || null; },

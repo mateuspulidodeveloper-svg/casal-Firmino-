@@ -23,13 +23,30 @@ def ler(*p):
         return f.read()
 
 
+ARQS = {}  # fotos servidas como arquivo: caminho relativo -> bytes (assets no APK, pasta ao lado do HTML na web)
+
+
+def arq_foto(sub, nome, dados):
+    """guarda a foto para virar arquivo (cf/<sub>/<nome>.webp) e devolve o endereço relativo usado pelo app"""
+    rel = "cf/%s/%s.webp" % (sub, nome)
+    ARQS[rel] = dados
+    return rel
+
+
+def arq_radio():
+    rel = "cf/radio.png"
+    ARQS[rel] = open(os.path.join(APP, "parts", "radio_logo.png"), "rb").read()
+    return rel
+
+
 def fotos_peixes(pasta_nome="peixes_fotos", var="CFPeixes"):
     """fotos padronizadas (app/peixes_fotos ou app/iscas_fotos, *.webp) e créditos, embutidas no app"""
     import base64, glob
     pasta = os.path.join(APP, pasta_nome)
     fotos = {}
     for f in sorted(glob.glob(os.path.join(pasta, "*.webp"))):
-        fotos[os.path.basename(f)[:-5]] = "data:image/webp;base64," + base64.b64encode(open(f, "rb").read()).decode()
+        nome = os.path.basename(f)[:-5]
+        fotos[nome] = arq_foto("p" if var == "CFPeixes" else "i", nome, open(f, "rb").read())
     cred = {}
     cp = os.path.join(pasta, "creditos.json")
     if os.path.exists(cp):
@@ -54,7 +71,7 @@ def fotos_var():
         pid, n = k.rsplit("_", 1)
         v = cred.get(k, {})
         dif = int(v.get("dif") or (3 if v.get("rara") else 1))
-        it = {"src": "data:image/webp;base64," + base64.b64encode(open(f, "rb").read()).decode(), "rara": dif >= 3, "dif": dif}
+        it = {"src": arq_foto("v", k, open(f, "rb").read()), "rara": dif >= 3, "dif": dif}
         if v.get("tipo"): it["sci"] = v["tipo"]
         if v.get("tipoNome"): it["tn"] = v["tipoNome"]
         fotos.setdefault(pid, []).append((int(n), it))
@@ -84,7 +101,7 @@ def montar_html():
         "<!--CF_SHEETS-->": ler(APP, "parts", "sheets.html"),
         "/*CF_EXPOSE*/": ler(APP, "parts", "expose.js"),
         "/*CF_FONTS*/": fontes(),
-        "<!--CF_SCRIPT-->": fotos_peixes() + fotos_var() + fotos_peixes("iscas_fotos", "CFIscas") + "<script>\n" + ler(APP, "parts", "peixes.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "peixes_mais.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "iscas.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "personagens.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "cf.js").replace("/*CF_EXTRAS*/", ler(APP, "parts", "extras.js") + "\n" + ler(APP, "parts", "extras2.js") + "\n" + ler(APP, "parts", "extras3.js") + "\n" + ler(APP, "parts", "memoria.js") + "\n" + ler(APP, "parts", "extras4.js") + "\n" + ler(APP, "parts", "extras5.js") + "\n" + ler(APP, "parts", "extras6.js") + "\n" + ler(APP, "parts", "extras7.js").replace('"__CF_LOGO_SVG__"', json.dumps(svg_limpo("logo.svg"))).replace('"__CF_MP_SVG__"', json.dumps(svg_limpo("mp.svg"))) + "\n" + ler(APP, "parts", "extras8.js").replace("__CF_RADIO_LOGO__", "data:image/png;base64," + base64.b64encode(open(os.path.join(APP, "parts", "radio_logo.png"), "rb").read()).decode()) + "\n" + ler(APP, "parts", "costa.js") + "\n" + ler(APP, "parts", "marvivo.js") + "\n" + ler(APP, "parts", "mapamais.js") + "\n" + ler(APP, "parts", "rios.js") + "\n" + ler(APP, "parts", "agua.js") + "\n" + ler(APP, "parts", "pescamais.js") + "\n" + ler(APP, "parts", "luamapa.js") + "\n" + ler(APP, "parts", "luaespaco.js") + "\n" + ler(APP, "parts", "girar.js") + "\n" + ler(APP, "parts", "ferramentas.js") + "\n" + ler(APP, "parts", "barratempo.js") + "\n" + ler(APP, "parts", "chuvadir.js") + "\n" + ler(APP, "parts", "filtros.js") + "\n" + ler(APP, "parts", "gps.js") + "\n" + ler(APP, "parts", "previsoes.js") + "\n" + ler(APP, "parts", "conquistas.js") + "\n" + ler(APP, "parts", "feriados.js") + "\n" + ler(APP, "parts", "album.js") + "\n" + ler(APP, "parts", "stories.js") + "\n" + ler(APP, "parts", "extras9.js") + "\n" + ler(APP, "parts", "legal.js") + "\n" + ler(APP, "parts", "termos.js") + "\n" + ler(APP, "parts", "ui2.js") + "\n" + ler(APP, "parts", "ubatuba.js").replace('"__CF_BANDEIRA_SVG__"', json.dumps(ler(APP, "parts", "bandeira_ubatuba.svg").strip())) + "\n" + ler(APP, "parts", "caicara.js") + "\n" + ler(APP, "parts", "semana.js") + "\n" + ler(APP, "parts", "ajuda.js")) + "\n</script>",
+        "<!--CF_SCRIPT-->": fotos_peixes() + fotos_var() + fotos_peixes("iscas_fotos", "CFIscas") + "<script>\n" + ler(APP, "parts", "peixes.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "peixes_mais.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "iscas.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "personagens.js") + "\n</script>\n<script>\n" + ler(APP, "parts", "cf.js").replace("/*CF_EXTRAS*/", ler(APP, "parts", "extras.js") + "\n" + ler(APP, "parts", "extras2.js") + "\n" + ler(APP, "parts", "extras3.js") + "\n" + ler(APP, "parts", "memoria.js") + "\n" + ler(APP, "parts", "extras4.js") + "\n" + ler(APP, "parts", "extras5.js") + "\n" + ler(APP, "parts", "extras6.js") + "\n" + ler(APP, "parts", "extras7.js").replace('"__CF_LOGO_SVG__"', json.dumps(svg_limpo("logo.svg"))).replace('"__CF_MP_SVG__"', json.dumps(svg_limpo("mp.svg"))) + "\n" + ler(APP, "parts", "extras8.js").replace("__CF_RADIO_LOGO__", arq_radio()) + "\n" + ler(APP, "parts", "costa.js") + "\n" + ler(APP, "parts", "marvivo.js") + "\n" + ler(APP, "parts", "mapamais.js") + "\n" + ler(APP, "parts", "rios.js") + "\n" + ler(APP, "parts", "agua.js") + "\n" + ler(APP, "parts", "pescamais.js") + "\n" + ler(APP, "parts", "luamapa.js") + "\n" + ler(APP, "parts", "luaespaco.js") + "\n" + ler(APP, "parts", "girar.js") + "\n" + ler(APP, "parts", "ferramentas.js") + "\n" + ler(APP, "parts", "barratempo.js") + "\n" + ler(APP, "parts", "chuvadir.js") + "\n" + ler(APP, "parts", "filtros.js") + "\n" + ler(APP, "parts", "gps.js") + "\n" + ler(APP, "parts", "previsoes.js") + "\n" + ler(APP, "parts", "conquistas.js") + "\n" + ler(APP, "parts", "feriados.js") + "\n" + ler(APP, "parts", "album.js") + "\n" + ler(APP, "parts", "stories.js") + "\n" + ler(APP, "parts", "extras9.js") + "\n" + ler(APP, "parts", "legal.js") + "\n" + ler(APP, "parts", "termos.js") + "\n" + ler(APP, "parts", "ui2.js") + "\n" + ler(APP, "parts", "ubatuba.js").replace('"__CF_BANDEIRA_SVG__"', json.dumps(ler(APP, "parts", "bandeira_ubatuba.svg").strip())) + "\n" + ler(APP, "parts", "caicara.js") + "\n" + ler(APP, "parts", "semana.js") + "\n" + ler(APP, "parts", "ajuda.js") + "\n" + ler(APP, "parts", "telas.js")) + "\n</script>",
     }
     for k, v in trocas.items():
         assert html.count(k) == 1, k
@@ -180,25 +197,7 @@ def montar_swb(java):
         ("resources/images/.nomedia", b"", False),
         ("resources/sounds/.nomedia", b"", False),
         ("project", projeto.encode("utf-8"), True),
-        ("data/files/java/CfServico.java", ler(RAIZ, "android", "java", "CfServico.java").encode(), False),
-        ("data/files/java/CfRadio.java", ler(RAIZ, "android", "java", "CfRadio.java").encode(), False),
-        ("data/files/java/CfAviso.java", ler(RAIZ, "android", "java", "CfAviso.java").encode(), False),
-        ("data/files/java/CfWidgetR.java", ler(RAIZ, "android", "java", "CfWidgetR.java").encode(), False),
-        ("data/files/java/CfVideo.java", ler(RAIZ, "android", "java", "CfVideo.java").encode(), False),
-        ("data/files/java/CfWidgetS.java", ler(RAIZ, "android", "java", "CfWidgetS.java").encode(), False),
-        ("data/files/java/CfQuadros.java", ler(RAIZ, "android", "java", "CfQuadros.java").encode(), False),
-        ("data/files/resource/layout/cf_widget_s.xml", ler(RAIZ, "android", "res", "layout", "cf_widget_s.xml").encode(), False),
-        ("data/files/resource/xml/cf_ws_hoje_info.xml", ler(RAIZ, "android", "res", "xml", "cf_ws_hoje_info.xml").encode(), False),
-        ("data/files/resource/xml/cf_ws_semana_info.xml", ler(RAIZ, "android", "res", "xml", "cf_ws_semana_info.xml").encode(), False),
-        ("data/files/resource/xml/cf_ws_melhor_info.xml", ler(RAIZ, "android", "res", "xml", "cf_ws_melhor_info.xml").encode(), False),
-        ("data/files/resource/drawable/cf_ws_prev_hoje.png", open(os.path.join(RAIZ, "android", "res", "drawable", "cf_ws_prev_hoje.png"), "rb").read(), False),
-        ("data/files/resource/drawable/cf_ws_prev_semana.png", open(os.path.join(RAIZ, "android", "res", "drawable", "cf_ws_prev_semana.png"), "rb").read(), False),
-        ("data/files/resource/drawable/cf_ws_prev_melhor.png", open(os.path.join(RAIZ, "android", "res", "drawable", "cf_ws_prev_melhor.png"), "rb").read(), False),
-        ("data/files/resource/xml/cf_widget_r_info.xml", ler(RAIZ, "android", "res", "xml", "cf_widget_r_info.xml").encode(), False),
-        ("data/files/resource/layout/cf_widget_r.xml", ler(RAIZ, "android", "res", "layout", "cf_widget_r.xml").encode(), False),
-        ("data/files/resource/drawable/cf_wr_fundo.xml", ler(RAIZ, "android", "res", "drawable", "cf_wr_fundo.xml").encode(), False),
-        ("data/files/resource/drawable/cf_wr_botao.xml", ler(RAIZ, "android", "res", "drawable", "cf_wr_botao.xml").encode(), False),
-        ("data/files/resource/drawable/cf_radio_logo.png", open(os.path.join(RAIZ, "android", "res", "drawable", "cf_radio_logo.png"), "rb").read(), False),
+    ] + arquivos_android() + [("data/files/assets/" + rel, dados, False) for rel, dados in sorted(ARQS.items())] + [
         ("data/Injection/androidmanifest/app_components.txt", ler(RAIZ, "android", "app_components.txt").encode(), False),
     ]
     buf = io.BytesIO()
@@ -208,6 +207,20 @@ def montar_swb(java):
             info.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(info, cifrar(dados) if cripto else dados)
     return buf.getvalue()
+
+
+def arquivos_android():
+    """Todo o código Java e os recursos (layouts, xml dos widgets, imagens) de android/ vão para o .swb."""
+    out = []
+    for nome in sorted(os.listdir(os.path.join(RAIZ, "android", "java"))):
+        if nome.endswith(".java"):
+            out.append(("data/files/java/" + nome, open(os.path.join(RAIZ, "android", "java", nome), "rb").read(), False))
+    for sub in ("layout", "xml", "drawable"):
+        pasta = os.path.join(RAIZ, "android", "res", sub)
+        for nome in sorted(os.listdir(pasta)):
+            if nome.endswith((".xml", ".png")):
+                out.append(("data/files/resource/%s/%s" % (sub, nome), open(os.path.join(pasta, nome), "rb").read(), False))
+    return out
 
 
 def main():
@@ -220,13 +233,21 @@ def main():
     os.makedirs(web, exist_ok=True)
     with open(os.path.join(web, "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
+    for base in (DIST, web):
+        import shutil
+        shutil.rmtree(os.path.join(base, "cf"), ignore_errors=True)
+        for rel, dados in ARQS.items():
+            os.makedirs(os.path.dirname(os.path.join(base, rel)), exist_ok=True)
+            with open(os.path.join(base, rel), "wb") as f:
+                f.write(dados)
     java = montar_java(html)
     with open(os.path.join(DIST, "CasalFirmino_onCreate.java"), "w", encoding="utf-8") as f:
         f.write(java)
     swb = montar_swb(java)
     with open(os.path.join(DIST, "CasalFirmino.swb"), "wb") as f:
         f.write(swb)
-    print("html %d bytes, java %d bytes, swb %d bytes" % (len(html), len(java), len(swb)))
+    print("html %d bytes, java %d bytes, swb %d bytes, %d fotos em arquivo (%d KB)" % (len(html), len(java), len(swb), len(ARQS), sum(len(v) for v in ARQS.values()) // 1024))
+    assert all(k.endswith(".webp") or k.endswith(".png") for k in ARQS)
 
 
 if __name__ == "__main__":

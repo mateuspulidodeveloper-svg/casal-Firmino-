@@ -301,8 +301,18 @@ var Semana = (function(){
   var FNT = "Inter, Roboto, 'Segoe UI', sans-serif";
   function rr(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   function tx(c, t, x, y, sz, cor, peso, al, max){ c.font = (peso || 700) + " " + sz + "px " + FNT; while(max && sz > 9 && c.measureText(t).width > max){ sz -= 1; c.font = (peso || 700) + " " + sz + "px " + FNT; } c.fillStyle = cor; c.textAlign = al || "left"; c.fillText(t, x, y); }
+  /* aparência dos widgets: tema (escuro, claro, transparente) e cantos (do celular, retos, bem redondos) */
+  function wcfg(){ var o = {}; try{ o = JSON.parse(localStorage.getItem("cf_wtema") || "{}") || {}; }catch(e){} return { tema: o.tema || "escuro", cantos: o.cantos || "sistema" }; }
+  var ZK = 2.6; /* pixels da imagem por dp do widget (muda a cada desenho) */
+  function raioPx(W, H){
+    var w = wcfg(); if(w.cantos === "reto") return 0;
+    var dp = w.cantos === "redondo" ? 28 : 16;
+    if(w.cantos === "sistema"){ try{ if(APP && APP.widgetRaio) dp = +APP.widgetRaio() || 16; }catch(e){} }
+    return Math.min(Math.min(W, H) * 0.3, dp * ZK);
+  }
   function fundo(c, W, H){
-    rr(c, 0, 0, W, H, Math.min(44, H * 0.12)); c.clip();
+    rr(c, 0, 0, W, H, raioPx(W, H)); c.clip();
+    if(wcfg().tema === "transp"){ c.fillStyle = "rgba(4,18,24,.38)"; c.fillRect(0, 0, W, H); return; }
     var g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#0f3b4a"); g.addColorStop(.55, "#0a2733"); g.addColorStop(1, "#061820"); c.fillStyle = g; c.fillRect(0, 0, W, H);
     var s = c.createRadialGradient(W * .88, 30, 8, W * .88, 30, Math.max(W, H) * .5); s.addColorStop(0, "rgba(255,190,110,.25)"); s.addColorStop(1, "rgba(255,190,110,0)"); c.fillStyle = s; c.fillRect(0, 0, W, H);
     c.strokeStyle = "rgba(120,220,205,.07)"; c.lineWidth = 3;
@@ -372,6 +382,7 @@ var Semana = (function(){
     tx(c, lin, W - pd, top + 22 * k, 18 * k, V.frente ? "#ffb08a" : "#ffd58a", 800, "right", W * 0.46);
     var n = V.dias.length, gx = 8 * k, cw = (W - 2 * pd - (n - 1) * gx) / n, y0 = top + 40 * k, ch = H - y0 - pd * 0.8, kk = Math.min(cw / 108, ch / 300, k * 1.25);
     var rng = Math.max(1, V.hi - V.lo), mostraBarra = ch > 230 * kk;
+    ZONAS = { dir: "h", z: V.dias.map(function(d, i){ var x = pd + i * (cw + gx); return [x / W, (x + cw) / W, "dia:" + isoDia(d)]; }) };
     V.dias.forEach(function(d, i){
       var x = pd + i * (cw + gx), mx = x + cw / 2, best = V.melhor === d;
       rr(c, x, y0, cw, ch, 18 * kk); c.fillStyle = best ? "rgba(242,196,90,.12)" : "rgba(255,255,255,.055)"; c.fill();
@@ -430,11 +441,38 @@ var Semana = (function(){
   }
 
   var BASE = { hoje: [440, 440], semana: [880, 440], melhor: [660, 440] };
+  var ZONAS = null;
+  function isoDia(d){ if(d && d.iso) return d.iso; try{ return CFPrev.state.weather.daily.time[d.ix]; }catch(e){ return ""; } }
   function desenhar(tipo, wdp, hdp){
     var b = BASE[tipo] || BASE.semana, W = b[0], H = b[1];
     if(wdp > 40 && hdp > 40){ var r = (hdp - 8) / (wdp - 8); if(tipo === "hoje"){ W = 440; H = Math.round(Math.max(300, Math.min(900, 440 * r))); if(r < 0.68){ H = 440; W = Math.round(Math.min(1100, 440 / r)); } } else { W = b[0]; H = Math.round(Math.max(200, Math.min(1400, W * r))); } }
+    if(wdp > 40) ZK = W / Math.max(40, wdp - 8);
     return (tipo === "hoje" ? desenharHoje : tipo === "melhor" ? desenharMelhor : desenharSemana)(W, H);
   }
+  /* acabamento: tema claro (inverte as cores e mantém os tons) */
+  function acabamento(cv){
+    if(!cv || wcfg().tema !== "claro") return cv;
+    try{
+      var o = document.createElement("canvas"); o.width = cv.width; o.height = cv.height; var c = o.getContext("2d");
+      c.filter = "invert(0.94) hue-rotate(180deg) saturate(1.15)"; c.drawImage(cv, 0, 0);
+      if(c.filter === "none" || c.filter === undefined) return cv;
+      return o;
+    }catch(e){ return cv; }
+  }
+  /* previsão velha (mais de um dia sem baixar): faixa discreta no pé da imagem */
+  function faixaVelha(cv, T){
+    try{
+      var st = CFPrev.state, at = st && st.atualizadoEm; if(!at) return cv;
+      var dias = (T - at) / 86400000; if(dias < 1) return cv;
+      var c = cv.getContext("2d"), W = cv.width, H = cv.height, h = Math.max(22, Math.round(H * 0.085));
+      c.save(); c.fillStyle = "rgba(3,14,19,.82)"; c.fillRect(0, H - h, W, h);
+      var d = new Date(at), txt = "Previsão de " + DN[d.getDay()] + " " + String(d.getHours()).padStart(2, "0") + "h · abra o app com internet";
+      c.font = "700 " + Math.round(h * 0.46) + "px " + FNT; c.fillStyle = dias > 3 ? "#ffcf8a" : "rgba(220,240,238,.85)"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(txt, W / 2, H - h / 2, W - 20); c.restore();
+    }catch(e){}
+    return cv;
+  }
+  CF.wtema = { raio: raioPx, cfg: wcfg, acab: acabamento, zk: function(v){ ZK = v; } };
   var ult = 0;
   function atualizarWidgets(forcar){
     try{ if(!APP || !APP.widgetS || !APP.widgetSTams) return; }catch(e){ return; }
@@ -443,7 +481,7 @@ var Semana = (function(){
     tam.split(";").forEach(function(p){
       var kv = p.split("="), t = kv[0], wh = (kv[1] || "0,0").split(","), w = +wh[0], h = +wh[1];
       if(!t || !(w > 0)) return;
-      try{ APP.widgetS(t, desenhar(t, w, h).toDataURL("image/png").split(",")[1]); }catch(e){}
+      try{ APP.widgetS(t, acabamento(desenhar(t, w, h)).toDataURL("image/png").split(",")[1]); }catch(e){}
     });
   }
   function fixar(t){
@@ -466,31 +504,135 @@ var Semana = (function(){
     var st = window.CFPrev && CFPrev.state, H = st && st.weather && st.weather.hourly; if(!H || !H.time || !H.time.length) return [];
     var fimP = new Date(H.time[H.time.length - 1]).getTime(), h = 3600000, b = new Date(); b.setMinutes(0, 0, 0); b = b.getTime();
     var passos = tipo === "semana" ? [[24, 3], [999, 6]] : [[12, 1], [36, 2], [72, 4], [999, 8]], out = [], t = b;
-    while(t <= fimP){ out.push(t); var dh = (t - b) / h, p = passos.filter(function(x){ return dh < x[0]; })[0] || passos[passos.length - 1]; t += p[1] * h; }
+    while(t <= fimP){
+      var dh = (t - b) / h, hr = new Date(t).getHours();
+      /* de madrugada (1h às 4h), depois das primeiras 12 horas, uma imagem só: poupa memória */
+      if(!(dh >= 12 && hr >= 1 && hr <= 4)) out.push(t);
+      var p = passos.filter(function(x){ return dh < x[0]; })[0] || passos[passos.length - 1]; t += p[1] * h;
+    }
     return out;
   }
-  function imagem(cv){ var u = cv.toDataURL("image/webp", 0.82); if(u.indexOf("data:image/webp") !== 0) u = cv.toDataURL("image/png"); return u.split(",")[1]; }
-  function desenharTipo(t, w, h){ if(t === "r") return typeof desenharWidget === "function" ? desenharWidget() : null; return desenhar(t, w, h); }
+  function imagem(cv){ var u = cv.toDataURL("image/webp", 0.78); if(u.indexOf("data:image/webp") !== 0) u = cv.toDataURL("image/png"); return u.split(",")[1]; }
+  function desenharTipo(t, w, h){ ZONAS = null; if(t === "r") return typeof desenharWidget === "function" ? desenharWidget() : null; return desenhar(t, w, h); }
+  /* texto para o leitor de tela do Android e áreas de toque de cada imagem (feito com o relógio do quadro) */
+  function num(v){ return isFinite(v) ? String(Math.round(v)) : "--"; }
+  function notaTxt(n){ return !isFinite(n) ? "" : n >= 75 ? "ótima" : n >= 55 ? "boa" : n >= 35 ? "regular" : "fraca"; }
+  function infoQuadro(t){
+    var desc = "", z = "";
+    try{
+      var V = dados(), C = {}; try{ C = CFPrev.conditions(Date.now()) || {}; }catch(e){}
+      var lugar = CFPrev.place().nome || "Ubatuba";
+      if(t === "hoje" && V){
+        var d0 = V.dias[0], d1 = V.dias[1];
+        desc = "Hoje em " + lugar + ": " + num(isFinite(C.temp) ? C.temp : d0.tmax) + " graus, mínima " + num(d0.tmin) + " e máxima " + num(d0.tmax) + ". Nota de pesca " + num(C.nota) + ", " + notaTxt(C.nota) + "." + (d1 ? " Amanhã: " + num(d1.tmin) + " a " + num(d1.tmax) + " graus, chuva " + (d1.prob || 0) + " por cento." : "");
+        z = "v:0,0.55,dia:" + isoDia(d0) + (d1 ? "|0.55,1,dia:" + isoDia(d1) : "");
+      } else if(t === "semana" && V){
+        desc = "Semana em " + lugar + ". " + V.dias.map(function(d){ return d.nome + ": " + num(d.tmin) + " a " + num(d.tmax) + " graus" + (d.prob >= 30 ? ", chuva " + d.prob + " por cento" : "") + (isFinite(d.nota) ? ", nota " + d.nota : ""); }).join(". ") + "." + (V.dias.some(function(d){ return d.frente; }) ? " Frente fria chegando." : "");
+        if(ZONAS) z = ZONAS.dir + ":" + ZONAS.z.map(function(q){ return q[0].toFixed(3) + "," + q[1].toFixed(3) + "," + q[2]; }).join("|");
+      } else if(t === "melhor"){
+        var J = []; try{ J = CFPrev.janelas() || []; }catch(e){}
+        var j = J.filter(function(x){ return x.tipo === "pesca" && x.fim > Date.now(); })[0];
+        desc = j ? "Próxima boa pescaria em " + lugar + ": " + hS(j.ini) + " até " + hS(j.fim) + ", nota " + j.nota + "." : "Sem hora boa de pesca nos próximos dias em " + lugar + ".";
+        z = j ? "h:0,1,hora:" + j.ini : "h:0,1,semana";
+      } else if(t === "r"){
+        desc = "Mar agora em " + lugar + ": nota de pesca " + num(C.nota) + ", " + notaTxt(C.nota) + (C.mare ? ", maré " + String(C.mare.fase || C.mare.txt || C.mare).toString().toLowerCase() : "") + (isFinite(C.onda) ? ", ondas " + String(Math.round(C.onda * 10) / 10).replace(".", ",") + " metro" : "") + (isFinite(C.vento) ? ", vento " + num(C.vento) + " quilômetros por hora" : "") + ".";
+        z = "h:0,0.34,hoje|0.34,1,mare";
+      }
+    }catch(e){}
+    return (desc || "Pesca CF").replace(/[\r\n]+/g, " ") + "\n" + z;
+  }
   var GQ = { tok: 0, ult: 0 };
-  function gerarQuadros(forcar){
-    try{ if(!APP || !APP.widgetQuadro || !APP.widgetSTams) return; }catch(e){ return; }
-    if(!forcar && Date.now() - GQ.ult < 30 * 60000) return;
-    var tam = ""; try{ tam = String(APP.widgetSTams()); }catch(e){ return; }
-    var fila = [];
-    tam.split(";").forEach(function(p){ var kv = p.split("="), t = kv[0], wh = (kv[1] || "0,0").split(","), w = +wh[0], h = +wh[1]; if(t && w > 0) fila.push({ t: t, w: w, h: h, ts: tempos(t), k: 0 }); });
-    if(!fila.length) return;
-    GQ.ult = Date.now(); var tok = ++GQ.tok, qi = 0;
+  /* o que o Android precisa: tipo -> tamanho (dp) e lugares ("" = o mesmo lugar do app) */
+  function pedidos(){
+    var out = [];
+    try{
+      if(APP.widgetPedidos){ var P = JSON.parse(String(APP.widgetPedidos()) || "{}"); Object.keys(P).forEach(function(t){ var x = P[t]; if(x) out.push({ t: t, w: x.w, h: x.h, lug: x.lug && x.lug.length ? x.lug : [""] }); }); return out; }
+    }catch(e){}
+    var tam = ""; try{ tam = String(APP.widgetSTams()); }catch(e){ return out; }
+    tam.split(";").forEach(function(p){ var kv = p.split("="), t = kv[0], wh = (kv[1] || "0,0").split(","), w = +wh[0], h = +wh[1]; if(t && w > 0) out.push({ t: t, w: w, h: h, lug: [""] }); });
+    return out;
+  }
+  /* desenha as imagens futuras de cada widget do lugar atual; lugar = chave da pasta ("" = lugar do app) */
+  function gerarQuadros(forcar, lugar){
+    lugar = lugar || "";
+    try{ if(!APP || !APP.widgetQuadro || !APP.widgetSTams) return Promise.resolve(0); }catch(e){ return Promise.resolve(0); }
+    if(!forcar && Date.now() - GQ.ult < 30 * 60000) return Promise.resolve(0);
+    var ped = pedidos(), fila = [], outros = false;
+    ped.forEach(function(q){ if(q.w > 0 && q.t.charAt(0) !== "_" && q.lug.indexOf(lugar) >= 0) fila.push({ t: q.t + (lugar ? "@" + lugar : ""), base: q.t, w: q.w, h: q.h, ts: tempos(q.t), k: 0 }); if(q.lug.some(function(l){ return l && l !== lugar; })) outros = true; });
+    try{ enviarDados(lugar); }catch(e){}
+    if(!lugar && outros && !window.__cfFundo){ try{ if(APP.fundoAgendar) APP.fundoAgendar("lugares"); }catch(e){} }
+    if(!fila.length) return Promise.resolve(0);
+    if(!lugar) GQ.ult = Date.now();
+    var tok = ++GQ.tok, qi = 0, total = 0;
     try{ APP.widgetQuadroIni(fila[0].t); }catch(e){}
-    (function passo(){
-      if(tok !== GQ.tok) return;
-      var q = fila[qi]; if(!q) return;
-      if(q.k >= q.ts.length){ try{ APP.widgetQuadroFim(q.t); }catch(e){} qi++; if(fila[qi]) try{ APP.widgetQuadroIni(fila[qi].t); }catch(e){} return setTimeout(passo, 60); }
-      var T = q.ts[q.k++];
-      try{ var cv = comRelogio(T, function(){ return desenharTipo(q.t, q.w, q.h); }); if(cv) APP.widgetQuadro(q.t, String(T), imagem(cv)); }catch(e){}
-      setTimeout(passo, document.hidden ? 15 : 45);
-    })();
+    return new Promise(function(fim){
+      (function passo(){
+        if(tok !== GQ.tok) return fim(total);
+        var q = fila[qi]; if(!q) return fim(total);
+        if(q.k >= q.ts.length){ try{ APP.widgetQuadroFim(q.t); }catch(e){} qi++; if(fila[qi]) try{ APP.widgetQuadroIni(fila[qi].t); }catch(e){} return setTimeout(passo, 60); }
+        var T = q.ts[q.k++];
+        try{
+          var inf = "", cv = comRelogio(T, function(){ var x = desenharTipo(q.base, q.w, q.h); inf = infoQuadro(q.base); return x; });
+          if(cv){ cv = faixaVelha(acabamento(cv), T); APP.widgetQuadro(q.t, String(T), imagem(cv)); total++; if(APP.widgetQuadroInfo) APP.widgetQuadroInfo(q.t, String(T), inf); }
+        }catch(e){}
+        setTimeout(passo, document.hidden ? 15 : 45);
+      })();
+    });
   }
 
+  /* dados para os widgets de texto (maré, alerta, contagem) e a lista de lugares para escolher */
+  function enviarDados(lugar){
+    if(!APP || !APP.widgetDados) return;
+    var agora = Date.now(), fimJ = agora + 8 * 86400000, D = { lugar: CFPrev.place().nome || "Ubatuba", em: agora, mares: [], janelas: [], alertas: [] };
+    try{ (CFPrev.mares() || []).forEach(function(m){ if(m.t > agora - 12 * 3600000 && m.t < fimJ) D.mares.push([m.t, /alta|high|pre/i.test(m.tipo) ? "alta" : "baixa", Math.round((m.nivel || 0) * 100) / 100]); }); }catch(e){}
+    try{ (CFPrev.janelas() || []).forEach(function(j){ if(j.tipo === "pesca" && j.fim > agora) D.janelas.push([j.ini, j.fim, j.nota]); }); }catch(e){}
+    try{
+      var V = dados();
+      if(V) V.dias.forEach(function(d){
+        var iso = isoDia(d); if(!iso) return; var ini = new Date(iso + "T00:00:00").getTime(), fimD = ini + 86400000;
+        if(d.frente) D.alertas.push([ini - 12 * 3600000, fimD, 3, "Frente fria " + (d.i === 0 ? "hoje" : d.i === 1 ? "amanhã" : (d.dow % 6 ? "na " : "no ") + DN[d.dow]), "Temperatura cai " + Math.round(d.queda || 0) + "°, vento sul. O mar costuma virar rápido."]);
+        else if(d.marGrosso) D.alertas.push([ini - 6 * 3600000, fimD, 2, "Mar grosso " + (d.i === 0 ? "hoje" : d.i === 1 ? "amanhã" : (d.dow % 6 ? "na " : "no ") + DN[d.dow]), "Ondas de " + (d.onda != null ? d.onda.toFixed(1).replace(".", ",") : "--") + " m e vento até " + Math.round(d.ventoMax || 0) + " km/h. Evite costão e barco pequeno."]);
+        (d.defeso || []).forEach(function(x){ D.alertas.push([ini - 2 * 86400000, fimD, 1, (x.comeca ? "Defeso começa " : "Defeso termina ") + (d.i === 0 ? "hoje" : d.i === 1 ? "amanhã" : (d.dow % 6 ? "na " : "no ") + DN[d.dow]), x.txt + (x.comeca ? ". Confira as regras no app." : ".")]); });
+      });
+    }catch(e){}
+    try{ APP.widgetDados(lugar || "", JSON.stringify(D)); }catch(e){}
+    if(!lugar && APP.widgetLugares){
+      var L = [{ k: "", nome: "Mesmo lugar do app (" + D.lugar + ")" }, { k: "ubatuba", nome: "Ubatuba, SP", lat: -23.433, lon: -45.083 }];
+      try{ (CF.lugaresConhecidos ? CF.lugaresConhecidos() : []).slice(0, 25).forEach(function(g){ var k = chaveLugar(g.nome); if(k && !L.some(function(x){ return x.k === k; })) L.push({ k: k, nome: g.nome, lat: g.lat, lon: g.lon }); }); }catch(e){}
+      try{ APP.widgetLugares(JSON.stringify(L)); }catch(e){}
+    }
+  }
+  function chaveLugar(n){ return String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 30); }
+  function lugarPorChave(k){ try{ var L = JSON.parse(String(APP.widgetLugaresLer ? APP.widgetLugaresLer() : "[]")); return L.filter(function(x){ return x.k === k; })[0] || null; }catch(e){ return null; } }
+
+  /* toque no widget: abre o app no lugar certo (dia, hora, maré) */
+  function acao(a){
+    var ps = String(a || "").split(";"), lug = null, alvo = "";
+    ps.forEach(function(p){ if(p.indexOf("lugar:") === 0) lug = p.slice(6); else if(p) alvo = p; });
+    var seguir = function(){
+      go("home");
+      if(alvo === "semana"){ setTimeout(function(){ entrar(); var v = document.getElementById("daySelector"); if(v) v.scrollIntoView({ block: "start" }); }, 200); return true; }
+      if(alvo === "mare"){ setTimeout(function(){ var b = document.querySelector("#screen-home .ajuda[data-ajuda='mare']"); if(b) b.scrollIntoView({ block: "start", behavior: "smooth" }); }, 400); return true; }
+      var dia = "", hora = null;
+      if(alvo.indexOf("dia:") === 0) dia = alvo.slice(4);
+      if(alvo.indexOf("hora:") === 0){ hora = +alvo.slice(5); var dd = new Date(hora); dia = dd.getFullYear() + "-" + String(dd.getMonth() + 1).padStart(2, "0") + "-" + String(dd.getDate()).padStart(2, "0"); }
+      if(!dia) return true;
+      setTimeout(function(){
+        try{
+          sair();
+          var T = CFPrev.state.weather.daily.time, ix = T.indexOf(dia), b0 = 0; if(ix < 0) return;
+          if(hora !== null && CFPrev.irPara && CFPrev.irPara(hora)){} else { var ch = document.querySelector("#daySelector [data-day='" + ix + "']"); if(ch) ch.click(); }
+          var v = document.getElementById("daySelector"); if(v) v.scrollIntoView({ block: "start" });
+        }catch(e){}
+      }, 300);
+      return true;
+    };
+    if(lug){
+      var L = lugarPorChave(lug), P = CFPrev.place();
+      if(L && L.lat !== undefined && (Math.abs(L.lat - P.lat) > 1e-4 || Math.abs(L.lon - P.lon) > 1e-4)){ CFPrev.setPlace(L.lat, L.lon, L.nome).then(seguir); toast("Previsão para " + L.nome); return true; }
+    }
+    return seguir();
+  }
   /* bloco dos widgets nos Ajustes */
   function ajustes(){
     var b = document.getElementById("wgAdd"); if(!b) return;
@@ -500,29 +642,72 @@ var Semana = (function(){
       [["hoje", "Hoje e amanhã", "pequeno 2×2"], ["semana", "Clima da semana", "largo 4×2"], ["melhor", "Próxima boa pescaria", "médio 3×2"]].map(function(w){
         return "<div class='ws-it'><div class='ws-img ws-" + w[0] + "' data-wsi='" + w[0] + "'></div><div class='ws-t'><b>" + w[1] + "</b><small>" + w[2] + "</small><button class='btn sm btn-outline' data-smw='" + w[0] + "'>" + I("widget") + "COLOCAR</button></div></div>";
       }).join("");
+    var W0 = wcfg(), op = function(k, l){ return l.map(function(x){ return "<button class='pchip" + (W0[k] === x[0] ? " on" : "") + "' data-wt='" + k + "' data-wv='" + x[0] + "'>" + x[1] + "</button>"; }).join(""); };
+    d.innerHTML += "<h4 style='margin-top:14px'>Widgets pequenos</h4><div class='note' style='font-style:normal;margin:0 0 8px;font-size:11px;'>Só texto: crescem com a letra do celular e são lidos pelo leitor de tela.</div>" +
+      [["mare", "Maré", "próxima maré e se está enchendo ou vazando · 1×1 ou 2×1", "tide"], ["alerta", "Alerta do mar", "frente fria, mar grosso ou defeso chegando · 4×1", "alert"], ["conta", "Contagem para a hora boa", "faltam 2h10 para a próxima hora boa · 3×1", "clock"], ["radio", "Rádio Costa Azul", "só o botão de tocar · 1×1", "play"]].map(function(w){
+        return "<div class='ws-it ws-txt'><div class='ws-ic'>" + I(w[3]) + "</div><div class='ws-t'><b>" + w[1] + "</b><small>" + w[2] + "</small><button class='btn sm btn-outline' data-smt='" + w[0] + "'>" + I("widget") + "COLOCAR</button></div></div>";
+      }).join("") +
+      "<h4 style='margin-top:14px'>Aparência dos widgets</h4><div class='ws-op'><small>Fundo</small><div class='pchips'>" + op("tema", [["escuro", "Escuro"], ["claro", "Claro"], ["transp", "Transparente"]]) + "</div></div>" +
+      "<div class='ws-op'><small>Cantos</small><div class='pchips'>" + op("cantos", [["sistema", "Iguais ao celular"], ["reto", "Retos"], ["redondo", "Bem redondos"]]) + "</div></div>" +
+      "<div class='note' style='font-style:normal;margin:6px 0 0;font-size:11px;'>Segure o widget na tela inicial para escolher outro lugar (um ponto salvo ou Ubatuba). Tocar em um dia do widget abre aquele dia no app.</div>";
     card.appendChild(d);
-    d.addEventListener("click", function(e){ var w = e.target.closest("[data-smw]"); if(w) fixar(w.getAttribute("data-smw")); });
+    d.addEventListener("click", function(e){
+      var w = e.target.closest("[data-smw]"); if(w) fixar(w.getAttribute("data-smw"));
+      var t = e.target.closest("[data-smt]"); if(t){ var r = ""; try{ r = APP && APP.widgetTFixar ? String(APP.widgetTFixar(t.getAttribute("data-smt"))) : ""; }catch(er){} if(r !== "ok") toast("Segure num espaço vazio da tela inicial > Widgets > Pesca CF."); setTimeout(function(){ gerarQuadros(true); }, 2500); }
+      var o = e.target.closest("[data-wt]");
+      if(o){
+        var c = wcfg(); c[o.getAttribute("data-wt")] = o.getAttribute("data-wv");
+        try{ localStorage.setItem("cf_wtema", JSON.stringify(c)); }catch(er){}
+        [].forEach.call(d.querySelectorAll("[data-wt='" + o.getAttribute("data-wt") + "']"), function(b){ b.classList.toggle("on", b === o); });
+        previas(); haptic(8);
+        try{ if(typeof atualizarWidget === "function") atualizarWidget(true); }catch(er){}
+        atualizarWidgets(true); setTimeout(function(){ gerarQuadros(true); }, 600);
+        toast("Os widgets vão mudar em alguns segundos.");
+      }
+    });
+  }
+  /* aberto escondido pelo Android (CfFundo): baixa a previsão, desenha os widgets e fecha */
+  function modoFundo(){
+    var fim = function(m){ try{ APP.fundoFim(String(m || "ok")); }catch(e){} };
+    var dorme = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
+    var carga = new Promise(function(r){ var n = 0; (function v(){ if(window.__cfCarga || n++ > 60) r(window.__cfCarga); else setTimeout(v, 200); })(); });
+    Promise.race([carga.then(function(c){ return c; }), dorme(120000)]).then(function(){ return dorme(800); }).then(function(){
+      if(!CFPrev.state || !CFPrev.state.weather) return "sem";
+      CACHE.k = "";
+      try{ atualizarWidgets(true); }catch(e){}
+      try{ if(typeof atualizarWidget === "function") atualizarWidget(true); }catch(e){}
+      return gerarQuadros(true, "");
+    }).then(function(){
+      var L = []; try{ L = JSON.parse(String(APP.fundoLugares() || "[]")); }catch(e){}
+      return L.reduce(function(p, g){
+        return p.then(function(){ return CFPrev.comLugar(g.lat, g.lon, g.nome, function(){ CACHE.k = ""; return gerarQuadros(true, g.k); }); }).catch(function(){});
+      }, Promise.resolve());
+    }).then(function(){ fim("ok"); }, function(e){ fim("err:" + (e && e.message || e)); });
   }
   function previas(){
     document.querySelectorAll("[data-wsi]").forEach(function(el){
       var t = el.getAttribute("data-wsi"), b = BASE[t];
-      try{ var cv = desenhar(t, b[0] / 2.2, b[1] / 2.2); el.innerHTML = ""; cv.className = "ws-cv"; el.appendChild(cv); }catch(e){}
+      try{ var cv = acabamento(desenhar(t, b[0] / 2.2, b[1] / 2.2)); el.innerHTML = ""; cv.className = "ws-cv"; el.appendChild(cv); }catch(e){}
     });
   }
 
   function wire(){
     var ant = CF.aoPrev;
     var prevK = "";
-    CF.aoPrev = function(){ try{ if(ant) ant.apply(this, arguments); }catch(e){} CACHE.k = ""; try{ atualizarWidgets(false); }catch(e){} if(modo) render(); try{ previas(); }catch(e){}
+    CF.aoPrev = function(){ try{ if(ant) ant.apply(this, arguments); }catch(e){} CACHE.k = ""; try{ atualizarWidgets(false); }catch(e){} if(modo) render(); try{ var aj = document.getElementById("screen-ajustes"); if(aj && aj.classList.contains("active")) previas(); }catch(e){}
       var st = CFPrev.state, k = (st && st.atualizadoEm || "") + "|" + (CFPrev.place().nome || "");
-      setTimeout(function(){ gerarQuadros(k !== prevK); prevK = k; }, 5000); };
+      if(!window.__cfFundo) setTimeout(function(){ gerarQuadros(k !== prevK); prevK = k; }, 5000); };
+    if(window.__cfFundo){ modoFundo(); return; }
     document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(function(){ atualizarWidgets(false); gerarQuadros(false); }, 2000); });
     ajustes();
-    setTimeout(previas, 2500);
+    /* as prévias só são desenhadas quando a pessoa chega nelas, nos Ajustes */
+    var wb = document.getElementById("wsBox");
+    if(wb && window.IntersectionObserver) new IntersectionObserver(function(en){ if(en.some(function(x){ return x.isIntersecting; })) previas(); }).observe(wb);
+    else setTimeout(previas, 2500);
     setTimeout(function(){ atualizarWidgets(true); }, 6000);
   }
 
-  return { wire: wire, quadros: gerarQuadros, tempos: tempos, comRelogio: comRelogio, dados: dados, entrar: entrar, sair: sair, chip: chip, render: render, desenhar: desenhar, atualizar: atualizarWidgets, ativo: function(){ return modo; }, frase: function(){ var V = dados(); return V ? V.frase : ""; } };
+  return { wire: wire, acao: acao, enviarDados: enviarDados, previas: previas, chaveLugar: chaveLugar, quadros: gerarQuadros, tempos: tempos, comRelogio: comRelogio, dados: dados, entrar: entrar, sair: sair, chip: chip, render: render, desenhar: desenhar, atualizar: atualizarWidgets, ativo: function(){ return modo; }, frase: function(){ var V = dados(); return V ? V.frase : ""; } };
 })();
 CF.semana = Semana;
 function wireSemana(){ try{ Semana.wire(); }catch(e){ console.log(e); } }

@@ -24,6 +24,31 @@
             android:layout_height="match_parent"
             android:contentDescription="Mar de hoje"
             android:scaleType="fitEnd" />
+        <LinearLayout
+            android:id="@+id/cf_wr_zh"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal"
+            android:visibility="gone">
+            <FrameLayout
+                android:id="@+id/cf_wr_h0"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@android:color/transparent" />
+            <FrameLayout
+                android:id="@+id/cf_wr_h1"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@android:color/transparent" />
+            <FrameLayout
+                android:id="@+id/cf_wr_h2"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@android:color/transparent" />
+        </LinearLayout>
     </FrameLayout>
     <LinearLayout
         android:id="@+id/cf_wr_barra"

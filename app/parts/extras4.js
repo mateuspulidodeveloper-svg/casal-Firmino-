@@ -1,10 +1,10 @@
 
-function modos(){ var m = cfg.modos || {}; return { sol: !!m.sol, noite: !!m.noite, telaLigada: m.telaLigada !== false, trilha: m.trilha !== false, economia: !!m.economia, backupAuto: m.backupAuto !== false, wgFig: !!m.wgFig }; }
-function salvarModos(m){ cfg.modos = m; saveCfg(); aplicarModos(); }
+function modos(){ var m = cfg.modos || {}; return { sol: !!m.sol, noite: !!m.noite, telaLigada: m.telaLigada !== false, trilha: m.trilha !== false, economia: m.economia === undefined ? !!window.CF_FRACO : !!m.economia, backupAuto: m.backupAuto !== false, wgFig: !!m.wgFig }; }
+function salvarModos(m){ if((cfg.modos || {}).economia === undefined && m.economia === !!window.CF_FRACO) delete m.economia; cfg.modos = m; saveCfg(); aplicarModos(); }
 function aplicarModos(){
   var m = modos(), h = document.documentElement;
   h.classList.toggle("sol", m.sol); h.classList.toggle("noite", m.noite); h.classList.toggle("economia", m.economia);
-  window.CF_ECONOMIA = m.economia;
+  window.CF_ECONOMIA = m.economia; window.CF_LEVE = m.economia;
   try{ if(window.Ocean && Ocean.pausar) Ocean.pausar(m.economia || m.noite); }catch(e){}
   try{ if(APP && APP.brilho) APP.brilho(m.sol ? 1 : m.noite ? 0.06 : -1); }catch(e){}
 }
@@ -25,7 +25,7 @@ function renderModos(){
     sw("noite", "Tela vermelha à noite", "Não ofusca a vista no escuro, como as lanternas de pesca.") +
     sw("telaLigada", "Tela sempre ligada na pescaria", "Enquanto a pescaria estiver em andamento.") +
     sw("trilha", "Gravar o caminho", "Guarda o trajeto da pescaria em andamento (com o app aberto).") +
-    sw("economia", "Modo economia", "Para o fundo animado e as animações para poupar bateria.") +
+    sw("economia", "Modo economia", "Para o fundo animado, as animações e os efeitos de vidro, e deixa o mapa mais leve." + ((cfg.modos || {}).economia === undefined && window.CF_FRACO ? " Ligado sozinho: este celular é mais simples ou está economizando bateria." : "")) +
     sw("wgFig", "Figurinha do dia no widget", "Mostra um peixe da época que ainda falta no seu álbum.") +
     sw("backupAuto", "Cópia de segurança toda semana", "Salva sozinha na pasta Downloads." + (cfg.ultimoBackup ? " Última: " + brDate(isoDate(new Date(cfg.ultimoBackup))) + "." : ""));
 }
@@ -264,6 +264,7 @@ function acaoPendente(){
   else if(a === "story" && CF.stories) CF.stories.abrir("mar", { dia: new Date().getHours() >= 16 ? 1 : 0 });
   else if(a === "story_alerta" && CF.stories) CF.stories.abrir("alerta");
   else if(a === "semana" && CF.semana){ go("home"); setTimeout(function(){ CF.semana.entrar(); var v = document.getElementById("daySelector"); if(v) v.scrollIntoView({ block: "start" }); }, 200); }
+  else if(a && CF.semana && CF.semana.acao) CF.semana.acao(a);
 }
 CF.acaoPendente = acaoPendente;
 

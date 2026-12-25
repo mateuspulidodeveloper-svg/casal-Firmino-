@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/cf_wt_caixa"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layout_margin="4dp"
+    android:background="@drawable/cf_wr_fundo"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:paddingLeft="12dp"
+    android:paddingRight="12dp">
+    <TextView
+        android:id="@+id/cf_wt_t1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="HORA BOA DE PESCA"
+        android:textColor="#9FC7C1"
+        android:textSize="10sp"
+        android:textStyle="bold" />
+    <Chronometer
+        android:id="@+id/cf_wt_cron"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="#F2C45A"
+        android:textSize="19sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+    <TextView
+        android:id="@+id/cf_wt_t2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="Abra o app"
+        android:textColor="#F2C45A"
+        android:textSize="19sp"
+        android:textStyle="bold" />
+    <TextView
+        android:id="@+id/cf_wt_t3"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="para baixar a previsão"
+        android:textColor="#D8ECE9"
+        android:textSize="11sp" />
+</LinearLayout>

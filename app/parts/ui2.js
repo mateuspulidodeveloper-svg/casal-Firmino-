@@ -6,7 +6,10 @@ var UI2 = (function(){
   function aplicarAp(){
     var a = ap(), h = document.documentElement;
     h.classList.toggle("ui-claro", a.tema === "claro");
-    h.style.zoom = a.texto === "g" ? "1.1" : a.texto === "gg" ? "1.2" : ""; h.classList.toggle("ui-txt", !!a.texto);
+    /* no Android o tamanho da letra vem do próprio celular (configuração de fonte) e as opções somam a ele; no navegador usa zoom */
+    var f = a.texto === "g" ? 1.15 : a.texto === "gg" ? 1.3 : 1, nativo = false;
+    try{ if(window.CFApp && CFApp.textoZoom){ CFApp.textoZoom(f); nativo = true; } }catch(e){}
+    h.style.zoom = nativo || f === 1 ? "" : (a.texto === "g" ? "1.1" : "1.2"); h.classList.toggle("ui-txt", !!a.texto);
     document.body.classList.toggle("ui-calmo", a.mov === "calmo");
   }
 
@@ -160,7 +163,7 @@ var UI2 = (function(){
     var card = document.createElement("div"); card.className = "cf-card ui-ap"; card.id = "uiAp";
     var desenha = function(){
       var a = ap(), g = function(rot, k, ops){ return "<div class='st-rot'>" + rot + "</div><div class='st-chips'>" + ops.map(function(o){ return "<button class='pchip" + ((a[k] || "") === o[0] ? " on" : "") + "' data-uiap='" + k + ":" + o[0] + "'>" + o[1] + "</button>"; }).join("") + "</div>"; };
-      card.innerHTML = "<h3>Aparência</h3>" + g("Tema", "tema", [["", "Escuro"], ["claro", "Claro (beta)"]]) + g("Tamanho do texto", "texto", [["", "Normal"], ["g", "Grande"], ["gg", "Maior"]]) + g("Animações", "mov", [["", "Completas"], ["calmo", "Reduzidas"]]) + "<div class='note' style='font-style:normal'>O tema claro inverte as cores do app e mantém fotos e desenhos como são.</div>";
+      card.innerHTML = "<h3>Aparência</h3>" + g("Tema", "tema", [["", "Escuro"], ["claro", "Claro (beta)"]]) + g("Tamanho do texto", "texto", [["", "Igual ao celular"], ["g", "Grande"], ["gg", "Maior"]]) + g("Animações", "mov", [["", "Completas"], ["calmo", "Reduzidas"]]) + "<div class='note' style='font-style:normal'>O tema claro inverte as cores do app e mantém fotos e desenhos como são.</div>";
     };
     desenha();
     var primeiro = tela.querySelector(".cf-card"); if(primeiro && primeiro.nextSibling) tela.insertBefore(card, primeiro.nextSibling); else tela.appendChild(card);

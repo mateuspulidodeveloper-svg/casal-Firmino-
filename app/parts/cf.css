@@ -2976,3 +2976,101 @@ body.cf-semana #timeSlider{display:none}
 .aj-det{display:none;padding:0 12px 10px;font-size:13px;line-height:1.5;color:#cfe3e7}.aj-det.on{display:block}
 .aj-det p{margin:6px 0}.aj-det ul{margin:4px 0 8px;padding-left:18px}
 #pxProg{position:relative}
+/* ===== Telas de todos os tamanhos ===== */
+/* áreas protegidas: entalhe da câmera e barra de gestos (valores vêm do Android; no navegador, do env()) */
+#app{padding-top:var(--sa-t,env(safe-area-inset-top,0px));padding-left:var(--sa-l,env(safe-area-inset-left,0px));padding-right:var(--sa-r,env(safe-area-inset-right,0px));box-sizing:border-box}
+#cfNav{padding-bottom:calc(8px + var(--sa-b,env(safe-area-inset-bottom,0px)))!important;padding-left:calc(6px + var(--sa-l,0px));padding-right:calc(6px + var(--sa-r,0px))}
+
+/* menu "mais" do topo */
+.hdr-mais{display:none}
+.hdr-menu{position:fixed;z-index:4000;min-width:190px;background:#0f2c36;border:1px solid rgba(67,197,176,.3);border-radius:14px;padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.5);animation:cfIn .16s ease both}
+.hdr-menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;background:none;border:0;color:var(--text);font-size:14px;font-weight:700;padding:8px 10px;border-radius:10px;text-align:left}
+.hdr-menu button:active{background:rgba(255,255,255,.07)}
+.hdr-menu svg{width:20px;height:20px;flex:0 0 auto;color:#8fd9cb}
+
+/* celular pequeno (menos de 360 px de largura) */
+@media (max-width:359px){
+  #header{padding-left:12px!important;padding-right:12px!important}
+  #header .b-icone{flex:0 0 38px!important;width:38px!important;height:38px!important;border-radius:11px!important}
+  #header .brand-linha{gap:8px!important}
+  #header .b-firmino{font-size:25px!important}
+  #header .b-casal{letter-spacing:4.5px!important;font-size:9.5px!important}
+  #btnAtualizar,#btnNos{display:none!important}
+  .hdr-mais{display:flex!important}
+  .hdr-actions{gap:5px!important;right:10px!important}
+  .hdr-actions .hdr-btn{width:36px!important;height:36px!important}
+  .hdr-actions .ea-txt{display:none!important}
+  .tabbtn{font-size:11px!important;padding:8px 2px!important;line-height:1.15}
+  .cf-card{padding-left:12px;padding-right:12px}
+}
+/* cartões que se reorganizam em vez de espremer */
+@media (max-width:420px){
+  .px-prog{flex-wrap:wrap}
+  .px-prog > div:not(.ring):not([class*=anel]){flex:1 1 150px;min-width:0}
+  .px-prog .alb-abre{flex:1 1 100%;justify-content:center}
+  .px-prog .tiers{flex-wrap:wrap}
+}
+
+/* áreas de toque de pelo menos 44 px, sem mudar o desenho */
+.ajuda{position:relative}
+.ajuda::before,#dicaX::before{content:"";position:absolute;inset:-12px}
+#dicaX{position:relative}
+.chip,.pchip{position:relative;min-height:34px}
+.chip::before,.pchip::before{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}
+#tsMenos,#tsAgora,#tsMais{position:relative}
+#tsMenos::before,#tsAgora::before,#tsMais::before{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}
+.btn.sm{min-height:36px}
+
+/* rádio: encolhe ao rolar e pode ficar recolhida na borda */
+#cfRadioFab{transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s,top .2s}
+#cfRadioFab.rd-recolhida,#cfRadioFab.rd-rolando{animation:none}
+#cfRadioFab.rd-rolando:not(.rd-recolhida):not(.rd-arrastando){transform:scale(.7);opacity:.45}
+#cfRadioFab.rd-recolhida[data-lado=e]{transform:translateX(-56px);opacity:.92}
+#cfRadioFab.rd-recolhida[data-lado=d]{transform:translateX(56px);opacity:.92}
+#cfRadioFab.rd-recolhida .rd-tag{opacity:0!important}
+#cfRadioFab.rd-recolhida::after{content:"";position:absolute;top:50%;width:4px;height:22px;margin-top:-11px;border-radius:2px;background:rgba(255,255,255,.85)}
+#cfRadioFab.rd-recolhida[data-lado=e]::after{right:6px}
+#cfRadioFab.rd-recolhida[data-lado=d]::after{left:6px}
+
+/* celular deitado: barra de navegação vira barra lateral e o topo encolhe */
+@media (orientation:landscape) and (max-height:519px){
+  #app{padding-left:calc(78px + var(--sa-l,0px))!important}
+  #cfNav{top:0;bottom:0;left:0;right:auto;width:calc(76px + var(--sa-l,0px));flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:calc(6px + var(--sa-t,0px)) 4px calc(6px + var(--sa-b,0px)) calc(4px + var(--sa-l,0px))!important;background:linear-gradient(90deg,rgba(7,20,27,.98),rgba(7,20,27,.92) 80%,rgba(7,20,27,.6));border-top:0;border-right:1px solid rgba(255,255,255,.06)}
+  #cfNav button{flex:0 0 auto;width:100%;padding:5px 0}
+  #cfNav button .i{width:21px;height:21px}
+  #cfNav .nav-add{width:50px!important;height:50px!important;margin:6px 0!important;flex:0 0 auto}
+  #cfNav button.on::after{top:50%;left:0;width:3px;height:22px;margin-top:-11px}
+  .screen{padding-bottom:28px!important}
+  #header{padding-top:8px!important;padding-bottom:4px!important}
+  #header .subtitle,#header .couple-names,#header .updated,#ubaSelo{display:none!important}
+  #header .b-firmino{font-size:24px!important}
+  #header .b-icone{flex-basis:34px!important;width:34px!important;height:34px!important}
+  .sheet{max-height:94%!important;left:max(78px,calc(50% - 340px))!important;right:max(0px,calc(50% - 340px))!important}
+  .mv-abrir{right:auto!important;left:10px}
+}
+
+/* telas grandes (tablet, celular dobrável aberto): conteúdo centralizado e a tela Hoje em duas colunas */
+@media (min-width:720px) and (min-height:520px){
+  .screen:not(#screen-home):not(#screen-mapa){padding-left:max(0px,calc(50% - 390px));padding-right:max(0px,calc(50% - 390px))}
+  .sheet{left:max(0px,calc(50% - 380px))!important;right:max(0px,calc(50% - 380px))!important}
+  #screen-home.active{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-rows:repeat(30,min-content) 1fr;column-gap:4px;align-content:start;padding-left:max(0px,calc(50% - 640px));padding-right:max(0px,calc(50% - 640px))}
+  #screen-home.active > *{grid-column:1;min-width:0}
+  #screen-home.active > .tabbar{grid-column:2;grid-row:1;align-self:start}
+  #screen-home.active > .tab-panel.active{grid-column:2;grid-row:2 / -1;align-self:start}
+  #screen-home.active > #hojeCard{grid-column:1}
+}
+
+/* listas longas: o celular só desenha o que aparece na tela */
+.rec,.pxc{content-visibility:auto;contain-intrinsic-size:auto 200px}
+
+/* mapa afastado: menos marcadores */
+.zm-longe .mk-uba.servico,.zm-longe .mm-proib,.zm-longe .at-rio-nome{display:none}
+.zm-muito .mk-uba{display:none}
+
+/* modo economia (liga sozinho em celular simples): sem efeitos de vidro */
+html.economia *,html.economia *::before,html.economia *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.economia #oceanBg{opacity:.85}
+.ws-txt .ws-ic{flex:0 0 56px;height:56px;border-radius:14px;background:linear-gradient(135deg,#0f3b4a,#061820);display:flex;align-items:center;justify-content:center;border:1px solid rgba(127,231,214,.2)}
+.ws-txt .ws-ic .i{width:26px;height:26px;color:#8fe3d4}
+.ws-op{margin:8px 0}.ws-op small{display:block;font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.ws-op .pchips{display:flex;flex-wrap:wrap;gap:6px}

@@ -30,3 +30,33 @@
     </intent-filter>
     <meta-data android:name="android.appwidget.provider" android:resource="@xml/cf_ws_melhor_info" />
 </receiver>
+<receiver android:name="com.casal.firmino.CfWidgetT$Mare" android:exported="false" android:label="Pesca CF · Maré">
+    <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+    </intent-filter>
+    <meta-data android:name="android.appwidget.provider" android:resource="@xml/cf_wt_mare_info" />
+</receiver>
+<receiver android:name="com.casal.firmino.CfWidgetT$Alerta" android:exported="false" android:label="Pesca CF · Alerta do mar">
+    <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+    </intent-filter>
+    <meta-data android:name="android.appwidget.provider" android:resource="@xml/cf_wt_alerta_info" />
+</receiver>
+<receiver android:name="com.casal.firmino.CfWidgetT$Conta" android:exported="false" android:label="Pesca CF · Contagem para a hora boa">
+    <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+    </intent-filter>
+    <meta-data android:name="android.appwidget.provider" android:resource="@xml/cf_wt_conta_info" />
+</receiver>
+<receiver android:name="com.casal.firmino.CfWidgetT$Radio" android:exported="false" android:label="Costa Azul FM · Play">
+    <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+    </intent-filter>
+    <meta-data android:name="android.appwidget.provider" android:resource="@xml/cf_wt_radio_info" />
+</receiver>
+<service android:name="com.casal.firmino.CfFundo" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false" />
+<activity android:name="com.casal.firmino.CfConfig" android:exported="true" android:label="Lugar do widget" android:excludeFromRecents="true" android:theme="@android:style/Theme.DeviceDefault.Dialog.NoActionBar">
+    <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+    </intent-filter>
+</activity>

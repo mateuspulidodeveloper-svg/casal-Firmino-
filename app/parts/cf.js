@@ -4,6 +4,38 @@ var CF = window.CF = window.CF || {};
 var APP = window.CFApp || null;
 
 function $(id){ return document.getElementById(id); }
+
+/* timers de tela (1 s ou mais) não rodam com o app escondido; rodam uma vez ao voltar. Quem precisa rodar sempre marca fn.cfSempre */
+(function(){
+  var si = window.setInterval, ci = window.clearInterval, vivos = {};
+  window.setInterval = function(fn, ms){
+    if(typeof fn !== "function" || !(ms >= 1000) || fn.cfSempre) return si.apply(window, arguments);
+    var extra = [].slice.call(arguments, 2), reg = { pend: false, fn: function(){ fn.apply(window, extra); } };
+    var id = si.call(window, function(){ if(document.hidden){ reg.pend = true; return; } reg.pend = false; reg.fn(); }, ms);
+    vivos[id] = reg; return id;
+  };
+  window.clearInterval = function(id){ delete vivos[id]; return ci.call(window, id); };
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden) return;
+    var n = 0; Object.keys(vivos).forEach(function(k){ var r = vivos[k]; if(r && r.pend){ r.pend = false; setTimeout(function(){ try{ r.fn(); }catch(e){} }, 120 + 60 * n++); } });
+  });
+})();
+
+/* guarda chave-valor grande no IndexedDB (assíncrono, não trava a tela como o localStorage) */
+var KV = (function(){
+  var dbp = null;
+  function db(){
+    if(dbp) return dbp;
+    dbp = new Promise(function(res, rej){ try{ var r = indexedDB.open("cf_kv", 1); r.onupgradeneeded = function(){ r.result.createObjectStore("kv"); }; r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ rej(r.error); }; }catch(e){ rej(e); } });
+    dbp.catch(function(){ dbp = null; });
+    return dbp;
+  }
+  return {
+    get: function(k){ return db().then(function(d){ return new Promise(function(res){ try{ var q = d.transaction("kv").objectStore("kv").get(k); q.onsuccess = function(){ res(q.result === undefined ? null : q.result); }; q.onerror = function(){ res(null); }; }catch(e){ res(null); } }); }).catch(function(){ return null; }); },
+    set: function(k, v){ return db().then(function(d){ return new Promise(function(res){ try{ var t = d.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = function(){ res(true); }; t.onerror = function(){ res(false); }; }catch(e){ res(false); } }); }).catch(function(){ return false; }); }
+  };
+})();
+CF.KV = KV;
 function esc(s){ if(s === null || s === undefined) return ""; return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
 function I(n, cls){ return "<svg class='i " + (cls || "") + "'><use href='#i-" + n + "'/></svg>"; }
 function p2(n){ return (n < 10 ? "0" : "") + n; }
@@ -364,6 +396,7 @@ function buildPlaces(items){
 function domTipo(list){ var c = {}; list.forEach(function(r){ c[r.tipo] = (c[r.tipo] || 0) + 1; }); return Object.keys(c).sort(function(a,b){ return c[b] - c[a]; })[0]; }
 function topEsp(esp, n){ return Object.keys(esp).sort(function(a,b){ return esp[b] - esp[a]; }).slice(0, n || 2); }
 function knownPlaces(){ return buildPlaces(listRegs().concat(listSpots())); }
+CF.lugaresConhecidos = function(){ try{ return knownPlaces().sort(function(a, b){ return b.regs.length - a.regs.length; }); }catch(e){ return []; } };
 function nearestPlace(lat, lon){
   var best = null, bd = 300;
   knownPlaces().forEach(function(g){ var d = distM(lat, lon, g.lat, g.lon); if(d < bd){ bd = d; best = g.nome; } });
@@ -1395,7 +1428,7 @@ var Sync = CF.Sync = {
     this.estado = r; this.on = true; this.inicio = Date.now();
     this.addLog("Procurando o outro celular (Bluetooth: " + this.txt(r.bt) + ", Wi-Fi: " + this.txt(r.wifi) + ")");
     var self = this;
-    if(!this.timer) this.timer = setInterval(function(){ self.tick(); }, 3000);
+    if(!this.timer){ var tk = function(){ self.tick(); }; tk.cfSempre = 1; this.timer = setInterval(tk, 3000); }
     this.ui();
   },
   restart: function(){ if(APP && APP.syncDesligar) try{ APP.syncDesligar(); }catch(e){} this.sess = {}; this.start(); },
@@ -2051,7 +2084,7 @@ var pxAtual = null, pxModo = "", pxVista = "fotos", FIGC = {};
 function gradeFigsColecao(lista){
   var D = null; try{ D = CF.album.dados(); }catch(e){} if(!D || !CF.stories){ pxVista = "fotos"; return; }
   $("pxGrid").innerHTML = lista.length ? lista.map(function(p){ var f = D.F[p.id], ft = window.CFPeixesFotos && CFPeixesFotos[p.id];
-    return "<button class='pxfig" + (f ? "" : " falta") + "' data-pxfg='" + p.id + "'>" + (f ? "<span class='pxfig-c'></span>" : "<span class='pxfig-s'>" + (ft ? "<img src='" + ft + "' alt=''>" : "") + "<em>?</em></span><b>" + esc(p.nome) + "</b>") + "</button>"; }).join("") : "<div class='empty-big' style='grid-column:1/-1'><b>Nenhum peixe</b>Tente outro filtro.</div>";
+    return "<button class='pxfig" + (f ? "" : " falta") + "' data-pxfg='" + p.id + "'>" + (f ? "<span class='pxfig-c'></span>" : "<span class='pxfig-s'>" + (ft ? "<img loading='lazy' decoding='async' src='" + ft + "' alt=''>" : "") + "<em>?</em></span><b>" + esc(p.nome) + "</b>") + "</button>"; }).join("") : "<div class='empty-big' style='grid-column:1/-1'><b>Nenhum peixe</b>Tente outro filtro.</div>";
   var els = $("pxGrid").querySelectorAll(".pxfig:not(.falta)");
   Array.prototype.reduce.call(els, function(pr, el){ return pr.then(function(){ if(pxVista !== "figs" || !document.body.contains(el)) return; var pid = el.getAttribute("data-pxfg"), f = D.F[pid], k = pid + ":" + f.q + ":" + f.nv + ":" + Object.keys(f.ed).length + ":" + (f.foto || "");
     if(FIGC[pid] && FIGC[pid].k === k){ el.firstChild.innerHTML = "<img src='" + FIGC[pid].u + "' alt=''>"; return; }
@@ -2491,7 +2524,7 @@ function wire(){
     closeSheet("sheetMapFilter"); MapC.render(); MapC.fit();
   });
   $("mfClear").addEventListener("click", function(){ MapC.f = { tipo: "todos", pessoa: "", ano: "", esp: "", fav: false, spots: true, cluster: true }; closeSheet("sheetMapFilter"); MapC.render(); MapC.fit(); });
-  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6(); wireExtras7(); wireExtras8(); wireMarVivo(); wireMapaMais(); wireAgua(); wirePescaMais(); wireLuaMapa(); wireGirar(); wireFerramentas(); wireBarraTempo(); wireChuvaDir(); wireFiltros(); wireExtras9(); wireConquistas(); wireMaisPrev(); wireStories(); wireGps(); wireLegal(); wireTermos(); wireUbatuba(); wireUi2(); wireFeriados(); wireAlbum(); wireCaicara(); wireSemana(); wireAjuda();
+  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6(); wireExtras7(); wireExtras8(); wireMarVivo(); wireMapaMais(); wireAgua(); wirePescaMais(); wireLuaMapa(); wireGirar(); wireFerramentas(); wireBarraTempo(); wireChuvaDir(); wireFiltros(); wireExtras9(); wireConquistas(); wireMaisPrev(); wireStories(); wireGps(); wireLegal(); wireTermos(); wireUbatuba(); wireUi2(); wireFeriados(); wireAlbum(); wireCaicara(); wireSemana(); wireAjuda(); wireTelas();
   $("diaryView").addEventListener("click", function(e){ var b = e.target.closest("[data-dv]"); if(b){ diaryView = b.getAttribute("data-dv"); renderDiary(); } });
   $("diaryFish").addEventListener("click", function(e){ var b = e.target.closest("[data-fp]"); if(b){ diaryPeixe = b.getAttribute("data-fp"); renderDiary(); } });
   var pvOpen = document.createElement("button"); pvOpen.className = "pv-open"; pvOpen.id = "pvOpen"; pvOpen.innerHTML = I("book") + "<span>Ver pescaria</span>";
@@ -2510,6 +2543,7 @@ function start(){
     try{ migrarFamilia(); }catch(e){}
     $("welcomeArt").innerHTML = logoCasal("w-logo");
     aplicarModoUI();
+    if(window.__cfFundo){ renderHoje(); return; }
     if(!cfg.dono) $("cfWelcome").classList.add("show");
     else if(!cfg.tourVisto && !window.__semTour) setTimeout(tour, 1500);
     if(!cfg.offlineUba && navigator.onLine && (!cfg.offlineErro || Date.now() - cfg.offlineErro > 6*3600*1000)) setTimeout(function(){ Offline.ubatuba(false); }, 6000);

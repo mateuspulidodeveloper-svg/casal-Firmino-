@@ -43,6 +43,24 @@ window.CFPrev = {
     try{ return scoreSpecies(sp, hi); }catch(e){ return null; }
   },
   speciesHow: function(id){ var sp = SPECIES.filter(function(x){ return x.id === id; })[0]; return sp ? sp.how : null; },
+  /* previsão de outro lugar só por um momento (widgets de outro lugar): não troca o lugar do app nem a previsão salva */
+  comLugar: function(lat, lon, nome, fn){
+    var g = { LAT: LAT, LON: LON, N: PLACE_NAME, w: state.weather, m: state.marine, a: state.atualizadoEm };
+    var volta = function(){ LAT = g.LAT; LON = g.LON; PLACE_NAME = g.N; state.weather = g.w; state.marine = g.m; state.atualizadoEm = g.a; state._extremos = null; window.__cfNaoSalvar = false; };
+    LAT = +lat; LON = +lon; PLACE_NAME = nome || "Lugar"; window.__cfNaoSalvar = true; state._extremos = null;
+    return loadAll(false).then(function(ok){ if(!ok) return null; return fn(); }).then(function(r){ volta(); return r; }, function(e){ volta(); throw e; });
+  },
+  /* posiciona a previsão do app num dia e hora (toque no widget) */
+  irPara: function(ms){
+    try{
+      var d = new Date(ms), ix = state.weather.daily.time.indexOf(fmtDateISO(d)); if(ix < 0) return false;
+      state.selectedDay = ix; buildDays();
+      var idxs = getHoursForDay(ix), achou = 0;
+      for(var k = 0; k < idxs.length; k++){ if(new Date(state.weather.hourly.time[idxs[k]]).getHours() === d.getHours()){ achou = k; break; } }
+      state.selectedHour = achou; state.selectedMin = Math.floor(d.getMinutes() / 20) * 20;
+      buildTimeSlider(); renderSelectedHour(); return true;
+    }catch(e){ return false; }
+  },
   refresh: function(){ return loadAll(false).then(function(ok){ renderAll(); return ok; }); },
   render: function(){ renderAll(); },
   isca: function(){

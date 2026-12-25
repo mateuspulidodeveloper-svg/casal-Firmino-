@@ -499,6 +499,7 @@ function safeGet(key, fallback){
   }catch(e){ return fallback; }
 }
 function safeSet(key, value){
+  if(window.__cfNaoSalvar && (key === KEY_WEATHER || key === KEY_MARINE)) return true;
   try{ localStorage.setItem(key, JSON.stringify(value)); return true; }
   catch(e){ return false; }
 }
@@ -1537,14 +1538,14 @@ function init(){
   var wCache = safeGet(KEY_WEATHER, null);
   var mCache = safeGet(KEY_MARINE, null);
   var hadCache = false;
-  if(wCache && wCache.data){ state.weather = wCache.data; hadCache = true; }
+  if(wCache && wCache.data){ state.weather = wCache.data; hadCache = true; if(wCache.ts && !state.atualizadoEm) state.atualizadoEm = wCache.ts; }
   if(mCache && mCache.data){ state.marine = mCache.data; }
   if(hadCache){
     try{ renderAll(); }catch(e){}
     setStatus(true, "Atualizando a previsão...");
   }
 
-  loadAll(!hadCache).then(function(){
+  window.__cfCarga = loadAll(!hadCache && !window.__cfFundo).then(function(){
     try{ renderAll(); }catch(e){}
   }).catch(function(){
   }).then(function(){

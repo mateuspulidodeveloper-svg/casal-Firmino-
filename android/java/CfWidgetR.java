@@ -13,6 +13,44 @@ public class CfWidgetR extends android.appwidget.AppWidgetProvider {
     public void onAppWidgetOptionsChanged(android.content.Context ctx, android.appwidget.AppWidgetManager m, int id, android.os.Bundle op) {
         salvarTam(ctx, m, new int[]{ id });
         atualizar(ctx);
+        try {
+            android.content.SharedPreferences sp = ctx.getSharedPreferences("cf_widget", 0);
+            if (CfQuadros.formatoMudou(ctx, "r", sp.getInt("w", 0), sp.getInt("h", 0))) CfFundo.agendar(ctx, "desenhar");
+        } catch (Throwable e) { }
+    }
+
+    @Override
+    public void onDeleted(android.content.Context ctx, int[] ids) {
+        for (int id : ids) try { CfWidgetPonte.salvarLugar(ctx, id, ""); } catch (Throwable e) { }
+    }
+
+    /* botão de tocar/pausar a rádio (usado também pelo widget só da rádio) */
+    static boolean tocando() {
+        String e = CfRadio.estado;
+        return "tocando".equals(e) || "carregando".equals(e) || "reconectando".equals(e);
+    }
+
+    static android.app.PendingIntent botaoRadio(android.content.Context ctx, int base) {
+        int fl = android.app.PendingIntent.FLAG_UPDATE_CURRENT | (android.os.Build.VERSION.SDK_INT >= 23 ? android.app.PendingIntent.FLAG_IMMUTABLE : 0);
+        boolean toc = tocando(), pausadaVigia = "pausado".equals(CfRadio.estado) && CfRadio.vigia;
+        if (toc || pausadaVigia) {
+            android.content.Intent s = new android.content.Intent(ctx, CfRadio.class).setAction(toc ? CfRadio.PAUSAR : CfRadio.TOCAR);
+            s.putExtra("widget", true);
+            return android.os.Build.VERSION.SDK_INT >= 26
+                    ? android.app.PendingIntent.getForegroundService(ctx, base + (toc ? 2 : 3), s, fl)
+                    : android.app.PendingIntent.getService(ctx, base + (toc ? 2 : 3), s, fl);
+        }
+        return android.app.PendingIntent.getActivity(ctx, base + 4, abrirApp(ctx, "radio"), fl);
+    }
+
+    static String statusRadio() {
+        String e = CfRadio.estado;
+        boolean pausadaVigia = "pausado".equals(e) && CfRadio.vigia;
+        return "tocando".equals(e) ? "Ao vivo · toque para pausar"
+                : "carregando".equals(e) ? "Conectando…"
+                : "reconectando".equals(e) ? "Sinal caiu, reconectando…"
+                : pausadaVigia ? "Pausada · toque para voltar"
+                : "Toque no play para ouvir";
     }
 
     /* guarda o tamanho real do widget (em dp, celular em pé) para o app desenhar a imagem sem sobrar espaço */
@@ -60,53 +98,44 @@ public class CfWidgetR extends android.appwidget.AppWidgetProvider {
             int lay = id(ctx, "cf_widget_r", "layout"), img = id(ctx, "cf_wr_img", "id"), txt = id(ctx, "cf_wr_txt", "id");
             int status = id(ctx, "cf_wr_status", "id"), play = id(ctx, "cf_wr_play", "id"), barra = id(ctx, "cf_wr_barra", "id");
             if (lay == 0 || img == 0 || play == 0) return "err:layout";
-            android.graphics.Bitmap bm = null;
-            try { bm = CfQuadros.escolher(ctx, "r"); } catch (Throwable e) { }
-            boolean velho = false;
-            try { velho = bm == null && CfQuadros.velho(ctx, "r"); } catch (Throwable e) { }
-            java.io.File f = new java.io.File(ctx.getFilesDir(), "cf_widget.png");
-            if (bm == null && !velho && f.exists()) bm = android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath());
-
             int fl = android.app.PendingIntent.FLAG_UPDATE_CURRENT | (android.os.Build.VERSION.SDK_INT >= 23 ? android.app.PendingIntent.FLAG_IMMUTABLE : 0);
-            android.app.PendingIntent abrirMar = android.app.PendingIntent.getActivity(ctx, 7301, abrirApp(ctx, null), fl);
-
-            String e = CfRadio.estado;
-            boolean tocando = "tocando".equals(e) || "carregando".equals(e) || "reconectando".equals(e);
-            boolean pausadaVigia = "pausado".equals(e) && CfRadio.vigia;
-            android.app.PendingIntent botao;
-            if (tocando || pausadaVigia) {
-                android.content.Intent s = new android.content.Intent(ctx, CfRadio.class).setAction(tocando ? CfRadio.PAUSAR : CfRadio.TOCAR);
-                s.putExtra("widget", true);
-                botao = android.os.Build.VERSION.SDK_INT >= 26
-                        ? android.app.PendingIntent.getForegroundService(ctx, tocando ? 7302 : 7303, s, fl)
-                        : android.app.PendingIntent.getService(ctx, tocando ? 7302 : 7303, s, fl);
-            } else {
-                botao = android.app.PendingIntent.getActivity(ctx, 7304, abrirApp(ctx, "radio"), fl);
-            }
-            String st = "tocando".equals(e) ? "Ao vivo · toque para pausar"
-                    : "carregando".equals(e) ? "Conectando…"
-                    : "reconectando".equals(e) ? "Sinal caiu, reconectando…"
-                    : pausadaVigia ? "Pausada · toque para voltar"
-                    : "Toque no play para ouvir";
+            boolean tocando = tocando();
+            android.app.PendingIntent botao = botaoRadio(ctx, 7300);
+            String st = statusRadio();
+            boolean pediuFundo = false;
 
             for (int w : ids) {
+                String lug = CfWidgetPonte.lugar(ctx, w);
+                CfQuadros.Quadro q = null;
+                try { q = CfQuadros.escolherQ(ctx, CfWidgetPonte.pasta("r", lug)); } catch (Throwable e) { }
+                android.graphics.Bitmap bm = q == null ? null : q.bm;
+                boolean velho = false;
+                try { velho = bm == null && CfQuadros.velho(ctx, CfWidgetPonte.pasta("r", lug)); } catch (Throwable e) { }
+                java.io.File f = new java.io.File(ctx.getFilesDir(), "cf_widget.png");
+                if (bm == null && !velho && lug.length() == 0 && f.exists()) bm = android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath());
+                if (bm == null && lug.length() > 0 && !velho) pediuFundo = true;
+                android.app.PendingIntent abrirMar = android.app.PendingIntent.getActivity(ctx, 730100 + (Math.abs(w) % 90), abrirApp(ctx, lug.length() > 0 ? "lugar:" + lug + ";hoje" : null), fl);
                 android.widget.RemoteViews rv = new android.widget.RemoteViews(pk, lay);
                 if (bm != null) {
                     rv.setImageViewBitmap(img, bm);
                     rv.setViewVisibility(img, android.view.View.VISIBLE);
                     if (txt != 0) rv.setViewVisibility(txt, android.view.View.GONE);
-                } else if (velho) {
+                    rv.setContentDescription(img, q != null && q.desc.length() > 0 ? q.desc : "Mar de hoje");
+                } else if (velho || lug.length() > 0) {
                     rv.setViewVisibility(img, android.view.View.GONE);
-                    if (txt != 0) { rv.setViewVisibility(txt, android.view.View.VISIBLE); rv.setTextViewText(txt, "Pesca CF\nA previsão acabou.\nAbra o app com internet para baixar a nova."); }
+                    if (txt != 0) { rv.setViewVisibility(txt, android.view.View.VISIBLE); rv.setTextViewText(txt, velho ? "Pesca CF\nA previsão acabou.\nAbra o app com internet para baixar a nova." : "Pesca CF\nPreparando a previsão deste lugar…"); }
                 }
                 rv.setOnClickPendingIntent(img, abrirMar);
                 if (txt != 0) rv.setOnClickPendingIntent(txt, abrirMar);
+                CfWidgetS.zonas(ctx, rv, w, bm != null ? q : null, lug, "cf_wr_", 3, 0, abrirMar);
                 if (status != 0) rv.setTextViewText(status, st);
                 rv.setImageViewResource(play, tocando ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play);
                 rv.setOnClickPendingIntent(play, botao);
                 if (barra != 0) rv.setOnClickPendingIntent(barra, botao);
                 m.updateAppWidget(w, rv);
             }
+            if (pediuFundo) try { CfFundo.agendar(ctx, "lugares"); } catch (Throwable e) { }
+            try { CfWidgetT.atualizarRadio(ctx); } catch (Throwable e) { }
             return "ok:" + ids.length;
         } catch (Throwable e) {
             return "err:" + e.getMessage();

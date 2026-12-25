@@ -6,16 +6,45 @@ cfWs.setAllowFileAccess(true);
 cfWs.setAllowContentAccess(true);
 cfWs.setLoadWithOverviewMode(true);
 cfWs.setUseWideViewPort(true);
-cfWs.setBuiltInZoomControls(false);
+/* zoom com os dedos fica liberado só nas telas de leitura (o app troca a meta viewport) */
+cfWs.setBuiltInZoomControls(true);
 cfWs.setDisplayZoomControls(false);
-cfWs.setSupportZoom(false);
+cfWs.setSupportZoom(true);
 cfWs.setMediaPlaybackRequiresUserGesture(false);
 cfWs.setGeolocationEnabled(true);
 getWindow().setFlags(android.view.WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED, android.view.WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
 binding.webview1.setBackgroundColor(0xFF07141B);
 try { getWindow().setStatusBarColor(0xFF07141B); getWindow().setNavigationBarColor(0xFF07141B); } catch (Exception e) { }
 binding.webview1.setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null);
-binding.webview1.setWebViewClient(new android.webkit.WebViewClient());
+binding.webview1.setWebViewClient(new android.webkit.WebViewClient() {
+/* fotos dos peixes e iscas ficam em assets/cf/ (fora do HTML): o app pede https://casalfirmino.local/cf/... e entregamos o arquivo */
+android.webkit.WebResourceResponse cfArquivo(String url) {
+if (url == null || !url.startsWith("https://casalfirmino.local/cf/")) return null;
+String cam = url.substring("https://casalfirmino.local/".length());
+int q = cam.indexOf('?'); if (q >= 0) cam = cam.substring(0, q);
+if (cam.contains("..")) return null;
+String tipo = cam.endsWith(".png") ? "image/png" : cam.endsWith(".js") ? "text/javascript" : "image/webp";
+try {
+android.webkit.WebResourceResponse r = new android.webkit.WebResourceResponse(tipo, null, getAssets().open(cam));
+if (android.os.Build.VERSION.SDK_INT >= 21) { java.util.HashMap<String, String> h = new java.util.HashMap<String, String>(); h.put("Cache-Control", "max-age=31536000"); h.put("Access-Control-Allow-Origin", "*"); r.setResponseHeaders(h); }
+return r;
+} catch (Throwable e) {
+if (android.os.Build.VERSION.SDK_INT >= 21) return new android.webkit.WebResourceResponse("text/plain", null, 404, "Not Found", null, new java.io.ByteArrayInputStream(new byte[0]));
+return null;
+}
+}
+@Override
+public android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView v, android.webkit.WebResourceRequest req) {
+android.webkit.WebResourceResponse r = cfArquivo(req.getUrl().toString());
+return r != null ? r : super.shouldInterceptRequest(v, req);
+}
+@Override
+@SuppressWarnings("deprecation")
+public android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView v, String url) {
+android.webkit.WebResourceResponse r = cfArquivo(url);
+return r != null ? r : super.shouldInterceptRequest(v, url);
+}
+});
 
 if (android.os.Build.VERSION.SDK_INT >= 23) {
 java.util.ArrayList<String> cfPerms = new java.util.ArrayList<String>();
@@ -170,12 +199,42 @@ return true;
 
 /*__HTML__*/
 final String cfHtml = cfHtmlSb.toString();
+/* o HTML fica salvo para os widgets baixarem a previsão sem abrir o app (CfFundo) */
+try { Class.forName(getPackageName() + ".CfWidgetPonte").getMethod("salvarHtml", android.content.Context.class, String.class).invoke(null, getApplicationContext(), cfHtml); } catch (Throwable e) { }
 
 abstract class CfUriCb {
 abstract void got(android.net.Uri uri);
 }
 final String[] cfAcao = new String[]{ getIntent() != null ? getIntent().getStringExtra("cf_acao") : null };
+final String[] cfInsets = new String[]{ "0,0,0,0" };
 class CfPonte {
+/* tamanho da tela e do aparelho: entalhe/barras (em dp), memória, economia de bateria e tamanho da letra do Android */
+@android.webkit.JavascriptInterface
+public String insets() { return cfInsets[0]; }
+@android.webkit.JavascriptInterface
+public String aparelho() {
+try {
+android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(android.content.Context.ACTIVITY_SERVICE);
+android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
+am.getMemoryInfo(mi);
+boolean fraca = android.os.Build.VERSION.SDK_INT >= 19 && am.isLowRamDevice();
+boolean eco = false;
+try { android.os.PowerManager pm = (android.os.PowerManager) getSystemService(android.content.Context.POWER_SERVICE); eco = pm != null && pm.isPowerSaveMode(); } catch (Throwable e) { }
+float fs = getResources().getConfiguration().fontScale;
+return "{\"ramMb\":" + (mi.totalMem / 1048576L) + ",\"ramFraca\":" + fraca + ",\"economiaBateria\":" + eco + ",\"fonte\":" + fs + ",\"nucleos\":" + Runtime.getRuntime().availableProcessors() + "}";
+} catch (Throwable e) { return "{}"; }
+}
+@android.webkit.JavascriptInterface
+public String textoZoom(final double f) {
+runOnUiThread(new Runnable() { public void run() {
+try {
+float fs = getResources().getConfiguration().fontScale;
+int z = (int) Math.round(Math.max(0.8, Math.min(2.2, fs * f)) * 100);
+binding.webview1.getSettings().setTextZoom(z);
+} catch (Throwable e) { }
+} });
+return "ok";
+}
 android.location.LocationListener gpsOuv = null;
 void gpsManda(android.location.Location l, String fonte) {
 if (l == null) return;
@@ -978,6 +1037,38 @@ public String widgetRadioFixar() {
 try { return String.valueOf(cfChamar("CfWidgetR", "fixar", new Class<?>[]{android.content.Context.class}, new Object[]{getApplicationContext()})); } catch (Throwable e) { return "err:" + e.getMessage(); }
 }
 @android.webkit.JavascriptInterface
+public String widgetPedidos() {
+try { return String.valueOf(cfChamar("CfWidgetPonte", "pedidos", new Class<?>[]{android.content.Context.class}, new Object[]{getApplicationContext()})); } catch (Throwable e) { return "{}"; }
+}
+@android.webkit.JavascriptInterface
+public String widgetRaio() {
+try { return String.valueOf(cfChamar("CfWidgetPonte", "raio", new Class<?>[]{android.content.Context.class}, new Object[]{getApplicationContext()})); } catch (Throwable e) { return "16"; }
+}
+@android.webkit.JavascriptInterface
+public String widgetQuadroInfo(String tipo, String t, String info) {
+try { return String.valueOf(cfChamar("CfQuadros", "info", new Class<?>[]{android.content.Context.class, String.class, String.class, String.class}, new Object[]{getApplicationContext(), tipo, t, info})); } catch (Throwable e) { return "err"; }
+}
+@android.webkit.JavascriptInterface
+public String widgetDados(String lug, String json) {
+try { return String.valueOf(cfChamar("CfWidgetPonte", "dados", new Class<?>[]{android.content.Context.class, String.class, String.class}, new Object[]{getApplicationContext(), lug, json})); } catch (Throwable e) { return "err"; }
+}
+@android.webkit.JavascriptInterface
+public String widgetLugares(String json) {
+try { return String.valueOf(cfChamar("CfWidgetPonte", "lugares", new Class<?>[]{android.content.Context.class, String.class}, new Object[]{getApplicationContext(), json})); } catch (Throwable e) { return "err"; }
+}
+@android.webkit.JavascriptInterface
+public String widgetLugaresLer() {
+try { return String.valueOf(cfChamar("CfWidgetPonte", "lugaresLer", new Class<?>[]{android.content.Context.class}, new Object[]{getApplicationContext()})); } catch (Throwable e) { return "[]"; }
+}
+@android.webkit.JavascriptInterface
+public String widgetTFixar(String tipo) {
+try { return String.valueOf(cfChamar("CfWidgetT", "fixar", new Class<?>[]{android.content.Context.class, String.class}, new Object[]{getApplicationContext(), tipo})); } catch (Throwable e) { return "err"; }
+}
+@android.webkit.JavascriptInterface
+public String fundoAgendar(String modo) {
+try { return String.valueOf(cfChamar("CfWidgetPonte", "fundoAgendar", new Class<?>[]{android.content.Context.class, String.class}, new Object[]{getApplicationContext(), modo})); } catch (Throwable e) { return "err"; }
+}
+@android.webkit.JavascriptInterface
 public void irParaFundo() {
 runOnUiThread(new Runnable() { public void run() { try { moveTaskToBack(true); } catch (Throwable e) { } } });
 }
@@ -1550,6 +1641,25 @@ return "{\"sdk\":" + android.os.Build.VERSION.SDK_INT + ",\"bt\":" + (ad != null
 }
 final CfPonte cfPonte = new CfPonte();
 binding.webview1.addJavascriptInterface(cfPonte, "CFApp");
+/* entalhe da câmera e barras do sistema: quando o app desenha por baixo delas (Android 15), o conteúdo recebe a margem certa */
+if (android.os.Build.VERSION.SDK_INT >= 20) {
+binding.webview1.setOnApplyWindowInsetsListener(new android.view.View.OnApplyWindowInsetsListener() {
+@Override
+public android.view.WindowInsets onApplyWindowInsets(android.view.View v, android.view.WindowInsets ins) {
+try {
+int t, r, b, l;
+if (android.os.Build.VERSION.SDK_INT >= 30) {
+android.graphics.Insets i = ins.getInsets(android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout());
+t = i.top; r = i.right; b = i.bottom; l = i.left;
+} else { t = ins.getSystemWindowInsetTop(); r = ins.getSystemWindowInsetRight(); b = ins.getSystemWindowInsetBottom(); l = ins.getSystemWindowInsetLeft(); }
+float d = getResources().getDisplayMetrics().density;
+String n = String.format(java.util.Locale.US, "%.1f,%.1f,%.1f,%.1f", t / d, r / d, b / d, l / d);
+if (!n.equals(cfInsets[0])) { cfInsets[0] = n; cfPonte.js("window.CF&&CF.insets&&CF.insets()"); }
+} catch (Throwable e) { }
+return v.onApplyWindowInsets(ins);
+}
+});
+}
 {
 boolean novoIntent = false;
 try {

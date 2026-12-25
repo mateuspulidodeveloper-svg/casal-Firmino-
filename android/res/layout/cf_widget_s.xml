@@ -19,4 +19,72 @@
         android:layout_height="match_parent"
         android:contentDescription="Clima da semana"
         android:scaleType="fitCenter" />
+    <LinearLayout
+        android:id="@+id/cf_ws_zh"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal"
+        android:visibility="gone">
+        <FrameLayout
+            android:id="@+id/cf_ws_h0"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@android:color/transparent" />
+        <FrameLayout
+            android:id="@+id/cf_ws_h1"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@android:color/transparent" />
+        <FrameLayout
+            android:id="@+id/cf_ws_h2"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@android:color/transparent" />
+        <FrameLayout
+            android:id="@+id/cf_ws_h3"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@android:color/transparent" />
+        <FrameLayout
+            android:id="@+id/cf_ws_h4"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@android:color/transparent" />
+        <FrameLayout
+            android:id="@+id/cf_ws_h5"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@android:color/transparent" />
+        <FrameLayout
+            android:id="@+id/cf_ws_h6"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@android:color/transparent" />
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/cf_ws_zv"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:visibility="gone">
+        <FrameLayout
+            android:id="@+id/cf_ws_v0"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="@android:color/transparent" />
+        <FrameLayout
+            android:id="@+id/cf_ws_v1"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="@android:color/transparent" />
+    </LinearLayout>
 </FrameLayout>

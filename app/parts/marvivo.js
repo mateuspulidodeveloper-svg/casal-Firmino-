@@ -61,17 +61,33 @@ var MarVivo = (function(){
     }
     return out;
   }
+  /* a grade do mar (uns 400 KB) fica no IndexedDB: ler o localStorage travava a abertura do app */
+  function lerCache(){
+    if(D.dados) return Promise.resolve({ ts: D.ts || 0, dados: D.dados });
+    return KV.get(CHAVE).then(function(c){
+      if(!c){ try{ c = JSON.parse(localStorage.getItem(CHAVE) || "null"); if(c){ KV.set(CHAVE, c); localStorage.removeItem(CHAVE); } }catch(e){ c = null; } }
+      if(c && c.dados && !D.dados){ D.dados = c.dados; D.ts = c.ts; try{ avisar(); }catch(e){} }
+      return c;
+    });
+  }
   function carregar(forcar){
-    var c = null; try{ c = JSON.parse(localStorage.getItem(CHAVE) || "null"); }catch(e){}
-    if(c && c.dados && !D.dados){ D.dados = c.dados; D.ts = c.ts; }
-    if(!forcar && c && Date.now() - c.ts < 60 * 60000) return Promise.resolve(D.dados);
+    if(!forcar && D.dados && D.ts && Date.now() - D.ts < 60 * 60000) return Promise.resolve(D.dados);
+    if(D.carregando) return D.carregando;
+    D.carregando = lerCache().then(function(c){
+      if(!forcar && c && c.dados && Date.now() - c.ts < 60 * 60000){ D.carregando = null; return D.dados; }
+      D.carregando = null; return baixarGrade();
+    });
+    return D.carregando;
+  }
+  function baixarGrade(){
     if(D.carregando) return D.carregando;
     var p = pontos();
     var uV = "https://api.open-meteo.com/v1/forecast?latitude=" + p.la + "&longitude=" + p.lo + "&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation&timezone=America%2FSao_Paulo&forecast_days=7";
     var uM = "https://marine-api.open-meteo.com/v1/marine?latitude=" + p.la + "&longitude=" + p.lo + "&hourly=wave_height,wave_direction,wave_period,ocean_current_velocity,ocean_current_direction,sea_surface_temperature&timezone=America%2FSao_Paulo&forecast_days=7";
     D.carregando = Promise.all([baixar(uV), baixar(uM)]).then(function(r){
       D.dados = montar(r[0], r[1]);
-      try{ localStorage.removeItem("cf_mar_grade"); localStorage.removeItem("cf_mar_grade2"); localStorage.setItem(CHAVE, JSON.stringify({ ts: Date.now(), dados: D.dados })); }catch(e){}
+      try{ localStorage.removeItem("cf_mar_grade"); localStorage.removeItem("cf_mar_grade2"); localStorage.removeItem(CHAVE); }catch(e){}
+      KV.set(CHAVE, { ts: Date.now(), dados: D.dados });
       D.ts = Date.now();
       D.carregando = null; avisar(); return D.dados;
     }, function(e){ D.carregando = null; if(D.dados) return D.dados; throw e; });
@@ -389,11 +405,11 @@ var MarVivo = (function(){
     };
     I.ajustar = function(){
       var G = I.G, m = I.mapa; if(!G || !m) return;
-      var cv = G.gl.canvas, el = m.getContainer(), dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      var cv = G.gl.canvas, el = m.getContainer(), dpr = Math.min(window.devicePixelRatio || 1, window.CF_LEVE ? 1 : 1.75);
       if(!el.clientWidth) return;
       var w = Math.max(1, Math.round(el.clientWidth * dpr)), h = Math.max(1, Math.round(el.clientHeight * dpr));
       G.dpr = dpr;
-      if(w !== G.w || h !== G.h){ cv.width = w; cv.height = h; cv.style.width = el.clientWidth + "px"; cv.style.height = el.clientHeight + "px"; telas(G, w, h); particulas(G, Math.min(9000, Math.round(el.clientWidth * el.clientHeight / (op.densidade || 75)))); }
+      if(w !== G.w || h !== G.h){ cv.width = w; cv.height = h; cv.style.width = el.clientWidth + "px"; cv.style.height = el.clientHeight + "px"; telas(G, w, h); particulas(G, Math.min(window.CF_LEVE ? 3000 : 9000, Math.round(el.clientWidth * el.clientHeight / ((op.densidade || 75) * (window.CF_LEVE ? 2.5 : 1))))); }
       else { var gl = G.gl, vazio = new Uint8Array(w * h * 4); [G.t0, G.t1].forEach(function(t){ gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, vazio); }); }
       var b = m.getBounds(), lo0 = b.getWest(), lo1 = b.getEast(), la0 = b.getNorth(), la1 = b.getSouth();
       G.geo = [(lo0 - GRADE.lo0) / (GRADE.lo1 - GRADE.lo0), (GRADE.la1 - la0) / (GRADE.la1 - GRADE.la0), (lo1 - lo0) / (GRADE.lo1 - GRADE.lo0), (la0 - la1) / (GRADE.la1 - GRADE.la0)];
@@ -410,6 +426,7 @@ var MarVivo = (function(){
       var G = I.G; if(!G || I.parado) return;
       I.raf = requestAnimationFrame(I.quadro);
       if(!I.visivel()){ I.pausar(); return; }
+      if(window.CF_LEVE){ I.pulo = !I.pulo; if(I.pulo) return; }
       if(I.desloc || !G.campo || !G.geo) return;
       var gl = G.gl, M = MODOS[I.modo];
       alvo(G, G.t1, G.w, G.h); gl.disable(gl.BLEND);

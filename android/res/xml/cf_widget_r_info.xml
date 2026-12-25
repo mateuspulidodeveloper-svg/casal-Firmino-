@@ -8,4 +8,6 @@
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/cf_widget_r"
     android:previewImage="@drawable/cf_radio_logo"
+    android:configure="com.casal.firmino.CfConfig"
+    android:widgetFeatures="reconfigurable|configuration_optional"
     android:widgetCategory="home_screen" />
