@@ -12,3 +12,21 @@
     </intent-filter>
     <meta-data android:name="android.appwidget.provider" android:resource="@xml/cf_widget_r_info" />
 </receiver>
+<receiver android:name="com.casal.firmino.CfWidgetS$Hoje" android:exported="false" android:label="Pesca CF · Hoje e amanhã">
+    <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+    </intent-filter>
+    <meta-data android:name="android.appwidget.provider" android:resource="@xml/cf_ws_hoje_info" />
+</receiver>
+<receiver android:name="com.casal.firmino.CfWidgetS$Semana" android:exported="false" android:label="Pesca CF · Clima da semana">
+    <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+    </intent-filter>
+    <meta-data android:name="android.appwidget.provider" android:resource="@xml/cf_ws_semana_info" />
+</receiver>
+<receiver android:name="com.casal.firmino.CfWidgetS$Melhor" android:exported="false" android:label="Pesca CF · Próxima boa pescaria">
+    <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+    </intent-filter>
+    <meta-data android:name="android.appwidget.provider" android:resource="@xml/cf_ws_melhor_info" />
+</receiver>

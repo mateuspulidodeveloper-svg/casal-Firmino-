@@ -263,6 +263,7 @@ function acaoPendente(){
   else if(a === "radio" && CF.radioWidget) CF.radioWidget();
   else if(a === "story" && CF.stories) CF.stories.abrir("mar", { dia: new Date().getHours() >= 16 ? 1 : 0 });
   else if(a === "story_alerta" && CF.stories) CF.stories.abrir("alerta");
+  else if(a === "semana" && CF.semana){ go("home"); setTimeout(function(){ CF.semana.entrar(); var v = document.getElementById("daySelector"); if(v) v.scrollIntoView({ block: "start" }); }, 200); }
 }
 CF.acaoPendente = acaoPendente;
 

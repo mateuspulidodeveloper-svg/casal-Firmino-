@@ -908,6 +908,26 @@ return String.valueOf(cfChamar("CfWidgetR", "atualizar", new Class<?>[]{android.
 } catch (Throwable e) { return "err:" + e.getMessage(); }
 }
 @android.webkit.JavascriptInterface
+public String widgetSTams() {
+try { return String.valueOf(cfChamar("CfWidgetS", "tams", new Class<?>[]{android.content.Context.class}, new Object[]{getApplicationContext()})); } catch (Throwable e) { return ""; }
+}
+@android.webkit.JavascriptInterface
+public String widgetS(String tipo, String base64) {
+try {
+if (!"hoje".equals(tipo) && !"semana".equals(tipo) && !"melhor".equals(tipo)) return "err:tipo";
+byte[] png = android.util.Base64.decode(base64, android.util.Base64.DEFAULT);
+java.io.File tmp = new java.io.File(getFilesDir(), "cf_ws_" + tipo + ".tmp");
+java.io.FileOutputStream fo = new java.io.FileOutputStream(tmp);
+fo.write(png); fo.close();
+tmp.renameTo(new java.io.File(getFilesDir(), "cf_ws_" + tipo + ".png"));
+return String.valueOf(cfChamar("CfWidgetS", "atualizar", new Class<?>[]{android.content.Context.class, String.class}, new Object[]{getApplicationContext(), tipo}));
+} catch (Throwable e) { return "err:" + e.getMessage(); }
+}
+@android.webkit.JavascriptInterface
+public String widgetSFixar(String tipo) {
+try { return String.valueOf(cfChamar("CfWidgetS", "fixar", new Class<?>[]{android.content.Context.class, String.class}, new Object[]{getApplicationContext(), tipo})); } catch (Throwable e) { return "err:" + e.getMessage(); }
+}
+@android.webkit.JavascriptInterface
 public void brilho(final float v) {
 runOnUiThread(new Runnable() { public void run() {
 try { android.view.WindowManager.LayoutParams lp = getWindow().getAttributes(); lp.screenBrightness = v < 0 ? android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE : Math.max(0.02f, Math.min(1f, v)); getWindow().setAttributes(lp); } catch (Throwable e) { }

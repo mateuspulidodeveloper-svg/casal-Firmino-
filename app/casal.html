@@ -691,6 +691,7 @@ function buildDays(){
       chip.setAttribute("data-day", i);
       chip.addEventListener("click", (function(idx){
         return function(){
+          try{ if(window.CF && CF.semana) CF.semana.sair(); }catch(e){}
           state.selectedDay = idx;
           if(idx !== 0){
             var currentHours = getHoursForDay(idx);
@@ -703,6 +704,7 @@ function buildDays(){
       })(i));
       wrap.appendChild(chip);
     }
+    try{ if(window.CF && CF.semana) CF.semana.chip(wrap); }catch(e){}
   }catch(e){  }
 }
 
