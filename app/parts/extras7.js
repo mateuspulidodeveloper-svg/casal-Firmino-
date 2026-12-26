@@ -144,7 +144,7 @@ function indicarApp(){
   var ok = false; try{ ok = !!(CF.stories && CFPrev._t.state.weather && APP && APP.compartilharFotos); }catch(e){}
   if(ok){
     toast("Montando a prévia do mar de hoje…");
-    CF.stories.gerar("mar", { detalhe: "simples" }).then(function(d){ enviarFotos([d], t + "\n\nBaixe: " + "https://mateuspulidodeveloper-svg.github.io/casal-Firmino-/", true); }, function(){ indicarTexto(t); });
+    CF.stories.gerar("mar", { detalhe: "simples" }).then(function(d){ enviarFotos([d], t + "\n\nQuer o app? Me chama que eu te mando o arquivo.", true); }, function(){ indicarTexto(t); });
     return;
   }
   indicarTexto(t);
@@ -158,12 +158,12 @@ function indicarTexto(t){
 
 var apkOcupado = false;
 function enviarApk(modo){
-  if(!APP || !APP.compartilharApp){ indicarApp(); return; }
+  if(!APP || !APP.compartilharApp){ toast("Para enviar o arquivo do app, use o app instalado no celular."); return; }
   if(apkOcupado) return;
   var t = "Esse é o app *Pesca CF*, de pesca de Ubatuba. É de graça. Toque no arquivo para instalar (se pedir, permita instalar apps desta fonte).";
   var r = "";
   try{ r = APP.compartilharApp(t, modo || "") || ""; }catch(e){ r = "err"; }
-  if(r.indexOf("err:split") === 0){ toast("Este celular instalou o app em partes. Mande o link de download."); indicarApp(); return; }
+  if(r.indexOf("err:split") === 0){ toast("Este celular instalou o app em partes e não consegue enviar o arquivo. Peça o arquivo a quem te mandou o app."); return; }
   if(r.indexOf("ok") !== 0){ toast("Não consegui preparar o app."); return; }
   apkOcupado = true;
   toast("Preparando o app para enviar...");

@@ -541,6 +541,7 @@ var Album = (function(){
       var uN = Object.keys(b.un || {}).filter(function(u){ return !a || !a.un[u]; })[0];
       return { uN: uN, pid: p, nome: P.nome, r: P.r, nova: !a, q: b.q, br: b.br && !(a && a.br), sobe: a && b.nv > a.nv ? NIVF[b.nv].n : "", v: nv2.length ? +nv2[nv2.length - 1] : b.v || 0, fotoNova: a && nv2.length > 0, fotoRara: vr !== undefined }; });
     var raro = cartas.filter(function(x){ return x.nova && x.r === 3; })[0];
+    var novaN = cartas.filter(function(x){ return x.nova; })[0];
     try{ lsSet(KCOLA, ls(KCOLA, []).concat(cartas.filter(function(x){ return x.nova; }).map(function(x){ return x.pid; })).slice(-12)); }catch(e){}
     var nov = novidades();
     var el = $("albPack"); if(el) el.remove();
@@ -550,7 +551,8 @@ var Album = (function(){
       "<small>" + (raro ? "Peixe raro!" : "Pacote da pescaria") + "</small><b>" + (raro ? esc(raro.nome) + " no álbum" : cartas.length + (cartas.length > 1 ? " figurinhas" : " figurinha")) + "</b>" +
       "<div class='alb-pk-cartas'>" + cartas.map(function(x, i){ return "<div class='alb-carta r" + x.r + (x.br ? " br" : "") + "' style='animation-delay:" + (0.25 + i * 0.22) + "s'><i>" + fotoP(x.pid, x.v) + "</i><span>" + esc(x.nome) + "</span><em>" + (x.uN ? "ÚNICA: " + UNI[x.uN].n.toUpperCase() : x.fotoRara ? "FOTO RARA" : x.nova ? "NOVA" : x.fotoNova ? "FOTO NOVA" : x.br ? "BRILHANTE" : x.sobe ? x.sobe.toUpperCase() : "×" + x.q) + "</em></div>"; }).join("") + "</div>" +
       (nov.length ? "<ul class='alb-pk-nov'>" + nov.slice(0, 3).map(function(n){ return "<li>" + I(n.k === "nivel" ? "star" : n.k === "desafio" ? "flag" : n.k === "unica" ? "sparkle" : "medal", "i-xs") + esc(n.txt) + "</li>"; }).join("") + "</ul>" : "") +
-      "<div class='alb-pk-bts'><button class='btn btn-primary' data-pk='post'>" + I("share", "i-xs") + (raro ? "Postar o peixe raro" : "Postar o pacote") + "</button>" + (nov.length ? "<button class='btn btn-outline' data-pk='alb'>" + I("grid", "i-xs") + "Colar no álbum</button><button class='btn btn-outline' data-pk='nov'>" + I("medal", "i-xs") + "Postar conquista</button>" : "") + "<button class='btn btn-ghost' data-pk='x'>Fechar</button></div></div>";
+      "<div class='alb-pk-bts'><button class='btn btn-primary' data-pk='post'>" + I("share", "i-xs") + (raro ? "Postar o peixe raro" : "Postar o pacote") + "</button>" +
+      "<div class='alb-pk-mini'><button class='btn btn-outline' data-pk='trofeu'>" + I("trophy", "i-xs") + "Troféu</button>" + ((r.capturas || []).length > 1 ? "<button class='btn btn-outline' data-pk='carr'>" + I("layers", "i-xs") + "Carrossel</button>" : "") + (novaN && !raro ? "<button class='btn btn-outline' data-pk='fig'>" + I("medal", "i-xs") + "Figurinha nova</button>" : "") + "</div>" + (nov.length ? "<button class='btn btn-outline' data-pk='alb'>" + I("grid", "i-xs") + "Colar no álbum</button><button class='btn btn-outline' data-pk='nov'>" + I("medal", "i-xs") + "Postar conquista</button>" : "") + "<button class='btn btn-ghost' data-pk='x'>Fechar</button></div></div>";
     document.body.appendChild(el); haptic(raro ? 120 : 60);
     requestAnimationFrame(function(){ el.classList.add("show"); });
     var fecha = function(){ el.classList.remove("show"); setTimeout(function(){ el.remove(); }, 300); };
@@ -558,6 +560,9 @@ var Album = (function(){
       var b = e.target.closest("[data-pk]"); if(!b){ if(e.target === el) fecha(); return; }
       var a = b.getAttribute("data-pk"); fecha();
       if(a === "post") CF.stories.abrir(raro ? "figurinha" : "pacote", raro ? { pid: raro.pid } : { rid: r.id });
+      else if(a === "trofeu") CF.stories.abrir("trofeu", { rid: r.id });
+      else if(a === "carr") CF.stories.abrir("pescaria", { rid: r.id, carr: "1" });
+      else if(a === "fig") CF.stories.abrir("figurinha", { pid: novaN.pid });
       else if(a === "alb"){ var pp = paginas(), ix = 0; pp.forEach(function(pg, i){ if(pg.l.some(function(q){ return q.id === cartas[0].pid; })) ix = i; }); AB.aba = "fig"; AB.fil = "pg"; AB.busca = ""; AB.pg = ix; setTimeout(function(){ abrir(); }, 320); }
       else if(a === "nov") CF.stories.abrir(nov[0].k === "nivel" ? "carteira" : nov[0].k === "unica" ? "figurinha" : "conquista", nov[0].post);
     });
@@ -566,6 +571,7 @@ var Album = (function(){
   /* sem captura (ou só edição): conquistas novas viram aviso com atalho para postar */
   function avisarNovidades(){
     var l = novidades(); if(!l.length) return;
+    try{ if(Ofertas.album(l)) return; }catch(e){}
     setTimeout(function(){ haptic(40); toast(l[0].txt, "POSTAR", function(){ CF.stories.abrir(l[0].k === "nivel" ? "carteira" : "conquista", l[0].post); }); }, 3200);
   }
 

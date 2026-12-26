@@ -1,7 +1,6 @@
 /* Posts para stories e feed (1080 x 1920 ou 1080 x 1350). Todo post leva a marca do app e pode sair como imagem ou como vídeo curto. */
 var Stories = (function(){
   var W = 1080, DUR = 7.5, FPS = 24, TAU = Math.PI * 2;
-  var SITE = "https://mateuspulidodeveloper-svg.github.io/casal-Firmino-/";
   var NV = [{ n: "Limpa", c: "#3fd28a" }, { n: "Turva", c: "#f2c45a" }, { n: "Suja", c: "#c98042" }];
   var DIAS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
   var S = { tipo: null, op: {}, D: null, chave: "", gerando: 0 };
@@ -1618,18 +1617,17 @@ var Stories = (function(){
     titulo: function(D){ return "Pesca CF " + D.v + " chegou"; },
     frases: function(D){ return [M.novidades.titulo(D), "Novidades no app", "Atualizei o app"]; },
     texto: function(op, D){ return "Pesca CF " + D.v + ": " + D.l.join(", ") + "."; },
-    cont: function(o, D){ var y = titulo(o, o.L.top); y = gancho(o, "Grátis · atualize pelo site", y, 1); listaChecks(o, D.l, y, 1.5, 32); rodape(o, { cta: "Baixe ou atualize no site do Pesca CF" }); } };
+    cont: function(o, D){ var y = titulo(o, o.L.top); y = gancho(o, "Grátis · peça o arquivo novo", y, 1); listaChecks(o, D.l, y, 1.5, 32); rodape(o, { cta: "Quer o app? Me chama que eu te mando" }); } };
   M.cartaz = { nome: "Cartaz para lojas", ic: "tag", desc: "Para lojas de pesca e marinas divulgarem o app.", tema0: "claro", pode: function(){ return true; },
     prep: function(op){ return Promise.resolve({ loja: (op.loja || "").trim() }); },
     est: function(){ return "info"; },
     titulo: function(){ return "Previsão de pesca grátis para Ubatuba"; },
-    frases: function(){ return ["Previsão de pesca grátis para Ubatuba", "Pescador, baixe grátis", "O app do pescador caiçara"]; },
-    texto: function(op, D){ return "App grátis de previsão de pesca para Ubatuba" + (D.loja ? ", indicado por " + D.loja : "") + ". Baixe pelo site."; },
+    frases: function(){ return ["Previsão de pesca grátis para Ubatuba", "Pescador, é grátis", "O app do pescador caiçara"]; },
+    texto: function(op, D){ return "App grátis de previsão de pesca para Ubatuba" + (D.loja ? ", indicado por " + D.loja : "") + ". Peça o app" + (D.loja ? " na loja" : " a quem já tem") + "."; },
     cont: function(o, D){
       var c = o.c, P = o.P, y = titulo(o, o.L.top); y = gancho(o, D.loja ? "Indicado por " + D.loja : "Feito em Ubatuba", y, 1);
       y = listaChecks(o, ["Nota da pesca hora a hora", "Maré, ondas e vento", "Água limpa ou turva nas praias", "Hora de tatuí e corrupto", "Diário das suas pescarias"], y, 1.5, 30) + 50;
-      var host = SITE.replace("https://", "").replace(/\/$/, ""), p1 = host.split("/")[0], p2 = host.split("/")[1] || "";
-      entra(c, 3.5, function(){ tx(c, "Baixe grátis:", W / 2, y, 30, P.f2, 800, "center"); tx(c, p1, W / 2, y + 58, 38, P.fg, 900, "center"); if(p2) tx(c, "/" + p2, W / 2, y + 108, 38, P.fg, 900, "center"); });
+      entra(c, 3.5, function(){ tx(c, "Quer o app? É grátis.", W / 2, y, 34, P.f2, 800, "center"); tx(c, D.loja ? "Peça aqui na loja:" : "Peça para quem já tem:", W / 2, y + 58, 38, P.fg, 900, "center"); tx(c, "mandamos o arquivo pelo WhatsApp", W / 2, y + 108, 30, P.fg, 800, "center"); });
       rodape(o, {});
     } };
 
@@ -2935,11 +2933,44 @@ var Stories = (function(){
     h += grupo("Figurinha", [chip("data-stos", "adesivo:", "Nenhuma", !op.adesivo)].concat(ADESIVOS.map(function(s){ return chip("data-stos", "adesivo:" + s, s, op.adesivo === s); })), "st-rola");
     h += grupo("Formato", [chip("data-stos", "video:", I("image", "i-xs") + " Imagem", !op.video), chip("data-stos", "video:1", I("play", "i-xs") + " Vídeo curto", !!op.video)]);
     if(m.extra && !m.nCenas) h += grupo("Tamanho do story", [chip("data-stos", "partes:", "Longo: 2 partes" + (op.video ? " (15 s)" : ""), longo(S.tipo, op)), chip("data-stos", "partes:1", "Curto: 1 parte", !longo(S.tipo, op))]);
-    h += grupo("Tamanho", [chip("data-stos", "feed:", "Story 9:16", !op.feed && !op.wa), chip("data-stos", "wa:1", "Status do WhatsApp", !op.feed && !!op.wa)].concat(m.feed ? [chip("data-stos", "feed:1", "Feed 4:5", !!op.feed)] : []));
     var ncv = nCenas(S.tipo, op, D); if(op.video && ncv > 1) h += grupo("Duração do vídeo", [chip("data-stos", "reels:", "Normal (" + Math.round(DUR * ncv) + " s)", !op.reels), chip("data-stos", "reels:1", "Reels: 15 s", !!op.reels)]);
     (m.opcoes || []).forEach(function(x){ h += "<div class='set-row'><div>" + x[1] + "<small>Se desligado, mostra só a região (Norte, Centro ou Sul).</small></div><label class='switch'><input type='checkbox' data-stck='" + x[0] + "'" + (op[x[0]] ? " checked" : "") + "><i></i></label></div>"; });
-    h += legendaHtml();
-    return h;
+    try{ var de = $("stDest"); if(de) de.innerHTML = destHtml(); }catch(e){}
+    return "<div data-ab='img'>" + h + "<button class='btn btn-outline st-proxab' data-stab='txt'>Próximo: texto " + I("right", "i-xs") + "</button></div><div data-ab='txt'>" + legendaHtml() + "<button class='btn btn-outline st-proxab' data-stab='env'>Próximo: enviar " + I("right", "i-xs") + "</button></div>";
+  }
+  /* ---------- destino primeiro: define tamanho, margens e o botão principal ---------- */
+  var DESTS = [["story", "Story IG", "camera"], ["feed", "Feed IG", "grid"], ["status", "Status WhatsApp", "chat"], ["conversa", "Conversa", "users"], ["salvar", "Salvar", "download"]];
+  function destAtual(){ var op = S.op || {}; if(S.dest) return S.dest; return op.wa ? "status" : op.feed ? "feed" : "story"; }
+  function destHtml(){
+    var m = M[S.tipo] || {}, d = destAtual();
+    return "<div class='st-rot'>Para onde vai?</div><div class='st-chips st-destc'>" + DESTS.map(function(x){ var off = x[0] === "feed" && !m.feed; return "<button class='pchip" + (d === x[0] ? " on" : "") + "' data-stdest='" + x[0] + "'" + (off ? " disabled title='Este modelo é só para story'" : "") + ">" + I(x[2], "i-xs") + x[1] + "</button>"; }).join("") + "</div>";
+  }
+  function aplicarDest(d){
+    var m = M[S.tipo] || {}; if(d === "feed" && !m.feed) d = "story";
+    S.dest = d; delete S.op.feed; delete S.op.wa;
+    if(d === "feed" || (d === "conversa" && m.feed)) S.op.feed = "1";
+    if(d === "status") S.op.wa = "1";
+    botaoPrincipal();
+  }
+  function botaoPrincipal(){
+    var b = $("stIg"); if(!b) return; var d = destAtual();
+    var L = { story: ["camera", "Postar no story"], feed: ["grid", "Postar no feed"], status: ["chat", "Pôr no status do WhatsApp"], conversa: ["chat", "Mandar numa conversa"], salvar: ["download", "Salvar na galeria"] }[d] || ["camera", "Postar no Instagram"];
+    b.innerHTML = I(L[0]) + "<span>" + L[1] + "</span>"; b.setAttribute("data-dest", d);
+  }
+  function enviarPrincipal(){ var d = destAtual(); enviar(d === "story" || d === "feed" ? "ig" : d === "status" || d === "conversa" ? "wa" : "gal"); }
+  function aba(a){ S.aba = a; var f = $("sheetStory"); if(!f) return; f.setAttribute("data-staba", a); Array.prototype.forEach.call(f.querySelectorAll("[data-stab]"), function(b){ b.classList.toggle("on", b.getAttribute("data-stab") === a); }); }
+  /* ---------- escolhas lembradas por modelo (tema, formato, destino) ---------- */
+  function prefs(){ var o = lerLS("cf_st_pref", {}); return o && typeof o === "object" ? o : {}; }
+  function lembrarPref(){ try{ var o = prefs(), op = S.op || {}; o[S.tipo] = { tema: op.tema || "", video: op.video ? 1 : 0, dest: destAtual(), detalhe: op.detalhe || "", moldura: op.moldura || "" }; gravarLS("cf_st_pref", o); }catch(e){} }
+  function usarPref(tipo, op){
+    var p = prefs()[tipo]; if(!p) return op;
+    if(op.tema === undefined && p.tema) op.tema = p.tema;
+    if(op._gal && tipo !== "convite") op.video = p.video ? "1" : undefined;
+    if(op.detalhe === undefined && p.detalhe && tipo === "mar") op.detalhe = p.detalhe;
+    if(op.moldura === undefined && p.moldura) op.moldura = p.moldura;
+    if(op.video === undefined) delete op.video;
+    if(op.feed === undefined && op.wa === undefined && p.dest){ S.dest = p.dest; if(p.dest === "feed" || p.dest === "conversa"){ if(M[tipo].feed) op.feed = "1"; } if(p.dest === "status") op.wa = "1"; }
+    return op;
   }
   function tiposHtml(){ return disponiveis().map(function(k){ return "<button class='st-tipo" + (k === S.tipo ? " on" : "") + "' data-stt='" + k + "'>" + I(M[k].ic, "i-xs") + M[k].nome + "</button>"; }).join(""); }
   function render(){
@@ -3097,7 +3128,7 @@ var Stories = (function(){
     if(LEG.cai){ var w = caicaraDia(); if(w) p.push("Palavra caiçara: " + w[0].toLowerCase() + ". " + w[1]); }
     p.push(escolhe(PERG[c], t + "p"));
     var cr = creditosPost(t, D); if(cr) p.push(cr);
-    p.push("App grátis Pesca CF (Casal Firmino): " + SITE + "\n@firminocasal");
+    p.push("App grátis Pesca CF (Casal Firmino). Quer o app? Me chama que eu te mando.\n@firminocasal");
     p.push(traduz(LEG.lang, t, op, D));
     if(!LEG.com) p.push(tagsPost(t, D, tam === "longa" ? 10 : 8).join(" "));
     return p.filter(Boolean).join("\n\n");
@@ -3239,7 +3270,8 @@ var Stories = (function(){
   var HK = "cf_st_hist";
   function hist(){ try{ var l = JSON.parse(localStorage.getItem(HK) || "[]"); return Array.isArray(l) ? l : []; }catch(e){ return []; } }
   function registrarPost(onde){
-    try{ var l = hist(); l.push({ tipo: S.tipo, t: Date.now(), onde: onde }); localStorage.setItem(HK, JSON.stringify(l.filter(function(x){ return x.t > Date.now() - 120 * 864e5; }).slice(-200))); }catch(e){}
+    try{ var l = hist(); var oc = {}; try{ Object.keys(S.op || {}).forEach(function(k){ var v = S.op[k]; if(k !== "foto" && (typeof v !== "string" || v.length < 80) && typeof v !== "object") oc[k] = v; }); }catch(e){}
+      l.push({ tipo: S.tipo, t: Date.now(), onde: onde, op: oc }); localStorage.setItem(HK, JSON.stringify(l.filter(function(x){ return x.t > Date.now() - 120 * 864e5; }).slice(-200))); }catch(e){}
     if(S.tipo === "sabia" && S.D && S.D.id) sabMarcar(S.D.id);
   }
   function ultimoPost(k){ var l = hist().filter(function(x){ return x.tipo === k; }); return l.length ? l[l.length - 1].t : 0; }
@@ -3258,7 +3290,7 @@ var Stories = (function(){
   function enviar(onde, ok){
     if(!S.D){ toast("Espere o post ficar pronto."); return; }
     if(!ok && onde !== "gal"){ var av = conferir(); if(av.length){ ask("Antes de postar:\n\n• " + av.join("\n• "), function(){ enviar(onde, true); }, { yes: "POSTAR ASSIM", no: "VOLTAR" }); return; } }
-    haptic(10); registrarPost(onde);
+    haptic(10); registrarPost(onde); lembrarPref();
     if(S.op.video){ enviarVideo(onde); return; }
     if(ENV.on) return; ENV.on = 1;
     var bt = $(onde === "ig" ? "stIg" : onde === "wa" ? "stWa" : onde === "gal" ? "stGal" : "stOutros");
@@ -3283,9 +3315,11 @@ var Stories = (function(){
     enviarFotos(ds, tx2, onde === "wa");
   }
   function abrir(tipo, op, auto){
-    S.tipo = tipo || S.tipo || "mar"; S.op = op || {}; S.D = null; S.chave = ""; S.auto = auto || ""; LEG.fx = S.fxProx || ""; S.fxProx = "";
+    S.tipo = tipo || S.tipo || "mar"; S.op = op || {}; S.D = null; S.chave = ""; S.auto = auto || ""; LEG.fx = S.fxProx || ""; S.fxProx = ""; S.dest = "";
+    if(S.op._gal && M[S.tipo] && S.op.video && (S.tipo === "pescaria" || S.tipo === "trofeu" || S.tipo === "pacote")) delete S.op.video;
+    if(M[S.tipo]) usarPref(S.tipo, S.op); delete S.op._gal;
     if(S.tipo === "convite" && !S.op.onde) S.op.onde = nomeLugar("");
-    openSheet("sheetStory"); render();
+    openSheet("sheetStory"); aba(auto ? "env" : "img"); render(); botaoPrincipal();
     carregarAgua().then(function(ok){ if(ok && $("sheetStory").classList.contains("show")) $("stTipos").innerHTML = tiposHtml(); });
   }
 
@@ -3413,38 +3447,173 @@ var Stories = (function(){
         (x.i === 0 ? "<button class='cpc-b' data-cpt='" + x.t + "'>Fazer</button>" : "<button class='cpc-b" + (tem ? " ok" : "") + "' data-cplb='" + t.getTime() + ":" + x.t + "'>" + (tem ? I("check", "i-xs") + hh(t.getTime()) : I("bell", "i-xs") + "Lembrar") + "</button>") + "</div>";
     }).join("") + "</div>";
   }
-  var GAL = { raf: 0, vis: {}, D: {} };
+  /* ================= central de compartilhamento ================= */
+  var GAL = { raf: 0, vis: {}, D: {}, fila: [], io: null };
   function opPadrao(k){ return k === "convite" ? { dia: 1, hora: 6, onde: nomeLugar("") } : {}; }
-  function menu(){
-    var f = $("sheetCompart"); if(!f) return;
-    var tipos = ordenarSug(disponiveis()); GAL.vis = {}; GAL.D = {};
-    var top = tipos.length && pesoSug(tipos[0]) >= 60 ? tipos[0] : "";
-    $("cpGrade").innerHTML = tipos.map(function(k){ return "<button class='cp-post" + (k === top ? " sug" : "") + "' data-cpt='" + k + "'>" + (k === top ? "<span class='cp-sug'>" + I("star", "i-xs") + "Sugerido hoje</span>" : "") + "<canvas id='cpc_" + k + "' width='216' height='384'></canvas><div class='cp-txt'><b>" + M[k].nome + "</b><small>" + (M[k].desc || "") + "</small>" + (ultimoPost(k) ? "<small class='cp-ha'>" + I("clock", "i-xs") + cap(haTxt(ultimoPost(k))) + "</small>" : "") + "<em>Usar este" + I("right", "i-xs") + "</em></div></button>"; }).join("");
-    var cal = $("cpCal"); if(!cal){ cal = document.createElement("div"); cal.id = "cpCal"; $("cpGrade").parentNode.insertBefore(cal, $("cpGrade")); }
-    try{ cal.innerHTML = calHtml(); }catch(e){ cal.innerHTML = ""; }
-    openSheet("sheetCompart");
-    var io = null; try{ io = new IntersectionObserver(function(es){ es.forEach(function(e){ GAL.vis[e.target.id.slice(4)] = e.isIntersecting; }); }, { threshold: 0.5 }); }catch(e){}
-    tipos.forEach(function(k){ var cv = $("cpc_" + k); if(io) io.observe(cv); else GAL.vis[k] = false; });
-    var fila = tipos.slice();
-    (function prox(){
-      if(!fila.length || !f.classList.contains("show")) return;
-      var k = fila.shift(), op = opPadrao(k);
-      prep(k, op).then(function(D){ GAL.D[k] = D; var cv = $("cpc_" + k); if(cv) desenhaEm(cv, k, D, op, 99, false); }, function(){}).then(function(){ setTimeout(prox, 16); });
-    })();
-    if(GAL.raf) cancelAnimationFrame(GAL.raf);
-    var t0 = performance.now(), ult = 0;
-    (function q(t){
-      if(!f.classList.contains("show")){ GAL.raf = 0; if(io) io.disconnect(); return; }
-      if(t - ult > 50){ ult = t; var tt = ((t - t0) / 1000) % DUR; Object.keys(GAL.vis).forEach(function(k){ if(GAL.vis[k] && GAL.D[k]){ var cv = $("cpc_" + k); if(cv) desenhaEm(cv, k, GAL.D[k], opPadrao(k), tt, true); } }); }
-      GAL.raf = requestAnimationFrame(q);
-    })(t0);
+  var CP = { vista: "ini", aba: "agora", mom: "", busca: "", rid: "", lista: false };
+  try{ CP.lista = localStorage.getItem("cf_cp_vista") === "lista"; }catch(e){}
+  var ABAS = [["agora", "Para agora", "star"], ["mar", "Hoje no mar", "wave"], ["pesca", "Nossas pescarias", "fish"], ["album", "Álbum e conquistas", "medal"], ["saber", "Saber", "book"], ["convite", "Convites e datas", "calendar"], ["app", "App e rádio", "sparkle"], ["plan", "Planejar", "clock"]];
+  var ABA_DE = {
+    mar: ["mar", "feriado", "fds", "virou", "agua", "alerta", "chuva", "antes", "clima", "semana", "tainha", "lua"],
+    pesca: ["pescaria", "trofeu", "recorde", "pacote", "mes", "ano", "duelo", "mapa", "lugar", "agora", "mural", "desafio"],
+    album: ["figurinha", "figdia", "variacoes", "album", "faltam", "dificeis", "compara", "conquista", "carteira", "placar", "duelopx", "linha", "colecao"],
+    saber: ["sabia", "dica", "caicara", "estacao", "regras", "isca", "quiz", "mito", "receita"],
+    convite: ["convite", "enquete", "conta", "aniver"],
+    app: ["radio", "novidades", "cartaz"]
+  };
+  var MOMS = [["", "Qualquer hora"], ["antes", "Antes de pescar"], ["pescando", "Pescando"], ["depois", "Depois da pescaria"], ["sem", "Dia sem pesca"]];
+  var MOM_DE = {
+    antes: ["mar", "fds", "feriado", "clima", "semana", "virou", "agua", "chuva", "antes", "convite", "enquete", "conta", "lua", "alerta", "tainha", "isca"],
+    pescando: ["agora", "radio", "mar", "alerta"],
+    depois: ["pescaria", "trofeu", "recorde", "pacote", "figurinha", "conquista", "lugar", "mes", "ano", "duelo", "mapa", "linha", "colecao", "mural", "desafio", "carteira"],
+    sem: ["sabia", "dica", "caicara", "estacao", "regras", "quiz", "mito", "receita", "album", "faltam", "dificeis", "figdia", "variacoes", "compara", "placar", "duelopx", "novidades", "cartaz", "aniver", "lua", "conta", "enquete"]
+  };
+  var NOVOS = ["quiz", "mito", "enquete", "lua", "isca", "receita", "conta", "clima", "caicara", "estacao", "virou", "dica", "regras", "ano"];
+  var MOTIVO = { alerta: "Aparece quando há alerta no mar", virou: "Aparece quando o tempo vai mudar", feriado: "Aparece até 15 dias antes de um feriado", tainha: "Aparece quando a tainha está chegando",
+    chuva: "Aparece depois de chuva forte na serra", antes: "Aparece quando a água está turva", agua: "Abra a previsão com internet", aniver: "No dia do aniversário de pesca",
+    duelo: "Cadastre a dupla e registre peixes neste mês", placar: "Cadastre outra pessoa neste celular", duelopx: "Registre a mesma espécie com a dupla", recorde: "Registre um peixe com peso",
+    lugar: "Desbloqueie um lugar pescando nele", mes: "Registre uma pescaria neste mês", ano: "Registre uma pescaria neste ano", isca: "Anote a isca nas capturas", compara: "Receba o placar da turma",
+    conquista: "Ganhe um selo, grupo ou desafio do álbum", agora: "Abra a previsão com internet" };
+  var MOTIVO_ABA = { mar: "Abra a previsão com internet", pesca: "Registre uma pescaria com peixe", album: "Registre peixes para montar o álbum", saber: "Ainda não disponível", convite: "Ainda não disponível", app: "Ainda não disponível" };
+  function abaDe(k){ for(var a in ABA_DE) if(ABA_DE[a].indexOf(k) >= 0) return a; return "app"; }
+  function semAcento(s){ return String(s || "").toLowerCase().normalize ? String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") : String(s || "").toLowerCase(); }
+  function cpFavs(){ var l = lerLS("cf_cp_fav", []); return Array.isArray(l) ? l : []; }
+  function recentes(){ var l = hist().slice().reverse(), out = []; l.forEach(function(x){ if(M[x.tipo] && out.indexOf(x.tipo) < 0) out.push(x.tipo); }); return out.slice(0, 6); }
+  function podeK(k){ try{ return !!M[k].pode(); }catch(e){ return false; } }
+  function seloHtml(k){
+    var m = M[k], s = [];
+    if(NOVOS.indexOf(k) >= 0) s.push("<i class='cps nv'>Novo</i>");
+    if(m.nCenas || m.extra || m.partesChip) s.push("<i class='cps'>Carrossel</i>");
+    if(m.feed) s.push("<i class='cps'>Feed</i>");
+    var u = ultimoPost(k); if(u) s.push("<i class='cps hs'>" + haTxt(u) + "</i>");
+    return s.length ? "<span class='cp-selos'>" + s.join("") + "</span>" : "";
   }
-
+  function cardHtml(k, sug){
+    var m = M[k], ok = podeK(k), fav = cpFavs().indexOf(k) >= 0;
+    if(!ok) return "<div class='cp-post off'><div class='cp-ph'>" + I(m.ic || "share") + "</div><div class='cp-txt'><b>" + esc(m.nome) + "</b><small>" + esc(MOTIVO[k] || MOTIVO_ABA[abaDe(k)]) + "</small></div></div>";
+    return "<div class='cp-post" + (sug ? " sug" : "") + "' role='button' tabindex='0' data-cpt='" + k + "'>" + (sug ? "<span class='cp-sug'>" + I("star", "i-xs") + "Sugerido hoje</span>" : "") +
+      "<button class='cp-fav" + (fav ? " on" : "") + "' data-cpfav='" + k + "' aria-label='" + (fav ? "Tirar dos favoritos" : "Favoritar") + "'>" + I("star", "i-xs") + "</button>" +
+      "<canvas id='cpc_" + k + "' width='216' height='384'></canvas><div class='cp-txt'><b>" + esc(m.nome) + "</b><small>" + esc(m.desc || "") + "</small>" + seloHtml(k) + "</div></div>";
+  }
+  function grade(l, sugK){ return "<div class='cp-grade" + (CP.lista ? " lista" : "") + "'>" + l.map(function(k){ return cardHtml(k, k === sugK); }).join("") + "</div>"; }
+  /* ---------- compartilhar o app (só o arquivo: não existe link de download fixo) ---------- */
+  function appHtml(){
+    var v = ""; try{ v = APP && APP.versao ? APP.versao() : ""; }catch(e){}
+    return "<div class='cp-app'><div class='cp-app-top'><div class='cp-app-logo'>" + (typeof logoCasal === "function" ? logoCasal("cp-app-l") : I("share")) + "</div><div><small>Compartilhar o app</small><b>Pesca CF" + (v ? " " + esc(v) : "") + "</b><span>Mande o arquivo do app. Quem recebe toca nele e instala. Não precisa de loja nem de link.</span></div></div>" +
+      "<div class='cp-app-bts'><button class='btn cp-app-wa' data-cpapp='whatsapp'>" + I("chat", "i-xs") + "Enviar pelo WhatsApp</button><button class='btn btn-outline' data-cpapp='outros'>" + I("share", "i-xs") + "Bluetooth, Quick Share e outros</button><button class='btn btn-ghost' data-cpapp='convite'>" + I("image", "i-xs") + "Convite com imagem</button></div>" +
+      "<div class='cp-app-nota'>Se o celular pedir, permita instalar apps desta fonte. O app tem uns megas: por Wi-Fi é mais rápido.</div></div>";
+  }
+  function inicioHtml(){
+    var sug = ordenarSug(disponiveis()).filter(function(k){ return pesoSug(k) >= 30; }).slice(0, 3);
+    var h = appHtml();
+    h += "<button class='cp-big' data-cpv='gal'><i>" + I("layers") + "</i><span><b>Posts e stories</b><small>" + disponiveis().length + " modelos prontos com os dados de hoje, separados por assunto</small></span>" + I("right", "i-xs") + "</button>";
+    if(sug.length) h += "<div class='cp-sec'>Para postar agora<em>pelo dia de hoje</em></div><div class='cp-rows'>" + sug.map(function(k){ return "<button class='cp-row' data-cpt='" + k + "'>" + I(M[k].ic || "share") + "<span><b>" + esc(M[k].nome) + "</b><small>" + esc(M[k].desc || "") + "</small></span>" + I("right", "i-xs") + "</button>"; }).join("") + "</div>";
+    var pend = [], hj = null; try{ hj = calendario()[0]; }catch(e){}
+    var lb = lembs().filter(function(x){ return !x.feito && x.t > Date.now(); });
+    if(hj && M[hj.t] && !(ultimoPost(hj.t) > dia0(0))) pend.push("<button class='cp-row' data-cpt='" + hj.t + "'>" + I("calendar") + "<span><b>Hoje no calendário: " + esc(M[hj.t].nome) + "</b><small>O post do dia que vocês planejaram</small></span>" + I("right", "i-xs") + "</button>");
+    if(lb.length) pend.push("<button class='cp-row' data-cpaba='plan'>" + I("bell") + "<span><b>" + lb.length + (lb.length > 1 ? " lembretes marcados" : " lembrete marcado") + "</b><small>Próximo: " + (M[lb[0].tipo] ? esc(M[lb[0].tipo].nome) : "post") + " " + (new Date().toDateString() === new Date(lb[0].t).toDateString() ? "hoje" : DIAS[new Date(lb[0].t).getDay()]) + " às " + hh(lb[0].t) + "</small></span>" + I("right", "i-xs") + "</button>");
+    var rs = rascs().filter(function(x){ return M[x.tipo]; }); if(rs.length) pend.push("<button class='cp-row' data-cpaba='plan'>" + I("star") + "<span><b>" + rs.length + (rs.length > 1 ? " rascunhos" : " rascunho") + "</b><small>" + esc(M[rs[0].tipo].nome) + (rs.length > 1 ? " e mais" : "") + "</small></span>" + I("right", "i-xs") + "</button>");
+    if(pend.length) h += "<div class='cp-sec'>Pendências</div><div class='cp-rows'>" + pend.join("") + "</div>";
+    return h;
+  }
+  function filtrar(){
+    var todos = ORDEM.filter(function(k){ return M[k]; }), q = semAcento(CP.busca.trim());
+    if(q){ return todos.filter(function(k){ var m = M[k], ab = ABAS.filter(function(a){ return a[0] === abaDe(k); })[0]; return semAcento(m.nome + " " + (m.desc || "") + " " + (ab ? ab[1] : "") + " " + k).indexOf(q) >= 0; }).sort(function(a, b){ return podeK(b) - podeK(a); }); }
+    var l = todos.filter(function(k){ return abaDe(k) === CP.aba; });
+    if(CP.mom) l = l.filter(function(k){ return (MOM_DE[CP.mom] || []).indexOf(k) >= 0; });
+    return l.sort(function(a, b){ return podeK(b) - podeK(a); });
+  }
+  function registrosRecentes(){ return listRegs().filter(function(r){ return (!r.tipo || r.tipo === "pesca") && (r.capturas || []).length; }).slice(0, 6); }
+  function galHtml(){
+    var h = "<div class='cp-gtop'><button class='cp-volta' data-cpv='ini' aria-label='Voltar'>" + I("left") + "</button><div class='cp-busca'>" + I("search", "i-xs") + "<input id='cpBusca' type='search' placeholder='Buscar: robalo, lua, receita…' value='" + esc(CP.busca) + "' autocomplete='off'></div><button class='cp-vis' data-cpvis='1' aria-label='" + (CP.lista ? "Ver em grade" : "Ver em lista") + "'>" + I(CP.lista ? "grid" : "list") + "</button></div>";
+    h += "<div class='st-chips st-rola cp-abas'>" + ABAS.map(function(a){ return "<button class='pchip" + (CP.aba === a[0] && !CP.busca ? " on" : "") + "' data-cpaba='" + a[0] + "'>" + I(a[2], "i-xs") + a[1] + "</button>"; }).join("") + "</div>";
+    h += "<div id='cpConteudo'>" + conteudoHtml() + "</div>";
+    return h;
+  }
+  function conteudoHtml(){
+    var h = "";
+    if(CP.busca.trim()){ var lb = filtrar(); return lb.length ? grade(lb) : "<div class='cp-vazio'>Nenhum modelo com \"" + esc(CP.busca) + "\".</div>"; }
+    if(CP.aba === "plan") return planHtml();
+    if(CP.aba === "agora"){
+      var d = disponiveis(), sg = ordenarSug(d).slice(0, 4), fv = cpFavs().filter(function(k){ return M[k]; }), rc = recentes();
+      h += "<div class='cp-sec'>Sugeridos agora</div>" + grade(sg, sg[0] && pesoSug(sg[0]) >= 60 ? sg[0] : "");
+      h += "<div class='cp-sec'>Favoritos<em>toque na estrela de um modelo</em></div>" + (fv.length ? grade(fv) : "<div class='cp-vazio'>Nenhum favorito ainda.</div>");
+      if(rc.length) h += "<div class='cp-sec'>Usados por último</div>" + grade(rc);
+      return h;
+    }
+    if(CP.aba !== "plan") h += "<div class='st-chips st-rola cp-moms'>" + MOMS.map(function(x){ return "<button class='pchip" + (CP.mom === x[0] ? " on" : "") + "' data-cpmom='" + x[0] + "'>" + x[1] + "</button>"; }).join("") + "</div>";
+    if(CP.aba === "pesca"){
+      var R = registrosRecentes();
+      if(R.length){
+        h += "<div class='cp-sec'>Compartilhar uma pescaria<em>escolha qual</em></div><div class='st-chips st-rola'>" + R.map(function(r){ return "<button class='pchip" + (CP.rid === r.id ? " on" : "") + "' data-cprid='" + r.id + "'>" + esc(brDate(r.data).slice(0, 5)) + " · " + totalPeixes(r) + (totalPeixes(r) > 1 ? " peixes" : " peixe") + "</button>"; }).join("") + "</div>";
+        if(CP.rid) return h + "<div class='cp-rows'>" + [["trofeu", "Troféu", "A melhor captura dessa pescaria"], ["pescaria", "A pescaria inteira", "Todos os peixes numa imagem"], ["pescaria:carr", "Pescaria em carrossel", "Uma imagem por peixe"], ["pacote", "Pacote de figurinhas", "As figurinhas que essa pescaria rendeu"]].map(function(x){ return "<button class='cp-row' data-cptr='" + x[0] + "'>" + I(x[0].indexOf("pescaria") === 0 ? "layers" : x[0] === "pacote" ? "medal" : "trophy") + "<span><b>" + x[1] + "</b><small>" + x[2] + "</small></span>" + I("right", "i-xs") + "</button>"; }).join("") + "</div><div class='cp-sec'>Outros posts de pescaria</div>" + grade(filtrar());
+      }
+    }
+    var l = filtrar();
+    return h + (l.length ? grade(l) : "<div class='cp-vazio'>Nada para esse momento nesta aba.</div>");
+  }
+  function planHtml(){
+    var h = "<button class='cp-seq' id='cpSeq'><i>" + I("layers") + "</i><span><b>Sequência do dia</b><small>3 stories de uma vez: o mar, a água e o que vem por aí</small></span>" + I("right", "i-xs") + "</button>";
+    h += "<button class='cp-seq cp-seqwa' id='cpSeqWa'><i>" + I("chat") + "</i><span><b>Sequência no status</b><small>Os mesmos 3 posts para o status do WhatsApp</small></span>" + I("right", "i-xs") + "</button>";
+    h += "<div id='cpCal'>" + calHtml() + "</div>";
+    var hs = hist().slice().reverse().filter(function(x){ return M[x.tipo]; }).slice(0, 8);
+    if(hs.length) h += "<div class='cp-sec'>Postados por último<em>enviar de novo com os dados de agora</em></div><div class='cp-cal'>" + hs.map(function(x, i){ var d = new Date(x.t); return "<div class='cpc-d'><b>" + ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + "<small>" + (x.onde === "wa" ? "WhatsApp" : x.onde === "gal" ? "Galeria" : x.onde === "ig" ? "Instagram" : "Outro") + "</small></b><span>" + I(M[x.tipo].ic || "star", "i-xs") + esc(M[x.tipo].nome) + "</span><button class='cpc-b' data-cpde='" + i + "'>" + I("sync", "i-xs") + "De novo</button></div>"; }).join("") + "</div>";
+    return h;
+  }
+  function galDesenhar(){
+    var f = $("sheetCompart"); if(!f) return;
+    if(GAL.io) try{ GAL.io.disconnect(); }catch(e){}
+    GAL.vis = {}; GAL.io = null; try{ GAL.io = new IntersectionObserver(function(es){ es.forEach(function(e){ GAL.vis[e.target.id.slice(4)] = e.isIntersecting; }); }, { threshold: 0.3 }); }catch(e){}
+    var cvs = f.querySelectorAll("canvas[id^='cpc_']"), pend = [];
+    Array.prototype.forEach.call(cvs, function(cv){ var k = cv.id.slice(4); if(GAL.io) GAL.io.observe(cv); if(GAL.D[k]) desenhaEm(cv, k, GAL.D[k], opPadrao(k), 99, false); else if(pend.indexOf(k) < 0) pend.push(k); });
+    GAL.fila = pend;
+    (function prox(){
+      if(!GAL.fila.length || !f.classList.contains("show")) return;
+      var k = GAL.fila.shift(), op = opPadrao(k);
+      if(GAL.D[k]){ prox(); return; }
+      prep(k, op).then(function(D){ GAL.D[k] = D; Array.prototype.forEach.call(f.querySelectorAll("#cpc_" + k), function(cv){ desenhaEm(cv, k, D, op, 99, false); }); }, function(){}).then(function(){ setTimeout(prox, 16); });
+    })();
+    if(!GAL.raf){
+      var t0 = performance.now(), ult = 0;
+      (function q(t){
+        if(!f.classList.contains("show")){ GAL.raf = 0; if(GAL.io) try{ GAL.io.disconnect(); }catch(e){} return; }
+        if(t - ult > 50){ ult = t; var tt = ((t - t0) / 1000) % DUR; Object.keys(GAL.vis).forEach(function(k){ if(GAL.vis[k] && GAL.D[k]){ var cv = $("cpc_" + k); if(cv) desenhaEm(cv, k, GAL.D[k], opPadrao(k), tt, true); } }); }
+        GAL.raf = requestAnimationFrame(q);
+      })(t0);
+    }
+  }
+  function cpRender(soConteudo){
+    var b = $("cpBody"); if(!b) return;
+    if(soConteudo && CP.vista === "gal" && $("cpConteudo")){ $("cpConteudo").innerHTML = conteudoHtml(); Array.prototype.forEach.call(b.querySelectorAll(".cp-abas .pchip"), function(x){ x.classList.toggle("on", !CP.busca.trim() && x.getAttribute("data-cpaba") === CP.aba); }); }
+    else { b.innerHTML = CP.vista === "gal" ? galHtml() : inicioHtml(); b.scrollTop = 0; }
+    var tt = $("sheetCompart").querySelector(".sheet-head .title"); if(tt) tt.textContent = CP.vista === "gal" ? "Posts e stories" : "Compartilhar";
+    galDesenhar();
+  }
+  function menu(aba){
+    var f = $("sheetCompart"); if(!f) return;
+    GAL.D = {}; CP.busca = ""; CP.rid = "";
+    if(aba){ CP.vista = "gal"; CP.aba = aba; } else CP.vista = "ini";
+    openSheet("sheetCompart"); cpRender();
+  }
+  function abrirDaCentral(t, op){ closeSheet("sheetCompart"); op = op || {}; op._gal = 1; setTimeout(function(){ abrir(t, op); }, 220); }
+  function enviarAppArquivo(modo){
+    if(typeof enviarApk === "function"){ enviarApk(modo === "whatsapp" ? "whatsapp" : ""); return; }
+    toast("Abra o app instalado no celular para enviar o arquivo.");
+  }
+  /* convite com a imagem do mar de hoje, sem link (o link de download muda) */
+  function conviteApp(){
+    var t = "Conheci o app *Pesca CF* (Casal Firmino): maré, ondas, vento e a melhor hora para pescar em Ubatuba. É de graça e funciona sem internet.\n\nMe pede que eu te mando o arquivo do app pelo WhatsApp.\n\nSiga o casal que inspirou o app: @firminocasal";
+    var ok = false; try{ ok = !!(st() && st().weather); }catch(e){}
+    if(ok){ toast("Montando o convite com o mar de hoje…"); gerar("mar", { detalhe: "simples" }).then(function(d){ enviarFotos([d], t, true); }, function(){ copiar(t, "Convite copiado. Cole no WhatsApp."); }); return; }
+    if(typeof indicarTexto === "function") indicarTexto(t); else copiar(t, "Convite copiado. Cole no WhatsApp.");
+  }
   function wire(){
     var f = $("sheetStory"); if(!f) return;
     f.addEventListener("click", function(e){
       var b;
-      if((b = e.target.closest("[data-stt]"))){ haptic(6); S.tipo = b.getAttribute("data-stt"); S.op = S.tipo === "convite" ? { onde: nomeLugar(""), video: S.op.video } : { video: S.op.video }; S.D = null; render(); return; }
+      if((b = e.target.closest("[data-stt]"))){ haptic(6); var dAnt = destAtual(); S.tipo = b.getAttribute("data-stt"); S.op = S.tipo === "convite" ? { onde: nomeLugar(""), video: S.op.video } : { video: S.op.video }; if(!S.op.video) delete S.op.video; S.D = null; usarPref(S.tipo, S.op); if(!prefs()[S.tipo]) aplicarDest(dAnt); render(); botaoPrincipal(); return; }
+      if((b = e.target.closest("[data-stdest]"))){ haptic(6); aplicarDest(b.getAttribute("data-stdest")); $("stOpc").innerHTML = opcoesHtml(); desenhar(); return; }
+      if((b = e.target.closest("[data-stab]"))){ haptic(6); aba(b.getAttribute("data-stab")); return; }
       if((b = e.target.closest("[data-stos]"))){ haptic(6); var kv = b.getAttribute("data-stos"), i = kv.indexOf(":"), k = kv.slice(0, i), v = kv.slice(i + 1); if(v) S.op[k] = v; else delete S.op[k]; if(k === "feed") delete S.op.wa; if(k === "wa") delete S.op.feed; $("stOpc").innerHTML = opcoesHtml(); desenhar(); return; }
       if((b = e.target.closest("[data-sto]"))){ haptic(6); var kv2 = b.getAttribute("data-sto").split(":"); S.op[kv2[0]] = +kv2[1]; $("stOpc").innerHTML = opcoesHtml(); desenhar(); return; }
       if((b = e.target.closest("[data-stfr]"))){ haptic(6); var fr = b.getAttribute("data-stfr"); if(fr) S.op.frase = fr; else delete S.op.frase; $("stOpc").innerHTML = opcoesHtml(); desenhar(); return; }
@@ -3459,7 +3628,7 @@ var Stories = (function(){
       if(e.target.closest("#stRasc")){ haptic(8); salvarRasc(); return; }
       if(e.target.closest("#stLemb")){ haptic(6); var lb = $("stLembOp"); if(lb) lb.hidden = !lb.hidden; return; }
       if((b = e.target.closest("[data-stlemb]"))){ haptic(10); lembrar(+b.getAttribute("data-stlemb")); var lb2 = $("stLembOp"); if(lb2) lb2.hidden = true; return; }
-      if(e.target.closest("#stIg")) enviar("ig"); else if(e.target.closest("#stWa")) enviar("wa"); else if(e.target.closest("#stOutros")) enviar("out"); else if(e.target.closest("#stGal")) enviar("gal");
+      if(e.target.closest("#stIg")) enviarPrincipal(); else if(e.target.closest("#stWa")) enviar("wa"); else if(e.target.closest("#stOutros")) enviar("out"); else if(e.target.closest("#stGal")) enviar("gal");
     });
     f.addEventListener("change", function(e){ var k = e.target.getAttribute("data-stck"); if(k){ S.op[k] = e.target.checked; desenhar(); } });
     var tmr = 0;
@@ -3474,17 +3643,31 @@ var Stories = (function(){
     lembreteVencido(); document.addEventListener("visibilitychange", function(){ if(!document.hidden) lembreteVencido(); });
     var cp = $("sheetCompart");
     if(cp) cp.addEventListener("click", function(e){
-      var b = e.target.closest("[data-cpt]"); if(b){ haptic(8); var t = b.getAttribute("data-cpt"); closeSheet("sheetCompart"); setTimeout(function(){ abrir(t, t === "convite" ? undefined : { video: "1" }); }, 220); return; }
+      var b = e.target.closest("[data-cpfav]");
+      if(b){ e.stopPropagation(); haptic(8); var kf = b.getAttribute("data-cpfav"), fl = cpFavs(), ix = fl.indexOf(kf); if(ix >= 0) fl.splice(ix, 1); else fl.unshift(kf); gravarLS("cf_cp_fav", fl.slice(0, 20)); toast(ix >= 0 ? "Tirado dos favoritos." : "Nos favoritos: " + M[kf].nome + "."); cpRender(true); return; }
+      if((b = e.target.closest("[data-cpt]"))){ haptic(8); var t = b.getAttribute("data-cpt"); abrirDaCentral(t, t === "convite" ? undefined : { video: "1" }); return; }
+      if((b = e.target.closest("[data-cpapp]"))){ haptic(10); var md = b.getAttribute("data-cpapp"); if(md === "convite") conviteApp(); else enviarAppArquivo(md); return; }
+      if((b = e.target.closest("[data-cpv]"))){ haptic(8); CP.vista = b.getAttribute("data-cpv"); CP.busca = ""; cpRender(); return; }
+      if((b = e.target.closest("[data-cpaba]"))){ haptic(6); CP.aba = b.getAttribute("data-cpaba"); CP.busca = ""; CP.mom = ""; CP.rid = ""; if(CP.vista !== "gal"){ CP.vista = "gal"; cpRender(); } else { var bi = $("cpBusca"); if(bi) bi.value = ""; cpRender(true); } return; }
+      if((b = e.target.closest("[data-cpmom]"))){ haptic(6); CP.mom = b.getAttribute("data-cpmom"); cpRender(true); return; }
+      if((b = e.target.closest("[data-cprid]"))){ haptic(6); var ri = b.getAttribute("data-cprid"); CP.rid = CP.rid === ri ? "" : ri; cpRender(true); return; }
+      if((b = e.target.closest("[data-cptr]"))){ haptic(8); var tr = b.getAttribute("data-cptr").split(":"); abrirDaCentral(tr[0], tr[1] === "carr" ? { rid: CP.rid, carr: "1" } : { rid: CP.rid }); return; }
+      if((b = e.target.closest("[data-cpvis]"))){ haptic(6); CP.lista = !CP.lista; try{ localStorage.setItem("cf_cp_vista", CP.lista ? "lista" : "grade"); }catch(er){} cpRender(); return; }
+      if((b = e.target.closest("[data-cpde]"))){ haptic(8); var hx = hist().slice().reverse().filter(function(x){ return M[x.tipo]; })[+b.getAttribute("data-cpde")]; if(hx) abrirDaCentral(hx.tipo, JSON.parse(JSON.stringify(hx.op || {}))); return; }
       if(e.target.closest("#cpSeq")){ haptic(10); sequencia(); return; }
       if(e.target.closest("#cpSeqWa")){ haptic(10); sequencia(true); return; }
       if((b = e.target.closest("[data-cpra]"))){ haptic(8); var ra = rascs().filter(function(x){ return String(x.id) === b.getAttribute("data-cpra"); })[0]; if(ra && M[ra.tipo]){ closeSheet("sheetCompart"); S.fxProx = ra.fx || ""; setTimeout(function(){ abrir(ra.tipo, JSON.parse(JSON.stringify(ra.op || {}))); }, 220); } return; }
       if((b = e.target.closest("[data-cprx]"))){ haptic(6); var idx = b.getAttribute("data-cprx"); gravarLS("cf_st_rasc", rascs().filter(function(x){ return String(x.id) !== idx; })); $("cpCal").innerHTML = calHtml(); return; }
       if((b = e.target.closest("[data-cplb]"))){ haptic(10); var q = b.getAttribute("data-cplb").split(":"), tt = +q[0]; if(lembraEm(tt, q[1])){ var dd = new Date(tt); toast("Vou te lembrar " + DIAS[dd.getDay()] + " às " + hh(tt) + ": " + M[q[1]].nome + "."); $("cpCal").innerHTML = calHtml(); } return; }
-      if(false){}
     });
+    if(cp){
+      cp.addEventListener("input", function(e){ if(e.target.id !== "cpBusca") return; CP.busca = e.target.value; clearTimeout(CP.tb); CP.tb = setTimeout(function(){ cpRender(true); }, 180); });
+      cp.addEventListener("keydown", function(e){ if(e.key === "Enter" && e.target.closest("[data-cpt]") && e.target.tagName !== "BUTTON"){ e.target.click(); } });
+    }
   }
   /* cartão de sugestão para a tela Hoje (some no dia se dispensado) */
   function sugHoje(){
+    try{ Ofertas.checarDia(); }catch(e){}
     try{
       if(localStorage.getItem("cf_sug_x") === isoDia(new Date())) return "";
       var k = ordenarSug(disponiveis())[0]; if(!k || pesoSug(k) < 60 || !M[k]) return "";

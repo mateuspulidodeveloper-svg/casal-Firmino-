@@ -1178,7 +1178,7 @@ function wireForm(){
     F.tipo = "pesca";
     var novo = F._novo; delete F._novo;
     var r = F; F = null; clearDraft();
-    var antes = colecaoPids(r.id), novosPx = [];
+    var antes = colecaoPids(r.id), novosPx = [], ofA = null; try{ if(novo) ofA = Ofertas.antesDeSalvar(r); }catch(e){}
     (r.capturas || []).forEach(function(c){ var p = pidDe(c); if(p && !antes[p] && novosPx.indexOf(p) < 0) novosPx.push(p); });
     saveLocal(r).then(function(){
       closeSheet("sheetForm");
@@ -1189,6 +1189,7 @@ function wireForm(){
       if(sheetStack.indexOf("sheetView") >= 0) openView(r.id);
       var pk = false; try{ pk = CF.album && CF.album.pacote(r, novo); }catch(e){}
       if(!pk){ if(novosPx.length) celebrar(r, novosPx); else if(novo && totalPeixes(r)) celebrar(r); try{ if(CF.album) CF.album.avisarNovidades(); }catch(e){} }
+      try{ Ofertas.depoisDeSalvar(r, ofA); }catch(e){}
       setTimeout(checkMetas, novosPx.length || (novo && totalPeixes(r)) ? 2800 : 300);
     });
   });
@@ -1275,6 +1276,7 @@ function openView(id){
     "<button data-va='fav' class='fav " + (r.fav ? "on" : "") + "'>" + I("star") + (r.fav ? "Favorito" : "Favoritar") + "</button>" +
     "<button data-va='dup'>" + I("copy") + "Repetir</button>" +
     "<button data-va='share'>" + I("share") + "Enviar</button>" +
+    (totalPeixes(r) ? "<button data-va='post'>" + I("camera") + "Post</button>" : "") +
     "<button data-va='pdf' class='pdf'>" + I("book") + "Memória PDF</button>" +
     "<button data-va='nav'" + (hasLL(r) ? "" : " disabled style='opacity:.4'") + ">" + I("nav") + "Ir até lá</button>" +
     "<button data-va='del' class='del'>" + I("trash") + "Apagar</button></div>";
@@ -1310,6 +1312,7 @@ function wireView(){
       toast("Mesmo lugar e turma. Agora é só contar como foi hoje.");
     }
     else if(a === "share") openShare(r);
+    else if(a === "post"){ closeSheet("sheetView"); setTimeout(function(){ CF.stories.abrir("trofeu", { rid: r.id }); }, 220); }
     else if(a === "pdf") openMemoria(r.id);
     else if(a === "nav"){ if(hasLL(r)) navTo(r.lat, r.lon, r.local || r.titulo); }
     else if(a === "del"){ ask("Apagar \"" + (r.titulo || "este registro") + "\"? Ele também some do celular do outro.", function(){ var copia = JSON.parse(JSON.stringify(r)); var tomb = { id: r.id, apagado: true, tipo: r.tipo, ts: r.ts, data: r.data }; saveLocal(tomb).then(function(){ closeSheet("sheetView"); toast("Pescaria apagada.", "DESFAZER", function(){ saveLocal(copia).then(function(){ toast("Pescaria de volta."); }); }); }); }, { yes: "APAGAR" }); }
@@ -1703,6 +1706,7 @@ function renderAjustes(){
   PFM.a = null; renderPerfilForm("a"); aplicarModoUI();
   if($("pfCards")) $("pfCards").innerHTML = CASAL.map(function(c){ var ste = c.nome === "Stefani"; return "<button class='pf-card' " + (ste ? "data-pf='Stefani'" : "disabled") + ">" + CFChar.um(c.nome, "tchau", look(c.nome)) + c.nome + "<small>" + (ste ? I("palette", "i-xs") + "mudar o cabelo" : "visual da foto") + "</small></button>"; }).join("");
   Offline.ui();
+  try{ Ofertas.renderAjustes(); }catch(e){}
   renderPessoasLista();
   $("juntosDesde").value = cfg.juntosDesde || "";
   $("swFundo").checked = !!cfg.fundo;
@@ -1879,6 +1883,7 @@ function celebrar(r, novosPx){
     $("ceArte").innerHTML = "<div style='max-width:300px;margin:0 auto;'>" + CFPeixes.desenho(p.id) + "</div>" + CFChar.casal("comemorando", look("Stefani"), look("Fernando"));
     $("ceTxt").textContent = novosPx.length > 1 ? novosPx.length + " peixes novos na coleção!" : "Peixe novo na coleção: " + p.nome + "!";
     $("ceSub").textContent = "Veja a ficha dele na aba Peixes.";
+    try{ if(Ofertas.pescaria(r, novosPx, "<div class='of-px'>" + CFPeixes.desenho(p.id) + "</div>")) return; }catch(e){}
     $("cfCelebra").classList.add("show"); haptic(80);
     clearTimeout(celebrar.t); celebrar.t = setTimeout(function(){ $("cfCelebra").classList.remove("show"); }, 3000);
     return;
@@ -1888,6 +1893,7 @@ function celebrar(r, novosPx){
   $("ceArte").innerHTML = logoCasal("ce-logo");
   $("ceTxt").textContent = n + (n > 1 ? " peixes" : " peixe") + " no diário!";
   $("ceSub").textContent = quem && modoCasal() && ehDupla(quem) ? quem + " foi quem mais pescou hoje." : "Boa pescaria!";
+  try{ if(Ofertas.pescaria(r, null, "<div class='of-logo'>" + logoCasal("ce-logo") + "</div>")) return; }catch(e){}
   $("cfCelebra").classList.add("show");
   haptic(60);
   clearTimeout(celebrar.t); celebrar.t = setTimeout(function(){ $("cfCelebra").classList.remove("show"); }, 2600);
@@ -2141,7 +2147,7 @@ function openPeixe(id){
     h += "<div class='kpis'><div class='kpi'><b>" + st.n + "</b><small>Pescados</small></div><div class='kpi'><b>" + st.vezes + "</b><small>Pescarias</small></div><div class='kpi'><b>" + (st.maiorPeso ? fmtNum(st.maiorPeso.c.peso, 2) : "--") + "</b><small>Maior (kg)</small></div></div>";
     h += "<div class='note' style='font-style:normal;font-size:12px;'>Primeira vez: " + brDate(st.primeira.data) + (st.primeira.local ? " em " + esc(st.primeira.local) : "") + (st.maiorTam ? " · maior: " + fmtNum(st.maiorTam.c.tam) + " cm" : "") + (qk.length ? " · quem mais pegou: " + esc(qk[0]) : "") + "</div>";
   }else h += "<div class='note' style='font-style:normal;font-size:12px;'>Ainda não pescaram. Quando registrarem um " + esc(p.nome.toLowerCase()) + ", ele entra na coleção com a foto de vocês.</div>";
-  h += "<div class='px-btns'><button data-pa='diario'" + (ok ? "" : " disabled style='opacity:.4'") + ">" + I("book") + "Pescarias</button><button data-pa='mapa'" + (ok ? "" : " disabled style='opacity:.4'") + ">" + I("map") + "No mapa</button><button data-pa='meta'>" + I("target") + "Criar meta</button></div>";
+  h += "<div class='px-btns'><button data-pa='diario'" + (ok ? "" : " disabled style='opacity:.4'") + ">" + I("book") + "Pescarias</button><button data-pa='mapa'" + (ok ? "" : " disabled style='opacity:.4'") + ">" + I("map") + "No mapa</button><button data-pa='meta'>" + I("target") + "Criar meta</button>" + (ok ? "<button data-pa='post'>" + I("share") + "Compartilhar</button>" : "") + "</div>";
   $("pxBody").innerHTML = h;
   bgFill($("pxBody"), "data-pxgf");
   figsPeixe(id);
@@ -2155,6 +2161,7 @@ function openPeixe(id){
     if(a === "diario"){ closeSheet("sheetPeixe"); diaryPeixe = id; diaryFiltro = "todos"; go("diario"); renderDiary(); }
     else if(a === "mapa"){ closeSheet("sheetPeixe"); MapC.f.esp = p.nome; go("mapa"); setTimeout(function(){ MapC.render(); MapC.fit(); }, 400); toast("Mapa mostrando onde pegaram " + p.nome + "."); }
     else if(a === "meta") openMeta({ k: "especie", pid: id, n: 1, periodo: "sempre" });
+    else if(a === "post"){ closeSheet("sheetPeixe"); setTimeout(function(){ CF.stories.abrir("figurinha", { pid: id }); }, 220); }
   };
   openSheet("sheetPeixe");
 }
@@ -2319,6 +2326,7 @@ function checkMetas(){
     if(metaProg(m).feito){
       var c = JSON.parse(JSON.stringify(m)); c.feita = Date.now();
       saveLocal(c);
+      try{ if(Ofertas.meta(c, metaTitulo(m))) return; }catch(e){}
       $("ceArte").innerHTML = logoCasal("ce-logo");
       $("ceTxt").textContent = "Meta cumprida!"; $("ceSub").textContent = metaTitulo(m);
       $("cfCelebra").classList.add("show"); haptic(80);

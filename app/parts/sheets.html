@@ -333,21 +333,18 @@
 <div class="cfs z2" id="sheetCompart">
   <div class="sheet-handle"></div>
   <div class="sheet-head"><div class="title">Compartilhar</div><button class="close" data-close><svg class="i"><use href="#i-close"/></svg></button></div>
-  <div class="sheet-body">
-    <div class="cp-sec">Posts para stories e feed<em>prontos com os dados de hoje</em></div>
-    <button class="cp-seq" id="cpSeq"><i><svg class="i"><use href="#i-layers"/></svg></i><span><b>Sequência do dia</b><small>3 stories de uma vez: o mar, a água e o que vem por aí</small></span><svg class="i i-xs"><use href="#i-right"/></svg></button>
-    <button class="cp-seq cp-seqwa" id="cpSeqWa"><i><svg class="i"><use href="#i-chat"/></svg></i><span><b>Sequência no status</b><small>Os mesmos 3 posts para o status do WhatsApp</small></span><svg class="i i-xs"><use href="#i-right"/></svg></button>
-    <div class="cp-grade" id="cpGrade"></div>
-  </div>
+  <div class="sheet-body" id="cpBody"></div>
 </div>
 <div class="cfs z2" id="sheetStory">
   <div class="sheet-handle"></div>
   <div class="sheet-head"><div class="title">Postar no story</div><button class="close" data-close><svg class="i"><use href="#i-close"/></svg></button></div>
   <div class="sheet-body">
     <div class="st-tipos" id="stTipos"></div>
+    <div class="st-dest" id="stDest"></div>
     <div class="st-prev" id="stPrev"></div>
+    <div class="st-abas" id="stAbas"><button data-stab="img" class="on"><svg class="i i-xs"><use href="#i-image"/></svg>Imagem</button><button data-stab="txt"><svg class="i i-xs"><use href="#i-edit"/></svg>Texto</button><button data-stab="env"><svg class="i i-xs"><use href="#i-share"/></svg>Enviar</button></div>
     <div id="stOpc"></div>
-    <div class="st-acoes">
+    <div class="st-acoes" data-ab="env">
       <button class="st-post" id="stIg"><svg class="i"><use href="#i-camera"/></svg><span>Postar no Instagram</span></button>
       <div class="st-mais">
         <button id="stWa"><svg class="i"><use href="#i-chat"/></svg>WhatsApp</button>
@@ -361,7 +358,7 @@
       </div>
       <div class="st-lemb" id="stLembOp" hidden><button class="pchip" data-stlemb="0">Hoje 18h</button><button class="pchip" data-stlemb="1">Amanhã 7h</button><button class="pchip" data-stlemb="2">Amanhã 18h</button><button class="pchip" data-stlemb="3">Véspera do feriado</button></div>
     </div>
-    <div class="note" style="font-style:normal;font-size:11.5px;">Todo post leva o nome do app e o @firminocasal, para quem vê conseguir achar. O seu ponto exato de pesca nunca aparece.</div>
+    <div class="note" data-ab="env" style="font-style:normal;font-size:11.5px;">Todo post leva o nome do app e o @firminocasal, para quem vê conseguir achar. O seu ponto exato de pesca nunca aparece.</div>
   </div>
 </div>
 <div class="cfs z2" id="sheetShare">
