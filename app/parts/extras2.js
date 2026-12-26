@@ -17,7 +17,7 @@ function comecarPescaria(){
   var r = novoReg(); delete r._novo;
   r.aberta = true; r.inicio = Date.now(); r.notas = [];
   r.pessoas = dupla();
-  try{ r.cond = CFPrev.conditions(Date.now()); }catch(e){}
+  try{ r.cond = CFPrev.condCompleta(Date.now()); }catch(e){ try{ r.cond = CFPrev.conditions(Date.now()); }catch(x){} }
   r.ts = r.inicio;
   salvarVivo(r).then(function(){ haptic(30); toast("Pescaria começou! Vá somando peixes, fotos e anotações."); go("home"); });
   if(navigator.geolocation) navigator.geolocation.getCurrentPosition(function(p){
@@ -46,6 +46,7 @@ function finalizarPescaria(){
   ask("Finalizar a pescaria agora? Ela vai para o diário como as outras.", function(){
     var r = copiaReg(regs[ab.id] || ab);
     r.aberta = false; r.horaFim = hm(new Date());
+    try{ var c2 = CFPrev.condCompleta(inicioDe(r), Date.now()); if(c2 && c2.temp !== undefined && c2.temp !== null) r.cond = c2; }catch(e){}
     if(!r.titulo) r.titulo = "Pescaria" + (r.local ? " em " + r.local : "");
     salvarVivo(r).then(function(){
       haptic(40);

@@ -4151,6 +4151,29 @@ html.economia #oceanBg{opacity:.85}
 #btnAjustes{position:relative}
 #btnAjustes.tem-atu::after{content:"";position:absolute;top:4px;right:4px;width:11px;height:11px;border-radius:50%;background:#f2c45a;box-shadow:0 0 0 2px #0a2c37,0 0 10px rgba(242,196,90,.8)}
 
+/* condições do dia na ficha da pescaria */
+.cond-res{font-size:12.5px;font-weight:700;color:var(--text);line-height:1.45;margin:0 0 8px;}
+.cond-mais{margin-top:8px;border:1px solid var(--bg4);border-radius:13px;background:rgba(255,255,255,.025);}
+.cond-mais>summary,.v-mais>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;font-size:12px;font-weight:800;color:var(--accent);min-height:44px;box-sizing:border-box;}
+.cond-mais>summary::-webkit-details-marker,.v-mais>summary::-webkit-details-marker{display:none;}
+.cond-mais[open]>summary .i,.v-mais[open]>summary .i{transform:rotate(180deg);}
+.ct{padding:0 12px 10px;display:grid;gap:10px;}
+.ct-t{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:3px;}
+.ct-l{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.ct-l:last-child{border-bottom:0;}
+.ct-l span{color:var(--muted);flex-shrink:0;}
+.ct-l b{text-align:right;font-weight:700;}
+.cond-par{display:flex;gap:7px;align-items:flex-start;margin-top:8px;padding:9px 11px;border-radius:12px;background:rgba(58,214,160,.09);font-size:12px;line-height:1.4;}
+.cond-par .i{flex-shrink:0;margin-top:2px;color:var(--accent);}
+.cond-fonte{font-size:10.5px;color:var(--muted);margin-top:6px;}
+.v-quem{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center;}
+.v-quem .pchip{margin:0;}
+.v-actions.v-a4{grid-template-columns:repeat(4,1fr);}
+.v-mais{margin-top:8px;border-radius:13px;}
+.v-mais .v-actions{margin-top:4px;}
+.v-mais .v-actions{grid-template-columns:repeat(4,1fr);}
+.v-mais .v-actions button.pdf{grid-column:auto;flex-direction:column;}
+
 </style>
 </head>
 <body>
@@ -6160,6 +6183,92 @@ window.CFPrev = {
     var hp = document.getElementById("heroPlace"); if(hp) hp.innerHTML = escapeHtml(PLACE_NAME) + " <svg class='i i-xs'><use href='#i-down'/></svg>";
     setStatus(true, "Atualizando " + PLACE_NAME + "...");
     return loadAll(false).then(function(){ renderAll(); });
+  },
+  /* retrato completo do tempo numa hora (e, se tiver fim, um resumo do período da pescaria) — fica salvo no registro */
+  condCompleta: function(ms, msFim){
+    var out = this.conditions(ms), hi = findHourIndex(ms), ok = function(v){ return typeof v === "number" && isFinite(v); };
+    out.v = 2; out.t = ms;
+    if(hi === null) return out;
+    var w = state.weather.hourly, m = state.marine ? state.marine.hourly : null, dia = fmtDateISO(new Date(ms));
+    out.fonte = state._historico ? "historico" : "previsao";
+    out.sens = safeIdx(w.apparent_temperature, hi); out.umid = safeIdx(w.relative_humidity_2m, hi); out.nuvens = safeIdx(w.cloud_cover, hi);
+    var vis = safeIdx(w.visibility, hi); if(ok(vis)) out.visib = Math.round(vis / 100) / 10;
+    out.chuvaMm = safeIdx(w.precipitation, hi); out.rajada = safeIdx(w.wind_gusts_10m, hi); out.ventoGraus = safeIdx(w.wind_direction_10m, hi);
+    if(state._historico && !ok(out.chuva)) delete out.chuva;
+    var s24 = 0, n24 = 0, sd = 0, j; for(j = Math.max(0, hi - 24); j < hi; j++){ var pj = safeIdx(w.precipitation, j); if(ok(pj)){ s24 += pj; n24++; } }
+    if(n24 >= 12) out.chuva24 = Math.round(s24 * 10) / 10;
+    w.time.forEach(function(t, k){ if(t.slice(0, 10) === dia){ var pk = safeIdx(w.precipitation, k); if(ok(pk)) sd += pk; } }); out.chuvaDia = Math.round(sd * 10) / 10;
+    var p3 = safeIdx(w.pressure_msl, hi - 3); if(ok(p3) && ok(out.pressao)) out.pressao3 = Math.round((out.pressao - p3) * 10) / 10;
+    var wc = safeIdx(w.weather_code, hi); if(ok(wc)) out.codigo = wc;
+    if(m){
+      out.ondaPer = safeIdx(m.wave_period, hi); var od = safeIdx(m.wave_direction, hi); if(ok(od)) out.ondaDir = dirToCompass(od).split(" ")[0];
+      out.swell = safeIdx(m.swell_wave_height, hi); out.swellPer = safeIdx(m.swell_wave_period, hi);
+      out.corrente = safeIdx(m.ocean_current_velocity, hi); var cdr = safeIdx(m.ocean_current_direction, hi); if(ok(cdr)) out.correnteDir = dirToCompass(cdr).split(" ")[0];
+      try{ var nv = nivelEm(ms); if(ok(nv)) out.mareNivel = Math.round(nv * 100) / 100; out.mareFase = faseTxt(ms); }catch(e){}
+      try{
+        var a0 = new Date(dia + "T00:00").getTime(), ev = computeTideExtremes(), amp = null, evT = computeTideExtremes(true);
+        out.mares = ev.filter(function(e){ return e.t >= a0 && e.t < a0 + 86400000; }).map(function(e){ return { t: e.t, tipo: e.type, nivel: Math.round(e.level * 100) / 100 }; });
+        for(var i = 1; i < evT.length; i++){ var x = evT[i], y = evT[i - 1]; if(x.t < a0 || x.t >= a0 + 86400000 || x.type === y.type) continue; var v = Math.abs(x.level - y.level) / CAL_MARE.a; if(amp === null || v > amp) amp = v; }
+        if(amp !== null){ out.coef = Math.max(20, Math.min(120, Math.round(90 * amp - 2))); out.coefTxt = coefTxt(out.coef); }
+        var px = ev.filter(function(e){ return e.t > ms; })[0]; if(px) out.proxMare = { t: px.t, tipo: px.type };
+      }catch(e){}
+    }
+    try{ var D = state.weather.daily, di = D.time.indexOf(dia); if(di >= 0){ out.nascer = String(D.sunrise[di]).slice(11, 16); out.por = String(D.sunset[di]).slice(11, 16); } }catch(e){}
+    try{ var hh = new Date(ms).getHours() + new Date(ms).getMinutes() / 60, hm = function(s){ var q = String(s || "").split(":"); return +q[0] + (+q[1] || 0) / 60; }, nc = out.nascer ? hm(out.nascer) : 6, pr = out.por ? hm(out.por) : 18.5;
+      out.periodo = hh < nc - 1 ? "madrugada" : hh < nc + 1 ? "amanhecer" : hh < 12 ? "manhã" : hh < pr - 1 ? "tarde" : hh < pr + 1 ? "entardecer" : "noite"; }catch(e){}
+    try{ out.solunar = computeSolunar(computeMoon(new Date(ms)), new Date(ms).getHours()).level.toLowerCase(); }catch(e){}
+    if(msFim && msFim > ms + 1800000){
+      var hf = findHourIndex(Math.min(msFim, ms + 12 * 3600000)), du = { ventoMin: null, ventoMax: null, ondaMin: null, ondaMax: null, chuvaMm: 0, notaMax: null, notaMed: null }, sn = 0, cn = 0;
+      if(hf !== null && hf > hi){
+        for(j = hi; j <= hf; j++){
+          var vv = safeIdx(w.wind_speed_10m, j), oo = m ? safeIdx(m.wave_height, j) : null, cc = safeIdx(w.precipitation, j), fs = null;
+          if(ok(vv)){ du.ventoMin = du.ventoMin === null ? vv : Math.min(du.ventoMin, vv); du.ventoMax = du.ventoMax === null ? vv : Math.max(du.ventoMax, vv); }
+          if(ok(oo)){ du.ondaMin = du.ondaMin === null ? oo : Math.min(du.ondaMin, oo); du.ondaMax = du.ondaMax === null ? oo : Math.max(du.ondaMax, oo); }
+          if(ok(cc) && j < hf) du.chuvaMm += cc;
+          try{ fs = computeFishingScore(j); }catch(e){} if(fs){ sn += fs.score; cn++; if(du.notaMax === null || fs.score > du.notaMax) du.notaMax = fs.score; }
+        }
+        if(cn) du.notaMed = Math.round(sn / cn); du.chuvaMm = Math.round(du.chuvaMm * 10) / 10;
+        try{ du.mareFim = faseTxt(msFim); var nf = nivelEm(msFim); if(ok(nf)) du.mareNivelFim = Math.round(nf * 100) / 100; }catch(e){}
+        du.horas = Math.round((msFim - ms) / 360000) / 10;
+        out.durante = du;
+      }
+    }
+    return out;
+  },
+  /* tempo de um dia que já passou, buscado no histórico do serviço de previsão (Open-Meteo) para o lugar da pescaria */
+  condHistorico: function(lat, lon, ms, msFim){
+    var self = this, iso = function(t){ return fmtDateISO(new Date(t)); }, q = "?latitude=" + (+lat).toFixed(2) + "&longitude=" + (+lon).toFixed(2) + "&start_date=" + iso(ms - 86400000) + "&end_date=" + iso(Math.max(ms, msFim || ms) + 86400000) + "&timezone=America%2FSao_Paulo";
+    var base = "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,pressure_msl,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m", dly = "&daily=sunrise,sunset";
+    var dias = (Date.now() - ms) / 86400000, urls = [];
+    if(dias < 85) urls.push("https://api.open-meteo.com/v1/forecast" + q + "&hourly=" + base + ",precipitation_probability,visibility" + dly);
+    urls.push("https://historical-forecast-api.open-meteo.com/v1/forecast" + q + "&hourly=" + base + dly);
+    urls.push("https://archive-api.open-meteo.com/v1/archive" + q + "&hourly=" + base + dly);
+    var tenta = function(i){ if(i >= urls.length) return Promise.reject(new Error("sem dados")); return fetchWithTimeout(urls[i], 20000).then(function(j){ if(!j || !j.hourly || !j.hourly.time || !j.hourly.time.length || !(j.hourly.temperature_2m || []).some(function(v){ return v !== null; })) throw new Error("vazio"); return j; }).catch(function(){ return tenta(i + 1); }); };
+    var mar = fetchWithTimeout("https://marine-api.open-meteo.com/v1/marine" + q + "&hourly=wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_period,sea_surface_temperature,ocean_current_velocity,ocean_current_direction,sea_level_height_msl", 20000).catch(function(){ return null; });
+    return Promise.all([tenta(0), mar]).then(function(r){
+      var W = r[0], M = r[1] && r[1].hourly && r[1].hourly.time ? r[1] : null;
+      var g = { w: state.weather, m: state.marine, e: state._extremos }, out;
+      state.weather = W; state.marine = M; state._extremos = null; state._historico = true;
+      try{ out = self.condCompleta(ms, msFim); }finally{ state.weather = g.w; state.marine = g.m; state._extremos = g.e; state._historico = false; }
+      out.fonte = "historico"; out.lugarLL = [+(+lat).toFixed(2), +(+lon).toFixed(2)];
+      return out;
+    });
+  },
+  temHora: function(ms){ return findHourIndex(ms) !== null; },
+  /* próximo horário parecido com as condições de uma pescaria (mar, vento, maré e chuva) */
+  parecido: function(c){
+    var ok = function(v){ return typeof v === "number" && isFinite(v); };
+    if(!c || !ok(c.onda) || !ok(c.vento) || !state.weather) return null;
+    var w = state.weather.hourly, m = state.marine && state.marine.hourly, agora = Date.now(), best = null;
+    var fase = function(s){ s = String(s || "").toLowerCase(); return /ench|preamar/.test(s) ? "e" : /vaz|baixamar/.test(s) ? "v" : ""; }, fc = fase(c.mare);
+    for(var i = 0; i < w.time.length; i++){
+      var t = new Date(w.time[i]).getTime(), h = new Date(t).getHours(); if(t < agora || h < 4 || h > 19) continue;
+      var o = m ? safeIdx(m.wave_height, i) : null, v = safeIdx(w.wind_speed_10m, i), ch = safeIdx(w.precipitation_probability, i); if(!ok(o) || !ok(v)) continue;
+      var f = ""; try{ f = fase(tidePhaseNow(i)); }catch(e){}
+      var d = Math.abs(o - c.onda) / 0.3 + Math.abs(v - c.vento) / 6 + (fc && f && fc !== f ? 0.8 : 0) + (ok(ch) && ch >= 60 ? 0.8 : 0);
+      if(!best || d < best.d) best = { d: d, t: t, onda: o, vento: v };
+    }
+    return best && best.d <= 1.6 ? best : null;
   },
   speciesNow: function(id){
     var hi = findHourIndex(Date.now()); if(hi === null) return null;
@@ -10589,18 +10698,135 @@ function catchRow(c, i, editavel){
     "<div class='ci'><b>" + c.qtd + "× " + esc(pid ? CFPeixes.porId[pid].nome : c.esp) + "</b><div class='cic'>" + det.join("") + "</div>" + (c.obs ? "<small>" + esc(c.obs) + "</small>" : "") + "</div>" +
     (editavel ? "<span class='cgo'>" + I("edit", "i-xs") + "</span>" : (nf ? "<span class='cgo'>" + I("camera", "i-xs") + "</span>" : "")) + "</div>";
 }
+/* condições do dia da pescaria: calcula com a previsão baixada ou busca no histórico (dias que já passaram) */
+function regTempos(r){
+  var ms = new Date((r.data || isoDate(new Date())) + "T" + (r.hora || "12:00") + ":00").getTime(), mf = null;
+  if(r.inicio && r.aberta === false) ms = r.inicio;
+  var mn = minutos(r.hora, r.horaFim); if(mn) mf = ms + mn * 60000;
+  return { ms: ms, fim: mf };
+}
+function condDoReg(r){
+  var T = regTempos(r), c = null;
+  try{ if(CFPrev.temHora(T.ms)){ c = CFPrev.condCompleta(T.ms, T.fim); return Promise.resolve(c); } }catch(e){}
+  if(T.ms > Date.now() - 3600000 || !navigator.onLine) return Promise.resolve(null);
+  var pl = CFPrev.place(), la = hasLL(r) ? r.lat : pl.lat, lo = hasLL(r) ? r.lon : pl.lon;
+  return CFPrev.condHistorico(la, lo, T.ms, T.fim).catch(function(){ return null; });
+}
+function condTem(c){ return !!(c && (c.temp !== undefined && c.temp !== null)); }
+var condBusca = {};
 function renderCond(){
-  var ms = new Date(($("fData").value || isoDate(new Date())) + "T" + ($("fHora").value || "12:00") + ":00").getTime();
-  var c = null; try{ c = CFPrev.conditions(ms); }catch(e){}
-  if(c && c.temp !== undefined) F.cond = c; else if(F._novo || !F.cond) F.cond = c;
+  var r = { data: $("fData").value, hora: $("fHora").value, horaFim: $("fHoraFim").value, lat: F.lat, lon: F.lon }, T = regTempos(r), chave = T.ms + "|" + T.fim;
+  var c = null; try{ if(CFPrev.temHora(T.ms)) c = CFPrev.condCompleta(T.ms, T.fim); }catch(e){}
+  if(condTem(c)) F.cond = c; else if(F._novo || !F.cond){ try{ F.cond = CFPrev.conditions(T.ms); }catch(e){ F.cond = null; } }
   $("fCond").innerHTML = condHtml(F.cond || {});
-  $("fCondNote").textContent = (F.cond && F.cond.temp !== undefined) ? "Preenchido sozinho com a previsão de " + (window.CFPrev ? CFPrev.place().nome : "") + " para essa data e hora." : "Sem previsão baixada para essa data — só a lua foi calculada.";
+  var nota = $("fCondNote");
+  if(condTem(F.cond)) nota.textContent = F.cond.fonte === "historico" ? "Preenchido com o histórico do tempo daquele dia." : "Preenchido sozinho com a previsão de " + (window.CFPrev ? CFPrev.place().nome : "") + " para essa data e hora.";
+  else if(T.ms < Date.now() - 3600000 && navigator.onLine){
+    nota.textContent = "Buscando o tempo desse dia no histórico...";
+    if(condBusca.chave === chave) return; condBusca.chave = chave;
+    condDoReg(r).then(function(c2){
+      if(!F || condBusca.chave !== chave) return;
+      if(condTem(c2)){ F.cond = c2; $("fCond").innerHTML = condHtml(c2); nota.textContent = "Preenchido com o histórico do tempo daquele dia."; }
+      else nota.textContent = "Não achei o tempo desse dia. Só a lua foi calculada.";
+    });
+  }
+  else nota.textContent = "Sem previsão baixada para essa data. Só a lua foi calculada; com internet, o app busca o tempo daquele dia.";
 }
 function condHtml(x){
   var cell = function(ic, l, v){ return "<div><small>" + I(ic) + l + "</small><b>" + v + "</b></div>"; };
   var ok = function(v){ return v !== undefined && v !== null; };
-  return cell("wave", "Maré", x.mare || "--") + cell("wave", "Ondas", ok(x.onda) ? fmtNum(x.onda, 1) + " m" : "--") + cell("wind", "Vento", ok(x.vento) ? fmtNum(x.vento) + " km/h " + (x.ventoDir ? x.ventoDir.split(" ")[0] : "") : "--") +
+  var mare = x.mare ? x.mare + (ok(x.coef) ? " · " + x.coef : "") : "--";
+  return cell("wave", "Maré", mare) + cell("wave", "Ondas", ok(x.onda) ? fmtNum(x.onda, 1) + " m" : "--") + cell("wind", "Vento", ok(x.vento) ? fmtNum(x.vento) + " km/h " + (x.ventoDir ? x.ventoDir.split(" ")[0] : "") : "--") +
     cell("drop", "Água", ok(x.agua) ? fmtNum(x.agua, 1) + "°" : "--") + cell("thermo", "Ar", ok(x.temp) ? fmtNum(x.temp) + "°" : "--") + cell("moon", "Lua", x.lua ? x.lua.replace("Lua ", "") + (x.luaIlum !== undefined ? " " + x.luaIlum + "%" : "") : "--");
+}
+var CEU_COD = function(c){ return c >= 95 ? "trovoada" : c >= 80 ? "pancadas de chuva" : c >= 61 ? "chuva" : c >= 51 ? "garoa" : c >= 45 ? "neblina" : c === 3 ? "nublado" : c === 2 ? "parcialmente nublado" : c === 1 ? "poucas nuvens" : c === 0 ? "céu limpo" : ""; };
+function condCeu(x){
+  if(x.codigo !== undefined && x.codigo !== null){ var t = CEU_COD(x.codigo); if(t) return t; }
+  if(x.chuvaMm >= 0.3) return "chuva"; if(x.nuvens === undefined || x.nuvens === null) return "";
+  return x.nuvens < 20 ? "céu limpo" : x.nuvens < 60 ? "parcialmente nublado" : "nublado";
+}
+/* uma frase com o principal, para bater o olho */
+function condResumo(x){
+  var o = [], ok = function(v){ return v !== undefined && v !== null && isFinite(v); };
+  if(x.mare) o.push("maré " + String(x.mare).toLowerCase() + (x.coefTxt ? " (" + x.coefTxt.replace("maré ", "") + ")" : ""));
+  if(ok(x.onda)) o.push("mar " + fmtNum(x.onda, 1) + " m");
+  if(ok(x.vento)) o.push("vento " + Math.round(x.vento) + " km/h" + (x.ventoDir ? " " + x.ventoDir.split(" ")[0] : ""));
+  var ceu = condCeu(x); if(ceu) o.push(ceu);
+  if(ok(x.temp)) o.push(Math.round(x.temp) + "°");
+  if(x.lua) o.push(String(x.lua).toLowerCase());
+  return o.join(" · ");
+}
+function condTudoHtml(x){
+  var ok = function(v){ return v !== undefined && v !== null && (typeof v !== "number" || isFinite(v)); }, n1 = function(v){ return fmtNum(v, 1); }, g = [];
+  var grupo = function(t, ic, l){ l = l.filter(function(q){ return q[1] !== null && q[1] !== "" && q[1] !== undefined; }); if(l.length) g.push("<div class='ct-g'><div class='ct-t'>" + I(ic, "i-xs") + t + "</div>" + l.map(function(q){ return "<div class='ct-l'><span>" + q[0] + "</span><b>" + q[1] + "</b></div>"; }).join("") + "</div>"); };
+  var ceu = condCeu(x);
+  grupo("Tempo", "sun", [
+    ["Céu", ceu ? ceu.charAt(0).toUpperCase() + ceu.slice(1) : null],
+    ["Temperatura", ok(x.temp) ? Math.round(x.temp) + "°" + (ok(x.sens) && Math.abs(x.sens - x.temp) >= 2 ? " (sensação " + Math.round(x.sens) + "°)" : "") : null],
+    ["Umidade", ok(x.umid) ? Math.round(x.umid) + "%" : null],
+    ["Vento", ok(x.vento) ? Math.round(x.vento) + " km/h" + (x.ventoDir ? " de " + x.ventoDir.split(" ")[0] : "") + (ok(x.rajada) ? ", rajadas " + Math.round(x.rajada) : "") : null],
+    ["Chuva na hora", ok(x.chuvaMm) ? (x.chuvaMm >= 0.1 ? n1(x.chuvaMm) + " mm" : "não choveu") + (ok(x.chuva) && x.fonte !== "historico" ? " (chance " + Math.round(x.chuva) + "%)" : "") : ok(x.chuva) ? "chance " + Math.round(x.chuva) + "%" : null],
+    ["Chuva nas 24 h antes", ok(x.chuva24) ? n1(x.chuva24) + " mm" : null],
+    ["Chuva no dia", ok(x.chuvaDia) ? n1(x.chuvaDia) + " mm" : null],
+    ["Pressão", ok(x.pressao) ? Math.round(x.pressao) + " hPa" + (ok(x.pressao3) ? (x.pressao3 <= -1 ? ", caindo" : x.pressao3 >= 1 ? ", subindo" : ", estável") : "") : null],
+    ["Visibilidade", ok(x.visib) ? n1(x.visib) + " km" : null]]);
+  grupo("Mar", "wave", [
+    ["Ondas", ok(x.onda) ? n1(x.onda) + " m" + (ok(x.ondaPer) ? " a cada " + Math.round(x.ondaPer) + " s" : "") + (x.ondaDir ? ", de " + x.ondaDir : "") : null],
+    ["Ondulação (swell)", ok(x.swell) ? n1(x.swell) + " m" + (ok(x.swellPer) ? " a cada " + Math.round(x.swellPer) + " s" : "") : null],
+    ["Água do mar", ok(x.agua) ? n1(x.agua) + "°" : null],
+    ["Correnteza", ok(x.corrente) ? n1(x.corrente) + " km/h" + (x.correnteDir ? " para " + x.correnteDir : "") : null]]);
+  grupo("Maré", "wave", [
+    ["Na hora", x.mareFase ? x.mareFase + (ok(x.mareNivel) ? " (" + fmtNum(x.mareNivel, 2) + " m)" : "") : x.mare || null],
+    ["Coeficiente", ok(x.coef) ? x.coef + " · " + x.coefTxt : null],
+    ["Cheias", (x.mares || []).filter(function(m){ return m.tipo === "alta"; }).map(function(m){ return hm(new Date(m.t)); }).join(" e ") || null],
+    ["Secas", (x.mares || []).filter(function(m){ return m.tipo !== "alta"; }).map(function(m){ return hm(new Date(m.t)); }).join(" e ") || null],
+    ["Próxima virada", x.proxMare ? (x.proxMare.tipo === "alta" ? "cheia às " : "seca às ") + hm(new Date(x.proxMare.t)) : null]]);
+  grupo("Sol e lua", "moon", [
+    ["Lua", x.lua ? x.lua + (ok(x.luaIlum) ? ", " + x.luaIlum + "% iluminada" : "") : null],
+    ["Período", x.periodo || null],
+    ["Sol", x.nascer ? "nasceu " + x.nascer + ", se pôs " + x.por : null],
+    ["Atividade solunar", x.solunar || null],
+    ["Nota da pesca", ok(x.nota) ? Math.round(x.nota) + (x.notaTxt ? " (" + String(x.notaTxt).toLowerCase() + ")" : "") : null]]);
+  var d = x.durante;
+  if(d) grupo("Durante a pescaria" + (d.horas ? " (" + fmtNum(d.horas, 1) + " h)" : ""), "clock", [
+    ["Vento", ok(d.ventoMin) ? (Math.round(d.ventoMin) === Math.round(d.ventoMax) ? Math.round(d.ventoMin) : Math.round(d.ventoMin) + " a " + Math.round(d.ventoMax)) + " km/h" : null],
+    ["Ondas", ok(d.ondaMin) ? (n1(d.ondaMin) === n1(d.ondaMax) ? n1(d.ondaMin) : n1(d.ondaMin) + " a " + n1(d.ondaMax)) + " m" : null],
+    ["Chuva", ok(d.chuvaMm) ? (d.chuvaMm >= 0.1 ? n1(d.chuvaMm) + " mm" : "não choveu") : null],
+    ["Maré no fim", d.mareFim || null],
+    ["Nota", ok(d.notaMed) ? "média " + d.notaMed + ", melhor " + d.notaMax : null]]);
+  return g.join("");
+}
+function condSecHtml(r){
+  var x = r.cond || {}, tem = condTem(x), h = "<div class='sec-t'>" + I("wave") + "Condições do dia</div><div id='vCond'>";
+  if(!tem && !x.lua) return h + "<div class='note' style='font-style:normal;'>Sem dados do tempo para esse dia.</div></div>";
+  if(tem) h += "<div class='cond-res'>" + esc(condResumo(x)) + "</div>";
+  h += "<div class='cond'>" + condHtml(x) + "</div>";
+  if(tem && x.v === 2) h += "<details class='cond-mais'><summary>" + I("down", "i-xs") + "Ver todas as condições</summary><div class='ct'>" + condTudoHtml(x) + "</div></details>";
+  try{
+    if(tem && totalPeixes(r) && (r.nota >= 4 || r.fav || totalPeixes(r) >= 3)){
+      var pa = CFPrev.parecido(x);
+      if(pa) h += "<div class='cond-par'>" + I("calendar", "i-xs") + "<span>Dia parecido vem aí: <b>" + esc(diaSemanaCurto(pa.t)) + " às " + hm(new Date(pa.t)) + "</b> (mar " + fmtNum(pa.onda, 1) + " m, vento " + Math.round(pa.vento) + " km/h)</span></div>";
+    }
+  }catch(e){}
+  h += "<div class='cond-fonte'>" + (!tem ? "Só a lua: o tempo desse dia ainda não foi buscado." : x.fonte === "historico" ? "Do histórico do tempo daquele dia (Open-Meteo)." : "Da previsão do dia, salva quando a pescaria foi registrada.") + "</div>";
+  return h + "</div>";
+}
+function diaSemanaCurto(t){ var d = new Date(t), hoje = new Date(); hoje.setHours(0, 0, 0, 0); var dd = Math.round((new Date(d).setHours(0, 0, 0, 0) - hoje.getTime()) / 86400000); return dd === 0 ? "hoje" : dd === 1 ? "amanhã" : ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"][d.getDay()]; }
+/* pescarias antigas ou sem o tempo completo: busca uma vez e guarda, sem marcar como editada */
+var condTentou = {};
+function condAtualizar(id){
+  var r = regs[id]; if(!r || r.aberta || r.tipo !== "pesca" || condTentou[id]) return;
+  var c0 = r.cond || {}; if(c0.v === 2 && condTem(c0)) return;
+  condTentou[id] = 1;
+  condDoReg(r).then(function(c){
+    if(!condTem(c)) return;
+    var x = copiaReg(regs[id]); if(!x) return;
+    x.cond = c; x.alterado = Date.now(); lastChange = x.alterado;
+    try{ localStorage.setItem("cf_lastChange", String(lastChange)); }catch(e){}
+    regs[id] = x;
+    dbPutRegs([x]).then(function(){ try{ Sync.pushLive([x]); }catch(e){} });
+    if(viewId === id && $("vCond")){ var box = $("vCond"), tmp = document.createElement("div"); tmp.innerHTML = condSecHtml(x); var nb = tmp.querySelector("#vCond"); if(nb) box.innerHTML = nb.innerHTML; }
+  });
 }
 function photoGrid(ids, delAttr, addId){
   return ids.map(function(id, i){ return "<div class='ph' data-fid='" + id + "'><button " + delAttr + "='" + i + "'>" + I("close", "i-xs") + "</button></div>"; }).join("") +
@@ -10675,6 +10901,7 @@ function wireForm(){
   });
   $("fData").addEventListener("change", function(){ if(F) renderCond(); });
   $("fHora").addEventListener("change", function(){ if(F) renderCond(); });
+  $("fHoraFim").addEventListener("change", function(){ if(F) renderCond(); });
   $("fLocGps").addEventListener("click", function(){ gpsToForm(false); });
   $("fLocNone").addEventListener("click", function(){ F.lat = null; F.lon = null; renderLoc(); saveDraft(); });
   $("fLocSaved").addEventListener("click", function(){
@@ -10821,15 +11048,16 @@ function openView(id){
   var dur = fmtDur(minutos(r.hora, r.horaFim));
   $("vMeta").textContent = longDate(r.data) + (r.hora ? " · " + r.hora + (r.horaFim ? " às " + r.horaFim : "") : "") + (dur ? " (" + dur + ")" : "") + (r.local ? " · " + r.local : "");
   var h = r.aberta ? "<div class='vv-banner'><span class='vv-live'><i></i>AO VIVO</span><b>Em andamento há " + duracaoTxt(Date.now() - inicioDe(r)) + "</b><div class='vv-acoes'><button data-vivo='peixe'>" + I("fish") + "<span>Peixe</span></button><button data-vivo='midia'>" + I("camera") + "<span>Foto / vídeo</span></button><button data-vivo='nota'>" + I("edit") + "<span>Anotação</span></button><button data-vivo='fim'>" + I("check") + "<span>Finalizar</span></button></div></div>" : "";
-  h += diaHtml(r);
-  if((r.notas || []).length) h += "<div class='sec-t'>" + I("edit") + "Anotações do dia</div>" + notasHtml(r);
-  if((r.fotos || []).length > 1) h += "<div class='gal'>" + r.fotos.map(function(f, i){ return "<div data-gal='" + i + "' data-gid='" + f + "'></div>"; }).join("") + "</div>";
+  var hDia = diaHtml(r, true);
+  if((r.notas || []).length) hDia += "<div class='sec-t'>" + I("edit") + "Anotações do dia</div>" + notasHtml(r);
+  var hGal = (r.fotos || []).length > 1 ? "<div class='gal'>" + r.fotos.map(function(f, i){ return "<div data-gal='" + i + "' data-gid='" + f + "'></div>"; }).join("") + "</div>" : "";
   var chips = [];
-  if(r.categoria) chips.push("<span class='tag'>" + I("tag") + esc(r.categoria) + "</span>");
+  if(r.pessoas && r.pessoas.length) r.pessoas.forEach(function(p){ chips.push("<span class='pchip on'>" + avatar(p) + esc(p) + "</span>"); });
   if(r.fav) chips.push("<span class='tag fav'>" + I("star", "fill") + "Favorito</span>");
+  if(r.categoria) chips.push("<span class='tag'>" + I("tag") + esc(r.categoria) + "</span>");
   if(!(r.paisagem || []).length && !r.dia) (r.clima || []).forEach(function(k){ var c = CLIMA.filter(function(x){ return x[0] === k; })[0]; if(c) chips.push("<span class='tag'>" + I(c[2]) + c[1] + "</span>"); });
-  if(chips.length) h += "<div class='chipline' style='margin-top:10px;'>" + chips.join("") + "</div>";
-  if(r.pessoas && r.pessoas.length) h += "<div class='sec-t'>" + I("users") + "Quem estava</div><div class='pchips'>" + r.pessoas.map(function(p){ return "<span class='pchip on'>" + avatar(p) + esc(p) + "</span>"; }).join("") + "</div>";
+  var hTopo = chips.length ? "<div class='v-quem'>" + chips.join("") + "</div>" : "";
+  h += hTopo + hGal;
   if(r.tipo === "pesca"){
     var modo = MODOS.filter(function(m){ return m[0] === r.modo; })[0], px = totalPeixes(r);
     h += "<div class='sec-t'>" + I("fish") + "Peixes" + (px ? " (" + px + ")" : "") + (modo ? " · " + modo[1] : "") + "</div>";
@@ -10846,28 +11074,30 @@ function openView(id){
     if(r.iscas) extra.push("<span>" + I("worm") + "Iscas: " + esc(r.iscas) + "</span>");
     if(r.equip) extra.push("<span>" + I("rod") + esc(r.equip) + "</span>");
     if(extra.length) h += "<div class='catch' style='cursor:default;'><div class='ci'><div class='cic' style='font-size:12px;flex-direction:column;gap:5px;'>" + extra.join("") + "</div></div></div>";
-    var x = r.cond || {};
-    if(x.temp !== undefined || x.lua) h += "<div class='sec-t'>" + I("wave") + "Como estava o mar</div><div class='cond'>" + condHtml(x) + "</div>";
+    h += condSecHtml(r);
   }
+  h += hDia;
   if(r.nota) h += "<div class='sec-t'>" + I("star") + "Como foi</div><div class='stars'>" + stars(r.nota) + "</div>";
   if(r.gasto) h += "<div class='sec-t'>" + I("money") + "Gastos</div><div style='font-weight:800;'>" + money(r.gasto) + "</div>";
   if(r.obs) h += "<div class='sec-t'>" + I("edit") + "Anotações</div><div class='v-obs'>" + esc(r.obs) + "</div>";
   try{ h += CF.caicara.viewExtra(r); }catch(e){}
   if(hasLL(r)) h += "<div class='sec-t'>" + I("pin") + "Onde</div><div class='minimap' id='vMap'></div>";
-  h += "<div class='v-actions'>" +
+  h += "<div class='v-actions v-a4'>" +
     "<button data-va='edit'>" + I("edit") + "Editar</button>" +
     "<button data-va='fav' class='fav " + (r.fav ? "on" : "") + "'>" + I("star") + (r.fav ? "Favorito" : "Favoritar") + "</button>" +
-    "<button data-va='dup'>" + I("copy") + "Repetir</button>" +
     "<button data-va='share'>" + I("share") + "Enviar</button>" +
-    (totalPeixes(r) ? "<button data-va='post'>" + I("camera") + "Post</button>" : "") +
+    (totalPeixes(r) ? "<button data-va='post'>" + I("camera") + "Post</button>" : "<button data-va='dup'>" + I("copy") + "Repetir</button>") + "</div>" +
+    "<details class='v-mais'><summary>" + I("down", "i-xs") + "Mais opções</summary><div class='v-actions'>" +
+    (totalPeixes(r) ? "<button data-va='dup'>" + I("copy") + "Repetir</button>" : "") +
     "<button data-va='pdf' class='pdf'>" + I("book") + "Memória PDF</button>" +
     "<button data-va='nav'" + (hasLL(r) ? "" : " disabled style='opacity:.4'") + ">" + I("nav") + "Ir até lá</button>" +
-    "<button data-va='del' class='del'>" + I("trash") + "Apagar</button></div>";
+    "<button data-va='del' class='del'>" + I("trash") + "Apagar</button></div></details>";
   h += "<div class='v-by'>Registrado por " + esc(r.autor || r.porQuem || "—") + (r.porQuem && r.porQuem !== r.autor ? " · editado por " + esc(r.porQuem) : "") + "</div>";
   var vb = $("vBody"); vb.innerHTML = h; vb.scrollTop = 0;
   bgFill(vb, "data-gid"); bgFill(vb, "data-cth"); bgFill(vb, "data-fid");
   openSheet("sheetView");
   if($("vMap")) setTimeout(function(){ ViewMap.show($("vMap"), r); }, 280);
+  if(r.tipo === "pesca") setTimeout(function(){ condAtualizar(id); }, 400);
 }
 CF.openView = openView;
 function shareText(r){
@@ -12476,7 +12706,7 @@ function comecarPescaria(){
   var r = novoReg(); delete r._novo;
   r.aberta = true; r.inicio = Date.now(); r.notas = [];
   r.pessoas = dupla();
-  try{ r.cond = CFPrev.conditions(Date.now()); }catch(e){}
+  try{ r.cond = CFPrev.condCompleta(Date.now()); }catch(e){ try{ r.cond = CFPrev.conditions(Date.now()); }catch(x){} }
   r.ts = r.inicio;
   salvarVivo(r).then(function(){ haptic(30); toast("Pescaria começou! Vá somando peixes, fotos e anotações."); go("home"); });
   if(navigator.geolocation) navigator.geolocation.getCurrentPosition(function(p){
@@ -12505,6 +12735,7 @@ function finalizarPescaria(){
   ask("Finalizar a pescaria agora? Ela vai para o diário como as outras.", function(){
     var r = copiaReg(regs[ab.id] || ab);
     r.aberta = false; r.horaFim = hm(new Date());
+    try{ var c2 = CFPrev.condCompleta(inicioDe(r), Date.now()); if(c2 && c2.temp !== undefined && c2.temp !== null) r.cond = c2; }catch(e){}
     if(!r.titulo) r.titulo = "Pescaria" + (r.local ? " em " + r.local : "");
     salvarVivo(r).then(function(){
       haptic(40);
@@ -12711,13 +12942,13 @@ function condLinha(r){
   if(c.lua) o.push(c.lua.toLowerCase());
   return o.join(" · ");
 }
-function diaHtml(r){
+function diaHtml(r, semCond){
   var ps = r.paisagem || [], cl = (r.clima || []).map(function(k){ var c = CLIMA.filter(function(x){ return x[0] === k; })[0]; return c ? "<span class='tag'>" + I(c[2]) + c[1] + "</span>" : ""; }).join("");
   if(!ps.length && !r.dia) return "";
   var h = "<div class='sec-t'>" + I("mount") + "O dia e a paisagem</div><div class='dia-box'>";
   if(ps.length) h += "<div class='dia-fotos n" + Math.min(ps.length, 3) + "'>" + ps.slice(0, 5).map(function(id, i){ return "<div data-diaf='" + i + "' data-fid='" + id + "'" + (i === 4 && ps.length > 5 ? " data-mais='+" + (ps.length - 5) + "'" : "") + "></div>"; }).join("") + "</div>";
   if(r.dia) h += "<p class='dia-txt'>“" + esc(r.dia) + "”</p>";
-  var cond = condLinha(r);
+  var cond = semCond ? "" : condLinha(r);
   if(cl || cond) h += (cl ? "<div class='chipline'>" + cl + "</div>" : "") + (cond ? "<div class='dia-cond'>" + esc(cond) + "</div>" : "");
   return h + "</div>";
 }
@@ -25501,6 +25732,7 @@ var TERMOS = [
    "Nesses pedidos o celular informa o endereço de internet (IP) e o ponto do mapa consultado, como acontece ao abrir qualquer site. Esses serviços têm políticas próprias.",
    "Atualizações: ao abrir o app com internet (no máximo a cada 6 horas; dá para desligar em Ajustes), o app pergunta ao GitHub, onde o Pesca CF é publicado, se existe versão nova. A versão nova só é baixada quando você toca em Atualizar, e o próprio Android pede a sua confirmação para instalar.",
    "Contador de downloads: na mesma consulta, o app lê o número público de downloads do Pesca CF no GitHub. O seu número de pescador é a quantidade de downloads no dia em que o seu celular viu o contador pela primeira vez. Ele fica guardado só no seu celular: o app não envia nada sobre você e não existe cadastro.",
+   "Tempo de pescarias passadas: quando uma pescaria é de um dia que já passou, o app pede ao Open-Meteo o tempo daquela data. Vai só a data e uma posição arredondada (cerca de 1 km), nunca o ponto exato.",
    "O app não envia seu nome, suas fotos nem suas pescarias para esses serviços."],
   ["Permissões do celular",
    "Localização: marcar o ponto da pescaria e mostrar a previsão do lugar. Câmera e fotos: guardar as fotos dos peixes. Microfone: gravar anotações de voz, só quando você aperta para gravar. Bluetooth e Wi-Fi: trocar as pescarias com a dupla. Instalar apps: só para instalar a atualização do Pesca CF que você pediu. Notificações: lembretes, avisos e os controles da rádio.",

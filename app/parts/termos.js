@@ -32,6 +32,7 @@ var TERMOS = [
    "Nesses pedidos o celular informa o endereço de internet (IP) e o ponto do mapa consultado, como acontece ao abrir qualquer site. Esses serviços têm políticas próprias.",
    "Atualizações: ao abrir o app com internet (no máximo a cada 6 horas; dá para desligar em Ajustes), o app pergunta ao GitHub, onde o Pesca CF é publicado, se existe versão nova. A versão nova só é baixada quando você toca em Atualizar, e o próprio Android pede a sua confirmação para instalar.",
    "Contador de downloads: na mesma consulta, o app lê o número público de downloads do Pesca CF no GitHub. O seu número de pescador é a quantidade de downloads no dia em que o seu celular viu o contador pela primeira vez. Ele fica guardado só no seu celular: o app não envia nada sobre você e não existe cadastro.",
+   "Tempo de pescarias passadas: quando uma pescaria é de um dia que já passou, o app pede ao Open-Meteo o tempo daquela data. Vai só a data e uma posição arredondada (cerca de 1 km), nunca o ponto exato.",
    "O app não envia seu nome, suas fotos nem suas pescarias para esses serviços."],
   ["Permissões do celular",
    "Localização: marcar o ponto da pescaria e mostrar a previsão do lugar. Câmera e fotos: guardar as fotos dos peixes. Microfone: gravar anotações de voz, só quando você aperta para gravar. Bluetooth e Wi-Fi: trocar as pescarias com a dupla. Instalar apps: só para instalar a atualização do Pesca CF que você pediu. Notificações: lembretes, avisos e os controles da rádio.",

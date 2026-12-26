@@ -20,13 +20,13 @@ function condLinha(r){
   if(c.lua) o.push(c.lua.toLowerCase());
   return o.join(" · ");
 }
-function diaHtml(r){
+function diaHtml(r, semCond){
   var ps = r.paisagem || [], cl = (r.clima || []).map(function(k){ var c = CLIMA.filter(function(x){ return x[0] === k; })[0]; return c ? "<span class='tag'>" + I(c[2]) + c[1] + "</span>" : ""; }).join("");
   if(!ps.length && !r.dia) return "";
   var h = "<div class='sec-t'>" + I("mount") + "O dia e a paisagem</div><div class='dia-box'>";
   if(ps.length) h += "<div class='dia-fotos n" + Math.min(ps.length, 3) + "'>" + ps.slice(0, 5).map(function(id, i){ return "<div data-diaf='" + i + "' data-fid='" + id + "'" + (i === 4 && ps.length > 5 ? " data-mais='+" + (ps.length - 5) + "'" : "") + "></div>"; }).join("") + "</div>";
   if(r.dia) h += "<p class='dia-txt'>“" + esc(r.dia) + "”</p>";
-  var cond = condLinha(r);
+  var cond = semCond ? "" : condLinha(r);
   if(cl || cond) h += (cl ? "<div class='chipline'>" + cl + "</div>" : "") + (cond ? "<div class='dia-cond'>" + esc(cond) + "</div>" : "");
   return h + "</div>";
 }

@@ -355,7 +355,7 @@ async function fechaCel(P){ if (await P.$("#albPack.show")) await P.click("#albP
   await A.click("#cfNav [data-go='diario']"); await A.waitForTimeout(300);
   const antesDel = await count(A);
   await A.click("#diaryList .rec"); await A.waitForTimeout(500);
-  await A.click("#vBody [data-va='del']"); await A.click("#cfConfirmYes"); await A.waitForTimeout(400);
+  await A.click("#vBody .v-mais summary"); await A.click("#vBody [data-va='del']"); await A.click("#cfConfirmYes"); await A.waitForTimeout(400);
   const dbg = await A.evaluate(() => ({ toast: document.getElementById("cfToast").innerHTML, aberta: [...document.querySelectorAll(".cfs.show")].map((x) => x.id), cel: document.getElementById("cfCelebra").className, conf: document.getElementById("cfConfirm").className, tela: document.querySelector(".screen.active").id }));
   check((await count(A)) === antesDel - 1 && await A.isVisible("#cfToast button"), "apagar mostra DESFAZER " + JSON.stringify(dbg));
   await A.click("#cfToast button"); await A.waitForTimeout(400);

@@ -3274,3 +3274,26 @@ html.economia #oceanBg{opacity:.85}
 .atu-sep{font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px}
 #btnAjustes{position:relative}
 #btnAjustes.tem-atu::after{content:"";position:absolute;top:4px;right:4px;width:11px;height:11px;border-radius:50%;background:#f2c45a;box-shadow:0 0 0 2px #0a2c37,0 0 10px rgba(242,196,90,.8)}
+
+/* condições do dia na ficha da pescaria */
+.cond-res{font-size:12.5px;font-weight:700;color:var(--text);line-height:1.45;margin:0 0 8px;}
+.cond-mais{margin-top:8px;border:1px solid var(--bg4);border-radius:13px;background:rgba(255,255,255,.025);}
+.cond-mais>summary,.v-mais>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;font-size:12px;font-weight:800;color:var(--accent);min-height:44px;box-sizing:border-box;}
+.cond-mais>summary::-webkit-details-marker,.v-mais>summary::-webkit-details-marker{display:none;}
+.cond-mais[open]>summary .i,.v-mais[open]>summary .i{transform:rotate(180deg);}
+.ct{padding:0 12px 10px;display:grid;gap:10px;}
+.ct-t{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:3px;}
+.ct-l{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.ct-l:last-child{border-bottom:0;}
+.ct-l span{color:var(--muted);flex-shrink:0;}
+.ct-l b{text-align:right;font-weight:700;}
+.cond-par{display:flex;gap:7px;align-items:flex-start;margin-top:8px;padding:9px 11px;border-radius:12px;background:rgba(58,214,160,.09);font-size:12px;line-height:1.4;}
+.cond-par .i{flex-shrink:0;margin-top:2px;color:var(--accent);}
+.cond-fonte{font-size:10.5px;color:var(--muted);margin-top:6px;}
+.v-quem{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center;}
+.v-quem .pchip{margin:0;}
+.v-actions.v-a4{grid-template-columns:repeat(4,1fr);}
+.v-mais{margin-top:8px;border-radius:13px;}
+.v-mais .v-actions{margin-top:4px;}
+.v-mais .v-actions{grid-template-columns:repeat(4,1fr);}
+.v-mais .v-actions button.pdf{grid-column:auto;flex-direction:column;}

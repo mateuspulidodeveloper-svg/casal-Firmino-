@@ -37,6 +37,92 @@ window.CFPrev = {
     setStatus(true, "Atualizando " + PLACE_NAME + "...");
     return loadAll(false).then(function(){ renderAll(); });
   },
+  /* retrato completo do tempo numa hora (e, se tiver fim, um resumo do período da pescaria) — fica salvo no registro */
+  condCompleta: function(ms, msFim){
+    var out = this.conditions(ms), hi = findHourIndex(ms), ok = function(v){ return typeof v === "number" && isFinite(v); };
+    out.v = 2; out.t = ms;
+    if(hi === null) return out;
+    var w = state.weather.hourly, m = state.marine ? state.marine.hourly : null, dia = fmtDateISO(new Date(ms));
+    out.fonte = state._historico ? "historico" : "previsao";
+    out.sens = safeIdx(w.apparent_temperature, hi); out.umid = safeIdx(w.relative_humidity_2m, hi); out.nuvens = safeIdx(w.cloud_cover, hi);
+    var vis = safeIdx(w.visibility, hi); if(ok(vis)) out.visib = Math.round(vis / 100) / 10;
+    out.chuvaMm = safeIdx(w.precipitation, hi); out.rajada = safeIdx(w.wind_gusts_10m, hi); out.ventoGraus = safeIdx(w.wind_direction_10m, hi);
+    if(state._historico && !ok(out.chuva)) delete out.chuva;
+    var s24 = 0, n24 = 0, sd = 0, j; for(j = Math.max(0, hi - 24); j < hi; j++){ var pj = safeIdx(w.precipitation, j); if(ok(pj)){ s24 += pj; n24++; } }
+    if(n24 >= 12) out.chuva24 = Math.round(s24 * 10) / 10;
+    w.time.forEach(function(t, k){ if(t.slice(0, 10) === dia){ var pk = safeIdx(w.precipitation, k); if(ok(pk)) sd += pk; } }); out.chuvaDia = Math.round(sd * 10) / 10;
+    var p3 = safeIdx(w.pressure_msl, hi - 3); if(ok(p3) && ok(out.pressao)) out.pressao3 = Math.round((out.pressao - p3) * 10) / 10;
+    var wc = safeIdx(w.weather_code, hi); if(ok(wc)) out.codigo = wc;
+    if(m){
+      out.ondaPer = safeIdx(m.wave_period, hi); var od = safeIdx(m.wave_direction, hi); if(ok(od)) out.ondaDir = dirToCompass(od).split(" ")[0];
+      out.swell = safeIdx(m.swell_wave_height, hi); out.swellPer = safeIdx(m.swell_wave_period, hi);
+      out.corrente = safeIdx(m.ocean_current_velocity, hi); var cdr = safeIdx(m.ocean_current_direction, hi); if(ok(cdr)) out.correnteDir = dirToCompass(cdr).split(" ")[0];
+      try{ var nv = nivelEm(ms); if(ok(nv)) out.mareNivel = Math.round(nv * 100) / 100; out.mareFase = faseTxt(ms); }catch(e){}
+      try{
+        var a0 = new Date(dia + "T00:00").getTime(), ev = computeTideExtremes(), amp = null, evT = computeTideExtremes(true);
+        out.mares = ev.filter(function(e){ return e.t >= a0 && e.t < a0 + 86400000; }).map(function(e){ return { t: e.t, tipo: e.type, nivel: Math.round(e.level * 100) / 100 }; });
+        for(var i = 1; i < evT.length; i++){ var x = evT[i], y = evT[i - 1]; if(x.t < a0 || x.t >= a0 + 86400000 || x.type === y.type) continue; var v = Math.abs(x.level - y.level) / CAL_MARE.a; if(amp === null || v > amp) amp = v; }
+        if(amp !== null){ out.coef = Math.max(20, Math.min(120, Math.round(90 * amp - 2))); out.coefTxt = coefTxt(out.coef); }
+        var px = ev.filter(function(e){ return e.t > ms; })[0]; if(px) out.proxMare = { t: px.t, tipo: px.type };
+      }catch(e){}
+    }
+    try{ var D = state.weather.daily, di = D.time.indexOf(dia); if(di >= 0){ out.nascer = String(D.sunrise[di]).slice(11, 16); out.por = String(D.sunset[di]).slice(11, 16); } }catch(e){}
+    try{ var hh = new Date(ms).getHours() + new Date(ms).getMinutes() / 60, hm = function(s){ var q = String(s || "").split(":"); return +q[0] + (+q[1] || 0) / 60; }, nc = out.nascer ? hm(out.nascer) : 6, pr = out.por ? hm(out.por) : 18.5;
+      out.periodo = hh < nc - 1 ? "madrugada" : hh < nc + 1 ? "amanhecer" : hh < 12 ? "manhã" : hh < pr - 1 ? "tarde" : hh < pr + 1 ? "entardecer" : "noite"; }catch(e){}
+    try{ out.solunar = computeSolunar(computeMoon(new Date(ms)), new Date(ms).getHours()).level.toLowerCase(); }catch(e){}
+    if(msFim && msFim > ms + 1800000){
+      var hf = findHourIndex(Math.min(msFim, ms + 12 * 3600000)), du = { ventoMin: null, ventoMax: null, ondaMin: null, ondaMax: null, chuvaMm: 0, notaMax: null, notaMed: null }, sn = 0, cn = 0;
+      if(hf !== null && hf > hi){
+        for(j = hi; j <= hf; j++){
+          var vv = safeIdx(w.wind_speed_10m, j), oo = m ? safeIdx(m.wave_height, j) : null, cc = safeIdx(w.precipitation, j), fs = null;
+          if(ok(vv)){ du.ventoMin = du.ventoMin === null ? vv : Math.min(du.ventoMin, vv); du.ventoMax = du.ventoMax === null ? vv : Math.max(du.ventoMax, vv); }
+          if(ok(oo)){ du.ondaMin = du.ondaMin === null ? oo : Math.min(du.ondaMin, oo); du.ondaMax = du.ondaMax === null ? oo : Math.max(du.ondaMax, oo); }
+          if(ok(cc) && j < hf) du.chuvaMm += cc;
+          try{ fs = computeFishingScore(j); }catch(e){} if(fs){ sn += fs.score; cn++; if(du.notaMax === null || fs.score > du.notaMax) du.notaMax = fs.score; }
+        }
+        if(cn) du.notaMed = Math.round(sn / cn); du.chuvaMm = Math.round(du.chuvaMm * 10) / 10;
+        try{ du.mareFim = faseTxt(msFim); var nf = nivelEm(msFim); if(ok(nf)) du.mareNivelFim = Math.round(nf * 100) / 100; }catch(e){}
+        du.horas = Math.round((msFim - ms) / 360000) / 10;
+        out.durante = du;
+      }
+    }
+    return out;
+  },
+  /* tempo de um dia que já passou, buscado no histórico do serviço de previsão (Open-Meteo) para o lugar da pescaria */
+  condHistorico: function(lat, lon, ms, msFim){
+    var self = this, iso = function(t){ return fmtDateISO(new Date(t)); }, q = "?latitude=" + (+lat).toFixed(2) + "&longitude=" + (+lon).toFixed(2) + "&start_date=" + iso(ms - 86400000) + "&end_date=" + iso(Math.max(ms, msFim || ms) + 86400000) + "&timezone=America%2FSao_Paulo";
+    var base = "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,pressure_msl,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m", dly = "&daily=sunrise,sunset";
+    var dias = (Date.now() - ms) / 86400000, urls = [];
+    if(dias < 85) urls.push("https://api.open-meteo.com/v1/forecast" + q + "&hourly=" + base + ",precipitation_probability,visibility" + dly);
+    urls.push("https://historical-forecast-api.open-meteo.com/v1/forecast" + q + "&hourly=" + base + dly);
+    urls.push("https://archive-api.open-meteo.com/v1/archive" + q + "&hourly=" + base + dly);
+    var tenta = function(i){ if(i >= urls.length) return Promise.reject(new Error("sem dados")); return fetchWithTimeout(urls[i], 20000).then(function(j){ if(!j || !j.hourly || !j.hourly.time || !j.hourly.time.length || !(j.hourly.temperature_2m || []).some(function(v){ return v !== null; })) throw new Error("vazio"); return j; }).catch(function(){ return tenta(i + 1); }); };
+    var mar = fetchWithTimeout("https://marine-api.open-meteo.com/v1/marine" + q + "&hourly=wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_period,sea_surface_temperature,ocean_current_velocity,ocean_current_direction,sea_level_height_msl", 20000).catch(function(){ return null; });
+    return Promise.all([tenta(0), mar]).then(function(r){
+      var W = r[0], M = r[1] && r[1].hourly && r[1].hourly.time ? r[1] : null;
+      var g = { w: state.weather, m: state.marine, e: state._extremos }, out;
+      state.weather = W; state.marine = M; state._extremos = null; state._historico = true;
+      try{ out = self.condCompleta(ms, msFim); }finally{ state.weather = g.w; state.marine = g.m; state._extremos = g.e; state._historico = false; }
+      out.fonte = "historico"; out.lugarLL = [+(+lat).toFixed(2), +(+lon).toFixed(2)];
+      return out;
+    });
+  },
+  temHora: function(ms){ return findHourIndex(ms) !== null; },
+  /* próximo horário parecido com as condições de uma pescaria (mar, vento, maré e chuva) */
+  parecido: function(c){
+    var ok = function(v){ return typeof v === "number" && isFinite(v); };
+    if(!c || !ok(c.onda) || !ok(c.vento) || !state.weather) return null;
+    var w = state.weather.hourly, m = state.marine && state.marine.hourly, agora = Date.now(), best = null;
+    var fase = function(s){ s = String(s || "").toLowerCase(); return /ench|preamar/.test(s) ? "e" : /vaz|baixamar/.test(s) ? "v" : ""; }, fc = fase(c.mare);
+    for(var i = 0; i < w.time.length; i++){
+      var t = new Date(w.time[i]).getTime(), h = new Date(t).getHours(); if(t < agora || h < 4 || h > 19) continue;
+      var o = m ? safeIdx(m.wave_height, i) : null, v = safeIdx(w.wind_speed_10m, i), ch = safeIdx(w.precipitation_probability, i); if(!ok(o) || !ok(v)) continue;
+      var f = ""; try{ f = fase(tidePhaseNow(i)); }catch(e){}
+      var d = Math.abs(o - c.onda) / 0.3 + Math.abs(v - c.vento) / 6 + (fc && f && fc !== f ? 0.8 : 0) + (ok(ch) && ch >= 60 ? 0.8 : 0);
+      if(!best || d < best.d) best = { d: d, t: t, onda: o, vento: v };
+    }
+    return best && best.d <= 1.6 ? best : null;
+  },
   speciesNow: function(id){
     var hi = findHourIndex(Date.now()); if(hi === null) return null;
     var sp = SPECIES.filter(function(x){ return x.id === id; })[0]; if(!sp) return null;
