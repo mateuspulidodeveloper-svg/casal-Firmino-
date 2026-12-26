@@ -3088,3 +3088,16 @@ html.economia #oceanBg{opacity:.85}
 .cp-txt small.cp-ha{display:inline-flex;align-items:center;gap:4px;color:#f2c45a;font-weight:700}
 .st-sugh{position:relative;border:1px solid rgba(242,196,90,.45)}
 .st-sughx{margin-left:auto;flex:0 0 auto;width:40px;height:40px;border:0;background:none;color:var(--muted);display:grid;place-items:center}
+.st-fxrow{display:flex;gap:8px;align-items:center}
+.st-fxrow .st-onde{flex:1;min-width:0;margin:0}
+.st-fxrow .pchip{flex:0 0 auto;min-height:44px}
+.st-fav{display:inline-flex;align-items:center;gap:0;flex:0 0 auto}
+.st-favx{width:36px;height:40px;border:0;background:none;color:var(--muted);display:grid;place-items:center}
+.st-arr{margin-bottom:6px}
+.cp-seqwa{border-color:rgba(37,211,102,.4);background:rgba(37,211,102,.08)}
+.cp-seqwa>i{background:#25D366}
+.cp-hist{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;padding:10px 12px;border-radius:14px;background:var(--bg2);border:1px solid var(--bg4);font-size:12.5px;line-height:1.45;color:var(--muted)}
+.cp-hist b{color:var(--text)}
+.cp-hist .i{flex:0 0 auto;margin-top:2px;color:var(--accent)}
+.cpc-d .st-favx{margin-left:-6px}
+.st-lemb[hidden]{display:none}
