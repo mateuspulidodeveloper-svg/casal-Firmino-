@@ -677,7 +677,7 @@ var MarVivo = (function(){
       var m = L.map(el, { zoomControl: false, attributionControl: false, dragging: false, touchZoom: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, tap: false, zoomSnap: 0.05 });
       var lim = L.latLngBounds([[GRADE.la0 + 0.01, GRADE.lo0 + 0.01], [GRADE.la1 - 0.01, GRADE.lo1 - 0.01]]);
       m.setView([-23.47, -45.0], m.getBoundsZoom(lim, true));
-      try{ addBase(m, cfg.camada || "mapa"); }catch(e){}
+      try{ addBase(m, cfg.camada || "sat"); }catch(e){}
       try{ var pl = CFPrev.place(); L.marker([pl.lat, pl.lon], { interactive: false, icon: L.divIcon({ className: "", iconSize: [16, 16], iconAnchor: [8, 8], html: "<div class='mh-eu'></div>" }) }).addTo(m); }catch(e){}
       CS.prender(m);
     }else{ try{ CS.mapa.invalidateSize(); }catch(e){} }

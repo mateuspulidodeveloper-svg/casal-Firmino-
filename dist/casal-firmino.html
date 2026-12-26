@@ -4659,7 +4659,8 @@ function fetchWithTimeout(url, ms){
 
 function buildWeatherUrl(){
   return "https://api.open-meteo.com/v1/forecast?latitude=" + LAT + "&longitude=" + LON +
-    "&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,precipitation_probability,pressure_msl,cloud_cover,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m" +
+    "&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,precipitation_probability,weather_code,pressure_msl,cloud_cover,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m" +
+    "&current=precipitation,weather_code&minutely_15=precipitation&past_minutely_15=4&forecast_minutely_15=12" +
     "&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,sunrise,sunset" +
     "&timezone=auto&forecast_days=7";
 }
@@ -4671,7 +4672,35 @@ function buildMarineUrl(){
 }
 
 function comRetentativa(url){ return fetchWithTimeout(url, 20000).catch(function(){ return new Promise(function(r){ setTimeout(r, 1500); }).then(function(){ return fetchWithTimeout(url, 25000); }); }); }
-function loadWeather(){ return comRetentativa(buildWeatherUrl()); }
+function loadWeather(){ return comRetentativa(buildWeatherUrl()).then(function(d){ try{ ajustarChuva(d); }catch(e){} return d; }); }
+/* A "chance de chuva" do serviço vem da média de vários cenários e às vezes diz 4% enquanto o próprio modelo já marca chuva.
+   O app cruza a chance com a quantidade de chuva prevista (hora a hora e de 15 em 15 minutos), o tipo de tempo e os modelos europeu e americano. */
+function chuvaCodigo(c){ return c >= 95 ? 70 : (c >= 61 && c <= 67) || (c >= 80 && c <= 82) ? 60 : c >= 51 && c <= 57 ? 45 : 0; }
+function ajustarChuva(d){
+  var h = d && d.hourly; if(!h || !h.time || !h.precipitation_probability) return false;
+  if(!h.precipitation_probability_modelo) h.precipitation_probability_modelo = h.precipitation_probability.slice();
+  var base = h.precipitation_probability_modelo, out = base.slice(), mud = false, ok = function(v){ return typeof v === "number" && isFinite(v); };
+  var ex = null, exI = {}; try{ ex = CF.pescaMais._X.extra; }catch(e){} if(ex && ex.time) ex.time.forEach(function(t, i){ exI[t] = i; });
+  var m15 = {}, M = d.minutely_15; if(M && M.time && M.precipitation) M.time.forEach(function(t, i){ var v = M.precipitation[i], k = t.slice(0, 13) + ":00"; if(ok(v)) m15[k] = Math.max(m15[k] || 0, v); });
+  h.time.forEach(function(t, i){
+    var p = base[i]; if(!ok(p)) return;
+    var mm = h.precipitation ? h.precipitation[i] : null, f = 0;
+    if(ok(mm)) f = mm >= 1 ? 70 : mm >= 0.3 ? 50 : mm >= 0.1 ? 35 : 0;
+    if(h.weather_code && ok(h.weather_code[i])) f = Math.max(f, chuvaCodigo(h.weather_code[i]));
+    var q = m15[t]; if(ok(q)) f = Math.max(f, q >= 0.1 ? 60 : q >= 0.03 ? 40 : 0);
+    var j = exI[t]; if(j !== undefined){ var a = (ex.pe[j] || 0) >= 0.2, b = (ex.pg[j] || 0) >= 0.2; f = Math.max(f, a && b ? 60 : a || b ? 35 : 0); }
+    if(f > p){ out[i] = f; mud = true; }
+  });
+  var cur = d.current, agora = null;
+  if(cur && cur.time){
+    var c = ok(cur.precipitation) ? cur.precipitation : 0, wc = ok(cur.weather_code) ? cur.weather_code : 0;
+    if(c >= 0.05 || chuvaCodigo(wc) > 0){ var ix = h.time.indexOf(cur.time.slice(0, 13) + ":00"); if(ix >= 0 && out[ix] < 85){ out[ix] = 85; mud = true; } if(ix >= 0 && ix + 1 < out.length && out[ix + 1] < 50){ out[ix + 1] = 50; mud = true; } agora = { t: new Date(cur.time).getTime(), mm: c, wc: wc }; }
+  }
+  d.chuvaAgora = agora; h.precipitation_probability = out;
+  return mud;
+}
+function chovendoAgora(){ var a = state.weather && state.weather.chuvaAgora; return !!(a && Math.abs(Date.now() - a.t) < 90 * 60000); }
+window.ajustarChuvaApp = function(){ try{ return state.weather ? ajustarChuva(state.weather) : false; }catch(e){ return false; } };
 function ondasMarAberto(){ return safeGet("cf_ondas_mar", true) !== false; }
 function buildOndasUrl(){
   return "https://marine-api.open-meteo.com/v1/marine?latitude=" + LAT + "&longitude=" + LON +
@@ -4987,7 +5016,8 @@ function renderSelectedHour(){
     setText("heroTemp", n0(valorEm(w.temperature_2m, hi)) + "°");
     var rainProb = valorEm(w.precipitation_probability, hi);
     if(rainProb !== null && rainProb !== undefined) rainProb = Math.round(rainProb);
-    setText("heroDesc", (rainProb !== null && rainProb >= 50) ? "Chance de chuva" : "Tempo estável");
+    var agoraH = Math.abs(d.getTime() - Date.now()) < 3600000;
+    setText("heroDesc", agoraH && chovendoAgora() ? "Chuva agora" : (rainProb !== null && rainProb >= 50) ? "Chance de chuva" : "Tempo estável");
     setText("heroWind", n0(valorEm(w.wind_speed_10m, hi)) + " km/h");
     try{
       var tM = new Date(state.weather.hourly.time[hi]).getTime() + (state.selectedMin || 0) * 60000;
@@ -9646,6 +9676,8 @@ var cfg = (function(){
   return c;
 })();
 function saveCfg(){ try{ localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }catch(e){} }
+/* satélite virou o padrão do mapa (troca uma vez quem estava no mapa comum) */
+try{ if(!localStorage.getItem("cf_sat_pad")){ localStorage.setItem("cf_sat_pad", "1"); if(!cfg.camada || cfg.camada === "mapa"){ cfg.camada = "sat"; saveCfg(); } } }catch(e){}
 saveCfg();
 function novoCodigo(){ var a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = ""; for(var i = 0; i < 6; i++) s += a.charAt(Math.floor(Math.random() * a.length)); return s; }
 function modoCasal(){ return cfg.modo !== "solo"; }
@@ -10105,7 +10137,7 @@ var MapC = {
     var pl = window.CFPrev ? CFPrev.place() : { lat: -23.433, lon: -45.083 };
     if(!UBA_LIMITE.contains([pl.lat, pl.lon])) pl = { lat: -23.433, lon: -45.083 };
     this.map = L.map("cfMap", { zoomControl: false, attributionControl: true, maxBounds: UBA_LIMITE, maxBoundsViscosity: 1, minZoom: 10, worldCopyJump: false }).setView([pl.lat, pl.lon], 12);
-    this.base = addBase(this.map, cfg.camada || "mapa");
+    this.base = addBase(this.map, cfg.camada || "sat");
     this.layer = L.layerGroup().addTo(this.map);
     var self = this;
     this.map.on("click", function(e){
@@ -10345,7 +10377,7 @@ var ViewMap = {
     if(typeof L === "undefined" || !hasLL(r)) return;
     try{
       this.m = L.map(el, { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false }).setView([r.lat, r.lon], 14);
-      addBase(this.m, cfg.camada || "mapa");
+      addBase(this.m, cfg.camada || "sat");
       L.marker([r.lat, r.lon], { icon: markerIcon(r.tipo, r.fav) }).addTo(this.m);
       if((r.trilha || []).length > 1){ var tl = L.polyline(r.trilha.map(function(p){ return [p[0], p[1]]; }), { color: "#e9b949", weight: 4, opacity: .9 }).addTo(this.m); this.m.fitBounds(tl.getBounds().pad(.25)); }
       var m = this.m; setTimeout(function(){ try{ m.invalidateSize(); }catch(e){} }, 300);
@@ -12039,7 +12071,7 @@ function wire(){
   $("mapFit").addEventListener("click", function(){ MapC.fit(); });
   $("mapLayers").addEventListener("click", function(){
     $("mapAddMenu").classList.remove("on");
-    var m = $("mapLayMenu"), atual = cfg.camada || "mapa";
+    var m = $("mapLayMenu"), atual = cfg.camada || "sat";
     var bs = m.querySelectorAll("[data-lay]"); for(var i=0;i<bs.length;i++) bs[i].classList.toggle("on", bs[i].getAttribute("data-lay") === atual);
     m.classList.toggle("on");
   });
@@ -15771,7 +15803,7 @@ var MarVivo = (function(){
       var m = L.map(el, { zoomControl: false, attributionControl: false, dragging: false, touchZoom: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, tap: false, zoomSnap: 0.05 });
       var lim = L.latLngBounds([[GRADE.la0 + 0.01, GRADE.lo0 + 0.01], [GRADE.la1 - 0.01, GRADE.lo1 - 0.01]]);
       m.setView([-23.47, -45.0], m.getBoundsZoom(lim, true));
-      try{ addBase(m, cfg.camada || "mapa"); }catch(e){}
+      try{ addBase(m, cfg.camada || "sat"); }catch(e){}
       try{ var pl = CFPrev.place(); L.marker([pl.lat, pl.lon], { interactive: false, icon: L.divIcon({ className: "", iconSize: [16, 16], iconAnchor: [8, 8], html: "<div class='mh-eu'></div>" }) }).addTo(m); }catch(e){}
       CS.prender(m);
     }else{ try{ CS.mapa.invalidateSize(); }catch(e){} }
@@ -16742,6 +16774,7 @@ var PescaMais = (function(){
       X.extra = { time: h.time || [], uv: h.uv_index_best_match || [], we: h.wind_speed_10m_ecmwf_ifs025 || [], wg: h.wind_speed_10m_gfs_seamless || [], pe: h.precipitation_ecmwf_ifs025 || [], pg: h.precipitation_gfs_seamless || [] };
       X.extraTs = Date.now(); X.extraLugar = lugar; X.buscando = null;
       try{ localStorage.setItem(KX, JSON.stringify({ d: X.extra, ts: X.extraTs, l: lugar })); }catch(e){}
+      try{ if(window.ajustarChuvaApp && window.ajustarChuvaApp()) CFPrev.render(); }catch(e){}
       render(); return X.extra;
     }, function(e){ X.buscando = null; throw e; });
     return X.buscando;
@@ -26935,7 +26968,7 @@ var Ajuda = (function(){
       "<li><b>Vento:</b> velocidade em km/h.</li>" +
       "<li><b>Maré:</b> altura da água agora e se está <b>subindo</b> (enchendo) ou <b>descendo</b> (vazando).</li>" +
       "<li><b>Quadro destacado:</b> a próxima maré baixa (ou alta), com a hora e a altura.</li>" +
-      "<li><b>Chuva:</b> chance de chover naquela hora.</li>" +
+      "<li><b>Chuva:</b> chance de chover naquela hora. O app cruza a chance do serviço de previsão com a quantidade de chuva que os modelos marcam (de 15 em 15 minutos) e com os modelos europeu e americano. Quando algum deles já marca chuva, a chance sobe. Mesmo assim, pancada isolada na serra pode escapar de qualquer previsão.</li>" +
       "<li><b>Pressão:</b> em hPa. Pressão caindo costuma vir antes de frente fria; o texto embaixo diz se está estável, subindo ou caindo.</li>" +
       "<li><b>Água:</b> temperatura do mar.</li></ul>" +
       "<p>Toque no nome do lugar para ver a previsão de outro ponto.</p>", "Tela Hoje"],

@@ -582,7 +582,8 @@ function fetchWithTimeout(url, ms){
 
 function buildWeatherUrl(){
   return "https://api.open-meteo.com/v1/forecast?latitude=" + LAT + "&longitude=" + LON +
-    "&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,precipitation_probability,pressure_msl,cloud_cover,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m" +
+    "&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,precipitation_probability,weather_code,pressure_msl,cloud_cover,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m" +
+    "&current=precipitation,weather_code&minutely_15=precipitation&past_minutely_15=4&forecast_minutely_15=12" +
     "&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,sunrise,sunset" +
     "&timezone=auto&forecast_days=7";
 }
@@ -594,7 +595,35 @@ function buildMarineUrl(){
 }
 
 function comRetentativa(url){ return fetchWithTimeout(url, 20000).catch(function(){ return new Promise(function(r){ setTimeout(r, 1500); }).then(function(){ return fetchWithTimeout(url, 25000); }); }); }
-function loadWeather(){ return comRetentativa(buildWeatherUrl()); }
+function loadWeather(){ return comRetentativa(buildWeatherUrl()).then(function(d){ try{ ajustarChuva(d); }catch(e){} return d; }); }
+/* A "chance de chuva" do serviço vem da média de vários cenários e às vezes diz 4% enquanto o próprio modelo já marca chuva.
+   O app cruza a chance com a quantidade de chuva prevista (hora a hora e de 15 em 15 minutos), o tipo de tempo e os modelos europeu e americano. */
+function chuvaCodigo(c){ return c >= 95 ? 70 : (c >= 61 && c <= 67) || (c >= 80 && c <= 82) ? 60 : c >= 51 && c <= 57 ? 45 : 0; }
+function ajustarChuva(d){
+  var h = d && d.hourly; if(!h || !h.time || !h.precipitation_probability) return false;
+  if(!h.precipitation_probability_modelo) h.precipitation_probability_modelo = h.precipitation_probability.slice();
+  var base = h.precipitation_probability_modelo, out = base.slice(), mud = false, ok = function(v){ return typeof v === "number" && isFinite(v); };
+  var ex = null, exI = {}; try{ ex = CF.pescaMais._X.extra; }catch(e){} if(ex && ex.time) ex.time.forEach(function(t, i){ exI[t] = i; });
+  var m15 = {}, M = d.minutely_15; if(M && M.time && M.precipitation) M.time.forEach(function(t, i){ var v = M.precipitation[i], k = t.slice(0, 13) + ":00"; if(ok(v)) m15[k] = Math.max(m15[k] || 0, v); });
+  h.time.forEach(function(t, i){
+    var p = base[i]; if(!ok(p)) return;
+    var mm = h.precipitation ? h.precipitation[i] : null, f = 0;
+    if(ok(mm)) f = mm >= 1 ? 70 : mm >= 0.3 ? 50 : mm >= 0.1 ? 35 : 0;
+    if(h.weather_code && ok(h.weather_code[i])) f = Math.max(f, chuvaCodigo(h.weather_code[i]));
+    var q = m15[t]; if(ok(q)) f = Math.max(f, q >= 0.1 ? 60 : q >= 0.03 ? 40 : 0);
+    var j = exI[t]; if(j !== undefined){ var a = (ex.pe[j] || 0) >= 0.2, b = (ex.pg[j] || 0) >= 0.2; f = Math.max(f, a && b ? 60 : a || b ? 35 : 0); }
+    if(f > p){ out[i] = f; mud = true; }
+  });
+  var cur = d.current, agora = null;
+  if(cur && cur.time){
+    var c = ok(cur.precipitation) ? cur.precipitation : 0, wc = ok(cur.weather_code) ? cur.weather_code : 0;
+    if(c >= 0.05 || chuvaCodigo(wc) > 0){ var ix = h.time.indexOf(cur.time.slice(0, 13) + ":00"); if(ix >= 0 && out[ix] < 85){ out[ix] = 85; mud = true; } if(ix >= 0 && ix + 1 < out.length && out[ix + 1] < 50){ out[ix + 1] = 50; mud = true; } agora = { t: new Date(cur.time).getTime(), mm: c, wc: wc }; }
+  }
+  d.chuvaAgora = agora; h.precipitation_probability = out;
+  return mud;
+}
+function chovendoAgora(){ var a = state.weather && state.weather.chuvaAgora; return !!(a && Math.abs(Date.now() - a.t) < 90 * 60000); }
+window.ajustarChuvaApp = function(){ try{ return state.weather ? ajustarChuva(state.weather) : false; }catch(e){ return false; } };
 function ondasMarAberto(){ return safeGet("cf_ondas_mar", true) !== false; }
 function buildOndasUrl(){
   return "https://marine-api.open-meteo.com/v1/marine?latitude=" + LAT + "&longitude=" + LON +
@@ -910,7 +939,8 @@ function renderSelectedHour(){
     setText("heroTemp", n0(valorEm(w.temperature_2m, hi)) + "°");
     var rainProb = valorEm(w.precipitation_probability, hi);
     if(rainProb !== null && rainProb !== undefined) rainProb = Math.round(rainProb);
-    setText("heroDesc", (rainProb !== null && rainProb >= 50) ? "Chance de chuva" : "Tempo estável");
+    var agoraH = Math.abs(d.getTime() - Date.now()) < 3600000;
+    setText("heroDesc", agoraH && chovendoAgora() ? "Chuva agora" : (rainProb !== null && rainProb >= 50) ? "Chance de chuva" : "Tempo estável");
     setText("heroWind", n0(valorEm(w.wind_speed_10m, hi)) + " km/h");
     try{
       var tM = new Date(state.weather.hourly.time[hi]).getTime() + (state.selectedMin || 0) * 60000;

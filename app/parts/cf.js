@@ -95,6 +95,8 @@ var cfg = (function(){
   return c;
 })();
 function saveCfg(){ try{ localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }catch(e){} }
+/* satélite virou o padrão do mapa (troca uma vez quem estava no mapa comum) */
+try{ if(!localStorage.getItem("cf_sat_pad")){ localStorage.setItem("cf_sat_pad", "1"); if(!cfg.camada || cfg.camada === "mapa"){ cfg.camada = "sat"; saveCfg(); } } }catch(e){}
 saveCfg();
 function novoCodigo(){ var a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = ""; for(var i = 0; i < 6; i++) s += a.charAt(Math.floor(Math.random() * a.length)); return s; }
 function modoCasal(){ return cfg.modo !== "solo"; }
@@ -554,7 +556,7 @@ var MapC = {
     var pl = window.CFPrev ? CFPrev.place() : { lat: -23.433, lon: -45.083 };
     if(!UBA_LIMITE.contains([pl.lat, pl.lon])) pl = { lat: -23.433, lon: -45.083 };
     this.map = L.map("cfMap", { zoomControl: false, attributionControl: true, maxBounds: UBA_LIMITE, maxBoundsViscosity: 1, minZoom: 10, worldCopyJump: false }).setView([pl.lat, pl.lon], 12);
-    this.base = addBase(this.map, cfg.camada || "mapa");
+    this.base = addBase(this.map, cfg.camada || "sat");
     this.layer = L.layerGroup().addTo(this.map);
     var self = this;
     this.map.on("click", function(e){
@@ -794,7 +796,7 @@ var ViewMap = {
     if(typeof L === "undefined" || !hasLL(r)) return;
     try{
       this.m = L.map(el, { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false }).setView([r.lat, r.lon], 14);
-      addBase(this.m, cfg.camada || "mapa");
+      addBase(this.m, cfg.camada || "sat");
       L.marker([r.lat, r.lon], { icon: markerIcon(r.tipo, r.fav) }).addTo(this.m);
       if((r.trilha || []).length > 1){ var tl = L.polyline(r.trilha.map(function(p){ return [p[0], p[1]]; }), { color: "#e9b949", weight: 4, opacity: .9 }).addTo(this.m); this.m.fitBounds(tl.getBounds().pad(.25)); }
       var m = this.m; setTimeout(function(){ try{ m.invalidateSize(); }catch(e){} }, 300);
@@ -2488,7 +2490,7 @@ function wire(){
   $("mapFit").addEventListener("click", function(){ MapC.fit(); });
   $("mapLayers").addEventListener("click", function(){
     $("mapAddMenu").classList.remove("on");
-    var m = $("mapLayMenu"), atual = cfg.camada || "mapa";
+    var m = $("mapLayMenu"), atual = cfg.camada || "sat";
     var bs = m.querySelectorAll("[data-lay]"); for(var i=0;i<bs.length;i++) bs[i].classList.toggle("on", bs[i].getAttribute("data-lay") === atual);
     m.classList.toggle("on");
   });

@@ -31,6 +31,7 @@ var PescaMais = (function(){
       X.extra = { time: h.time || [], uv: h.uv_index_best_match || [], we: h.wind_speed_10m_ecmwf_ifs025 || [], wg: h.wind_speed_10m_gfs_seamless || [], pe: h.precipitation_ecmwf_ifs025 || [], pg: h.precipitation_gfs_seamless || [] };
       X.extraTs = Date.now(); X.extraLugar = lugar; X.buscando = null;
       try{ localStorage.setItem(KX, JSON.stringify({ d: X.extra, ts: X.extraTs, l: lugar })); }catch(e){}
+      try{ if(window.ajustarChuvaApp && window.ajustarChuvaApp()) CFPrev.render(); }catch(e){}
       render(); return X.extra;
     }, function(e){ X.buscando = null; throw e; });
     return X.buscando;

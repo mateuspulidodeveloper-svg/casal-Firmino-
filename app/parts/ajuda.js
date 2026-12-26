@@ -22,7 +22,7 @@ var Ajuda = (function(){
       "<li><b>Vento:</b> velocidade em km/h.</li>" +
       "<li><b>Maré:</b> altura da água agora e se está <b>subindo</b> (enchendo) ou <b>descendo</b> (vazando).</li>" +
       "<li><b>Quadro destacado:</b> a próxima maré baixa (ou alta), com a hora e a altura.</li>" +
-      "<li><b>Chuva:</b> chance de chover naquela hora.</li>" +
+      "<li><b>Chuva:</b> chance de chover naquela hora. O app cruza a chance do serviço de previsão com a quantidade de chuva que os modelos marcam (de 15 em 15 minutos) e com os modelos europeu e americano. Quando algum deles já marca chuva, a chance sobe. Mesmo assim, pancada isolada na serra pode escapar de qualquer previsão.</li>" +
       "<li><b>Pressão:</b> em hPa. Pressão caindo costuma vir antes de frente fria; o texto embaixo diz se está estável, subindo ou caindo.</li>" +
       "<li><b>Água:</b> temperatura do mar.</li></ul>" +
       "<p>Toque no nome do lugar para ver a previsão de outro ponto.</p>", "Tela Hoje"],
