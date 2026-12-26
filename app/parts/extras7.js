@@ -235,15 +235,49 @@ function atuComparar(a, b){
   return 0;
 }
 function atuMb(b){ return b ? (Math.round(b / 104857.6) / 10).toString().replace(".", ",") + " MB" : ""; }
-function atuChecar(manual){
+/* ---- contador de downloads do GitHub e o número de cada pessoa (fica só neste celular) ---- */
+function dlLer(k){ try{ return JSON.parse(localStorage.getItem(k) || "null"); }catch(e){ return null; } }
+function dlGravar(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function dlFmt(n){ return Number(n || 0).toLocaleString("pt-BR"); }
+var DL_FAIXAS = [[10, "Top 10", "Pioneiro do Pesca CF", "#f2c45a"], [50, "Primeiros 50", "Fundador do Pesca CF", "#f2c45a"], [100, "Primeiros 100", "Dos primeiros do Pesca CF", "#e0a84a"],
+  [500, "Primeiros 500", "Da primeira turma", "#43c5b0"], [1000, "Primeiros 1.000", "Da primeira turma", "#43c5b0"], [1e12, "", "Pescador do Pesca CF", "#8fb8c8"]];
+function dlFaixa(n){ for(var i = 0; i < DL_FAIXAS.length; i++) if(n <= DL_FAIXAS[i][0]) return { sel: DL_FAIXAS[i][1], nome: DL_FAIXAS[i][2], cor: DL_FAIXAS[i][3] }; return null; }
+function dlContar(rels){
+  var site = 0, app = 0, ultimo = null;
+  (rels || []).forEach(function(r){
+    if(!r || r.draft) return;
+    if(!ultimo && !r.prerelease) ultimo = r;
+    (r.assets || []).forEach(function(a){ if(!/\.apk$/i.test(a.name || "")) return; if(/atualiza/i.test(a.name)) app += a.download_count || 0; else site += a.download_count || 0; });
+  });
+  return { site: site, app: app, ultimo: ultimo };
+}
+function dlRegistrar(c){
+  dlGravar("cf_dl", { site: c.site, app: c.app, t: Date.now() });
+  var eu = dlLer("cf_dl_num");
+  /* o número é a quantidade de downloads no momento em que este celular viu o contador pela primeira vez */
+  if(!eu && c.site > 0 && atuVersaoApp()){
+    eu = { n: c.site, t: Date.now(), v: atuVersaoApp() }; dlGravar("cf_dl_num", eu);
+    var f = dlFaixa(eu.n);
+    try{ Ofertas.oferecer({ k: "app", grande: eu.n <= 100, chave: "dlnum", ic: "star", cor: f.cor, sub: "Seu número no Pesca CF", tit: "Pescador nº " + dlFmt(eu.n), txt: "Você chegou ao app quando ele tinha " + dlFmt(eu.n) + " downloads" + (f.sel ? ": está entre os " + f.sel.toLowerCase().replace("top ", "") + (f.sel.indexOf("Top") === 0 ? " primeiros" : "") : "") + ". Esse número fica guardado no seu celular.",
+      bts: [{ t: "Postar meu número", ic: "share", f: function(){ CF.stories.abrir("numero"); } }, { t: "Indicar o app", ic: "chat", f: function(){ CF.qrApp(); } }] }) || toast("Você é o pescador nº " + dlFmt(eu.n) + " do Pesca CF!"); }catch(e){}
+  }
+  atuAjustes();
+}
+CF.downloads = { total: function(){ return dlLer("cf_dl"); }, eu: function(){ return dlLer("cf_dl_num"); }, faixa: dlFaixa, fmt: dlFmt, atualizar: function(){ return atuChecar(true, true); } };
+
+var ATU_INTERVALO = 6 * 3600e3;
+function atuChecar(manual, soContador){
   if(!navigator.onLine){ if(manual) toast("Sem internet agora."); return Promise.resolve(null); }
-  if(!manual){ if(!atuLigada()) return Promise.resolve(null); var ult = +(localStorage.getItem("cf_atu_ult") || 0); if(Date.now() - ult < 20 * 3600e3) return Promise.resolve(null); }
+  if(!manual){ if(!atuLigada()) return Promise.resolve(null); var ult = +(localStorage.getItem("cf_atu_ult") || 0); if(Date.now() - ult < ATU_INTERVALO) return Promise.resolve(null); }
   try{ localStorage.setItem("cf_atu_ult", String(Date.now())); }catch(e){}
-  if(manual) toast("Procurando atualização…");
-  return fetch("https://api.github.com/repos/" + ATU.repo + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } }).then(function(r){ if(r.status === 404) return null; if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function(j){
+  if(manual && !soContador) toast("Procurando atualização…");
+  return fetch("https://api.github.com/repos/" + ATU.repo + "/releases?per_page=100", { headers: { Accept: "application/vnd.github+json" } }).then(function(r){ if(r.status === 404) return []; if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function(rels){
+    var c = dlContar(rels), j = c.ultimo;
+    dlRegistrar(c);
+    if(soContador){ if(manual) toast(j ? "Contador atualizado: " + dlFmt(c.site) + " downloads." : "O contador começa no primeiro lançamento do app."); return null; }
     if(!j){ if(manual) toast("Ainda não há versão publicada."); return null; }
     var as = (j.assets || []).filter(function(a){ return /\.apk$/i.test(a.name || ""); });
-    var a = as.filter(function(x){ return /atualizacao/i.test(x.name); })[0] || as.filter(function(x){ return x.name === "PescaCF.apk"; })[0] || as[0];
+    var a = as.filter(function(x){ return /atualiza/i.test(x.name); })[0] || as.filter(function(x){ return x.name === "PescaCF.apk"; })[0] || as[0];
     var v = String(j.tag_name || j.name || "").replace(/^v/i, ""), atual = atuVersaoApp();
     var info = { v: v, nome: j.name || ("Pesca CF " + v), novidades: String(j.body || "").split(/\r?\n/).map(function(l){ return l.replace(/^[\s*\-#•]+/, "").trim(); }).filter(Boolean).slice(0, 6), url: a ? a.browser_download_url : "", tam: a ? a.size : 0, pagina: j.html_url };
     ATU.info = info;
@@ -254,19 +288,21 @@ function atuChecar(manual){
     return info;
   }).catch(function(e){ if(manual) toast("Não consegui procurar agora (" + (e && e.message || e) + ")."); return null; });
 }
+function atuBaixada(){ try{ return APP && APP.atualizacaoBaixada ? String(APP.atualizacaoBaixada() || "") : ""; }catch(e){ return ""; } }
 function atuMostrar(info){
   var el = $("atuBox"); if(el) el.remove();
+  var pronta = atuBaixada() === info.v;
   el = document.createElement("div"); el.id = "atuBox"; el.className = "cq-festa of-festa";
   el.innerHTML = "<div class='cq-fbox of-box'><div class='of-arte'><div class='of-logo'>" + logoCasal("ce-logo") + "</div></div><small>Atualização disponível</small><b>" + esc(info.nome) + "</b>" +
     (info.novidades.length ? "<ul class='atu-nov'>" + info.novidades.map(function(n){ return "<li>" + I("check", "i-xs") + esc(n) + "</li>"; }).join("") + "</ul>" : "") +
-    "<p>Você tem a " + esc(atuVersaoApp()) + ". " + (info.tam ? "Download de " + atuMb(info.tam) + ". " : "") + "Suas pescarias, fotos e o álbum continuam no celular.</p>" +
+    "<p class='atu-txt'>Você tem a " + esc(atuVersaoApp()) + ". " + (pronta ? "A versão nova já está baixada. " : info.tam ? "Download de " + atuMb(info.tam) + ". " : "") + "Toque uma vez: o app baixa e já abre a instalação. Suas pescarias, fotos e o álbum continuam no celular.</p>" +
     "<div class='atu-barra' hidden><i></i><span></span></div>" +
-    "<div class='of-bts'><button class='btn' data-atu='baixar'>" + I("download", "i-xs") + "Atualizar agora</button><button class='btn btn-ghost' data-atu='depois'>Depois</button></div>" +
+    "<div class='of-bts'><button class='btn' data-atu='" + (pronta ? "instalar" : "baixar") + "'>" + I(pronta ? "check" : "download", "i-xs") + (pronta ? "Instalar agora" : "Atualizar agora") + "</button><button class='btn btn-ghost' data-atu='depois'>Depois</button></div>" +
     "<button class='of-nao' data-atu='pular'>Pular esta versão</button><button class='cq-fx' data-atu='depois' aria-label='Fechar'>" + I("close") + "</button></div>";
   document.body.appendChild(el); haptic(30);
   el.addEventListener("click", function(e){
     var b = e.target.closest("[data-atu]"); if(!b) return; var a = b.getAttribute("data-atu");
-    if(a === "depois"){ if(!ATU.baixando) el.remove(); else toast("Baixando… pode continuar usando o app."), el.remove(); return; }
+    if(a === "depois"){ if(ATU.baixando) toast("Baixando… pode continuar usando o app. Quando terminar, a instalação abre sozinha."); el.remove(); return; }
     if(a === "pular"){ try{ localStorage.setItem("cf_atu_pular", info.v); }catch(er){} el.remove(); toast("Ok, aviso de novo só na próxima versão."); return; }
     if(a === "baixar") atuBaixar(info);
     if(a === "instalar") atuInstalar();
@@ -279,37 +315,71 @@ function atuBaixar(info){
   var r = ""; try{ r = String(APP.baixarAtualizacao(info.url, info.v)); }catch(e){ r = "err:" + e.message; }
   if(r.indexOf("ok") !== 0){ toast("Não consegui baixar (" + r.replace(/^err:/, "") + ")."); return; }
   ATU.baixando = true; ATU.tam = info.tam;
+  try{ localStorage.setItem("cf_atu_nov", JSON.stringify({ v: info.v, n: info.novidades })); }catch(e){}
   var bx = document.querySelector("#atuBox .atu-barra"); if(bx) bx.hidden = false;
-  var bt = document.querySelector("#atuBox [data-atu=baixar]"); if(bt){ bt.disabled = true; bt.innerHTML = "Baixando…"; }
+  var bt = document.querySelector("#atuBox [data-atu=baixar],#atuBox [data-atu=instalar]"); if(bt){ bt.disabled = true; bt.innerHTML = "Baixando…"; }
+}
+/* sem permissão de instalar: abre o ajuste do Android e continua sozinho quando a pessoa liga e volta */
+function atuEsperarPerm(){
+  clearInterval(ATU.perm); var ini = Date.now();
+  var tx = document.querySelector("#atuBox .atu-txt"); if(tx) tx.innerHTML = "<b>Falta só um passo:</b> ligue <b>Permitir desta fonte</b> para o Pesca CF e volte. A instalação continua sozinha.";
+  ATU.perm = setInterval(function(){
+    var ok = false; try{ ok = APP.podeInstalar && String(APP.podeInstalar()) === "1"; }catch(e){}
+    if(ok){ clearInterval(ATU.perm); ATU.perm = 0; atuInstalar(); }
+    else if(Date.now() - ini > 5 * 60000){ clearInterval(ATU.perm); ATU.perm = 0; }
+  }, 1000);
 }
 function atuInstalar(){
   var r = ""; try{ r = String(APP.instalarAtualizacao()); }catch(e){ r = "err"; }
-  if(r === "perm") toast("Ligue \"Permitir desta fonte\" e volte.", "INSTALAR", atuInstalar);
-  else if(r.indexOf("ok") !== 0) toast("Não consegui abrir o instalador. O arquivo está na pasta Downloads.");
+  if(r === "perm"){ atuEsperarPerm(); if(!$("atuBox")) toast("Ligue \"Permitir desta fonte\" e volte: a instalação continua sozinha."); return; }
+  if(r.indexOf("ok") === 0){ var bt = document.querySelector("#atuBox [data-atu=instalar]"); if(bt){ bt.disabled = false; bt.innerHTML = I("check", "i-xs") + "Abrir a instalação de novo"; } return; }
+  if(ATU.info && atuComparar(ATU.info.v, atuVersaoApp()) > 0){ toast("O arquivo sumiu da pasta Downloads. Baixando de novo…"); atuBaixar(ATU.info); }
+  else toast("Não consegui abrir o instalador. O arquivo está na pasta Downloads.");
 }
 CF.atu = {
   checar: atuChecar,
   prog: function(pc, lido){ var bx = document.querySelector("#atuBox .atu-barra"); if(!bx) return; var p = pc >= 0 ? pc : Math.min(99, Math.round(lido / Math.max(1, ATU.tam || 1) * 100)); bx.querySelector("i").style.width = p + "%"; bx.querySelector("span").textContent = p + "%" + (ATU.tam ? " de " + atuMb(ATU.tam) : ""); },
   baixou: function(r){
     ATU.baixando = false;
-    if(r.indexOf("ok") !== 0){ toast("Download não deu certo: " + r.replace(/^err:/, "") + ". Tente de novo mais tarde."); var bt0 = document.querySelector("#atuBox [data-atu=baixar]"); if(bt0){ bt0.disabled = false; bt0.innerHTML = I("download", "i-xs") + "Tentar de novo"; } return; }
+    if(r.indexOf("ok") !== 0){ toast("Download não deu certo: " + r.replace(/^err:/, "") + ". Tente de novo mais tarde."); var bt0 = document.querySelector("#atuBox [data-atu=baixar],#atuBox [data-atu=instalar]"); if(bt0){ bt0.disabled = false; bt0.setAttribute("data-atu", "baixar"); bt0.innerHTML = I("download", "i-xs") + "Tentar de novo"; } return; }
     haptic(40); CF.atu.prog(100, 0);
-    var bt = document.querySelector("#atuBox [data-atu=baixar]");
-    if(bt){ bt.disabled = false; bt.setAttribute("data-atu", "instalar"); bt.innerHTML = I("check", "i-xs") + "Instalar agora"; atuInstalar(); }
-    else toast("Atualização baixada.", "INSTALAR", atuInstalar);
+    var bt = document.querySelector("#atuBox [data-atu=baixar],#atuBox [data-atu=instalar]");
+    if(bt){ bt.disabled = false; bt.setAttribute("data-atu", "instalar"); bt.innerHTML = I("check", "i-xs") + "Instalar agora"; }
+    atuInstalar();
   },
   _comparar: atuComparar, _mostrar: atuMostrar, _info: function(){ return ATU.info; }
 };
 function atuAjustes(){
   var el = $("atuAjustes"); if(!el) return;
-  var v = atuVersaoApp(), i = ATU.info, nova = i && v && atuComparar(i.v, v) > 0;
-  el.innerHTML = "<div class='set-row'><div>Versão instalada<small>" + (v ? "Pesca CF " + esc(v) : "Abra pelo app instalado para ver") + (nova ? " · nova versão " + esc(i.v) + " disponível" : "") + "</small></div><button class='btn sm " + (nova ? "" : "btn-outline") + "' data-atuaj='checar'>" + I(nova ? "download" : "sync", "i-xs") + (nova ? "Atualizar" : "Procurar") + "</button></div>" +
-    "<div class='set-row'><div>Procurar atualização sozinho<small>Uma vez por dia, com internet. Só baixa quando você toca em Atualizar.</small></div><label class='switch'><input type='checkbox' id='swAtu'" + (atuLigada() ? " checked" : "") + "><i></i></label></div>";
+  var v = atuVersaoApp(), i = ATU.info, nova = i && v && atuComparar(i.v, v) > 0, T = dlLer("cf_dl"), eu = dlLer("cf_dl_num"), f = eu && dlFaixa(eu.n);
+  var h = "";
+  if(T && T.site > 0){
+    h += "<div class='dl-card'><div class='dl-tot'>" + I("download") + "<div><b>" + dlFmt(T.site) + "</b><small>downloads do Pesca CF</small></div></div>" +
+      (eu ? "<div class='dl-eu' style='--dl:" + f.cor + "'><small>Seu número</small><b>nº " + dlFmt(eu.n) + "</b>" + (f.sel ? "<span>" + esc(f.sel) + "</span>" : "") + "</div>" : "") + "</div>" +
+      "<div class='dl-obs'>" + (T.app ? "Mais " + dlFmt(T.app) + (T.app === 1 ? " atualização feita" : " atualizações feitas") + " pelo app. " : "") + "Contado pelo GitHub em " + new Date(T.t).toLocaleDateString("pt-BR") + "." + (eu ? " Seu número fica só neste celular: é quantos downloads o app tinha quando você chegou." : "") + "</div>" +
+      "<div class='dl-bts'>" + (eu ? "<button class='btn sm' data-dlaj='post'>" + I("share", "i-xs") + "Postar meu número</button>" : "") + "<button class='btn sm btn-outline' data-dlaj='atualizar'>" + I("sync", "i-xs") + "Atualizar contador</button></div>";
+  } else h += "<div class='dl-obs dl-vazio'>" + I("download", "i-xs") + "O contador de downloads aparece aqui depois do primeiro lançamento do app no GitHub, quando o celular estiver com internet.</div>";
+  h += "<div class='set-row'><div>Versão instalada<small>" + (v ? "Pesca CF " + esc(v) : "Abra pelo app instalado para ver") + (nova ? " · nova versão " + esc(i.v) + " disponível" : "") + "</small></div><button class='btn sm " + (nova ? "" : "btn-outline") + "' data-atuaj='checar'>" + I(nova ? "download" : "sync", "i-xs") + (nova ? "Atualizar" : "Procurar") + "</button></div>" +
+    "<div class='set-row'><div>Procurar atualização sozinho<small>Ao abrir o app, com internet. Mostra as novidades e, com um toque, baixa e abre a instalação.</small></div><label class='switch'><input type='checkbox' id='swAtu'" + (atuLigada() ? " checked" : "") + "><i></i></label></div>";
+  el.innerHTML = h;
 }
-document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("[data-atuaj]"); if(!b) return; haptic(8); if(ATU.info && atuComparar(ATU.info.v, atuVersaoApp()) > 0 && atuVersaoApp()) atuMostrar(ATU.info); else atuChecar(true); });
-document.addEventListener("change", function(e){ if(e.target && e.target.id === "swAtu"){ try{ localStorage.setItem("cf_atu_auto", e.target.checked ? "1" : "0"); }catch(er){} toast(e.target.checked ? "Vou procurar atualização uma vez por dia." : "Busca automática desligada. Dá para procurar aqui quando quiser."); } });
-setTimeout(function(){ atuChecar(false); }, 9000);
+document.addEventListener("click", function(e){
+  var d = e.target.closest && e.target.closest("[data-dlaj]");
+  if(d){ haptic(8); if(d.getAttribute("data-dlaj") === "post") CF.stories.abrir("numero"); else atuChecar(true, true); return; }
+  var b = e.target.closest && e.target.closest("[data-atuaj]"); if(!b) return; haptic(8); if(ATU.info && atuComparar(ATU.info.v, atuVersaoApp()) > 0 && atuVersaoApp()) atuMostrar(ATU.info); else atuChecar(true);
+});
+document.addEventListener("change", function(e){ if(e.target && e.target.id === "swAtu"){ try{ localStorage.setItem("cf_atu_auto", e.target.checked ? "1" : "0"); }catch(er){} toast(e.target.checked ? "Vou procurar atualização ao abrir o app." : "Busca automática desligada. Dá para procurar aqui quando quiser."); } });
+/* depois de instalar: avisa que atualizou e mostra o que mudou */
+(function(){
+  var v = atuVersaoApp(); if(!v) return;
+  var ant = ""; try{ ant = localStorage.getItem("cf_atu_ver") || ""; localStorage.setItem("cf_atu_ver", v); }catch(e){}
+  if(!ant || atuComparar(v, ant) <= 0) return;
+  var nv = dlLer("cf_atu_nov"), l = nv && nv.v === v ? nv.n : [];
+  setTimeout(function(){ try{ Ofertas.oferecer({ k: "app", chave: "atualizou:" + v, ic: "check", cor: "#43c5b0", sub: "App atualizado", tit: "Pesca CF " + v, txt: l.length ? "Novidades: " + l.slice(0, 3).join(" · ") : "Você está com a versão mais nova. Tudo o que estava no app continua aqui.", bts: [{ t: "Ver no Ajustes", ic: "settings", f: function(){ try{ go("ajustes"); }catch(e){} } }] }) || toast("Pesca CF atualizado para " + v + "."); }catch(e){ toast("Pesca CF atualizado para " + v + "."); } }, 2500);
+})();
+setTimeout(function(){ atuChecar(false); }, 6000);
 window.addEventListener("online", function(){ setTimeout(function(){ atuChecar(false); }, 5000); });
+document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible" && !ATU.perm) setTimeout(function(){ atuChecar(false); }, 3000); });
 
 /* ===== QR Code do app: o outro celular aponta a câmera e cai no link fixo de download (sempre a versão mais nova) ===== */
 var LINK_APP = "https://github.com/" + ATU.repo + "/releases/latest/download/PescaCF.apk";

@@ -3236,3 +3236,22 @@ html.economia #oceanBg{opacity:.85}
 .qr-bts .btn{flex:1;justify-content:center}
 .qr-nota{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.4}
 .cp-app-qr{background:#fff!important;color:#06222a!important;border:0!important;font-weight:900}
+/* contador de downloads e número da pessoa */
+.dl-card{display:flex;gap:10px;align-items:stretch;margin-bottom:8px}
+.dl-tot{flex:1;display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;background:rgba(67,197,176,.1);border:1px solid rgba(67,197,176,.3)}
+.dl-tot>.i{width:26px;height:26px;color:var(--accent);flex:0 0 auto}
+.dl-tot b{display:block;font-size:26px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+.dl-tot small{font-size:12px;color:var(--muted)}
+.dl-eu{--dl:#f2c45a;flex:0 0 auto;min-width:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 12px;border-radius:16px;background:linear-gradient(145deg,rgba(242,196,90,.22),rgba(242,196,90,.06));border:1px solid var(--dl);text-align:center}
+.dl-eu small{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.dl-eu b{font-size:24px;font-weight:900;color:var(--dl);line-height:1.1;font-variant-numeric:tabular-nums}
+.dl-eu span{font-size:10.5px;font-weight:800;color:var(--dl)}
+.dl-obs{font-size:12px;color:var(--muted);line-height:1.45;margin-bottom:8px}
+.dl-vazio{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04)}
+.dl-bts{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.dl-bts .btn{flex:1;width:auto;margin:0;justify-content:center}
+.cp-dl{display:flex;align-items:center;gap:8px;width:100%;margin:10px 0 0;padding:9px 12px;border-radius:12px;border:1px solid rgba(242,196,90,.35);background:rgba(242,196,90,.08);color:var(--text);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.cp-dl .i{color:#f2c45a;flex:0 0 auto}
+.cp-dl span{flex:1}
+.cp-dl b{color:#f2c45a;white-space:nowrap}
+.cp-dl em{font-style:normal;font-weight:800;font-size:12px;color:#f2c45a}

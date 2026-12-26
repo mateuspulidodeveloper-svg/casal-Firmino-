@@ -2,7 +2,7 @@
    Uma por vez (fila), nunca repete a mesma, e respeita o ajuste "Oferecer compartilhar" e o "não perguntar mais". */
 var Ofertas = (function(){
   var fila = [], aberta = false, K_MODO = "cf_of_modo", K_NAO = "cf_of_nao", K_VISTO = "cf_of_visto";
-  var TIPOS = { pescaria: "Pescaria salva", peixe: "Peixe novo na coleção", recorde: "Recorde quebrado", album: "Conquistas do álbum", desafio: "Desafio da semana", meta: "Metas cumpridas", data: "Datas especiais", alerta: "Alerta do mar", radio: "Conquistas da rádio" };
+  var TIPOS = { pescaria: "Pescaria salva", peixe: "Peixe novo na coleção", recorde: "Recorde quebrado", album: "Conquistas do álbum", desafio: "Desafio da semana", meta: "Metas cumpridas", data: "Datas especiais", alerta: "Alerta do mar", radio: "Conquistas da rádio", app: "Seu número e atualizações do app" };
   function lsJ(k, d){ try{ var v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; }catch(e){ return d; } }
   function lsS(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
   function modo(){ try{ return localStorage.getItem(K_MODO) || "sempre"; }catch(e){ return "sempre"; } }
@@ -20,7 +20,7 @@ var Ofertas = (function(){
   }
   function ocupado(){
     var c = document.getElementById("cfCelebra");
-    return !!document.querySelector(".cfs.show,#albPack,#cqFesta,#albZoom,.st-tela,#cfConfirm.show,#cfRadioCard.show,#cfWelcome,#cfTour") || !!(c && c.classList.contains("show"));
+    return !!document.querySelector(".cfs.show,#albPack,#cqFesta,#albZoom,.st-tela,#cfConfirm.show,#cfRadioCard.show,#cfWelcome,#cfTour,#atuBox") || !!(c && c.classList.contains("show"));
   }
   function proximo(){
     if(aberta || !fila.length) return;

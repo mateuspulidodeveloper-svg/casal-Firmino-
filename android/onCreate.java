@@ -609,7 +609,7 @@ if (novo.signatures == null || atual.signatures == null || novo.signatures.lengt
 String nome = "PescaCF_" + (versao == null ? "novo" : versao.replaceAll("[^0-9A-Za-z._-]", "")) + ".apk";
 android.net.Uri uri = copiarParaDownloads(f, nome);
 f.delete();
-getSharedPreferences("cf_apk", MODE_PRIVATE).edit().putString("atu", uri.toString()).apply();
+getSharedPreferences("cf_apk", MODE_PRIVATE).edit().putString("atu", uri.toString()).putString("atuV", versao == null ? "" : versao).apply();
 js("window.CF&&CF.atu&&CF.atu.baixou('ok')");
 } catch (Exception e) {
 try { f.delete(); } catch (Exception e2) { }
@@ -648,6 +648,18 @@ new android.media.MediaScannerConnection.OnScanCompletedListener() { public void
 lt.await(15, java.util.concurrent.TimeUnit.SECONDS);
 if (res[0] == null) throw new Exception("scan");
 return res[0];
+}
+@android.webkit.JavascriptInterface
+public String podeInstalar() {
+if (android.os.Build.VERSION.SDK_INT < 26) return "1";
+try { return getPackageManager().canRequestPackageInstalls() ? "1" : "0"; } catch (Exception e) { return "0"; }
+}
+@android.webkit.JavascriptInterface
+public String atualizacaoBaixada() {
+android.content.SharedPreferences sp = getSharedPreferences("cf_apk", MODE_PRIVATE);
+String s = sp.getString("atu", ""), v = sp.getString("atuV", "");
+if (s.length() == 0 || v.length() == 0) return "";
+try { java.io.InputStream in = getContentResolver().openInputStream(android.net.Uri.parse(s)); if (in == null) return ""; in.close(); return v; } catch (Exception e) { return ""; }
 }
 @android.webkit.JavascriptInterface
 public String instalarAtualizacao() {

@@ -4112,6 +4112,25 @@ html.economia #oceanBg{opacity:.85}
 .qr-bts .btn{flex:1;justify-content:center}
 .qr-nota{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.4}
 .cp-app-qr{background:#fff!important;color:#06222a!important;border:0!important;font-weight:900}
+/* contador de downloads e número da pessoa */
+.dl-card{display:flex;gap:10px;align-items:stretch;margin-bottom:8px}
+.dl-tot{flex:1;display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;background:rgba(67,197,176,.1);border:1px solid rgba(67,197,176,.3)}
+.dl-tot>.i{width:26px;height:26px;color:var(--accent);flex:0 0 auto}
+.dl-tot b{display:block;font-size:26px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+.dl-tot small{font-size:12px;color:var(--muted)}
+.dl-eu{--dl:#f2c45a;flex:0 0 auto;min-width:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 12px;border-radius:16px;background:linear-gradient(145deg,rgba(242,196,90,.22),rgba(242,196,90,.06));border:1px solid var(--dl);text-align:center}
+.dl-eu small{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.dl-eu b{font-size:24px;font-weight:900;color:var(--dl);line-height:1.1;font-variant-numeric:tabular-nums}
+.dl-eu span{font-size:10.5px;font-weight:800;color:var(--dl)}
+.dl-obs{font-size:12px;color:var(--muted);line-height:1.45;margin-bottom:8px}
+.dl-vazio{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04)}
+.dl-bts{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.dl-bts .btn{flex:1;width:auto;margin:0;justify-content:center}
+.cp-dl{display:flex;align-items:center;gap:8px;width:100%;margin:10px 0 0;padding:9px 12px;border-radius:12px;border:1px solid rgba(242,196,90,.35);background:rgba(242,196,90,.08);color:var(--text);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.cp-dl .i{color:#f2c45a;flex:0 0 auto}
+.cp-dl span{flex:1}
+.cp-dl b{color:#f2c45a;white-space:nowrap}
+.cp-dl em{font-style:normal;font-weight:800;font-size:12px;color:#f2c45a}
 
 </style>
 </head>
@@ -4453,7 +4472,7 @@ html.economia #oceanBg{opacity:.85}
     </div>
 
     <div class="cf-card">
-      <h3>Atualizações</h3>
+      <h3>Pesca CF em Ubatuba</h3>
       <div id="atuAjustes"></div>
     </div>
 
@@ -14429,15 +14448,49 @@ function atuComparar(a, b){
   return 0;
 }
 function atuMb(b){ return b ? (Math.round(b / 104857.6) / 10).toString().replace(".", ",") + " MB" : ""; }
-function atuChecar(manual){
+/* ---- contador de downloads do GitHub e o número de cada pessoa (fica só neste celular) ---- */
+function dlLer(k){ try{ return JSON.parse(localStorage.getItem(k) || "null"); }catch(e){ return null; } }
+function dlGravar(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function dlFmt(n){ return Number(n || 0).toLocaleString("pt-BR"); }
+var DL_FAIXAS = [[10, "Top 10", "Pioneiro do Pesca CF", "#f2c45a"], [50, "Primeiros 50", "Fundador do Pesca CF", "#f2c45a"], [100, "Primeiros 100", "Dos primeiros do Pesca CF", "#e0a84a"],
+  [500, "Primeiros 500", "Da primeira turma", "#43c5b0"], [1000, "Primeiros 1.000", "Da primeira turma", "#43c5b0"], [1e12, "", "Pescador do Pesca CF", "#8fb8c8"]];
+function dlFaixa(n){ for(var i = 0; i < DL_FAIXAS.length; i++) if(n <= DL_FAIXAS[i][0]) return { sel: DL_FAIXAS[i][1], nome: DL_FAIXAS[i][2], cor: DL_FAIXAS[i][3] }; return null; }
+function dlContar(rels){
+  var site = 0, app = 0, ultimo = null;
+  (rels || []).forEach(function(r){
+    if(!r || r.draft) return;
+    if(!ultimo && !r.prerelease) ultimo = r;
+    (r.assets || []).forEach(function(a){ if(!/\.apk$/i.test(a.name || "")) return; if(/atualiza/i.test(a.name)) app += a.download_count || 0; else site += a.download_count || 0; });
+  });
+  return { site: site, app: app, ultimo: ultimo };
+}
+function dlRegistrar(c){
+  dlGravar("cf_dl", { site: c.site, app: c.app, t: Date.now() });
+  var eu = dlLer("cf_dl_num");
+  /* o número é a quantidade de downloads no momento em que este celular viu o contador pela primeira vez */
+  if(!eu && c.site > 0 && atuVersaoApp()){
+    eu = { n: c.site, t: Date.now(), v: atuVersaoApp() }; dlGravar("cf_dl_num", eu);
+    var f = dlFaixa(eu.n);
+    try{ Ofertas.oferecer({ k: "app", grande: eu.n <= 100, chave: "dlnum", ic: "star", cor: f.cor, sub: "Seu número no Pesca CF", tit: "Pescador nº " + dlFmt(eu.n), txt: "Você chegou ao app quando ele tinha " + dlFmt(eu.n) + " downloads" + (f.sel ? ": está entre os " + f.sel.toLowerCase().replace("top ", "") + (f.sel.indexOf("Top") === 0 ? " primeiros" : "") : "") + ". Esse número fica guardado no seu celular.",
+      bts: [{ t: "Postar meu número", ic: "share", f: function(){ CF.stories.abrir("numero"); } }, { t: "Indicar o app", ic: "chat", f: function(){ CF.qrApp(); } }] }) || toast("Você é o pescador nº " + dlFmt(eu.n) + " do Pesca CF!"); }catch(e){}
+  }
+  atuAjustes();
+}
+CF.downloads = { total: function(){ return dlLer("cf_dl"); }, eu: function(){ return dlLer("cf_dl_num"); }, faixa: dlFaixa, fmt: dlFmt, atualizar: function(){ return atuChecar(true, true); } };
+
+var ATU_INTERVALO = 6 * 3600e3;
+function atuChecar(manual, soContador){
   if(!navigator.onLine){ if(manual) toast("Sem internet agora."); return Promise.resolve(null); }
-  if(!manual){ if(!atuLigada()) return Promise.resolve(null); var ult = +(localStorage.getItem("cf_atu_ult") || 0); if(Date.now() - ult < 20 * 3600e3) return Promise.resolve(null); }
+  if(!manual){ if(!atuLigada()) return Promise.resolve(null); var ult = +(localStorage.getItem("cf_atu_ult") || 0); if(Date.now() - ult < ATU_INTERVALO) return Promise.resolve(null); }
   try{ localStorage.setItem("cf_atu_ult", String(Date.now())); }catch(e){}
-  if(manual) toast("Procurando atualização…");
-  return fetch("https://api.github.com/repos/" + ATU.repo + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } }).then(function(r){ if(r.status === 404) return null; if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function(j){
+  if(manual && !soContador) toast("Procurando atualização…");
+  return fetch("https://api.github.com/repos/" + ATU.repo + "/releases?per_page=100", { headers: { Accept: "application/vnd.github+json" } }).then(function(r){ if(r.status === 404) return []; if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function(rels){
+    var c = dlContar(rels), j = c.ultimo;
+    dlRegistrar(c);
+    if(soContador){ if(manual) toast(j ? "Contador atualizado: " + dlFmt(c.site) + " downloads." : "O contador começa no primeiro lançamento do app."); return null; }
     if(!j){ if(manual) toast("Ainda não há versão publicada."); return null; }
     var as = (j.assets || []).filter(function(a){ return /\.apk$/i.test(a.name || ""); });
-    var a = as.filter(function(x){ return /atualizacao/i.test(x.name); })[0] || as.filter(function(x){ return x.name === "PescaCF.apk"; })[0] || as[0];
+    var a = as.filter(function(x){ return /atualiza/i.test(x.name); })[0] || as.filter(function(x){ return x.name === "PescaCF.apk"; })[0] || as[0];
     var v = String(j.tag_name || j.name || "").replace(/^v/i, ""), atual = atuVersaoApp();
     var info = { v: v, nome: j.name || ("Pesca CF " + v), novidades: String(j.body || "").split(/\r?\n/).map(function(l){ return l.replace(/^[\s*\-#•]+/, "").trim(); }).filter(Boolean).slice(0, 6), url: a ? a.browser_download_url : "", tam: a ? a.size : 0, pagina: j.html_url };
     ATU.info = info;
@@ -14448,19 +14501,21 @@ function atuChecar(manual){
     return info;
   }).catch(function(e){ if(manual) toast("Não consegui procurar agora (" + (e && e.message || e) + ")."); return null; });
 }
+function atuBaixada(){ try{ return APP && APP.atualizacaoBaixada ? String(APP.atualizacaoBaixada() || "") : ""; }catch(e){ return ""; } }
 function atuMostrar(info){
   var el = $("atuBox"); if(el) el.remove();
+  var pronta = atuBaixada() === info.v;
   el = document.createElement("div"); el.id = "atuBox"; el.className = "cq-festa of-festa";
   el.innerHTML = "<div class='cq-fbox of-box'><div class='of-arte'><div class='of-logo'>" + logoCasal("ce-logo") + "</div></div><small>Atualização disponível</small><b>" + esc(info.nome) + "</b>" +
     (info.novidades.length ? "<ul class='atu-nov'>" + info.novidades.map(function(n){ return "<li>" + I("check", "i-xs") + esc(n) + "</li>"; }).join("") + "</ul>" : "") +
-    "<p>Você tem a " + esc(atuVersaoApp()) + ". " + (info.tam ? "Download de " + atuMb(info.tam) + ". " : "") + "Suas pescarias, fotos e o álbum continuam no celular.</p>" +
+    "<p class='atu-txt'>Você tem a " + esc(atuVersaoApp()) + ". " + (pronta ? "A versão nova já está baixada. " : info.tam ? "Download de " + atuMb(info.tam) + ". " : "") + "Toque uma vez: o app baixa e já abre a instalação. Suas pescarias, fotos e o álbum continuam no celular.</p>" +
     "<div class='atu-barra' hidden><i></i><span></span></div>" +
-    "<div class='of-bts'><button class='btn' data-atu='baixar'>" + I("download", "i-xs") + "Atualizar agora</button><button class='btn btn-ghost' data-atu='depois'>Depois</button></div>" +
+    "<div class='of-bts'><button class='btn' data-atu='" + (pronta ? "instalar" : "baixar") + "'>" + I(pronta ? "check" : "download", "i-xs") + (pronta ? "Instalar agora" : "Atualizar agora") + "</button><button class='btn btn-ghost' data-atu='depois'>Depois</button></div>" +
     "<button class='of-nao' data-atu='pular'>Pular esta versão</button><button class='cq-fx' data-atu='depois' aria-label='Fechar'>" + I("close") + "</button></div>";
   document.body.appendChild(el); haptic(30);
   el.addEventListener("click", function(e){
     var b = e.target.closest("[data-atu]"); if(!b) return; var a = b.getAttribute("data-atu");
-    if(a === "depois"){ if(!ATU.baixando) el.remove(); else toast("Baixando… pode continuar usando o app."), el.remove(); return; }
+    if(a === "depois"){ if(ATU.baixando) toast("Baixando… pode continuar usando o app. Quando terminar, a instalação abre sozinha."); el.remove(); return; }
     if(a === "pular"){ try{ localStorage.setItem("cf_atu_pular", info.v); }catch(er){} el.remove(); toast("Ok, aviso de novo só na próxima versão."); return; }
     if(a === "baixar") atuBaixar(info);
     if(a === "instalar") atuInstalar();
@@ -14473,37 +14528,71 @@ function atuBaixar(info){
   var r = ""; try{ r = String(APP.baixarAtualizacao(info.url, info.v)); }catch(e){ r = "err:" + e.message; }
   if(r.indexOf("ok") !== 0){ toast("Não consegui baixar (" + r.replace(/^err:/, "") + ")."); return; }
   ATU.baixando = true; ATU.tam = info.tam;
+  try{ localStorage.setItem("cf_atu_nov", JSON.stringify({ v: info.v, n: info.novidades })); }catch(e){}
   var bx = document.querySelector("#atuBox .atu-barra"); if(bx) bx.hidden = false;
-  var bt = document.querySelector("#atuBox [data-atu=baixar]"); if(bt){ bt.disabled = true; bt.innerHTML = "Baixando…"; }
+  var bt = document.querySelector("#atuBox [data-atu=baixar],#atuBox [data-atu=instalar]"); if(bt){ bt.disabled = true; bt.innerHTML = "Baixando…"; }
+}
+/* sem permissão de instalar: abre o ajuste do Android e continua sozinho quando a pessoa liga e volta */
+function atuEsperarPerm(){
+  clearInterval(ATU.perm); var ini = Date.now();
+  var tx = document.querySelector("#atuBox .atu-txt"); if(tx) tx.innerHTML = "<b>Falta só um passo:</b> ligue <b>Permitir desta fonte</b> para o Pesca CF e volte. A instalação continua sozinha.";
+  ATU.perm = setInterval(function(){
+    var ok = false; try{ ok = APP.podeInstalar && String(APP.podeInstalar()) === "1"; }catch(e){}
+    if(ok){ clearInterval(ATU.perm); ATU.perm = 0; atuInstalar(); }
+    else if(Date.now() - ini > 5 * 60000){ clearInterval(ATU.perm); ATU.perm = 0; }
+  }, 1000);
 }
 function atuInstalar(){
   var r = ""; try{ r = String(APP.instalarAtualizacao()); }catch(e){ r = "err"; }
-  if(r === "perm") toast("Ligue \"Permitir desta fonte\" e volte.", "INSTALAR", atuInstalar);
-  else if(r.indexOf("ok") !== 0) toast("Não consegui abrir o instalador. O arquivo está na pasta Downloads.");
+  if(r === "perm"){ atuEsperarPerm(); if(!$("atuBox")) toast("Ligue \"Permitir desta fonte\" e volte: a instalação continua sozinha."); return; }
+  if(r.indexOf("ok") === 0){ var bt = document.querySelector("#atuBox [data-atu=instalar]"); if(bt){ bt.disabled = false; bt.innerHTML = I("check", "i-xs") + "Abrir a instalação de novo"; } return; }
+  if(ATU.info && atuComparar(ATU.info.v, atuVersaoApp()) > 0){ toast("O arquivo sumiu da pasta Downloads. Baixando de novo…"); atuBaixar(ATU.info); }
+  else toast("Não consegui abrir o instalador. O arquivo está na pasta Downloads.");
 }
 CF.atu = {
   checar: atuChecar,
   prog: function(pc, lido){ var bx = document.querySelector("#atuBox .atu-barra"); if(!bx) return; var p = pc >= 0 ? pc : Math.min(99, Math.round(lido / Math.max(1, ATU.tam || 1) * 100)); bx.querySelector("i").style.width = p + "%"; bx.querySelector("span").textContent = p + "%" + (ATU.tam ? " de " + atuMb(ATU.tam) : ""); },
   baixou: function(r){
     ATU.baixando = false;
-    if(r.indexOf("ok") !== 0){ toast("Download não deu certo: " + r.replace(/^err:/, "") + ". Tente de novo mais tarde."); var bt0 = document.querySelector("#atuBox [data-atu=baixar]"); if(bt0){ bt0.disabled = false; bt0.innerHTML = I("download", "i-xs") + "Tentar de novo"; } return; }
+    if(r.indexOf("ok") !== 0){ toast("Download não deu certo: " + r.replace(/^err:/, "") + ". Tente de novo mais tarde."); var bt0 = document.querySelector("#atuBox [data-atu=baixar],#atuBox [data-atu=instalar]"); if(bt0){ bt0.disabled = false; bt0.setAttribute("data-atu", "baixar"); bt0.innerHTML = I("download", "i-xs") + "Tentar de novo"; } return; }
     haptic(40); CF.atu.prog(100, 0);
-    var bt = document.querySelector("#atuBox [data-atu=baixar]");
-    if(bt){ bt.disabled = false; bt.setAttribute("data-atu", "instalar"); bt.innerHTML = I("check", "i-xs") + "Instalar agora"; atuInstalar(); }
-    else toast("Atualização baixada.", "INSTALAR", atuInstalar);
+    var bt = document.querySelector("#atuBox [data-atu=baixar],#atuBox [data-atu=instalar]");
+    if(bt){ bt.disabled = false; bt.setAttribute("data-atu", "instalar"); bt.innerHTML = I("check", "i-xs") + "Instalar agora"; }
+    atuInstalar();
   },
   _comparar: atuComparar, _mostrar: atuMostrar, _info: function(){ return ATU.info; }
 };
 function atuAjustes(){
   var el = $("atuAjustes"); if(!el) return;
-  var v = atuVersaoApp(), i = ATU.info, nova = i && v && atuComparar(i.v, v) > 0;
-  el.innerHTML = "<div class='set-row'><div>Versão instalada<small>" + (v ? "Pesca CF " + esc(v) : "Abra pelo app instalado para ver") + (nova ? " · nova versão " + esc(i.v) + " disponível" : "") + "</small></div><button class='btn sm " + (nova ? "" : "btn-outline") + "' data-atuaj='checar'>" + I(nova ? "download" : "sync", "i-xs") + (nova ? "Atualizar" : "Procurar") + "</button></div>" +
-    "<div class='set-row'><div>Procurar atualização sozinho<small>Uma vez por dia, com internet. Só baixa quando você toca em Atualizar.</small></div><label class='switch'><input type='checkbox' id='swAtu'" + (atuLigada() ? " checked" : "") + "><i></i></label></div>";
+  var v = atuVersaoApp(), i = ATU.info, nova = i && v && atuComparar(i.v, v) > 0, T = dlLer("cf_dl"), eu = dlLer("cf_dl_num"), f = eu && dlFaixa(eu.n);
+  var h = "";
+  if(T && T.site > 0){
+    h += "<div class='dl-card'><div class='dl-tot'>" + I("download") + "<div><b>" + dlFmt(T.site) + "</b><small>downloads do Pesca CF</small></div></div>" +
+      (eu ? "<div class='dl-eu' style='--dl:" + f.cor + "'><small>Seu número</small><b>nº " + dlFmt(eu.n) + "</b>" + (f.sel ? "<span>" + esc(f.sel) + "</span>" : "") + "</div>" : "") + "</div>" +
+      "<div class='dl-obs'>" + (T.app ? "Mais " + dlFmt(T.app) + (T.app === 1 ? " atualização feita" : " atualizações feitas") + " pelo app. " : "") + "Contado pelo GitHub em " + new Date(T.t).toLocaleDateString("pt-BR") + "." + (eu ? " Seu número fica só neste celular: é quantos downloads o app tinha quando você chegou." : "") + "</div>" +
+      "<div class='dl-bts'>" + (eu ? "<button class='btn sm' data-dlaj='post'>" + I("share", "i-xs") + "Postar meu número</button>" : "") + "<button class='btn sm btn-outline' data-dlaj='atualizar'>" + I("sync", "i-xs") + "Atualizar contador</button></div>";
+  } else h += "<div class='dl-obs dl-vazio'>" + I("download", "i-xs") + "O contador de downloads aparece aqui depois do primeiro lançamento do app no GitHub, quando o celular estiver com internet.</div>";
+  h += "<div class='set-row'><div>Versão instalada<small>" + (v ? "Pesca CF " + esc(v) : "Abra pelo app instalado para ver") + (nova ? " · nova versão " + esc(i.v) + " disponível" : "") + "</small></div><button class='btn sm " + (nova ? "" : "btn-outline") + "' data-atuaj='checar'>" + I(nova ? "download" : "sync", "i-xs") + (nova ? "Atualizar" : "Procurar") + "</button></div>" +
+    "<div class='set-row'><div>Procurar atualização sozinho<small>Ao abrir o app, com internet. Mostra as novidades e, com um toque, baixa e abre a instalação.</small></div><label class='switch'><input type='checkbox' id='swAtu'" + (atuLigada() ? " checked" : "") + "><i></i></label></div>";
+  el.innerHTML = h;
 }
-document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("[data-atuaj]"); if(!b) return; haptic(8); if(ATU.info && atuComparar(ATU.info.v, atuVersaoApp()) > 0 && atuVersaoApp()) atuMostrar(ATU.info); else atuChecar(true); });
-document.addEventListener("change", function(e){ if(e.target && e.target.id === "swAtu"){ try{ localStorage.setItem("cf_atu_auto", e.target.checked ? "1" : "0"); }catch(er){} toast(e.target.checked ? "Vou procurar atualização uma vez por dia." : "Busca automática desligada. Dá para procurar aqui quando quiser."); } });
-setTimeout(function(){ atuChecar(false); }, 9000);
+document.addEventListener("click", function(e){
+  var d = e.target.closest && e.target.closest("[data-dlaj]");
+  if(d){ haptic(8); if(d.getAttribute("data-dlaj") === "post") CF.stories.abrir("numero"); else atuChecar(true, true); return; }
+  var b = e.target.closest && e.target.closest("[data-atuaj]"); if(!b) return; haptic(8); if(ATU.info && atuComparar(ATU.info.v, atuVersaoApp()) > 0 && atuVersaoApp()) atuMostrar(ATU.info); else atuChecar(true);
+});
+document.addEventListener("change", function(e){ if(e.target && e.target.id === "swAtu"){ try{ localStorage.setItem("cf_atu_auto", e.target.checked ? "1" : "0"); }catch(er){} toast(e.target.checked ? "Vou procurar atualização ao abrir o app." : "Busca automática desligada. Dá para procurar aqui quando quiser."); } });
+/* depois de instalar: avisa que atualizou e mostra o que mudou */
+(function(){
+  var v = atuVersaoApp(); if(!v) return;
+  var ant = ""; try{ ant = localStorage.getItem("cf_atu_ver") || ""; localStorage.setItem("cf_atu_ver", v); }catch(e){}
+  if(!ant || atuComparar(v, ant) <= 0) return;
+  var nv = dlLer("cf_atu_nov"), l = nv && nv.v === v ? nv.n : [];
+  setTimeout(function(){ try{ Ofertas.oferecer({ k: "app", chave: "atualizou:" + v, ic: "check", cor: "#43c5b0", sub: "App atualizado", tit: "Pesca CF " + v, txt: l.length ? "Novidades: " + l.slice(0, 3).join(" · ") : "Você está com a versão mais nova. Tudo o que estava no app continua aqui.", bts: [{ t: "Ver no Ajustes", ic: "settings", f: function(){ try{ go("ajustes"); }catch(e){} } }] }) || toast("Pesca CF atualizado para " + v + "."); }catch(e){ toast("Pesca CF atualizado para " + v + "."); } }, 2500);
+})();
+setTimeout(function(){ atuChecar(false); }, 6000);
 window.addEventListener("online", function(){ setTimeout(function(){ atuChecar(false); }, 5000); });
+document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible" && !ATU.perm) setTimeout(function(){ atuChecar(false); }, 3000); });
 
 /* ===== QR Code do app: o outro celular aponta a câmera e cai no link fixo de download (sempre a versão mais nova) ===== */
 var LINK_APP = "https://github.com/" + ATU.repo + "/releases/latest/download/PescaCF.apk";
@@ -22479,6 +22568,34 @@ var Stories = (function(){
       if(!feed && y < L.fim - 120) entra(c, 6, function(){ tx(c, D.n + " de " + D.de + " conquistas da rádio", cx, y + 30, 32, P.a, 900, "center"); if(D.ult.length && !D.cq) tx(c, D.ult.map(function(x){ return x.n; }).join(" · "), cx, y + 80, 26, P.f2, 700, "center"); });
       rodape(o, { cta: "Ouça a Costa Azul no app Pesca CF" });
     } };
+  function dlR(){ try{ var eu = CF.downloads && CF.downloads.eu(); if(!eu) return null; return { eu: eu, T: CF.downloads.total(), f: CF.downloads.faixa(eu.n), fmt: CF.downloads.fmt }; }catch(e){ return null; } }
+  M.numero = { nome: "Pescador nº", ic: "star", desc: "O seu número de chegada no app: quem baixou antes tem número menor.", feed: true,
+    pode: function(){ return !!dlR(); },
+    prep: function(){ var R = dlR(); return R ? Promise.resolve(R) : Promise.reject("sem"); },
+    est: function(){ return "ouro"; },
+    titulo: function(D){ return "Pescador nº " + D.fmt(D.eu.n) + " do Pesca CF"; },
+    frases: function(D){ return [M.numero.titulo(D), D.f.nome, "Cheguei cedo no Pesca CF", "Qual é o seu número?"]; },
+    vivo: function(D){ return D.f.sel || "Pesca CF"; },
+    texto: function(op, D){ return "Sou o pescador nº " + D.fmt(D.eu.n) + " do Pesca CF, o app de pesca de Ubatuba" + (D.f.sel ? " (" + D.f.sel.toLowerCase() + ")" : "") + ". Cada pessoa ganha o número da ordem em que chegou: quem baixa antes fica com número menor. Qual vai ser o seu?"; },
+    cont: function(o, D){
+      var c = o.c, P = o.P, L = o.L, y = titulo(o, L.top), cx = W / 2, feed = L.top < 300, n = D.fmt(D.eu.n);
+      y = gancho(o, "O app de pesca de Ubatuba · Casal Firmino", y, 1);
+      var rad = feed ? 160 : 215, cy = y + rad + 50;
+      entra(c, 2, function(){
+        for(var i = 0; i < 3; i++){ var pr = (AN.ph + i / 3) % 1; c.strokeStyle = "rgba(242,196,90," + (0.5 * (1 - pr)).toFixed(3) + ")"; c.lineWidth = 6; c.beginPath(); c.arc(cx, cy, rad + 20 + pr * 90, 0, TAU); c.stroke(); }
+        var g = c.createLinearGradient(cx - rad, cy - rad, cx + rad, cy + rad); g.addColorStop(0, "#f8e6b8"); g.addColorStop(0.5, "#e9b949"); g.addColorStop(1, "#c98a32");
+        c.fillStyle = g; c.beginPath(); c.arc(cx, cy, rad, 0, TAU); c.fill();
+        c.strokeStyle = "rgba(255,255,255,.6)"; c.lineWidth = 4; c.setLineDash([8, 10]); c.beginPath(); c.arc(cx, cy, rad - 22, 0, TAU); c.stroke(); c.setLineDash([]);
+        tx(c, "PESCADOR", cx, cy - rad * 0.36, rad * 0.16, "#3a2a06", 900, "center", null, 4);
+        var fs = n.length <= 2 ? rad * 0.78 : n.length <= 3 ? rad * 0.62 : n.length <= 5 ? rad * 0.46 : rad * 0.36;
+        tx(c, "nº " + n, cx, cy + fs * 0.36, fs, "#1d1503", 900, "center");
+      });
+      y = cy + rad + (feed ? 70 : 110);
+      entra(c, 3, function(){ tx(c, D.f.nome, cx, y, feed ? 54 : 64, P.fg, 900, "center"); if(D.f.sel) tx(c, D.f.sel.toUpperCase(), cx, y + (feed ? 56 : 70), 30, "#f2c45a", 900, "center", null, 3); });
+      y += feed ? 120 : 160;
+      if(y < L.cta - 120) entra(c, 4, function(){ tx(c, "Quem baixa antes fica com número menor.", cx, y, 32, P.f2, 700, "center"); if(D.T && D.T.site) tx(c, "Hoje o app já tem " + D.fmt(D.T.site) + " downloads.", cx, y + 48, 32, P.f2, 700, "center"); });
+      rodape(o, { cta: "Baixe o Pesca CF e pegue o seu número" });
+    } };
   /* ---------- "Você sabia?": 30 temas que explicam o app, o mar e os peixes, com os números do dia ---------- */
   function cargaH(h){ return Math.exp(-h / 36); }
   function riscoC(C){ return 100 * (1 - Math.exp(-C / 30)); }
@@ -23422,7 +23539,7 @@ var Stories = (function(){
       if(D.r && n(D.r.nota)) entra(c, 2.6, function(){ tx(c, "Previsão para o dia: nota " + Math.round(D.r.nota), W / 2, yy + 60, 32, corNota(D.r.nota), 800, "center"); });
       rodape(o, { cta: "Planeje a pescaria no app Pesca CF" });
     } };
-  var ORDEM = ["mar", "feriado", "fds", "virou", "agua", "alerta", "chuva", "antes", "clima", "semana", "sabia", "dica", "caicara", "estacao", "regras", "isca", "lua", "conta", "quiz", "mito", "enquete", "receita", "tainha", "pescaria", "ano", "pacote", "figurinha", "figdia", "variacoes", "album", "faltam", "dificeis", "compara", "conquista", "carteira", "mural", "mapa", "placar", "duelopx", "linha", "aniver", "trofeu", "recorde", "colecao", "lugar", "mes", "duelo", "convite", "agora", "radio", "ouvinte", "novidades", "cartaz"];
+  var ORDEM = ["mar", "feriado", "fds", "virou", "agua", "alerta", "chuva", "antes", "clima", "semana", "sabia", "dica", "caicara", "estacao", "regras", "isca", "lua", "conta", "quiz", "mito", "enquete", "receita", "tainha", "pescaria", "ano", "pacote", "figurinha", "figdia", "variacoes", "album", "faltam", "dificeis", "compara", "conquista", "carteira", "mural", "mapa", "placar", "duelopx", "linha", "aniver", "trofeu", "recorde", "colecao", "lugar", "mes", "duelo", "convite", "agora", "numero", "radio", "ouvinte", "novidades", "cartaz"];
 
   /* ---------- desenho de um quadro ---------- */
   function preparar(){ return LOGO ? Promise.resolve() : svg(LOGO_CF, 256).then(function(i){ LOGO = i; }); }
@@ -24070,7 +24187,7 @@ var Stories = (function(){
     album: ["figurinha", "figdia", "variacoes", "album", "faltam", "dificeis", "compara", "conquista", "carteira", "placar", "duelopx", "linha", "colecao"],
     saber: ["sabia", "dica", "caicara", "estacao", "regras", "isca", "quiz", "mito", "receita"],
     convite: ["convite", "enquete", "conta", "aniver"],
-    app: ["radio", "ouvinte", "novidades", "cartaz"]
+    app: ["numero", "radio", "ouvinte", "novidades", "cartaz"]
   };
   var MOMS = [["", "Qualquer hora"], ["antes", "Antes de pescar"], ["pescando", "Pescando"], ["depois", "Depois da pescaria"], ["sem", "Dia sem pesca"]];
   var MOM_DE = {
@@ -24079,12 +24196,12 @@ var Stories = (function(){
     depois: ["pescaria", "trofeu", "recorde", "pacote", "figurinha", "conquista", "lugar", "mes", "ano", "duelo", "mapa", "linha", "colecao", "mural", "desafio", "carteira"],
     sem: ["sabia", "dica", "caicara", "estacao", "regras", "quiz", "mito", "receita", "album", "faltam", "dificeis", "figdia", "variacoes", "compara", "placar", "duelopx", "novidades", "cartaz", "aniver", "lua", "conta", "enquete"]
   };
-  var NOVOS = ["ouvinte", "quiz", "mito", "enquete", "lua", "isca", "receita", "conta", "clima", "caicara", "estacao", "virou", "dica", "regras", "ano"];
+  var NOVOS = ["numero", "ouvinte", "quiz", "mito", "enquete", "lua", "isca", "receita", "conta", "clima", "caicara", "estacao", "virou", "dica", "regras", "ano"];
   var MOTIVO = { alerta: "Aparece quando há alerta no mar", virou: "Aparece quando o tempo vai mudar", feriado: "Aparece até 15 dias antes de um feriado", tainha: "Aparece quando a tainha está chegando",
     chuva: "Aparece depois de chuva forte na serra", antes: "Aparece quando a água está turva", agua: "Abra a previsão com internet", aniver: "No dia do aniversário de pesca",
     duelo: "Cadastre a dupla e registre peixes neste mês", placar: "Cadastre outra pessoa neste celular", duelopx: "Registre a mesma espécie com a dupla", recorde: "Registre um peixe com peso",
     lugar: "Desbloqueie um lugar pescando nele", mes: "Registre uma pescaria neste mês", ano: "Registre uma pescaria neste ano", isca: "Anote a isca nas capturas", compara: "Receba o placar da turma",
-    conquista: "Ganhe um selo, grupo ou desafio do álbum", ouvinte: "Ouça a rádio pelo menos 1 minuto", agora: "Abra a previsão com internet" };
+    conquista: "Ganhe um selo, grupo ou desafio do álbum", ouvinte: "Ouça a rádio pelo menos 1 minuto", numero: "Abra o app com internet depois do primeiro lançamento", agora: "Abra a previsão com internet" };
   var MOTIVO_ABA = { mar: "Abra a previsão com internet", pesca: "Registre uma pescaria com peixe", album: "Registre peixes para montar o álbum", saber: "Ainda não disponível", convite: "Ainda não disponível", app: "Ainda não disponível" };
   function abaDe(k){ for(var a in ABA_DE) if(ABA_DE[a].indexOf(k) >= 0) return a; return "app"; }
   function semAcento(s){ return String(s || "").toLowerCase().normalize ? String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") : String(s || "").toLowerCase(); }
@@ -24108,11 +24225,17 @@ var Stories = (function(){
   }
   function grade(l, sugK){ return "<div class='cp-grade" + (CP.lista ? " lista" : "") + "'>" + l.map(function(k){ return cardHtml(k, k === sugK); }).join("") + "</div>"; }
   /* ---------- compartilhar o app (só o arquivo: não existe link de download fixo) ---------- */
+  function dlLinha(){
+    var T = null, eu = null; try{ T = CF.downloads.total(); eu = CF.downloads.eu(); }catch(e){}
+    if(!T || !T.site) return "";
+    var F = CF.downloads.fmt;
+    return "<button class='cp-dl' data-cpt='" + (eu ? "numero" : "cartaz") + "'>" + I("download", "i-xs") + "<span>Já são <b>" + F(T.site) + "</b> downloads" + (eu ? " · você é o <b>nº " + F(eu.n) + "</b>" : "") + "</span>" + (eu ? "<em>Postar</em>" : "") + "</button>";
+  }
   function appHtml(){
     var v = ""; try{ v = APP && APP.versao ? APP.versao() : ""; }catch(e){}
     return "<div class='cp-app'><div class='cp-app-top'><div class='cp-app-logo'>" + (typeof logoCasal === "function" ? logoCasal("cp-app-l") : I("share")) + "</div><div><small>Compartilhar o app</small><b>Pesca CF" + (v ? " " + esc(v) : "") + "</b><span>Mostre o QR Code para o outro celular baixar, ou mande o arquivo do app. Não precisa de loja.</span></div></div>" +
       "<div class='cp-app-bts'><button class='btn cp-app-qr' data-cpapp='qr'>" + I("grid", "i-xs") + "Mostrar QR Code</button><button class='btn cp-app-wa' data-cpapp='whatsapp'>" + I("chat", "i-xs") + "Enviar pelo WhatsApp</button><button class='btn btn-outline' data-cpapp='outros'>" + I("share", "i-xs") + "Bluetooth, Quick Share e outros</button><button class='btn btn-ghost' data-cpapp='convite'>" + I("image", "i-xs") + "Convite com imagem</button></div>" +
-      "<div class='cp-app-nota'>Se o celular pedir, permita instalar apps desta fonte. O app tem uns megas: por Wi-Fi é mais rápido.</div></div>";
+      "" + dlLinha() + "<div class='cp-app-nota'>Se o celular pedir, permita instalar apps desta fonte. O app tem uns megas: por Wi-Fi é mais rápido.</div></div>";
   }
   function inicioHtml(){
     var sug = ordenarSug(disponiveis()).filter(function(k){ return pesoSug(k) >= 30; }).slice(0, 3);
@@ -24295,7 +24418,7 @@ function wireStories(){ try{ Stories.wire(); }catch(e){} }
    Uma por vez (fila), nunca repete a mesma, e respeita o ajuste "Oferecer compartilhar" e o "não perguntar mais". */
 var Ofertas = (function(){
   var fila = [], aberta = false, K_MODO = "cf_of_modo", K_NAO = "cf_of_nao", K_VISTO = "cf_of_visto";
-  var TIPOS = { pescaria: "Pescaria salva", peixe: "Peixe novo na coleção", recorde: "Recorde quebrado", album: "Conquistas do álbum", desafio: "Desafio da semana", meta: "Metas cumpridas", data: "Datas especiais", alerta: "Alerta do mar", radio: "Conquistas da rádio" };
+  var TIPOS = { pescaria: "Pescaria salva", peixe: "Peixe novo na coleção", recorde: "Recorde quebrado", album: "Conquistas do álbum", desafio: "Desafio da semana", meta: "Metas cumpridas", data: "Datas especiais", alerta: "Alerta do mar", radio: "Conquistas da rádio", app: "Seu número e atualizações do app" };
   function lsJ(k, d){ try{ var v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; }catch(e){ return d; } }
   function lsS(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
   function modo(){ try{ return localStorage.getItem(K_MODO) || "sempre"; }catch(e){ return "sempre"; } }
@@ -24313,7 +24436,7 @@ var Ofertas = (function(){
   }
   function ocupado(){
     var c = document.getElementById("cfCelebra");
-    return !!document.querySelector(".cfs.show,#albPack,#cqFesta,#albZoom,.st-tela,#cfConfirm.show,#cfRadioCard.show,#cfWelcome,#cfTour") || !!(c && c.classList.contains("show"));
+    return !!document.querySelector(".cfs.show,#albPack,#cqFesta,#albZoom,.st-tela,#cfConfirm.show,#cfRadioCard.show,#cfWelcome,#cfTour,#atuBox") || !!(c && c.classList.contains("show"));
   }
   function proximo(){
     if(aberta || !fila.length) return;
@@ -24904,7 +25027,8 @@ var TERMOS = [
   ["Internet e outros serviços",
    "Para funcionar, o app busca informações em serviços públicos na internet: previsão do tempo e do mar (Open-Meteo), mapas (OpenStreetMap e Esri), fotos dos peixes (Wikimedia Commons), imagens de satélite da clorofila no mar (NASA GIBS, domínio público) e a transmissão da rádio Costa Azul FM.",
    "Nesses pedidos o celular informa o endereço de internet (IP) e o ponto do mapa consultado, como acontece ao abrir qualquer site. Esses serviços têm políticas próprias.",
-   "Atualizações: uma vez por dia (dá para desligar em Ajustes), o app pergunta ao GitHub, onde o Pesca CF é publicado, se existe versão nova. A versão nova só é baixada quando você toca em Atualizar, e o próprio Android pede a sua confirmação para instalar.",
+   "Atualizações: ao abrir o app com internet (no máximo a cada 6 horas; dá para desligar em Ajustes), o app pergunta ao GitHub, onde o Pesca CF é publicado, se existe versão nova. A versão nova só é baixada quando você toca em Atualizar, e o próprio Android pede a sua confirmação para instalar.",
+   "Contador de downloads: na mesma consulta, o app lê o número público de downloads do Pesca CF no GitHub. O seu número de pescador é a quantidade de downloads no dia em que o seu celular viu o contador pela primeira vez. Ele fica guardado só no seu celular: o app não envia nada sobre você e não existe cadastro.",
    "O app não envia seu nome, suas fotos nem suas pescarias para esses serviços."],
   ["Permissões do celular",
    "Localização: marcar o ponto da pescaria e mostrar a previsão do lugar. Câmera e fotos: guardar as fotos dos peixes. Microfone: gravar anotações de voz, só quando você aperta para gravar. Bluetooth e Wi-Fi: trocar as pescarias com a dupla. Instalar apps: só para instalar a atualização do Pesca CF que você pediu. Notificações: lembretes, avisos e os controles da rádio.",

@@ -1907,6 +1907,34 @@ var Stories = (function(){
       if(!feed && y < L.fim - 120) entra(c, 6, function(){ tx(c, D.n + " de " + D.de + " conquistas da rádio", cx, y + 30, 32, P.a, 900, "center"); if(D.ult.length && !D.cq) tx(c, D.ult.map(function(x){ return x.n; }).join(" · "), cx, y + 80, 26, P.f2, 700, "center"); });
       rodape(o, { cta: "Ouça a Costa Azul no app Pesca CF" });
     } };
+  function dlR(){ try{ var eu = CF.downloads && CF.downloads.eu(); if(!eu) return null; return { eu: eu, T: CF.downloads.total(), f: CF.downloads.faixa(eu.n), fmt: CF.downloads.fmt }; }catch(e){ return null; } }
+  M.numero = { nome: "Pescador nº", ic: "star", desc: "O seu número de chegada no app: quem baixou antes tem número menor.", feed: true,
+    pode: function(){ return !!dlR(); },
+    prep: function(){ var R = dlR(); return R ? Promise.resolve(R) : Promise.reject("sem"); },
+    est: function(){ return "ouro"; },
+    titulo: function(D){ return "Pescador nº " + D.fmt(D.eu.n) + " do Pesca CF"; },
+    frases: function(D){ return [M.numero.titulo(D), D.f.nome, "Cheguei cedo no Pesca CF", "Qual é o seu número?"]; },
+    vivo: function(D){ return D.f.sel || "Pesca CF"; },
+    texto: function(op, D){ return "Sou o pescador nº " + D.fmt(D.eu.n) + " do Pesca CF, o app de pesca de Ubatuba" + (D.f.sel ? " (" + D.f.sel.toLowerCase() + ")" : "") + ". Cada pessoa ganha o número da ordem em que chegou: quem baixa antes fica com número menor. Qual vai ser o seu?"; },
+    cont: function(o, D){
+      var c = o.c, P = o.P, L = o.L, y = titulo(o, L.top), cx = W / 2, feed = L.top < 300, n = D.fmt(D.eu.n);
+      y = gancho(o, "O app de pesca de Ubatuba · Casal Firmino", y, 1);
+      var rad = feed ? 160 : 215, cy = y + rad + 50;
+      entra(c, 2, function(){
+        for(var i = 0; i < 3; i++){ var pr = (AN.ph + i / 3) % 1; c.strokeStyle = "rgba(242,196,90," + (0.5 * (1 - pr)).toFixed(3) + ")"; c.lineWidth = 6; c.beginPath(); c.arc(cx, cy, rad + 20 + pr * 90, 0, TAU); c.stroke(); }
+        var g = c.createLinearGradient(cx - rad, cy - rad, cx + rad, cy + rad); g.addColorStop(0, "#f8e6b8"); g.addColorStop(0.5, "#e9b949"); g.addColorStop(1, "#c98a32");
+        c.fillStyle = g; c.beginPath(); c.arc(cx, cy, rad, 0, TAU); c.fill();
+        c.strokeStyle = "rgba(255,255,255,.6)"; c.lineWidth = 4; c.setLineDash([8, 10]); c.beginPath(); c.arc(cx, cy, rad - 22, 0, TAU); c.stroke(); c.setLineDash([]);
+        tx(c, "PESCADOR", cx, cy - rad * 0.36, rad * 0.16, "#3a2a06", 900, "center", null, 4);
+        var fs = n.length <= 2 ? rad * 0.78 : n.length <= 3 ? rad * 0.62 : n.length <= 5 ? rad * 0.46 : rad * 0.36;
+        tx(c, "nº " + n, cx, cy + fs * 0.36, fs, "#1d1503", 900, "center");
+      });
+      y = cy + rad + (feed ? 70 : 110);
+      entra(c, 3, function(){ tx(c, D.f.nome, cx, y, feed ? 54 : 64, P.fg, 900, "center"); if(D.f.sel) tx(c, D.f.sel.toUpperCase(), cx, y + (feed ? 56 : 70), 30, "#f2c45a", 900, "center", null, 3); });
+      y += feed ? 120 : 160;
+      if(y < L.cta - 120) entra(c, 4, function(){ tx(c, "Quem baixa antes fica com número menor.", cx, y, 32, P.f2, 700, "center"); if(D.T && D.T.site) tx(c, "Hoje o app já tem " + D.fmt(D.T.site) + " downloads.", cx, y + 48, 32, P.f2, 700, "center"); });
+      rodape(o, { cta: "Baixe o Pesca CF e pegue o seu número" });
+    } };
   /* ---------- "Você sabia?": 30 temas que explicam o app, o mar e os peixes, com os números do dia ---------- */
   function cargaH(h){ return Math.exp(-h / 36); }
   function riscoC(C){ return 100 * (1 - Math.exp(-C / 30)); }
@@ -2850,7 +2878,7 @@ var Stories = (function(){
       if(D.r && n(D.r.nota)) entra(c, 2.6, function(){ tx(c, "Previsão para o dia: nota " + Math.round(D.r.nota), W / 2, yy + 60, 32, corNota(D.r.nota), 800, "center"); });
       rodape(o, { cta: "Planeje a pescaria no app Pesca CF" });
     } };
-  var ORDEM = ["mar", "feriado", "fds", "virou", "agua", "alerta", "chuva", "antes", "clima", "semana", "sabia", "dica", "caicara", "estacao", "regras", "isca", "lua", "conta", "quiz", "mito", "enquete", "receita", "tainha", "pescaria", "ano", "pacote", "figurinha", "figdia", "variacoes", "album", "faltam", "dificeis", "compara", "conquista", "carteira", "mural", "mapa", "placar", "duelopx", "linha", "aniver", "trofeu", "recorde", "colecao", "lugar", "mes", "duelo", "convite", "agora", "radio", "ouvinte", "novidades", "cartaz"];
+  var ORDEM = ["mar", "feriado", "fds", "virou", "agua", "alerta", "chuva", "antes", "clima", "semana", "sabia", "dica", "caicara", "estacao", "regras", "isca", "lua", "conta", "quiz", "mito", "enquete", "receita", "tainha", "pescaria", "ano", "pacote", "figurinha", "figdia", "variacoes", "album", "faltam", "dificeis", "compara", "conquista", "carteira", "mural", "mapa", "placar", "duelopx", "linha", "aniver", "trofeu", "recorde", "colecao", "lugar", "mes", "duelo", "convite", "agora", "numero", "radio", "ouvinte", "novidades", "cartaz"];
 
   /* ---------- desenho de um quadro ---------- */
   function preparar(){ return LOGO ? Promise.resolve() : svg(LOGO_CF, 256).then(function(i){ LOGO = i; }); }
@@ -3498,7 +3526,7 @@ var Stories = (function(){
     album: ["figurinha", "figdia", "variacoes", "album", "faltam", "dificeis", "compara", "conquista", "carteira", "placar", "duelopx", "linha", "colecao"],
     saber: ["sabia", "dica", "caicara", "estacao", "regras", "isca", "quiz", "mito", "receita"],
     convite: ["convite", "enquete", "conta", "aniver"],
-    app: ["radio", "ouvinte", "novidades", "cartaz"]
+    app: ["numero", "radio", "ouvinte", "novidades", "cartaz"]
   };
   var MOMS = [["", "Qualquer hora"], ["antes", "Antes de pescar"], ["pescando", "Pescando"], ["depois", "Depois da pescaria"], ["sem", "Dia sem pesca"]];
   var MOM_DE = {
@@ -3507,12 +3535,12 @@ var Stories = (function(){
     depois: ["pescaria", "trofeu", "recorde", "pacote", "figurinha", "conquista", "lugar", "mes", "ano", "duelo", "mapa", "linha", "colecao", "mural", "desafio", "carteira"],
     sem: ["sabia", "dica", "caicara", "estacao", "regras", "quiz", "mito", "receita", "album", "faltam", "dificeis", "figdia", "variacoes", "compara", "placar", "duelopx", "novidades", "cartaz", "aniver", "lua", "conta", "enquete"]
   };
-  var NOVOS = ["ouvinte", "quiz", "mito", "enquete", "lua", "isca", "receita", "conta", "clima", "caicara", "estacao", "virou", "dica", "regras", "ano"];
+  var NOVOS = ["numero", "ouvinte", "quiz", "mito", "enquete", "lua", "isca", "receita", "conta", "clima", "caicara", "estacao", "virou", "dica", "regras", "ano"];
   var MOTIVO = { alerta: "Aparece quando há alerta no mar", virou: "Aparece quando o tempo vai mudar", feriado: "Aparece até 15 dias antes de um feriado", tainha: "Aparece quando a tainha está chegando",
     chuva: "Aparece depois de chuva forte na serra", antes: "Aparece quando a água está turva", agua: "Abra a previsão com internet", aniver: "No dia do aniversário de pesca",
     duelo: "Cadastre a dupla e registre peixes neste mês", placar: "Cadastre outra pessoa neste celular", duelopx: "Registre a mesma espécie com a dupla", recorde: "Registre um peixe com peso",
     lugar: "Desbloqueie um lugar pescando nele", mes: "Registre uma pescaria neste mês", ano: "Registre uma pescaria neste ano", isca: "Anote a isca nas capturas", compara: "Receba o placar da turma",
-    conquista: "Ganhe um selo, grupo ou desafio do álbum", ouvinte: "Ouça a rádio pelo menos 1 minuto", agora: "Abra a previsão com internet" };
+    conquista: "Ganhe um selo, grupo ou desafio do álbum", ouvinte: "Ouça a rádio pelo menos 1 minuto", numero: "Abra o app com internet depois do primeiro lançamento", agora: "Abra a previsão com internet" };
   var MOTIVO_ABA = { mar: "Abra a previsão com internet", pesca: "Registre uma pescaria com peixe", album: "Registre peixes para montar o álbum", saber: "Ainda não disponível", convite: "Ainda não disponível", app: "Ainda não disponível" };
   function abaDe(k){ for(var a in ABA_DE) if(ABA_DE[a].indexOf(k) >= 0) return a; return "app"; }
   function semAcento(s){ return String(s || "").toLowerCase().normalize ? String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") : String(s || "").toLowerCase(); }
@@ -3536,11 +3564,17 @@ var Stories = (function(){
   }
   function grade(l, sugK){ return "<div class='cp-grade" + (CP.lista ? " lista" : "") + "'>" + l.map(function(k){ return cardHtml(k, k === sugK); }).join("") + "</div>"; }
   /* ---------- compartilhar o app (só o arquivo: não existe link de download fixo) ---------- */
+  function dlLinha(){
+    var T = null, eu = null; try{ T = CF.downloads.total(); eu = CF.downloads.eu(); }catch(e){}
+    if(!T || !T.site) return "";
+    var F = CF.downloads.fmt;
+    return "<button class='cp-dl' data-cpt='" + (eu ? "numero" : "cartaz") + "'>" + I("download", "i-xs") + "<span>Já são <b>" + F(T.site) + "</b> downloads" + (eu ? " · você é o <b>nº " + F(eu.n) + "</b>" : "") + "</span>" + (eu ? "<em>Postar</em>" : "") + "</button>";
+  }
   function appHtml(){
     var v = ""; try{ v = APP && APP.versao ? APP.versao() : ""; }catch(e){}
     return "<div class='cp-app'><div class='cp-app-top'><div class='cp-app-logo'>" + (typeof logoCasal === "function" ? logoCasal("cp-app-l") : I("share")) + "</div><div><small>Compartilhar o app</small><b>Pesca CF" + (v ? " " + esc(v) : "") + "</b><span>Mostre o QR Code para o outro celular baixar, ou mande o arquivo do app. Não precisa de loja.</span></div></div>" +
       "<div class='cp-app-bts'><button class='btn cp-app-qr' data-cpapp='qr'>" + I("grid", "i-xs") + "Mostrar QR Code</button><button class='btn cp-app-wa' data-cpapp='whatsapp'>" + I("chat", "i-xs") + "Enviar pelo WhatsApp</button><button class='btn btn-outline' data-cpapp='outros'>" + I("share", "i-xs") + "Bluetooth, Quick Share e outros</button><button class='btn btn-ghost' data-cpapp='convite'>" + I("image", "i-xs") + "Convite com imagem</button></div>" +
-      "<div class='cp-app-nota'>Se o celular pedir, permita instalar apps desta fonte. O app tem uns megas: por Wi-Fi é mais rápido.</div></div>";
+      "" + dlLinha() + "<div class='cp-app-nota'>Se o celular pedir, permita instalar apps desta fonte. O app tem uns megas: por Wi-Fi é mais rápido.</div></div>";
   }
   function inicioHtml(){
     var sug = ordenarSug(disponiveis()).filter(function(k){ return pesoSug(k) >= 30; }).slice(0, 3);
