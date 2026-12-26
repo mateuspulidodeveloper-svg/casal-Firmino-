@@ -14515,7 +14515,7 @@ function atuChecar(manual, soContador){
     var as = (j.assets || []).filter(function(a){ return /\.apk$/i.test(a.name || ""); });
     var a = as.filter(function(x){ return /atualiza/i.test(x.name); })[0] || as.filter(function(x){ return x.name === "PescaCF.apk"; })[0] || as[0];
     var v = String(j.tag_name || j.name || "").replace(/^v/i, ""), atual = atuVersaoApp();
-    var info = { v: v, nome: j.name || ("Pesca CF " + v), novidades: String(j.body || "").split(/\r?\n/).map(function(l){ return l.replace(/^[\s*\-#•]+/, "").trim(); }).filter(Boolean).slice(0, 6), url: a ? a.browser_download_url : "", tam: a ? a.size : 0, pagina: j.html_url };
+    var info = { v: v, nome: "Pesca CF " + v, novidades: String(j.body || "").split(/\r?\n/).map(function(l){ return l.replace(/^[\s*\-#•]+/, "").trim(); }).filter(Boolean).slice(0, 6), url: a ? a.browser_download_url : "", tam: a ? a.size : 0, pagina: j.html_url };
     ATU.info = info;
     if(!a || !atual || atuComparar(v, atual) <= 0){ if(manual) toast(atual ? "Você já tem a versão mais nova (" + atual + ")." : "Atualizar pelo app só funciona no app instalado."); atuAjustes(); return null; }
     atuAjustes();
