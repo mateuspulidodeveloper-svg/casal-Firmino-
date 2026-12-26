@@ -14508,7 +14508,8 @@ function atuChecar(manual, soContador){
     var c = dlContar(rels), j = c.ultimo;
     ATU.procurando = false;
     var vj = j ? String(j.tag_name || j.name || "").replace(/^v/i, "") : "", va = atuVersaoApp();
-    dlGravar("cf_atu_res", { t: Date.now(), est: !j ? "sem" : (va && atuComparar(vj, va) > 0 ? "nova" : "ok"), v: vj, data: j && j.published_at || "" });
+    var temApk = !!(j && (j.assets || []).some(function(x){ return /\.apk$/i.test(x.name || ""); }));
+    dlGravar("cf_atu_res", { t: Date.now(), est: !j ? "sem" : !(va && atuComparar(vj, va) > 0) ? "ok" : temApk ? "nova" : "semapk", v: vj, data: j && j.published_at || "" });
     dlRegistrar(c);
     if(soContador){ if(manual) toast(j ? "Contador atualizado: " + dlFmt(c.site) + " downloads." : "O contador começa no primeiro lançamento do app."); return null; }
     if(!j){ if(manual) toast("Ainda não há versão publicada."); return null; }
@@ -14516,7 +14517,8 @@ function atuChecar(manual, soContador){
     var a = as.filter(function(x){ return /atualiza/i.test(x.name); })[0] || as.filter(function(x){ return x.name === "PescaCF.apk"; })[0] || as[0];
     var v = String(j.tag_name || j.name || "").replace(/^v/i, ""), atual = atuVersaoApp();
     var info = { v: v, nome: "Pesca CF " + v, novidades: String(j.body || "").split(/\r?\n/).map(function(l){ return l.replace(/^[\s*\-#•]+/, "").trim(); }).filter(Boolean).slice(0, 6), url: a ? a.browser_download_url : "", tam: a ? a.size : 0, pagina: j.html_url };
-    ATU.info = info;
+    ATU.info = a ? info : null;
+    if(!a && atual && atuComparar(v, atual) > 0){ if(manual) toast("A versão " + v + " está sendo publicada e o arquivo ainda não está disponível. Tente de novo em alguns minutos."); atuAjustes(); return null; }
     if(!a || !atual || atuComparar(v, atual) <= 0){ if(manual) toast(atual ? "Você já tem a versão mais nova (" + atual + ")." : "Atualizar pelo app só funciona no app instalado."); atuAjustes(); return null; }
     atuAjustes();
     if(!manual && localStorage.getItem("cf_atu_pular") === v) return info;
@@ -14548,7 +14550,7 @@ function atuMostrar(info){
 function atuBaixar(info){
   if(!APP || !APP.baixarAtualizacao){ abrirLink(info.pagina || ("https://github.com/" + ATU.repo + "/releases/latest")); return; }
   if(ATU.baixando) return;
-  if(!info.url){ toast("Arquivo da versão não encontrado."); return; }
+  if(!info.url){ toast("O arquivo da versão " + info.v + " ainda não está no GitHub. Tente de novo em alguns minutos."); return; }
   var r = ""; try{ r = String(APP.baixarAtualizacao(info.url, info.v)); }catch(e){ r = "err:" + e.message; }
   if(r.indexOf("ok") !== 0){ toast("Não consegui baixar (" + r.replace(/^err:/, "") + ")."); return; }
   ATU.baixando = true; ATU.tam = info.tam;
@@ -14604,12 +14606,13 @@ function atuAjustes(){
   atuMarcarBotao();
   var el = $("atuAjustes"); if(!el) return;
   var v = atuVersaoApp(), i = ATU.info, R = dlLer("cf_atu_res") || {}, DLd = dlLer("cf_atu_dl");
-  var nova = !!(i && v && atuComparar(i.v, v) > 0) || (R.est === "nova" && v && atuComparar(R.v, v) > 0);
+  var nova = !!(i && v && atuComparar(i.v, v) > 0) || (!i && R.est === "nova" && v && atuComparar(R.v, v) > 0);
   var vn = i ? i.v : R.v;
   var est, cls, ic, sub;
   if(ATU.procurando){ est = "Procurando atualização…"; cls = "busca"; ic = "sync"; sub = "Conferindo no GitHub."; }
   else if(!v){ est = "Versão do navegador"; cls = "neutro"; ic = "info"; sub = "A atualização funciona no app instalado no celular."; }
   else if(nova){ est = "Nova versão " + vn + " disponível"; cls = "nova"; ic = "download"; sub = "Toque em Atualizar: o app baixa e já abre a instalação."; }
+  else if(R.est === "semapk"){ est = "Versão " + R.v + " a caminho"; cls = "neutro"; ic = "sync"; sub = "Ela foi anunciada, mas o arquivo ainda não está disponível. Tente de novo em alguns minutos."; }
   else if(R.est === "ok"){ est = "Você está na versão mais nova"; cls = "ok"; ic = "check"; sub = "Pesca CF " + v + "."; }
   else if(R.est === "sem"){ est = "Você está com a versão " + v; cls = "neutro"; ic = "check"; sub = "Ainda não há atualização publicada."; }
   else { est = "Ainda não procurou"; cls = "neutro"; ic = "info"; sub = "Toque em Procurar atualização com a internet ligada."; }
