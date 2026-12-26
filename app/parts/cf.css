@@ -3377,3 +3377,14 @@ html.economia #oceanBg{opacity:.85}
 /* o selo de variações não cobre mais o nome: fica no canto de baixo da foto */
 .alb-fig i{position:relative}
 .alb-fig i .alb-nf{left:4px;bottom:4px;filter:none!important;opacity:1!important}
+/* desafios e selos: resumo no topo, seções e níveis em pontinhos */
+.alb-dres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.alb-dres>div{border-radius:14px;padding:10px 8px;text-align:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.alb-dres b{display:block;font-size:22px;font-weight:900;line-height:1.1;color:#f4d58e}
+.alb-dres b small{font-size:13px;color:var(--muted);font-weight:800}
+.alb-dres span{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+.alb-sec-c>.alb-des:last-child,.alb-sec-c>.alb-selos{margin-bottom:0}
+.alb-spips{display:flex;gap:3px;margin:3px 0 2px;text-decoration:none}
+.alb-spips s{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.16)}
+.alb-spips s.on{background:#f2c45a;box-shadow:0 0 6px rgba(242,196,90,.5)}
+.alb-selos small.max{color:#f2c45a;font-weight:800}

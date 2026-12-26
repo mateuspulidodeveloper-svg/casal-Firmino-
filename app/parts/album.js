@@ -813,13 +813,22 @@ var Album = (function(){
         ["Não conta:", "peixe abaixo da medida mínima. Página completa vale 50 pontos."]
       ].map(function(x){ return "<li><b>" + x[0] + "</b> " + x[1] + "</li>"; }).join("") + "</ul><div class='alb-ajs'>" + "<button class='alb-som' data-albx='som'>" + I("bell", "i-xs") + "Som ao colar: " + (somLigado() ? "ligado" : "desligado") + "</button><button class='alb-som' data-albx='avvar'>" + I("bell", "i-xs") + "Avisar chance de variação: " + (ls(KAV, true) !== false ? "ligado" : "desligado") + "</button>" + "</div>");
     }else if(AB.aba === "des"){
-      var Ds = D.Ds;
-      h += "<div class='fl-sec'>Desafios de " + Ds.mesN + " </div>" + Ds.mes.map(desHtml).join("");
-      h += "<div class='fl-sec'>Desafios do " + Ds.es.n + "</div>" + Ds.est.map(desHtml).join("");
-      h += "<p class='fx-nota'>Os desafios do mês mudam a cada mês. Cada desafio cumprido vale 25 pontos.</p>";
+      var Ds = D.Ds, hj = new Date(), fimM = new Date(hj.getFullYear(), hj.getMonth() + 1, 1), dd = function(t){ var n = Math.ceil((t - Date.now()) / 864e5); return n <= 1 ? "termina hoje" : "faltam " + n + " dias"; };
+      var ordD = function(l){ return l.slice().sort(function(a, b){ return (a.ok - b.ok) || (b.v / b.meta - a.v / a.meta); }); };
+      var okM = Ds.mes.filter(function(d){ return d.ok; }).length, okE = Ds.est.filter(function(d){ return d.ok; }).length;
+      h += "<div class='alb-dres'><div><b>" + okM + "<small>/" + Ds.mes.length + "</small></b><span>do mês</span></div><div><b>" + okE + "<small>/" + Ds.est.length + "</small></b><span>do " + esc(Ds.es.n) + "</span></div><div><b>" + ((okM + okE) * 25) + "</b><span>pontos ganhos</span></div></div>";
+      h += secao("dmes", "calendar", "Desafios de " + Ds.mesN, okM + " de " + Ds.mes.length + " · " + dd(fimM.getTime()), ordD(Ds.mes).map(desHtml).join(""), true);
+      h += secao("dest", "sun", "Desafios do " + Ds.es.n, okE + " de " + Ds.est.length + " · " + dd(Ds.es.fim), ordD(Ds.est).map(desHtml).join(""), true);
+      h += secao("dcomo", "info", "Como funciona", "", "<ul class='alb-regras'><li><b>Do mês:</b> 3 desafios novos todo mês, sorteados no dia 1.</li><li><b>Da estação:</b> os mesmos 5 a estação toda; zeram quando ela muda.</li><li><b>Cada um cumprido</b> vale 25 pontos para o seu nível de pescador.</li><li><b>Contam</b> as pescarias registradas no período, de quem estiver selecionado lá em cima.</li></ul>");
     }else if(AB.aba === "selos"){
-      h += "<div class='alb-selos'>" + D.S.map(function(s){ return "<div class='n" + s.nv + "'><i>" + I(s.ic) + "</i><b>" + esc(s.n) + "</b><span>" + s.v + " " + esc(s.txt) + "</span>" + (s.prox ? barra(s.v, s.prox) + "<small>próximo: " + s.prox + "</small>" : "<small>nível máximo</small>") + (s.nv ? "<button data-albsel='s:" + s.id + "'>" + I("share", "i-xs") + "Postar</button>" : "") + "</div>"; }).join("") + "</div>";
-      h += "<div class='alb-bts'><button class='btn btn-outline' data-albpost='mapa'>" + I("map", "i-xs") + "Mapa do caiçara</button><button class='btn btn-outline' data-albpost='mural'>" + I("trophy", "i-xs") + "Mural de troféus</button><button class='btn btn-outline' data-albpost='linha'>" + I("chart", "i-xs") + "Linha do tempo</button></div>";
+      var ganhos = D.S.filter(function(s){ return s.nv; }).sort(function(a, b){ return b.nv / b.max - a.nv / a.max; }), faltam = D.S.filter(function(s){ return !s.nv; }).sort(function(a, b){ return b.v / (b.prox || 1) - a.v / (a.prox || 1); });
+      var nvT = D.S.reduce(function(o, s){ o[0] += s.nv; o[1] += s.max; return o; }, [0, 0]);
+      var selo = function(s){ var fal = s.prox ? s.prox - s.v : 0; return "<div class='n" + s.nv + "'><i>" + I(s.ic) + "</i><b>" + esc(s.n) + "</b><u class='alb-spips'>" + s.metas.map(function(m, k){ return "<s class='" + (k < s.nv ? "on" : "") + "'></s>"; }).join("") + "</u><span>" + s.v + " " + esc(s.v === 1 ? umSo(s.txt) : s.txt) + "</span>" + (s.prox ? barra(s.v, s.prox) + "<small>" + (fal === 1 ? "falta 1" : "faltam " + fal) + " para o " + (s.nv ? "nível " + (s.nv + 1) + " de " + s.max : "primeiro nível") + "</small>" : "<small class='max'>nível máximo</small>") + (s.nv ? "<button data-albsel='s:" + s.id + "'>" + I("share", "i-xs") + "Postar</button>" : "") + "</div>"; };
+      h += "<div class='alb-dres'><div><b>" + ganhos.length + "<small>/" + D.S.length + "</small></b><span>selos ganhos</span></div><div><b>" + nvT[0] + "<small>/" + nvT[1] + "</small></b><span>níveis</span></div><div><b>" + D.S.filter(function(s){ return !s.prox; }).length + "</b><span>no máximo</span></div></div>";
+      if(ganhos.length) h += secao("sganhos", "medal", "Conquistados", ganhos.length + " de " + D.S.length, "<div class='alb-selos'>" + ganhos.map(selo).join("") + "</div>", true);
+      if(faltam.length) h += secao("sfaltam", "target", "Para conquistar", faltam.length + (faltam.length > 1 ? " selos" : " selo"), "<div class='alb-selos'>" + faltam.map(selo).join("") + "</div>", true);
+      h += secao("smostra", "share", "Mais formas de mostrar as conquistas", "", "<div class='alb-bts'><button class='btn btn-outline' data-albpost='mapa'>" + I("map", "i-xs") + "Mapa do caiçara</button><button class='btn btn-outline' data-albpost='mural'>" + I("trophy", "i-xs") + "Mural de troféus</button><button class='btn btn-outline' data-albpost='linha'>" + I("chart", "i-xs") + "Linha do tempo</button></div>");
+      h += secao("scomo", "info", "Como funciona", "", "<ul class='alb-regras'><li><b>Selos</b> contam tudo o que já foi registrado, sem prazo.</li><li><b>Cada selo tem níveis:</b> os pontinhos ao lado do nome mostram quantos você já tem.</li><li><b>A cor</b> do selo muda conforme o nível sobe.</li><li><b>Postar</b> aparece quando o selo tem pelo menos um nível.</li></ul>");
     }else{
       var pl = placar();
       h += "<div class='fl-sec'>Placar de casa <em>quem pesca registrado neste celular</em></div>";
@@ -853,8 +862,10 @@ var Album = (function(){
     var st = [[D.peixes, "peixes no álbum"], [D.saidas, "saídas"], [hh ? hh + "h" : "--", "pescando"], [X.soltos, "devolvidos"], [ic || "--", "isca que mais rende"], [X.mareTop ? X.mareTop.k : "--", "maré com mais peixe"], [X.horaTop ? String(X.horaTop.k).padStart(2, "0") + "h" : "--", "hora com mais peixe"], [D.edicoes, "edições especiais"]];
     return "<div class='alb-contra'>" + st.map(function(x){ return "<div><b>" + esc(String(x[0])) + "</b><span>" + x[1] + "</span></div>"; }).join("") + "</div>";
   }
-  function secao(id, ic, tit, res, corpo){
-    var ab = !!AB.sec[id];
+  /* "1 saídas com chuva" vira "1 saída com chuva" */
+  function umSo(t){ return String(t).replace(/^fins de semana seguidos/, "fim de semana seguido").replace(/^(saídas|peixes|regiões|ambientes|espécies|pescarias|capturas)(?=\s|$)/, function(w){ return { "saídas": "saída", "peixes": "peixe", "regiões": "região", "ambientes": "ambiente", "espécies": "espécie", "pescarias": "pescaria", "capturas": "captura" }[w]; }); }
+  function secao(id, ic, tit, res, corpo, padrao){
+    var ab = AB.sec[id] === undefined ? !!padrao : !!AB.sec[id];
     return "<details class='alb-sec' data-albsec='" + id + "'" + (ab ? " open" : "") + "><summary>" + I(ic, "i-xs") + "<b>" + esc(tit) + "</b>" + (res ? "<em>" + esc(res) + "</em>" : "") + "<s class='alb-sec-s'>" + I("down", "i-xs") + "</s></summary><div class='alb-sec-c'>" + corpo + "</div></details>";
   }
   function desHtml(d){ return "<div class='alb-des" + (d.ok ? " ok" : "") + "'><i>" + I(d.ok ? "check" : "flag") + "</i><span><b>" + esc(d.n) + "</b><small>" + esc(d.txt) + "</small>" + barra(d.v, d.meta) + "</span><em>" + d.v + "/" + d.meta + "</em>" + (d.ok ? "<button data-albsel='d:" + d.chave + "'>" + I("share", "i-xs") + "</button>" : "") + "</div>"; }
