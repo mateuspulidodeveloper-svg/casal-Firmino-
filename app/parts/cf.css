@@ -3074,3 +3074,17 @@ html.economia #oceanBg{opacity:.85}
 .ws-txt .ws-ic .i{width:26px;height:26px;color:#8fe3d4}
 .ws-op{margin:8px 0}.ws-op small{display:block;font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
 .ws-op .pchips{display:flex;flex-wrap:wrap;gap:6px}
+.st-legprev{white-space:pre-wrap;font-size:12.5px;line-height:1.45;color:var(--text);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:11px 13px;max-height:190px;overflow:auto;margin:2px 0 8px;user-select:text}
+.st-altbt{width:100%}
+.cp-cal{display:flex;flex-direction:column;gap:6px;margin:4px 0 14px}
+.cpc-d{display:flex;align-items:center;gap:12px;padding:8px 10px 8px 14px;border-radius:16px;background:var(--bg2);border:1px solid var(--bg4)}
+.cpc-d.hj{border-color:rgba(242,196,90,.6)}
+.cpc-d b{display:flex;flex-direction:column;width:64px;flex:0 0 auto;font-size:13px}
+.cpc-d b small{font-size:11px;color:var(--muted);font-weight:700}
+.cpc-d span{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;font-weight:800}
+.cpc-d span i{flex-basis:100%;font-style:normal;font-size:11px;font-weight:600;color:var(--muted)}
+.cpc-b{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--bg4);background:var(--bg3,rgba(255,255,255,.06));color:var(--text);font-size:12px;font-weight:900}
+.cpc-b.ok{color:var(--accent);border-color:var(--accent)}
+.cp-txt small.cp-ha{display:inline-flex;align-items:center;gap:4px;color:#f2c45a;font-weight:700}
+.st-sugh{position:relative;border:1px solid rgba(242,196,90,.45)}
+.st-sughx{margin-left:auto;flex:0 0 auto;width:40px;height:40px;border:0;background:none;color:var(--muted);display:grid;place-items:center}

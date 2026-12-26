@@ -250,6 +250,7 @@ function hojeExtrasHtml(){
   if(lb){ var an = new Date().getFullYear() - +lb.data.slice(0, 4); o += "<div class='hoje-row' data-hrec='" + lb.id + "'><div class='hr-i' style='width:30px;color:#f4d58e'>" + I("gift") + "</div><div class='hr-t'><b>Neste dia, há " + an + (an > 1 ? " anos" : " ano") + "</b><span>" + esc(lb.titulo || "Pescaria") + (lb.local ? " em " + esc(lb.local) : "") + "</span></div>" + I("right", "i-xs") + "</div>"; }
   listEquips().filter(linhaVencida).slice(0, 1).forEach(function(q){ o += "<div class='hoje-row' data-hx='equip'><div class='hr-i' style='width:30px;color:#E0B85C'>" + I("tool") + "</div><div class='hr-t'><b>Trocar a linha</b><span>" + esc(q.nome) + "</span></div>" + I("right", "i-xs") + "</div>"; });
   o += estacaoHtml();
+  try{ o += CF.stories.sugHoje(); }catch(e){}
   o += "<div class='hoje-mini'><button data-hx='levar'>" + I("list") + "O que levar</button><button data-hx='planejar'>" + I("calendar") + "Planejar</button>" + (nomePar() ? "<button data-hx='recado'>" + I("msg") + "Bilhete</button>" : "<button data-hx='numeros'>" + I("trophy") + "Meus números</button>") + "</div>";
   return o;
 }

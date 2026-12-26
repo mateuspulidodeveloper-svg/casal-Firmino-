@@ -51,6 +51,7 @@ window.CFPrev = {
     return loadAll(false).then(function(ok){ if(!ok) return null; return fn(); }).then(function(r){ volta(); return r; }, function(e){ volta(); throw e; });
   },
   /* posiciona a previsão do app num dia e hora (toque no widget) */
+  atualizado: function(){ return state.atualizadoEm || 0; },
   irPara: function(ms){
     try{
       var d = new Date(ms), ix = state.weather.daily.time.indexOf(fmtDateISO(d)); if(ix < 0) return false;
