@@ -4174,6 +4174,38 @@ html.economia #oceanBg{opacity:.85}
 .v-mais .v-actions{grid-template-columns:repeat(4,1fr);}
 .v-mais .v-actions button.pdf{grid-column:auto;flex-direction:column;}
 
+/* aviso único da abertura: as 3 parcerias */
+#cfPromo .pj-card{max-width:440px;padding:18px 14px 8px;text-align:left}
+.pj-kick{text-align:center;margin-top:2px!important}
+#cfPromo h2.pj-tit{text-align:center;font-size:25px;margin:2px 0 12px}
+#cfPromo h2.pj-tit span{font-family:inherit;font-style:italic;font-size:inherit;letter-spacing:0;text-transform:none;color:#f4d58e;margin:0}
+.pj-sec{border-radius:18px;padding:11px 12px 12px;margin-bottom:9px;border:1px solid}
+.pj-casal{background:linear-gradient(160deg,rgba(20,95,112,.42),rgba(11,34,43,.3));border-color:rgba(233,185,73,.3)}
+.pj-radio{background:linear-gradient(160deg,rgba(13,58,99,.7),rgba(8,24,42,.5));border-color:rgba(91,177,240,.38)}
+.pj-dev{background:linear-gradient(160deg,rgba(40,52,56,.6),rgba(11,26,32,.4));border-color:rgba(255,255,255,.12)}
+.pj-topo{display:flex;align-items:center;gap:11px}
+.pj-logo{width:46px;height:46px;border-radius:13px;overflow:hidden;flex:0 0 auto;box-shadow:0 6px 16px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
+.pj-logo svg,.pj-logo img{width:100%;height:100%;display:block;object-fit:cover}
+.pj-lr{border-radius:50%;background:#fff}
+.pj-lm{background:#0b1a20;padding:6px;box-sizing:border-box}
+.pj-lm svg{height:auto}
+.pj-topo small{display:block;font-size:9.5px;letter-spacing:1.8px;text-transform:uppercase;font-weight:800}
+.pj-casal .pj-topo small{color:#9fd8ce}.pj-radio .pj-topo small{color:#8fd0ff}.pj-dev .pj-topo small{color:#f4d58e}
+.pj-topo b{display:block;font-size:18px;line-height:1.15;color:#fff}
+.pj-casal .pj-topo b{font-family:"CF Playfair",Georgia,serif;font-style:italic;color:#f4d58e;font-size:21px}
+.pj-casal .pj-topo b span{font-family:"CF Cinzel",Georgia,serif;font-style:normal;font-size:11px;letter-spacing:3px;color:#9fd8ce;text-transform:uppercase;margin-right:3px;vertical-align:middle}
+.pj-radio .pj-topo b em{font-style:normal;color:#8fd0ff;font-size:14px}
+#cfPromo .pj-sec p{font-size:12.3px;line-height:1.45;margin:8px 0 9px;color:rgba(228,240,242,.86)}
+.pj-bts{display:flex;gap:7px}
+.pj-ig,.pj-ouvir{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:13px;color:#fff;font-weight:800;font-size:13px;padding:0 10px}
+.pj-ig{background:linear-gradient(45deg,#f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%)}
+.pj-ig .ig-i{width:20px;height:20px}
+.pj-ouvir{flex:0 0 auto;background:#1f7fd0;padding:0 14px}
+.pj-ouvir svg{width:16px;height:16px}
+#cfPromo{align-items:flex-start}
+#cfPromo .pj-card{margin:auto}
+@media (max-height:720px){#cfPromo .pj-card{padding-top:14px}#cfPromo h2.pj-tit{font-size:22px;margin-bottom:9px}.pj-sec{padding:9px 11px 10px;margin-bottom:7px}#cfPromo .pj-sec p{font-size:11.8px;margin:6px 0 8px}.pj-logo{width:40px;height:40px}.pj-ig,.pj-ouvir{min-height:42px}}
+
 </style>
 </head>
 <body>
@@ -14521,34 +14553,46 @@ var TEXTO_CASAL = "Stefani e Fernando Firmino são um casal de pescadores de Uba
 
 function promoEstado(){ try{ return JSON.parse(localStorage.getItem("cf_promo") || "{}") || {}; }catch(e){ return {}; } }
 function promoSalvar(p){ try{ localStorage.setItem("cf_promo", JSON.stringify(p)); }catch(e){} }
+/* abertura: um aviso só com as 3 parcerias (o casal, a rádio e o desenvolvedor), cada uma com o seu jeito e o seu Instagram */
 function abrirPromo(){
   var o = $("cfPromo");
   if(!o){
+    var logoR = (CF.radio && CF.radio.logo) || "";
+    var ig = function(k, u, cls){ return "<button class='pj-ig " + (cls || "") + "' data-pr='" + k + "'>" + igIcone() + "<span>@" + u + "</span></button>"; };
     o = document.createElement("div"); o.id = "cfPromo";
-    o.innerHTML = "<div class='pr-card' role='dialog' aria-label='Instagram do Casal Firmino'>" +
+    o.innerHTML = "<div class='pr-card pj-card' role='dialog' aria-label='Quem faz o Pesca CF'>" +
       "<button class='pr-x' data-pr='fechar' aria-label='Fechar'>" + I("close") + "</button>" +
-      "<div class='pr-logo'>" + logoCasal() + "</div>" +
-      "<small class='pr-kick'>Um app feito por amor à pesca</small>" +
-      "<h2><span>Casal</span> Firmino</h2>" +
-      "<p>" + TEXTO_CASAL + "</p>" +
-      "<button class='pr-ig' data-pr='casal'>" + igIcone() + "<span><b>Seguir @" + IG_CASAL.user + "</b><small>pescarias, dicas e o mar de Ubatuba</small></span></button>" +
+      "<small class='pr-kick pj-kick'>Feito em Ubatuba</small>" +
+      "<h2 class='pj-tit'>Quem faz o <span>Pesca CF</span></h2>" +
+      "<div class='pj-sec pj-casal'><div class='pj-topo'><div class='pj-logo'>" + logoCasal() + "</div><div><small>A inspiração</small><b><span>Casal</span> Firmino</b></div></div>" +
+        "<p>Stefani e Fernando, casal de pescadores de Ubatuba. A paixão dos dois pelo mar, pelas marés e pelas pescarias juntos deu origem ao app.</p>" +
+        "<div class='pj-bts'>" + ig("casal", IG_CASAL.user) + "</div></div>" +
+      "<div class='pj-sec pj-radio'><div class='pj-topo'><div class='pj-logo pj-lr'>" + (logoR ? "<img src='" + logoR + "' alt=''>" : "") + "</div><div><small>A rádio parceira</small><b>Costa Azul <em>FM 103.1</em></b></div></div>" +
+        "<p>A rádio de Ubatuba e região apoia o app. Ouça ao vivo enquanto confere a maré, até com o app fechado, pelo widget.</p>" +
+        "<div class='pj-bts'><button class='pj-ouvir' data-pr='ouvir'><svg viewBox='0 0 24 24'><path d='M8 5v14l11-7z' fill='currentColor'/></svg><span>Ouvir</span></button>" + ig("radio", IG_RADIO.user) + "</div></div>" +
+      "<div class='pj-sec pj-dev'><div class='pj-topo'><div class='pj-logo pj-lm'>" + logoMP() + "</div><div><small>Quem desenvolve</small><b>Mateus Pulido</b></div></div>" +
+        "<p>É quem cria e cuida do app. No Instagram dele saem os avisos de versão nova, com as novas funções e correções.</p>" +
+        "<div class='pj-bts'>" + ig("dev", IG_DEV.user) + "</div></div>" +
       "<div class='pr-pe'><button data-pr='fechar'>Fechar</button></div>" +
       "</div>";
     document.body.appendChild(o);
     o.addEventListener("click", function(e){
-      var b = e.target.closest("[data-pr]"), p = promoEstado();
+      var b = e.target.closest("[data-pr]");
       if(!b){ if(e.target === o) fecharPromo(); return; }
       var a = b.getAttribute("data-pr");
-      if(a === "casal"){ abrirLink(IG_CASAL.url); fecharPromo(); }
-      else if(a === "dev"){ abrirLink(IG_DEV.url); }
+      if(a === "casal") abrirLink(IG_CASAL.url);
+      else if(a === "radio") abrirLink(IG_RADIO.url);
+      else if(a === "dev") abrirLink(IG_DEV.url);
+      else if(a === "ouvir"){ fecharPromo(); if(CF.radioOuvir) CF.radioOuvir(); }
       else fecharPromo();
     });
   }
+  var lr = o.querySelector(".pj-lr"); if(lr && !lr.firstChild && CF.radio && CF.radio.logo) lr.innerHTML = "<img src='" + CF.radio.logo + "' alt=''>";
   var p = promoEstado(); p.ult = Date.now(); p.vezes = (p.vezes || 0) + 1; promoSalvar(p);
   requestAnimationFrame(function(){ o.classList.add("show"); });
   haptic(12);
 }
-function fecharPromo(){ var o = $("cfPromo"); if(!o || !o.classList.contains("show")) return; o.classList.remove("show"); setTimeout(abrirPromoRadio, 450); }
+function fecharPromo(){ var o = $("cfPromo"); if(!o || !o.classList.contains("show")) return; o.classList.remove("show"); promosFim(); }
 function abrirPromoRadio(){
   var o = $("cfPromoRadio");
   if(!o){
@@ -14603,7 +14647,7 @@ function abrirPromoDev(){
   requestAnimationFrame(function(){ o.classList.add("show"); });
 }
 function fecharPromoDev(){ var o = $("cfPromoDev"); if(o) o.classList.remove("show"); promosFim(); }
-/* os 3 avisos da abertura (Instagram do casal, rádio e desenvolvedor) terminaram */
+/* o aviso da abertura (as 3 parcerias) terminou */
 var promosAcabaram = false;
 function promosFim(){ promosAcabaram = true; }
 CF.abrirPromoDev = abrirPromoDev;

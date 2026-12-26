@@ -3297,3 +3297,35 @@ html.economia #oceanBg{opacity:.85}
 .v-mais .v-actions{margin-top:4px;}
 .v-mais .v-actions{grid-template-columns:repeat(4,1fr);}
 .v-mais .v-actions button.pdf{grid-column:auto;flex-direction:column;}
+
+/* aviso único da abertura: as 3 parcerias */
+#cfPromo .pj-card{max-width:440px;padding:18px 14px 8px;text-align:left}
+.pj-kick{text-align:center;margin-top:2px!important}
+#cfPromo h2.pj-tit{text-align:center;font-size:25px;margin:2px 0 12px}
+#cfPromo h2.pj-tit span{font-family:inherit;font-style:italic;font-size:inherit;letter-spacing:0;text-transform:none;color:#f4d58e;margin:0}
+.pj-sec{border-radius:18px;padding:11px 12px 12px;margin-bottom:9px;border:1px solid}
+.pj-casal{background:linear-gradient(160deg,rgba(20,95,112,.42),rgba(11,34,43,.3));border-color:rgba(233,185,73,.3)}
+.pj-radio{background:linear-gradient(160deg,rgba(13,58,99,.7),rgba(8,24,42,.5));border-color:rgba(91,177,240,.38)}
+.pj-dev{background:linear-gradient(160deg,rgba(40,52,56,.6),rgba(11,26,32,.4));border-color:rgba(255,255,255,.12)}
+.pj-topo{display:flex;align-items:center;gap:11px}
+.pj-logo{width:46px;height:46px;border-radius:13px;overflow:hidden;flex:0 0 auto;box-shadow:0 6px 16px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
+.pj-logo svg,.pj-logo img{width:100%;height:100%;display:block;object-fit:cover}
+.pj-lr{border-radius:50%;background:#fff}
+.pj-lm{background:#0b1a20;padding:6px;box-sizing:border-box}
+.pj-lm svg{height:auto}
+.pj-topo small{display:block;font-size:9.5px;letter-spacing:1.8px;text-transform:uppercase;font-weight:800}
+.pj-casal .pj-topo small{color:#9fd8ce}.pj-radio .pj-topo small{color:#8fd0ff}.pj-dev .pj-topo small{color:#f4d58e}
+.pj-topo b{display:block;font-size:18px;line-height:1.15;color:#fff}
+.pj-casal .pj-topo b{font-family:"CF Playfair",Georgia,serif;font-style:italic;color:#f4d58e;font-size:21px}
+.pj-casal .pj-topo b span{font-family:"CF Cinzel",Georgia,serif;font-style:normal;font-size:11px;letter-spacing:3px;color:#9fd8ce;text-transform:uppercase;margin-right:3px;vertical-align:middle}
+.pj-radio .pj-topo b em{font-style:normal;color:#8fd0ff;font-size:14px}
+#cfPromo .pj-sec p{font-size:12.3px;line-height:1.45;margin:8px 0 9px;color:rgba(228,240,242,.86)}
+.pj-bts{display:flex;gap:7px}
+.pj-ig,.pj-ouvir{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:13px;color:#fff;font-weight:800;font-size:13px;padding:0 10px}
+.pj-ig{background:linear-gradient(45deg,#f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%)}
+.pj-ig .ig-i{width:20px;height:20px}
+.pj-ouvir{flex:0 0 auto;background:#1f7fd0;padding:0 14px}
+.pj-ouvir svg{width:16px;height:16px}
+#cfPromo{align-items:flex-start}
+#cfPromo .pj-card{margin:auto}
+@media (max-height:720px){#cfPromo .pj-card{padding-top:14px}#cfPromo h2.pj-tit{font-size:22px;margin-bottom:9px}.pj-sec{padding:9px 11px 10px;margin-bottom:7px}#cfPromo .pj-sec p{font-size:11.8px;margin:6px 0 8px}.pj-logo{width:40px;height:40px}.pj-ig,.pj-ouvir{min-height:42px}}

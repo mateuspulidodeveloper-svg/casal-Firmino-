@@ -25,34 +25,46 @@ var TEXTO_CASAL = "Stefani e Fernando Firmino são um casal de pescadores de Uba
 
 function promoEstado(){ try{ return JSON.parse(localStorage.getItem("cf_promo") || "{}") || {}; }catch(e){ return {}; } }
 function promoSalvar(p){ try{ localStorage.setItem("cf_promo", JSON.stringify(p)); }catch(e){} }
+/* abertura: um aviso só com as 3 parcerias (o casal, a rádio e o desenvolvedor), cada uma com o seu jeito e o seu Instagram */
 function abrirPromo(){
   var o = $("cfPromo");
   if(!o){
+    var logoR = (CF.radio && CF.radio.logo) || "";
+    var ig = function(k, u, cls){ return "<button class='pj-ig " + (cls || "") + "' data-pr='" + k + "'>" + igIcone() + "<span>@" + u + "</span></button>"; };
     o = document.createElement("div"); o.id = "cfPromo";
-    o.innerHTML = "<div class='pr-card' role='dialog' aria-label='Instagram do Casal Firmino'>" +
+    o.innerHTML = "<div class='pr-card pj-card' role='dialog' aria-label='Quem faz o Pesca CF'>" +
       "<button class='pr-x' data-pr='fechar' aria-label='Fechar'>" + I("close") + "</button>" +
-      "<div class='pr-logo'>" + logoCasal() + "</div>" +
-      "<small class='pr-kick'>Um app feito por amor à pesca</small>" +
-      "<h2><span>Casal</span> Firmino</h2>" +
-      "<p>" + TEXTO_CASAL + "</p>" +
-      "<button class='pr-ig' data-pr='casal'>" + igIcone() + "<span><b>Seguir @" + IG_CASAL.user + "</b><small>pescarias, dicas e o mar de Ubatuba</small></span></button>" +
+      "<small class='pr-kick pj-kick'>Feito em Ubatuba</small>" +
+      "<h2 class='pj-tit'>Quem faz o <span>Pesca CF</span></h2>" +
+      "<div class='pj-sec pj-casal'><div class='pj-topo'><div class='pj-logo'>" + logoCasal() + "</div><div><small>A inspiração</small><b><span>Casal</span> Firmino</b></div></div>" +
+        "<p>Stefani e Fernando, casal de pescadores de Ubatuba. A paixão dos dois pelo mar, pelas marés e pelas pescarias juntos deu origem ao app.</p>" +
+        "<div class='pj-bts'>" + ig("casal", IG_CASAL.user) + "</div></div>" +
+      "<div class='pj-sec pj-radio'><div class='pj-topo'><div class='pj-logo pj-lr'>" + (logoR ? "<img src='" + logoR + "' alt=''>" : "") + "</div><div><small>A rádio parceira</small><b>Costa Azul <em>FM 103.1</em></b></div></div>" +
+        "<p>A rádio de Ubatuba e região apoia o app. Ouça ao vivo enquanto confere a maré, até com o app fechado, pelo widget.</p>" +
+        "<div class='pj-bts'><button class='pj-ouvir' data-pr='ouvir'><svg viewBox='0 0 24 24'><path d='M8 5v14l11-7z' fill='currentColor'/></svg><span>Ouvir</span></button>" + ig("radio", IG_RADIO.user) + "</div></div>" +
+      "<div class='pj-sec pj-dev'><div class='pj-topo'><div class='pj-logo pj-lm'>" + logoMP() + "</div><div><small>Quem desenvolve</small><b>Mateus Pulido</b></div></div>" +
+        "<p>É quem cria e cuida do app. No Instagram dele saem os avisos de versão nova, com as novas funções e correções.</p>" +
+        "<div class='pj-bts'>" + ig("dev", IG_DEV.user) + "</div></div>" +
       "<div class='pr-pe'><button data-pr='fechar'>Fechar</button></div>" +
       "</div>";
     document.body.appendChild(o);
     o.addEventListener("click", function(e){
-      var b = e.target.closest("[data-pr]"), p = promoEstado();
+      var b = e.target.closest("[data-pr]");
       if(!b){ if(e.target === o) fecharPromo(); return; }
       var a = b.getAttribute("data-pr");
-      if(a === "casal"){ abrirLink(IG_CASAL.url); fecharPromo(); }
-      else if(a === "dev"){ abrirLink(IG_DEV.url); }
+      if(a === "casal") abrirLink(IG_CASAL.url);
+      else if(a === "radio") abrirLink(IG_RADIO.url);
+      else if(a === "dev") abrirLink(IG_DEV.url);
+      else if(a === "ouvir"){ fecharPromo(); if(CF.radioOuvir) CF.radioOuvir(); }
       else fecharPromo();
     });
   }
+  var lr = o.querySelector(".pj-lr"); if(lr && !lr.firstChild && CF.radio && CF.radio.logo) lr.innerHTML = "<img src='" + CF.radio.logo + "' alt=''>";
   var p = promoEstado(); p.ult = Date.now(); p.vezes = (p.vezes || 0) + 1; promoSalvar(p);
   requestAnimationFrame(function(){ o.classList.add("show"); });
   haptic(12);
 }
-function fecharPromo(){ var o = $("cfPromo"); if(!o || !o.classList.contains("show")) return; o.classList.remove("show"); setTimeout(abrirPromoRadio, 450); }
+function fecharPromo(){ var o = $("cfPromo"); if(!o || !o.classList.contains("show")) return; o.classList.remove("show"); promosFim(); }
 function abrirPromoRadio(){
   var o = $("cfPromoRadio");
   if(!o){
@@ -107,7 +119,7 @@ function abrirPromoDev(){
   requestAnimationFrame(function(){ o.classList.add("show"); });
 }
 function fecharPromoDev(){ var o = $("cfPromoDev"); if(o) o.classList.remove("show"); promosFim(); }
-/* os 3 avisos da abertura (Instagram do casal, rádio e desenvolvedor) terminaram */
+/* o aviso da abertura (as 3 parcerias) terminou */
 var promosAcabaram = false;
 function promosFim(){ promosAcabaram = true; }
 CF.abrirPromoDev = abrirPromoDev;
