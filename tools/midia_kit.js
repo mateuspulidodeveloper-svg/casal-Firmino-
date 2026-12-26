@@ -1,5 +1,5 @@
 const fs = require("fs"); const { chromium } = require("playwright");
-const A = JSON.parse(fs.readFileSync("/tmp/claude-0/s/505179071426/scratchpad/story/assets.json", "utf8"));
+const A = JSON.parse(fs.readFileSync((process.env.CF_TMP || "/tmp/cf") + "/story/assets.json", "utf8"));
 const OUT = "/home/user/casal-Firmino-/docs/midia-kit/";
 fs.mkdirSync(OUT, { recursive: true });
 const ig = `<svg class="igi" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg>`;
@@ -185,6 +185,6 @@ S.push(`<div class="s">${ondas}
   await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(800);
   await p.pdf({ path: OUT + "CasalFirmino_Apresentacao_Parceiros.pdf", width: "1920px", height: "1080px", printBackground: true, preferCSSPageSize: true });
   const sl = await p.$$(".s");
-  for (let i = 0; i < sl.length; i++) await sl[i].screenshot({ path: "/tmp/claude-0/s/505179071426/scratchpad/midia/p" + (i + 1) + ".png" });
+  for (let i = 0; i < sl.length; i++) await sl[i].screenshot({ path: (process.env.CF_TMP || "/tmp/cf") + "/midia/p" + (i + 1) + ".png" });
   await b.close(); console.log("ok", S.length);
 })();

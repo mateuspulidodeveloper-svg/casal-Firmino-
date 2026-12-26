@@ -1,5 +1,5 @@
 const fs = require("fs"); const { chromium } = require("playwright");
-const A = JSON.parse(fs.readFileSync("/tmp/claude-0/s/505179071426/scratchpad/story/assets.json", "utf8"));
+const A = JSON.parse(fs.readFileSync((process.env.CF_TMP || "/tmp/cf") + "/story/assets.json", "utf8"));
 const OUT = "/home/user/casal-Firmino-/docs/stories/lancamento/";
 fs.mkdirSync(OUT, { recursive: true });
 const ig = (sz) => `<svg viewBox="0 0 24 24" style="width:${sz}px;height:${sz}px"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg>`;

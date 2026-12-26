@@ -105,7 +105,7 @@ function serie(url) {
   const lido = parseFloat(meio.replace("−", "-").replace(",", ".").replace("+", ""));
   check(Math.abs(lido - esper) < 0.02, "nível às 10:20 calculado entre as horas: " + meio + " (certo ≈ " + esper.toFixed(2) + ")");
 
-  /* escala da tábua (padrão do app, calibrada com o Nautide): 40 min depois e altura 1,02 × modelo + 0,67 */
+  /* escala da tábua (padrão do app, calibrada com horários de maré de Ubatuba): 40 min depois e altura 1,02 × modelo + 0,67 */
   const tb = await p.evaluate(() => { localStorage.setItem("cf_mare_tabua", "true"); const m = CFPrev.mares(); localStorage.setItem("cf_mare_tabua", "false"); return m; });
   const cru = app.concat(await p.evaluate(() => CFPrev.mares()));
   const bx = tb.filter((e) => e.tipo === "baixa")[1], orig = cru.filter((e) => e.tipo === "baixa").sort((x, y) => Math.abs(x.t + 40 * 60000 - bx.t) - Math.abs(y.t + 40 * 60000 - bx.t))[0];

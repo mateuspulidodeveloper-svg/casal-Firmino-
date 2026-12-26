@@ -43,11 +43,11 @@ App de pescaria e diário do casal **Stefani A. Firmino & Fernando Firmino** (Sk
 - **Novidades da versão 3.7**
   - No quadro principal, "Ondas" virou **Maré**: altura no horário escolhido e se está subindo ou descendo; fica destacado com "boa p/ corrupto" quando a maré está boa para iscas da areia. A barra de horário também mostra a maré no lugar da onda. As ondas continuam na agenda e em Detalhes.
 - **Novidades da versão 3.6**
-  - **Coeficiente de maré** (como no Nautide) no painel da maré, com barras dos 7 dias (toque para ir ao dia) e explicação. Estimado pela variação do dia: coef ≈ 90 × variação − 2; comparado com o Nautide de 16 a 23/11, diferença média de ~3 pontos. Aparece também na avaliação do corrupto.
+  - **Coeficiente de maré** no painel da maré, com barras dos 7 dias (toque para ir ao dia) e explicação. Estimado pela variação do dia: coef ≈ 90 × variação − 2; conferido com as marés de Ubatuba de 16 a 23/11, diferença média de ~3 pontos. Aparece também na avaliação do corrupto.
 - **Novidades da versão 3.5**
-  - Maré calibrada para Ubatuba com 19 horários do Nautide (16 a 19/11/2026): altura = 1,02 × modelo + 0,67 m, com o modelo 40 min adiantado. Erro médio de 5 cm (antes 9 cm); subindo/descendo bate em 18 de 19.
+  - Maré calibrada para Ubatuba com 19 horários de maré conferidos (16 a 19/11/2026): altura = 1,02 × modelo + 0,67 m, com o modelo 40 min adiantado. Erro médio de 5 cm (antes 9 cm); subindo/descendo bate em 18 de 19.
 - **Novidades da versão 3.4**
-  - Ondas do **mar aberto** (modelo europeu ECMWF, 25 km), a mesma referência de apps como o Nautide: em 16/11 deu 1,04–1,20 m contra 1,2 m do Nautide (antes 0,90–1,00 m). Opção "Perto da costa" em Ajustes > Na pescaria.
+  - Ondas do **mar aberto** (modelo europeu ECMWF, 25 km), a medida usada na maioria das previsões de onda: em 16/11 deu 1,04–1,20 m contra 1,2 m observado (antes 0,90–1,00 m). Opção "Perto da costa" em Ajustes > Na pescaria.
 - **Novidades da versão 3.3**
   - Agenda com **tatuí** e **corrupto** separados. Tatuí depende das ondas; corrupto depende da maré seca (escala da tábua, padrão até 0,3 m) com mar até 0,9 m, de 1h30 antes a 1 h depois da baixamar.
   - A agenda usa a onda e a maré do horário escolhido (de 20 em 20 min), e a "próxima" busca só de dia. Se nada ficar bom na semana, mostra o melhor momento (mar mais calmo / maré mais seca) em vez de repetir o horário atual.

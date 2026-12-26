@@ -311,7 +311,7 @@ p.push(pagina("PREVISÃO", "O caminho da previsão", `
 <table><tr><th>Consulta</th><th>O que traz</th><th>Detalhe</th></tr>
 <tr><td><b>Clima</b><br><small>api.open-meteo.com</small></td><td>temperatura, sensação, umidade, chuva e chance de chuva, pressão, nuvens, visibilidade, vento, rajada, nascer e pôr do sol</td><td>hora a hora, 7 dias</td></tr>
 <tr><td><b>Mar</b><br><small>marine-api.open-meteo.com</small></td><td>altura, direção e período das ondas e do swell, temperatura da água, correnteza, <b>nível do mar</b> (base da maré)</td><td>hora a hora, 7 dias</td></tr>
-<tr><td><b>Ondas de mar aberto</b><br><small>modelo europeu ECMWF</small></td><td>altura, direção e período das ondas em mar aberto</td><td>é o número que apps como Nautide mostram; pode desligar nos Ajustes</td></tr>
+<tr><td><b>Ondas de mar aberto</b><br><small>modelo europeu ECMWF</small></td><td>altura, direção e período das ondas em mar aberto</td><td>é a medida usada na maioria das previsões de onda; pode trocar nos Ajustes</td></tr>
 </table>
 <h2>${I.escudo}Se algo falhar</h2>
 <div class="grid2">
@@ -421,9 +421,9 @@ ${mareSvg}
 <div><span>3</span><b>Calibrar</b>Converte para a escala da tábua da Marinha em Ubatuba.</div>
 <div><span>4</span><b>Suavizar</b>Desenha a curva entre as horas sem "dentes", para ler minuto a minuto.</div>
 </div>
-${regra("A calibração de Ubatuba", "<p><b>altura = 1,02 × modelo + 0,67 m</b>, com o horário <b>40 minutos depois</b> do modelo. Foi comparada com 19 horários do Nautide (16 a 19/11/2026): erro médio de <b>5 cm</b>, e em 18 de 19 horários a maré subia ou descia igual.</p>", "ouro")}
+${regra("A calibração de Ubatuba", "<p><b>altura = 1,02 × modelo + 0,67 m</b>, com o horário <b>40 minutos depois</b> do modelo. Foi conferida em 19 horários de maré de Ubatuba (16 a 19/11/2026): erro médio de <b>5 cm</b>, e em 18 de 19 horários a maré subia ou descia igual.</p>", "ouro")}
 <div class="grid2">
-${regra("Coeficiente de maré (20 a 120)", "<p>Mede a força da maré do dia pela diferença entre a cheia e a seca: <b>90 × variação − 2</b>. Comparado com o Nautide, erro médio de 3 pontos.</p><p>" + chip("até 44: fraca") + chip("45 a 69: média", "azul") + chip("70 a 89: forte", "ouro") + chip("90+: muito forte", "verm") + "</p>")}
+${regra("Coeficiente de maré (20 a 120)", "<p>Mede a força da maré do dia pela diferença entre a cheia e a seca: <b>90 × variação − 2</b>. Conferido com 8 dias de marés de Ubatuba, erro médio de 3 pontos.</p><p>" + chip("até 44: fraca") + chip("45 a 69: média", "azul") + chip("70 a 89: forte", "ouro") + chip("90+: muito forte", "verm") + "</p>")}
 ${regra("Subindo ou descendo", "<p>Compara 15 min antes e 15 min depois: \"enchendo 12 cm/h\", \"vazando 8 cm/h\" ou \"parada (virando)\" quando muda menos de 2 cm/h.</p><p>Também mostra a <b>maré mais baixa do dia</b>, inclusive se ela cai na madrugada seguinte.</p>", "azul")}
 </div>
 ${fale("A maré foi <b>calibrada para Ubatuba</b> comparando com a tábua de referência. A diferença média ficou em uns 5 centímetros. Mesmo assim, para navegação vale sempre a <b>tábua oficial da Marinha</b>; o app é para planejar a pescaria.")}

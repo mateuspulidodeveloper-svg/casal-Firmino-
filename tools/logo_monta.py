@@ -1,7 +1,9 @@
 import sys
 sys.argv = ["x"]
-exec(open("/tmp/claude-0/s/505179071426/scratchpad/logo/gen.py").read().split("for n, fn in")[0])
-R = "/tmp/claude-0/s/505179071426/scratchpad/ref/"
+import os
+TMP = os.environ.get("CF_TMP", "/tmp/cf")
+exec(open(TMP + "/logo/gen.py").read().split("for n, fn in")[0])
+R = TMP + "/ref/"
 em = open(R + "emblema.d").read(); orn = open(R + "ornamento.d").read()
 OURO = '''<linearGradient id="gOuroE" gradientUnits="userSpaceOnUse" x1="440" y1="300" x2="1180" y2="990"><stop offset="0" stop-color="#fff2c2"/><stop offset=".35" stop-color="#f4c757"/><stop offset=".75" stop-color="#d6962c"/><stop offset="1" stop-color="#b5771f"/></linearGradient>'''
 def icone():

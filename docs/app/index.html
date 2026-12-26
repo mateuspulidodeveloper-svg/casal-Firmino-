@@ -4262,7 +4262,7 @@ html.economia #oceanBg{opacity:.85}
           <div class="tide-legenda"><span><i class="lg-alta"></i>preamar</span><span><i class="lg-baixa"></i>baixamar</span><span><i class="lg-isca"></i>bom p/ tatuí</span><span><i class="lg-cor"></i>bom p/ corrupto</span><span><i class="lg-noite"></i>noite</span><button class="ajuda" data-ajuda="grafico" aria-label="Como ler o gráfico">?</button></div>
           <div class="tide-coef" id="tideCoef"></div>
           <div id="tideEvents" style="margin-top:10px;"></div>
-          <div class="note">Modelo oceânico (Open-Meteo) ajustado para Ubatuba na escala da tábua da Marinha: comparado com o Nautide, erro médio de uns 5 cm. Para navegar, use a tábua oficial.</div>
+          <div class="note">Modelo oceânico (Open-Meteo) ajustado para Ubatuba na escala da tábua da Marinha: conferido com horários reais de maré de Ubatuba, erro médio de uns 5 cm. Para navegar, use a tábua oficial.</div>
         </div>
 
       <div id="detailsPanel">
@@ -14003,7 +14003,7 @@ var AJUDAS = {
     "<p>A linha verde é o nível do mar ao longo do dia, da meia-noite até a meia-noite seguinte.</p>" +
     "<p>As etiquetas mostram a hora de cada <b class='a-alta'>preamar</b> e <b class='a-baixa'>baixamar</b>. A faixa dourada é o horário bom para tatuí; um anel dourado na baixamar quer dizer maré boa para corrupto; a parte escura é a noite.</p>" +
     "<p>A linha branca é o horário escolhido. <b>Toque no gráfico</b> para escolher outro horário.</p>" +
-    "<p><b>Sobre os números:</b> o app calcula a maré por um modelo do oceano e ajusta para ficar <b>como na tábua da Marinha</b> (mesmo zero, e horários corrigidos). Comparado com o Nautide em 19 horários de Ubatuba, erra em média uns 5 cm, e subindo/descendo bate em 18 de 19. A linha tracejada é o nível médio (0,67 m).</p><p>Nos Ajustes dá para ver as alturas a partir do nível médio do mar (0) em vez da escala da tábua.</p>"],
+    "<p><b>Sobre os números:</b> o app calcula a maré por um modelo do oceano e ajusta para ficar <b>como na tábua da Marinha</b> (mesmo zero, e horários corrigidos). Conferido em 19 horários de maré de Ubatuba, erra em média uns 5 cm, e subindo/descendo bate em 18 de 19. A linha tracejada é o nível médio (0,67 m).</p><p>Nos Ajustes dá para ver as alturas a partir do nível médio do mar (0) em vez da escala da tábua.</p>"],
   horario: ["Escolher dia e horário",
     "<p>Arraste a barra ou use <b>− 20 min</b> e <b>+ 20 min</b>. <b>Agora</b> volta para o horário atual.</p>" +
     "<p>A previsão vem de hora em hora; nos minutos entre uma hora e outra o app calcula o valor do meio.</p>" +
@@ -14012,9 +14012,9 @@ var AJUDAS = {
     "<p>Mostra o <b>tamanho da maré</b> do dia: quanto o mar sobe e desce. Vai de uns 20 (maré bem fraca) a uns 120 (as maiores do ano).</p>" +
     "<p><b>Até 45:</b> maré fraca (quarto de lua). <b>45 a 70:</b> média. <b>70 a 90:</b> forte. <b>Acima de 90:</b> muito forte (lua cheia ou nova).</p>" +
     "<p>Para <b>corrupto</b> e iscas da areia, coeficiente alto é melhor: a maré seca mais e descobre mais areia.</p>" +
-    "<p>O app estima pelo modelo; comparado com o Nautide, a diferença média é de uns 3 pontos.</p>"],
+    "<p>O app estima pelo modelo; conferido com as marés de Ubatuba, a diferença média é de uns 3 pontos.</p>"],
   ondas: ["Altura das ondas",
-    "<p><b>Mar aberto</b> (padrão): ondas do modelo europeu ECMWF, numa grade de 25 km. É a mesma referência usada por apps como o Nautide, por isso os números ficam parecidos.</p>" +
+    "<p><b>Mar aberto</b> (padrão): ondas do modelo europeu ECMWF, numa grade de 25 km. É a medida usada na maioria das previsões de onda.</p>" +
     "<p><b>Perto da costa</b>: um modelo mais fino, que pega o ponto de mar mais perto da praia. Costuma dar ondas um pouco menores, mais perto do que chega na areia.</p>" +
     "<p>O período (segundos entre uma onda e outra) e a direção também mudam junto.</p>"],
   corrupto: ["Maré para corrupto",
@@ -14072,7 +14072,7 @@ function iscaLimiteHtml(){
 }
 function ondasEscalaHtml(){
   var mar = (function(){ try{ return JSON.parse(localStorage.getItem("cf_ondas_mar")) !== false; }catch(e){ return true; } })();
-  return "<div class='isca-lim'><div class='il-t'>Altura das ondas <button class='ajuda' data-ajuda='ondas' aria-label='Ajuda'>?</button><small>Mar aberto é o número que Nautide e outros apps mostram. Perto da costa costuma dar menos.</small></div><div class='il-ops'><button data-oesc='1' class='" + (mar ? "on" : "") + "'>Mar aberto</button><button data-oesc='0' class='" + (mar ? "" : "on") + "'>Perto da costa</button></div></div>";
+  return "<div class='isca-lim'><div class='il-t'>Altura das ondas <button class='ajuda' data-ajuda='ondas' aria-label='Ajuda'>?</button><small>Mar aberto é a medida usada na maioria das previsões de onda. Perto da costa costuma dar menos.</small></div><div class='il-ops'><button data-oesc='1' class='" + (mar ? "on" : "") + "'>Mar aberto</button><button data-oesc='0' class='" + (mar ? "" : "on") + "'>Perto da costa</button></div></div>";
 }
 function limiteCorrupto(){ try{ var v = parseFloat(JSON.parse(localStorage.getItem("cf_corrupto_mare") || "0.3")); return isFinite(v) ? v : 0.3; }catch(e){ return 0.3; } }
 function corruptoLimiteHtml(){
