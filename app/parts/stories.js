@@ -1868,6 +1868,45 @@ var Stories = (function(){
       entra(c, 4, function(){ tx(c, "@costaazulfm", cx, yb + 150, 56, P.fg, 800, "center"); });
       rodape(o, { cta: "Ouça no app Pesca CF" });
     } };
+  /* ---------- ouvinte da Costa Azul: tempo ouvindo a rádio no app e as conquistas ---------- */
+  function rtR(){ try{ return CF.radioTempo.resumo(); }catch(e){ return null; } }
+  M.ouvinte = { nome: "Ouvinte da Costa Azul", ic: "clock", desc: "Quanto tempo você já ouviu a rádio no app e as conquistas.", feed: true,
+    pode: function(){ var R = rtR(); return !!(R && R.tot >= 60000); },
+    prep: function(op){
+      var R = rtR(); if(!R) return Promise.reject("sem");
+      var cq = op.cq ? CF.radioTempo.RCQ.filter(function(c){ return c.id === op.cq && R.cq[c.id]; })[0] : null;
+      var ok = CF.radioTempo.RCQ.filter(function(c){ return R.cq[c.id]; });
+      return Promise.all([img(CF.radio && CF.radio.logo), cq ? icone(cq.ic, "#0b2a3e", 200) : null]).then(function(r){ return { R: R, cq: cq, im: r[0], icI: r[1], n: ok.length, de: CF.radioTempo.RCQ.length, ult: ok.sort(function(a, b){ return R.cq[b.id] - R.cq[a.id]; }).slice(0, 3) }; });
+    },
+    est: function(){ return "radio"; },
+    titulo: function(D){ return D.cq ? "Conquista: " + D.cq.n : CF.radioTempo.tempo(D.R.tot, 1) + " ouvindo a Costa Azul"; },
+    frases: function(D){ return [M.ouvinte.titulo(D), "Minha trilha sonora tem nome", "Ouvinte da Costa Azul", "Rádio ligada, linha na água"]; },
+    vivo: function(){ return "FM 103.1"; },
+    texto: function(op, D){ return (D.cq ? "Ganhei a conquista " + D.cq.n + " (" + D.cq.d.toLowerCase() + "). " : "") + "Já são " + CF.radioTempo.tempo(D.R.tot) + " ouvindo a Costa Azul FM 103.1, a rádio de Ubatuba e região, no app Pesca CF. Ouça você também!"; },
+    cont: function(o, D){
+      var c = o.c, P = o.P, L = o.L, y = titulo(o, L.top), R = D.R, cx = W / 2, T = CF.radioTempo.tempo;
+      y = gancho(o, "Costa Azul FM 103.1 · Ubatuba e região", y, 1);
+      var feed = L.top < 300, rad = feed ? (D.cq ? 95 : 115) : (D.cq ? 125 : 145), cy = y + rad + 40;
+      entra(c, 2, function(){
+        for(var i = 0; i < 3; i++){ var pr = (AN.ph + i / 3) % 1; c.strokeStyle = rgba(P.ar, 0.5 * (1 - pr)); c.lineWidth = 6; c.beginPath(); c.arc(cx, cy, rad + 20 + pr * 90, 0, TAU); c.stroke(); }
+        c.fillStyle = "#fff"; c.beginPath(); c.arc(cx, cy, rad, 0, TAU); c.fill();
+        if(D.cq){ c.fillStyle = "#f2c45a"; c.beginPath(); c.arc(cx, cy, rad - 10, 0, TAU); c.fill(); if(D.icI) c.drawImage(D.icI, cx - rad * 0.55, cy - rad * 0.55, rad * 1.1, rad * 1.1); }
+        else if(D.im){ c.save(); c.beginPath(); c.arc(cx, cy, rad - 8, 0, TAU); c.clip(); capa(c, D.im, cx - rad + 8, cy - rad + 8, (rad - 8) * 2, (rad - 8) * 2); c.restore(); }
+      });
+      y = cy + rad + (feed ? 60 : 90);
+      if(D.cq){
+        entra(c, 3, function(){ tx(c, "CONQUISTA DA RÁDIO", cx, y, 30, P.a, 900, "center", null, 3); tx(c, D.cq.n, cx, y + 70, 64, P.fg, 900, "center"); tx(c, D.cq.d, cx, y + 124, 32, P.f2, 700, "center"); });
+        y += feed ? 170 : 200;
+      }
+      var tt = T(R.tot);
+      entra(c, D.cq ? 4 : 3, function(){ tx(c, tt, cx, y + (D.cq ? 60 : 110), D.cq ? 96 : 170, P.fg, 900, "center"); tx(c, "ouvindo a Costa Azul no app", cx, y + (D.cq ? 112 : 180), 34, P.f2, 800, "center"); });
+      y += D.cq ? 150 : 225;
+      var nums = [[T(R.hoje, 1), "hoje"], [R.seguidos + (R.seguidos === 1 ? " dia" : " dias"), "seguidos"], [T(R.maior, 1), "maior sessão"]], bw = 290;
+      if(y + 130 <= L.cta - 40) entra(c, 5, function(){ nums.forEach(function(n, i){ var x = cx - bw * 1.5 - 15 + i * (bw + 15); c.fillStyle = P.claro ? "rgba(0,0,0,.06)" : "rgba(255,255,255,.09)"; rr(c, x, y, bw, 130, 26); c.fill(); tx(c, n[0], x + bw / 2, y + 62, 44, P.fg, 900, "center"); tx(c, n[1], x + bw / 2, y + 104, 26, P.f2, 700, "center"); }); });
+      y += 170;
+      if(!feed && y < L.fim - 120) entra(c, 6, function(){ tx(c, D.n + " de " + D.de + " conquistas da rádio", cx, y + 30, 32, P.a, 900, "center"); if(D.ult.length && !D.cq) tx(c, D.ult.map(function(x){ return x.n; }).join(" · "), cx, y + 80, 26, P.f2, 700, "center"); });
+      rodape(o, { cta: "Ouça a Costa Azul no app Pesca CF" });
+    } };
   /* ---------- "Você sabia?": 30 temas que explicam o app, o mar e os peixes, com os números do dia ---------- */
   function cargaH(h){ return Math.exp(-h / 36); }
   function riscoC(C){ return 100 * (1 - Math.exp(-C / 30)); }
@@ -2811,7 +2850,7 @@ var Stories = (function(){
       if(D.r && n(D.r.nota)) entra(c, 2.6, function(){ tx(c, "Previsão para o dia: nota " + Math.round(D.r.nota), W / 2, yy + 60, 32, corNota(D.r.nota), 800, "center"); });
       rodape(o, { cta: "Planeje a pescaria no app Pesca CF" });
     } };
-  var ORDEM = ["mar", "feriado", "fds", "virou", "agua", "alerta", "chuva", "antes", "clima", "semana", "sabia", "dica", "caicara", "estacao", "regras", "isca", "lua", "conta", "quiz", "mito", "enquete", "receita", "tainha", "pescaria", "ano", "pacote", "figurinha", "figdia", "variacoes", "album", "faltam", "dificeis", "compara", "conquista", "carteira", "mural", "mapa", "placar", "duelopx", "linha", "aniver", "trofeu", "recorde", "colecao", "lugar", "mes", "duelo", "convite", "agora", "radio", "novidades", "cartaz"];
+  var ORDEM = ["mar", "feriado", "fds", "virou", "agua", "alerta", "chuva", "antes", "clima", "semana", "sabia", "dica", "caicara", "estacao", "regras", "isca", "lua", "conta", "quiz", "mito", "enquete", "receita", "tainha", "pescaria", "ano", "pacote", "figurinha", "figdia", "variacoes", "album", "faltam", "dificeis", "compara", "conquista", "carteira", "mural", "mapa", "placar", "duelopx", "linha", "aniver", "trofeu", "recorde", "colecao", "lugar", "mes", "duelo", "convite", "agora", "radio", "ouvinte", "novidades", "cartaz"];
 
   /* ---------- desenho de um quadro ---------- */
   function preparar(){ return LOGO ? Promise.resolve() : svg(LOGO_CF, 256).then(function(i){ LOGO = i; }); }
@@ -3459,21 +3498,21 @@ var Stories = (function(){
     album: ["figurinha", "figdia", "variacoes", "album", "faltam", "dificeis", "compara", "conquista", "carteira", "placar", "duelopx", "linha", "colecao"],
     saber: ["sabia", "dica", "caicara", "estacao", "regras", "isca", "quiz", "mito", "receita"],
     convite: ["convite", "enquete", "conta", "aniver"],
-    app: ["radio", "novidades", "cartaz"]
+    app: ["radio", "ouvinte", "novidades", "cartaz"]
   };
   var MOMS = [["", "Qualquer hora"], ["antes", "Antes de pescar"], ["pescando", "Pescando"], ["depois", "Depois da pescaria"], ["sem", "Dia sem pesca"]];
   var MOM_DE = {
     antes: ["mar", "fds", "feriado", "clima", "semana", "virou", "agua", "chuva", "antes", "convite", "enquete", "conta", "lua", "alerta", "tainha", "isca"],
-    pescando: ["agora", "radio", "mar", "alerta"],
+    pescando: ["agora", "radio", "ouvinte", "mar", "alerta"],
     depois: ["pescaria", "trofeu", "recorde", "pacote", "figurinha", "conquista", "lugar", "mes", "ano", "duelo", "mapa", "linha", "colecao", "mural", "desafio", "carteira"],
     sem: ["sabia", "dica", "caicara", "estacao", "regras", "quiz", "mito", "receita", "album", "faltam", "dificeis", "figdia", "variacoes", "compara", "placar", "duelopx", "novidades", "cartaz", "aniver", "lua", "conta", "enquete"]
   };
-  var NOVOS = ["quiz", "mito", "enquete", "lua", "isca", "receita", "conta", "clima", "caicara", "estacao", "virou", "dica", "regras", "ano"];
+  var NOVOS = ["ouvinte", "quiz", "mito", "enquete", "lua", "isca", "receita", "conta", "clima", "caicara", "estacao", "virou", "dica", "regras", "ano"];
   var MOTIVO = { alerta: "Aparece quando há alerta no mar", virou: "Aparece quando o tempo vai mudar", feriado: "Aparece até 15 dias antes de um feriado", tainha: "Aparece quando a tainha está chegando",
     chuva: "Aparece depois de chuva forte na serra", antes: "Aparece quando a água está turva", agua: "Abra a previsão com internet", aniver: "No dia do aniversário de pesca",
     duelo: "Cadastre a dupla e registre peixes neste mês", placar: "Cadastre outra pessoa neste celular", duelopx: "Registre a mesma espécie com a dupla", recorde: "Registre um peixe com peso",
     lugar: "Desbloqueie um lugar pescando nele", mes: "Registre uma pescaria neste mês", ano: "Registre uma pescaria neste ano", isca: "Anote a isca nas capturas", compara: "Receba o placar da turma",
-    conquista: "Ganhe um selo, grupo ou desafio do álbum", agora: "Abra a previsão com internet" };
+    conquista: "Ganhe um selo, grupo ou desafio do álbum", ouvinte: "Ouça a rádio pelo menos 1 minuto", agora: "Abra a previsão com internet" };
   var MOTIVO_ABA = { mar: "Abra a previsão com internet", pesca: "Registre uma pescaria com peixe", album: "Registre peixes para montar o álbum", saber: "Ainda não disponível", convite: "Ainda não disponível", app: "Ainda não disponível" };
   function abaDe(k){ for(var a in ABA_DE) if(ABA_DE[a].indexOf(k) >= 0) return a; return "app"; }
   function semAcento(s){ return String(s || "").toLowerCase().normalize ? String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") : String(s || "").toLowerCase(); }
