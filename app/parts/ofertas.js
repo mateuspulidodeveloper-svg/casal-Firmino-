@@ -20,7 +20,7 @@ var Ofertas = (function(){
   }
   function ocupado(){
     var c = document.getElementById("cfCelebra");
-    return !!document.querySelector(".cfs.show,#albPack,#cqFesta,#albZoom,.st-tela,#cfConfirm.show,#cfRadioCard.show,#cfWelcome,#cfTour,#atuBox") || !!(c && c.classList.contains("show"));
+    return !!document.querySelector(".cfs.show,#albPack,#cqFesta,#albZoom,.st-tela,#cfConfirm.show,#cfRadioCard.show,#cfWelcome,#cfTour,#atuBox,#cfPromo.show,#cfPromoRadio.show,#cfPromoDev.show") || !!(c && c.classList.contains("show"));
   }
   function proximo(){
     if(aberta || !fila.length) return;

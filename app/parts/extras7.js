@@ -36,16 +36,15 @@ function abrirPromo(){
       "<h2><span>Casal</span> Firmino</h2>" +
       "<p>" + TEXTO_CASAL + "</p>" +
       "<button class='pr-ig' data-pr='casal'>" + igIcone() + "<span><b>Seguir @" + IG_CASAL.user + "</b><small>pescarias, dicas e o mar de Ubatuba</small></span></button>" +
-      "<div class='pr-pe'><button data-pr='jasigo'>Já sigo</button><button data-pr='depois'>Agora não</button></div>" +
+      "<div class='pr-pe'><button data-pr='fechar'>Fechar</button></div>" +
       "</div>";
     document.body.appendChild(o);
     o.addEventListener("click", function(e){
       var b = e.target.closest("[data-pr]"), p = promoEstado();
       if(!b){ if(e.target === o) fecharPromo(); return; }
       var a = b.getAttribute("data-pr");
-      if(a === "casal"){ p.clicou = Date.now(); promoSalvar(p); abrirLink(IG_CASAL.url); fecharPromo(); }
+      if(a === "casal"){ abrirLink(IG_CASAL.url); fecharPromo(); }
       else if(a === "dev"){ abrirLink(IG_DEV.url); }
-      else if(a === "jasigo"){ p.segue = Date.now(); promoSalvar(p); fecharPromo(); toast("Valeu! Boas pescarias."); }
       else fecharPromo();
     });
   }
@@ -294,6 +293,7 @@ function atuChecar(manual, soContador){
 }
 function atuBaixada(){ try{ return APP && APP.atualizacaoBaixada ? String(APP.atualizacaoBaixada() || "") : ""; }catch(e){ return ""; } }
 function atuMostrar(info){
+  if(document.querySelector("#cfPromo.show,#cfPromoRadio.show,#cfPromoDev.show,#cfWelcome,#cfTour.on")){ clearTimeout(ATU.espera); ATU.espera = setTimeout(function(){ atuMostrar(info); }, 1500); return; }
   var el = $("atuBox"); if(el) el.remove();
   var pronta = atuBaixada() === info.v;
   el = document.createElement("div"); el.id = "atuBox"; el.className = "cq-festa of-festa";
