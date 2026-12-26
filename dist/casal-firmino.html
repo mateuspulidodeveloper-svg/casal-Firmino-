@@ -14498,12 +14498,12 @@ function dlRegistrar(c){
 CF.downloads = { total: function(){ return dlLer("cf_dl"); }, eu: function(){ return dlLer("cf_dl_num"); }, faixa: dlFaixa, fmt: dlFmt, atualizar: function(){ return atuChecar(true, true); } };
 
 var ATU_INTERVALO = 6 * 3600e3;
-function atuChecar(manual, soContador){
+function atuChecar(manual, soContador, quieto){
   if(!navigator.onLine){ if(manual) toast("Sem internet agora."); return Promise.resolve(null); }
   if(!manual){ if(!atuLigada()) return Promise.resolve(null); var ult = +(localStorage.getItem("cf_atu_ult") || 0); if(Date.now() - ult < ATU_INTERVALO) return Promise.resolve(null); }
-  try{ localStorage.setItem("cf_atu_ult", String(Date.now())); }catch(e){}
+  if(!soContador) try{ localStorage.setItem("cf_atu_ult", String(Date.now())); }catch(e){}
   if(manual && !soContador) toast("Procurando atualização…");
-  ATU.procurando = true; atuAjustes();
+  if(!soContador){ ATU.procurando = true; atuAjustes(); }
   return fetch("https://api.github.com/repos/" + ATU.repo + "/releases?per_page=100", { headers: { Accept: "application/vnd.github+json" } }).then(function(r){ if(r.status === 404) return []; if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function(rels){
     var c = dlContar(rels), j = c.ultimo;
     ATU.procurando = false;
@@ -14511,7 +14511,7 @@ function atuChecar(manual, soContador){
     var temApk = !!(j && (j.assets || []).some(function(x){ return /\.apk$/i.test(x.name || ""); }));
     dlGravar("cf_atu_res", { t: Date.now(), est: !j ? "sem" : !(va && atuComparar(vj, va) > 0) ? "ok" : temApk ? "nova" : "semapk", v: vj, data: j && j.published_at || "" });
     dlRegistrar(c);
-    if(soContador){ if(manual) toast(j ? "Contador atualizado: " + dlFmt(c.site) + " downloads." : "O contador começa no primeiro lançamento do app."); return null; }
+    if(soContador){ if(manual && !quieto) toast(j ? "Contador atualizado: " + dlFmt(c.site) + " downloads." : "O contador começa no primeiro lançamento do app."); return null; }
     if(!j){ if(manual) toast("Ainda não há versão publicada."); return null; }
     var as = (j.assets || []).filter(function(a){ return /\.apk$/i.test(a.name || ""); });
     var a = as.filter(function(x){ return /atualiza/i.test(x.name); })[0] || as.filter(function(x){ return x.name === "PescaCF.apk"; })[0] || as[0];
@@ -14524,7 +14524,7 @@ function atuChecar(manual, soContador){
     if(!manual && localStorage.getItem("cf_atu_pular") === v) return info;
     atuMostrar(info);
     return info;
-  }).catch(function(e){ ATU.procurando = false; var r0 = dlLer("cf_atu_res") || {}; r0.erro = Date.now(); dlGravar("cf_atu_res", r0); atuAjustes(); if(manual) toast("Não consegui procurar agora (" + (e && e.message || e) + ")."); return null; });
+  }).catch(function(e){ ATU.procurando = false; if(soContador){ atuAjustes(); return null; } var r0 = dlLer("cf_atu_res") || {}; r0.erro = Date.now(); dlGravar("cf_atu_res", r0); atuAjustes(); if(manual) toast("Não consegui procurar agora (" + (e && e.message || e) + ")."); return null; });
 }
 function atuBaixada(){ try{ return APP && APP.atualizacaoBaixada ? String(APP.atualizacaoBaixada() || "") : ""; }catch(e){ return ""; } }
 function atuMostrar(info){
@@ -14629,7 +14629,7 @@ function atuAjustes(){
   if(T && (T.site > 0 || T.rel)){
     h += "<div class='atu-sep'>Downloads</div><div class='dl-card'><div class='dl-tot'>" + I("download") + "<div><b>" + dlFmt(T.site) + "</b><small>" + (T.site === 1 ? "download" : "downloads") + " do Pesca CF</small></div></div>" +
       (eu ? "<div class='dl-eu' style='--dl:" + f.cor + "'><small>Seu número</small><b>nº " + dlFmt(eu.n) + "</b>" + (f.sel ? "<span>" + esc(f.sel) + "</span>" : "") + "</div>" : "") + "</div>" +
-      "<div class='dl-obs'>" + (T.app ? "Mais " + dlFmt(T.app) + (T.app === 1 ? " atualização feita" : " atualizações feitas") + " pelo app. " : "") + "Contado pelo GitHub " + atuQuando(T.t) + "." + (eu ? " Seu número fica só neste celular: é quantos downloads o app tinha quando você chegou." : "") + "</div>" +
+      "<div class='dl-obs'>" + (T.app ? "Mais " + dlFmt(T.app) + (T.app === 1 ? " atualização feita" : " atualizações feitas") + " pelo app. " : "") + "Contado pelo GitHub " + atuQuando(T.t) + " (o GitHub pode levar algumas horas para somar um download novo)." + (eu ? " Seu número fica só neste celular: é quantos downloads o app tinha quando você chegou." : "") + "</div>" +
       (eu ? "<div class='dl-bts'><button class='btn sm' data-dlaj='post'>" + I("share", "i-xs") + "Postar meu número</button></div>" : "");
   } else h += "<div class='atu-sep'>Downloads</div><div class='dl-obs dl-vazio'>" + I("download", "i-xs") + "O contador de downloads e o seu número de pescador aparecem aqui depois que a primeira versão for publicada no GitHub.</div>";
   el.innerHTML = h;
@@ -14649,6 +14649,9 @@ document.addEventListener("change", function(e){ if(e.target && e.target.id === 
   setTimeout(function(){ try{ Ofertas.oferecer({ k: "app", chave: "atualizou:" + v, ic: "check", cor: "#43c5b0", sub: "App atualizado", tit: "Pesca CF " + v, txt: l.length ? "Novidades: " + l.slice(0, 3).join(" · ") : "Você está com a versão mais nova. Tudo o que estava no app continua aqui.", bts: [{ t: "Ver no Ajustes", ic: "settings", f: function(){ try{ go("ajustes"); }catch(e){} } }] }) || toast("Pesca CF atualizado para " + v + "."); }catch(e){ toast("Pesca CF atualizado para " + v + "."); } }, 2500);
 })();
 setTimeout(atuAjustes, 1500);
+/* o contador do GitHub muda o tempo todo: ao abrir os Ajustes, atualiza se a última contagem tiver mais de 10 minutos */
+function dlTalvez(){ var T = dlLer("cf_dl"); if(navigator.onLine && (!T || Date.now() - T.t > 10 * 60000) && !ATU.contando){ ATU.contando = true; atuChecar(true, true, true).then(function(){ ATU.contando = false; }, function(){ ATU.contando = false; }); } }
+(function(){ var goA = go; go = function(n){ var r = goA.apply(this, arguments); if(n === "ajustes") setTimeout(dlTalvez, 400); return r; }; CF.go = go; })();
 setTimeout(function(){ atuChecar(false); }, 6000);
 window.addEventListener("online", function(){ setTimeout(function(){ atuChecar(false); }, 5000); });
 document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible" && !ATU.perm) setTimeout(function(){ atuChecar(false); }, 3000); });
