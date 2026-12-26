@@ -3210,3 +3210,29 @@ html.economia #oceanBg{opacity:.85}
 .rt-med{flex:0 0 auto;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg3);color:var(--muted);border:2px dashed var(--bg4)}
 .rt-cq.ok .rt-med{background:#f2c45a;color:#2a1a06;border:2px solid rgba(0,0,0,.2);box-shadow:0 0 16px rgba(242,196,90,.35)}
 .rt-post{flex:0 0 auto;width:44px;height:44px;border-radius:12px;border:1px solid var(--bg4);background:var(--bg3);color:var(--text);display:flex;align-items:center;justify-content:center}
+.atu-nov{position:relative;list-style:none;margin:10px 0 4px;padding:0;width:100%;display:flex;flex-direction:column;gap:5px;text-align:left}
+.atu-nov li{display:flex;align-items:flex-start;gap:6px;font-size:12.5px;padding:7px 10px;border-radius:10px;background:rgba(67,197,176,.1)}
+.atu-nov .i{color:var(--accent);flex:0 0 auto;margin-top:2px}
+.atu-barra{position:relative;width:100%;height:26px;margin-top:12px;border-radius:13px;background:rgba(255,255,255,.08);overflow:hidden}
+.atu-barra i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--accent);transition:width .3s}
+.atu-barra span{position:relative;display:block;text-align:center;line-height:26px;font-size:12px;font-weight:900}
+.atu-barra[hidden]{display:none}
+#atuAjustes .set-row>div{flex:1;min-width:0}
+#atuAjustes .set-row{display:flex;align-items:center;gap:10px}
+#atuAjustes .set-row>.btn{flex:0 0 auto;width:auto;margin:0;white-space:nowrap}
+/* QR Code do app */
+.qr-tela{position:fixed;inset:0;z-index:9200;background:rgba(2,10,14,.88);display:flex;align-items:center;justify-content:center;padding:18px;animation:cqIn .25s ease}
+.qr-box{width:100%;max-width:360px;max-height:100%;overflow:auto;background:linear-gradient(180deg,#0e3d48,#06222a);border:1px solid rgba(67,197,176,.45);border-radius:24px;padding:18px;text-align:center}
+.qr-topo{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:14px}
+.qr-topo svg{width:44px;height:44px}
+.qr-topo small{display:block;font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);text-align:left}
+.qr-topo b{display:block;font-size:20px;text-align:left}
+.qr-cod{background:#fff;border-radius:18px;padding:8px;margin:0 auto;width:min(78vw,300px);box-shadow:0 0 40px rgba(67,197,176,.25)}
+.qr-cod svg{display:block;width:100%;height:auto}
+.qr-dica{font-size:13px;color:var(--muted);line-height:1.45;margin:14px 0 8px}
+.qr-dica b{color:var(--text)}
+.qr-link{font-size:10.5px;color:var(--muted);word-break:break-all;padding:6px 8px;border-radius:10px;background:rgba(0,0,0,.25)}
+.qr-bts{display:flex;gap:8px;margin-top:12px}
+.qr-bts .btn{flex:1;justify-content:center}
+.qr-nota{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.4}
+.cp-app-qr{background:#fff!important;color:#06222a!important;border:0!important;font-weight:900}

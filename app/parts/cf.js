@@ -1707,6 +1707,7 @@ function renderAjustes(){
   if($("pfCards")) $("pfCards").innerHTML = CASAL.map(function(c){ var ste = c.nome === "Stefani"; return "<button class='pf-card' " + (ste ? "data-pf='Stefani'" : "disabled") + ">" + CFChar.um(c.nome, "tchau", look(c.nome)) + c.nome + "<small>" + (ste ? I("palette", "i-xs") + "mudar o cabelo" : "visual da foto") + "</small></button>"; }).join("");
   Offline.ui();
   try{ Ofertas.renderAjustes(); }catch(e){}
+  try{ atuAjustes(); }catch(e){}
   renderPessoasLista();
   $("juntosDesde").value = cfg.juntosDesde || "";
   $("swFundo").checked = !!cfg.fundo;

@@ -551,6 +551,124 @@ js("window.CF&&CF.apkPronto&&CF.apkPronto(" + jsStr("err:" + e.getMessage()) + "
 return "ok";
 }
 @android.webkit.JavascriptInterface
+public String brilhoMax(final boolean on) {
+runOnUiThread(new Runnable() { public void run() {
+try {
+android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+lp.screenBrightness = on ? 1f : android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+getWindow().setAttributes(lp);
+} catch (Exception e) { }
+} });
+return "ok";
+}
+@android.webkit.JavascriptInterface
+public String copiar(final String t) {
+runOnUiThread(new Runnable() { public void run() {
+try { ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("Pesca CF", t)); } catch (Exception e) { }
+} });
+return "ok";
+}
+@android.webkit.JavascriptInterface
+public String versaoApp() {
+try { android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0); return pi.versionName + "|" + pi.versionCode; } catch (Exception e) { return ""; }
+}
+@android.webkit.JavascriptInterface
+public String baixarAtualizacao(final String url, final String versao) {
+if (url == null || !url.startsWith("https://github.com/mateuspulidodeveloper-svg/casal-Firmino-/releases/")) return "err:link";
+new Thread(new Runnable() { public void run() {
+java.io.File f = new java.io.File(getCacheDir(), "atualizacao.apk");
+java.net.HttpURLConnection c = null;
+try {
+String u = url;
+for (int i = 0; i < 6; i++) {
+c = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
+c.setInstanceFollowRedirects(false); c.setConnectTimeout(20000); c.setReadTimeout(30000);
+c.setRequestProperty("User-Agent", "PescaCF");
+int code = c.getResponseCode();
+if (code >= 300 && code < 400) { u = c.getHeaderField("Location"); c.disconnect(); c = null; if (u == null || !u.startsWith("https://")) throw new Exception("redirecionamento"); continue; }
+if (code != 200) throw new Exception("HTTP " + code);
+break;
+}
+if (c == null) throw new Exception("redirecionamentos demais");
+long tot = c.getContentLength(), lido = 0; int ult = -1;
+java.io.InputStream in = c.getInputStream(); java.io.OutputStream os = new java.io.FileOutputStream(f);
+byte[] b = new byte[65536]; int n;
+while ((n = in.read(b)) > 0) {
+os.write(b, 0, n); lido += n;
+int pc = tot > 0 ? (int) (lido * 100 / tot) : -1;
+if (pc != ult) { ult = pc; js("window.CF&&CF.atu&&CF.atu.prog(" + pc + "," + lido + ")"); }
+}
+in.close(); os.close();
+android.content.pm.PackageManager pm = getPackageManager();
+android.content.pm.PackageInfo novo = pm.getPackageArchiveInfo(f.getPath(), android.content.pm.PackageManager.GET_SIGNATURES);
+android.content.pm.PackageInfo atual = pm.getPackageInfo(getPackageName(), android.content.pm.PackageManager.GET_SIGNATURES);
+if (novo == null) throw new Exception("arquivo incompleto");
+if (!getPackageName().equals(novo.packageName)) throw new Exception("não é o Pesca CF");
+if (novo.versionCode <= atual.versionCode) throw new Exception("versão igual ou mais antiga");
+if (novo.signatures == null || atual.signatures == null || novo.signatures.length == 0 || !novo.signatures[0].equals(atual.signatures[0])) throw new Exception("assinatura diferente");
+String nome = "PescaCF_" + (versao == null ? "novo" : versao.replaceAll("[^0-9A-Za-z._-]", "")) + ".apk";
+android.net.Uri uri = copiarParaDownloads(f, nome);
+f.delete();
+getSharedPreferences("cf_apk", MODE_PRIVATE).edit().putString("atu", uri.toString()).apply();
+js("window.CF&&CF.atu&&CF.atu.baixou('ok')");
+} catch (Exception e) {
+try { f.delete(); } catch (Exception e2) { }
+js("window.CF&&CF.atu&&CF.atu.baixou(" + jsStr("err:" + e.getMessage()) + ")");
+} finally { if (c != null) try { c.disconnect(); } catch (Throwable t) { } }
+} }).start();
+return "ok";
+}
+android.net.Uri copiarParaDownloads(java.io.File src, String nome) throws Exception {
+String mime = "application/vnd.android.package-archive";
+String velha = getSharedPreferences("cf_apk", MODE_PRIVATE).getString("atu", "");
+if (velha.length() > 0 && android.os.Build.VERSION.SDK_INT >= 29) { try { getContentResolver().delete(android.net.Uri.parse(velha), null, null); } catch (Exception e) { } }
+if (android.os.Build.VERSION.SDK_INT >= 29) {
+android.content.ContentValues cv = new android.content.ContentValues();
+cv.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, nome);
+cv.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime);
+cv.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS);
+android.net.Uri uri = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+if (uri == null) throw new Exception("sem espaço em Downloads");
+java.io.OutputStream os = getContentResolver().openOutputStream(uri);
+java.io.InputStream in = new java.io.FileInputStream(src);
+byte[] b = new byte[65536]; int n; while ((n = in.read(b)) > 0) os.write(b, 0, n);
+in.close(); os.close();
+return uri;
+}
+java.io.File dir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS);
+if (!dir.exists()) dir.mkdirs();
+final java.io.File f = new java.io.File(dir, nome);
+java.io.InputStream in = new java.io.FileInputStream(src); java.io.OutputStream os = new java.io.FileOutputStream(f);
+byte[] b = new byte[65536]; int n; while ((n = in.read(b)) > 0) os.write(b, 0, n);
+in.close(); os.close();
+final android.net.Uri[] res = new android.net.Uri[1];
+final java.util.concurrent.CountDownLatch lt = new java.util.concurrent.CountDownLatch(1);
+android.media.MediaScannerConnection.scanFile(MainActivity.this, new String[]{f.getAbsolutePath()}, new String[]{mime},
+new android.media.MediaScannerConnection.OnScanCompletedListener() { public void onScanCompleted(String p, android.net.Uri u) { res[0] = u; lt.countDown(); } });
+lt.await(15, java.util.concurrent.TimeUnit.SECONDS);
+if (res[0] == null) throw new Exception("scan");
+return res[0];
+}
+@android.webkit.JavascriptInterface
+public String instalarAtualizacao() {
+String s = getSharedPreferences("cf_apk", MODE_PRIVATE).getString("atu", "");
+if (s.length() == 0) return "err:sem arquivo";
+if (android.os.Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+try {
+android.content.Intent p = new android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:" + getPackageName()));
+startActivity(p);
+} catch (Exception e) { }
+return "perm";
+}
+try {
+android.content.Intent it = new android.content.Intent(android.content.Intent.ACTION_VIEW);
+it.setDataAndType(android.net.Uri.parse(s), "application/vnd.android.package-archive");
+it.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION | android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+startActivity(it);
+return "ok";
+} catch (Exception e) { return "err:" + e.getMessage(); }
+}
+@android.webkit.JavascriptInterface
 public String saveFile(String name, String mime, String base64) {
 try { return saveDl(name, mime, android.util.Base64.decode(base64, android.util.Base64.DEFAULT)); } catch (Exception e) { return "err:" + e.getMessage(); }
 }

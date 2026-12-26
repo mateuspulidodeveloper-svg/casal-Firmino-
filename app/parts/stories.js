@@ -3538,8 +3538,8 @@ var Stories = (function(){
   /* ---------- compartilhar o app (só o arquivo: não existe link de download fixo) ---------- */
   function appHtml(){
     var v = ""; try{ v = APP && APP.versao ? APP.versao() : ""; }catch(e){}
-    return "<div class='cp-app'><div class='cp-app-top'><div class='cp-app-logo'>" + (typeof logoCasal === "function" ? logoCasal("cp-app-l") : I("share")) + "</div><div><small>Compartilhar o app</small><b>Pesca CF" + (v ? " " + esc(v) : "") + "</b><span>Mande o arquivo do app. Quem recebe toca nele e instala. Não precisa de loja nem de link.</span></div></div>" +
-      "<div class='cp-app-bts'><button class='btn cp-app-wa' data-cpapp='whatsapp'>" + I("chat", "i-xs") + "Enviar pelo WhatsApp</button><button class='btn btn-outline' data-cpapp='outros'>" + I("share", "i-xs") + "Bluetooth, Quick Share e outros</button><button class='btn btn-ghost' data-cpapp='convite'>" + I("image", "i-xs") + "Convite com imagem</button></div>" +
+    return "<div class='cp-app'><div class='cp-app-top'><div class='cp-app-logo'>" + (typeof logoCasal === "function" ? logoCasal("cp-app-l") : I("share")) + "</div><div><small>Compartilhar o app</small><b>Pesca CF" + (v ? " " + esc(v) : "") + "</b><span>Mostre o QR Code para o outro celular baixar, ou mande o arquivo do app. Não precisa de loja.</span></div></div>" +
+      "<div class='cp-app-bts'><button class='btn cp-app-qr' data-cpapp='qr'>" + I("grid", "i-xs") + "Mostrar QR Code</button><button class='btn cp-app-wa' data-cpapp='whatsapp'>" + I("chat", "i-xs") + "Enviar pelo WhatsApp</button><button class='btn btn-outline' data-cpapp='outros'>" + I("share", "i-xs") + "Bluetooth, Quick Share e outros</button><button class='btn btn-ghost' data-cpapp='convite'>" + I("image", "i-xs") + "Convite com imagem</button></div>" +
       "<div class='cp-app-nota'>Se o celular pedir, permita instalar apps desta fonte. O app tem uns megas: por Wi-Fi é mais rápido.</div></div>";
   }
   function inicioHtml(){
@@ -3685,7 +3685,7 @@ var Stories = (function(){
       var b = e.target.closest("[data-cpfav]");
       if(b){ e.stopPropagation(); haptic(8); var kf = b.getAttribute("data-cpfav"), fl = cpFavs(), ix = fl.indexOf(kf); if(ix >= 0) fl.splice(ix, 1); else fl.unshift(kf); gravarLS("cf_cp_fav", fl.slice(0, 20)); toast(ix >= 0 ? "Tirado dos favoritos." : "Nos favoritos: " + M[kf].nome + "."); cpRender(true); return; }
       if((b = e.target.closest("[data-cpt]"))){ haptic(8); var t = b.getAttribute("data-cpt"); abrirDaCentral(t, t === "convite" ? undefined : { video: "1" }); return; }
-      if((b = e.target.closest("[data-cpapp]"))){ haptic(10); var md = b.getAttribute("data-cpapp"); if(md === "convite") conviteApp(); else enviarAppArquivo(md); return; }
+      if((b = e.target.closest("[data-cpapp]"))){ haptic(10); var md = b.getAttribute("data-cpapp"); if(md === "convite") conviteApp(); else if(md === "qr") mostrarQrApp(); else enviarAppArquivo(md); return; }
       if((b = e.target.closest("[data-cpv]"))){ haptic(8); CP.vista = b.getAttribute("data-cpv"); CP.busca = ""; cpRender(); return; }
       if((b = e.target.closest("[data-cpaba]"))){ haptic(6); CP.aba = b.getAttribute("data-cpaba"); CP.busca = ""; CP.mom = ""; CP.rid = ""; if(CP.vista !== "gal"){ CP.vista = "gal"; cpRender(); } else { var bi = $("cpBusca"); if(bi) bi.value = ""; cpRender(true); } return; }
       if((b = e.target.closest("[data-cpmom]"))){ haptic(6); CP.mom = b.getAttribute("data-cpmom"); cpRender(true); return; }
