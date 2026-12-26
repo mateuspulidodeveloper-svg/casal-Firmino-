@@ -61,7 +61,7 @@ var TOUR = [
   { el: "#cfNav [data-go='diario']", t: "Diário", x: "Todas as pescarias, as fotos e as paisagens de cada dia." },
   { el: "#cfNav [data-go='peixes']", t: "Peixes", x: "A coleção de Ubatuba para desbloquear, as metas do casal e a caixa de iscas." },
   { el: "#cfNav [data-go='mapa']", t: "Mapa", x: "Toque em qualquer lugar do mapa para salvar um ponto ou registrar uma pescaria ali." },
-  { el: "#btnAjustes", t: "Ajustes", x: "Sincronizar os dois celulares, cadastro de pessoas com foto, lembretes de maré e o widget da tela inicial." },
+  { el: "#btnAjustes", t: "Ajustes", x: "Atualização do app (um ponto amarelo aparece aqui quando há versão nova), sincronizar os dois celulares, cadastro de pessoas com foto, lembretes de maré e o widget da tela inicial." },
   { t: "Pronto!", x: "Boas pescarias para vocês dois. O tour fica nos Ajustes se quiserem ver de novo." }
 ];
 var tourI = -1;

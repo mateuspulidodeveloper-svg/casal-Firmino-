@@ -3255,3 +3255,22 @@ html.economia #oceanBg{opacity:.85}
 .cp-dl span{flex:1}
 .cp-dl b{color:#f2c45a;white-space:nowrap}
 .cp-dl em{font-style:normal;font-weight:800;font-size:12px;color:#f2c45a}
+/* card de atualização no topo dos Ajustes */
+.atu-card{border:1px solid rgba(67,197,176,.35)}
+.atu-est{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.05);margin-bottom:10px}
+.atu-est>.i{width:28px;height:28px;flex:0 0 auto;color:var(--muted)}
+.atu-est b{display:block;font-size:16px;line-height:1.25}
+.atu-est small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.atu-est.ok{background:rgba(67,197,176,.12)}.atu-est.ok>.i{color:var(--accent)}
+.atu-est.nova{background:rgba(242,196,90,.14);border:1px solid rgba(242,196,90,.5)}.atu-est.nova>.i{color:#f2c45a}
+.atu-est.busca>.i{color:var(--accent);animation:atuGira 1s linear infinite}
+@keyframes atuGira{to{transform:rotate(360deg)}}
+.atu-bt{width:100%;justify-content:center;margin:0 0 10px}
+.atu-info{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:rgba(0,0,0,.18);margin-bottom:6px}
+.atu-info>div{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;font-size:12.5px;border-top:1px solid rgba(255,255,255,.05)}
+.atu-info>div:first-child{border-top:0}
+.atu-info span{color:var(--muted)}
+.atu-info b{text-align:right;font-weight:700}
+.atu-sep{font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px}
+#btnAjustes{position:relative}
+#btnAjustes.tem-atu::after{content:"";position:absolute;top:4px;right:4px;width:11px;height:11px;border-radius:50%;background:#f2c45a;box-shadow:0 0 0 2px #0a2c37,0 0 10px rgba(242,196,90,.8)}
