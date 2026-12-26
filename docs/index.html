@@ -279,8 +279,8 @@ footer .mp img{width:46px}
   var local = fetch("download/versao.json", { cache: "no-cache" }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
   var rel = fetch("https://api.github.com/repos/" + REPO + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
   Promise.all([local, rel]).then(function(r){
-    var v = r[0], R = r[1], apk = R && (R.assets || []).filter(function(a){ return /\.apk$/i.test(a.name); })[0];
-    if(apk && (!v || maior(R.tag_name, v.versao))){ mostra(apk.browser_download_url, null, String(R.tag_name).replace(/^v/i, ""), apk.size, new Date(R.published_at)); return; }
+    var v = r[0], R = r[1], apk = R && ((R.assets || []).filter(function(a){ return a.name === "PescaCF.apk"; })[0] || (R.assets || []).filter(function(a){ return /\.apk$/i.test(a.name) && !/atualiza/i.test(a.name); })[0]);
+    if(apk && (!v || maior(R.tag_name, v.versao))){ mostra("https://github.com/" + REPO + "/releases/latest/download/" + apk.name, null, String(R.tag_name).replace(/^v/i, ""), apk.size, new Date(R.published_at)); return; }
     if(v){ mostra("download/" + v.arquivo + "?v=" + v.versao, RAW + v.arquivo, v.versao, v.tamanho, new Date(v.data + "T12:00:00")); return; }
     semVersao();
   });

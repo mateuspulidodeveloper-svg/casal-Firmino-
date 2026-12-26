@@ -3566,7 +3566,7 @@ var Stories = (function(){
   /* ---------- compartilhar o app (só o arquivo: não existe link de download fixo) ---------- */
   function dlLinha(){
     var T = null, eu = null; try{ T = CF.downloads.total(); eu = CF.downloads.eu(); }catch(e){}
-    if(!T || !T.site) return "";
+    if(!T || !(T.site || T.rel)) return "";
     var F = CF.downloads.fmt;
     return "<button class='cp-dl' data-cpt='" + (eu ? "numero" : "cartaz") + "'>" + I("download", "i-xs") + "<span>Já são <b>" + F(T.site) + "</b> downloads" + (eu ? " · você é o <b>nº " + F(eu.n) + "</b>" : "") + "</span>" + (eu ? "<em>Postar</em>" : "") + "</button>";
   }

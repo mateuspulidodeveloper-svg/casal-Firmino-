@@ -139,8 +139,8 @@ h1 b{color:#f2c45a}
     btn.href = FIXO;
     sub.textContent = "Android · versão " + v + " · " + mb(apk.size);
     ver.textContent = "Versão " + v + ", de " + dia(r.published_at) + ". Direto do repositório oficial.";
-    $("contN").textContent = fmt(c.site);
-    $("contT").textContent = (c.site === 1 ? "download" : "downloads") + (c.app ? " · mais " + fmt(c.app) + (c.app === 1 ? " atualização" : " atualizações") + " pelo app" : "");
+    $("contN").textContent = c.site ? fmt(c.site) : "Seja o primeiro";
+    $("contT").textContent = (!c.site ? "a baixar o Pesca CF" : c.site === 1 ? "download" : "downloads") + (c.app ? " · mais " + fmt(c.app) + (c.app === 1 ? " atualização" : " atualizações") + " pelo app" : "");
     $("cont").hidden = false;
     mostrarQr(FIXO);
     return true;

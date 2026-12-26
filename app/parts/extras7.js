@@ -252,13 +252,13 @@ function dlContar(rels){
   return { site: site, app: app, ultimo: ultimo };
 }
 function dlRegistrar(c){
-  dlGravar("cf_dl", { site: c.site, app: c.app, t: Date.now() });
+  dlGravar("cf_dl", { site: c.site, app: c.app, t: Date.now(), rel: !!c.ultimo });
   var eu = dlLer("cf_dl_num");
   /* o número é a quantidade de downloads no momento em que este celular viu o contador pela primeira vez */
-  if(!eu && c.site > 0 && atuVersaoApp()){
-    eu = { n: c.site, t: Date.now(), v: atuVersaoApp() }; dlGravar("cf_dl_num", eu);
+  if(!eu && c.ultimo && atuVersaoApp()){
+    eu = { n: Math.max(1, c.site), t: Date.now(), v: atuVersaoApp() }; dlGravar("cf_dl_num", eu);
     var f = dlFaixa(eu.n);
-    try{ Ofertas.oferecer({ k: "app", grande: eu.n <= 100, chave: "dlnum", ic: "star", cor: f.cor, sub: "Seu número no Pesca CF", tit: "Pescador nº " + dlFmt(eu.n), txt: "Você chegou ao app quando ele tinha " + dlFmt(eu.n) + " downloads" + (f.sel ? ": está entre os " + f.sel.toLowerCase().replace("top ", "") + (f.sel.indexOf("Top") === 0 ? " primeiros" : "") : "") + ". Esse número fica guardado no seu celular.",
+    try{ Ofertas.oferecer({ k: "app", grande: eu.n <= 100, chave: "dlnum", ic: "star", cor: f.cor, sub: "Seu número no Pesca CF", tit: "Pescador nº " + dlFmt(eu.n), txt: "Você chegou ao app quando ele tinha " + dlFmt(eu.n) + (eu.n === 1 ? " download" : " downloads") + (f.sel ? ": está entre os " + f.sel.toLowerCase().replace("top ", "") + (f.sel.indexOf("Top") === 0 ? " primeiros" : "") : "") + ". Esse número fica guardado no seu celular.",
       bts: [{ t: "Postar meu número", ic: "share", f: function(){ CF.stories.abrir("numero"); } }, { t: "Indicar o app", ic: "chat", f: function(){ CF.qrApp(); } }] }) || toast("Você é o pescador nº " + dlFmt(eu.n) + " do Pesca CF!"); }catch(e){}
   }
   atuAjustes();
@@ -390,8 +390,8 @@ function atuAjustes(){
     "<div class='atu-info'>" + linhas.map(function(l){ return "<div><span>" + l[0] + "</span><b>" + l[1] + "</b></div>"; }).join("") + "</div>" +
     "<div class='set-row'><div>Procurar sozinho<small>Ao abrir o app, com internet (no máximo a cada 6 horas). Mostra as novidades e pergunta antes de baixar.</small></div><label class='switch'><input type='checkbox' id='swAtu'" + (atuLigada() ? " checked" : "") + "><i></i></label></div>";
   var T = dlLer("cf_dl"), eu = dlLer("cf_dl_num"), f = eu && dlFaixa(eu.n);
-  if(T && T.site > 0){
-    h += "<div class='atu-sep'>Downloads</div><div class='dl-card'><div class='dl-tot'>" + I("download") + "<div><b>" + dlFmt(T.site) + "</b><small>downloads do Pesca CF</small></div></div>" +
+  if(T && (T.site > 0 || T.rel)){
+    h += "<div class='atu-sep'>Downloads</div><div class='dl-card'><div class='dl-tot'>" + I("download") + "<div><b>" + dlFmt(T.site) + "</b><small>" + (T.site === 1 ? "download" : "downloads") + " do Pesca CF</small></div></div>" +
       (eu ? "<div class='dl-eu' style='--dl:" + f.cor + "'><small>Seu número</small><b>nº " + dlFmt(eu.n) + "</b>" + (f.sel ? "<span>" + esc(f.sel) + "</span>" : "") + "</div>" : "") + "</div>" +
       "<div class='dl-obs'>" + (T.app ? "Mais " + dlFmt(T.app) + (T.app === 1 ? " atualização feita" : " atualizações feitas") + " pelo app. " : "") + "Contado pelo GitHub " + atuQuando(T.t) + "." + (eu ? " Seu número fica só neste celular: é quantos downloads o app tinha quando você chegou." : "") + "</div>" +
       (eu ? "<div class='dl-bts'><button class='btn sm' data-dlaj='post'>" + I("share", "i-xs") + "Postar meu número</button></div>" : "");
