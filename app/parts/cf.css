@@ -3329,3 +3329,28 @@ html.economia #oceanBg{opacity:.85}
 #cfPromo{align-items:flex-start}
 #cfPromo .pj-card{margin:auto}
 @media (max-height:720px){#cfPromo .pj-card{padding-top:14px}#cfPromo h2.pj-tit{font-size:22px;margin-bottom:9px}.pj-sec{padding:9px 11px 10px;margin-bottom:7px}#cfPromo .pj-sec p{font-size:11.8px;margin:6px 0 8px}.pj-logo{width:40px;height:40px}.pj-ig,.pj-ouvir{min-height:42px}}
+
+/* figurinha que vira: verso com como pegar, cores e observações (cresce por cima das vizinhas, do tamanho de 2x2) */
+.alb-fig{-webkit-tap-highlight-color:transparent}
+.alb-fig.gira,.alb-fig.virada{animation:none!important}
+.alb-fig.virada{overflow:visible;z-index:6}
+.alb-fig.aperta{transform:scale(.95);transition:transform .45s ease}
+.alb-fig.virada>:not(.alb-verso){visibility:hidden}
+.alb-fig.virada::before,.alb-fig.virada::after{display:none}
+.alb-verso{display:none;position:absolute;left:-2px;top:-2px;width:calc(200% + 12px);min-height:calc(200% + 12px);box-sizing:border-box;z-index:3;flex-direction:column;align-items:stretch;gap:3px;padding:10px 11px 10px;text-align:left;font-weight:500;font-size:11.5px;line-height:1.38;color:rgba(228,240,242,.92);border-radius:14px;border:2px solid var(--fc,#5c7076);box-shadow:0 14px 34px rgba(0,0,0,.55);
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 7px,transparent 7px 14px),linear-gradient(165deg,#134250,#0a1d24)}
+.alb-fig.vd .alb-verso{left:auto;right:-2px}
+.alb-fig.virada .alb-verso{display:flex}
+.alb-verso .av-n{position:static;background:none;padding:0;border-radius:0;font-style:normal;font-family:"CF Playfair",Georgia,serif;font-size:17px;font-weight:700;color:#fff;line-height:1.15}
+.alb-verso .av-t{display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:900;color:#cfd8dc}
+.alb-verso .av-t .i{width:12px;height:12px}
+.alb-verso .av-s{display:block;margin-top:5px;font-size:8.5px;letter-spacing:1.3px;text-transform:uppercase;font-weight:900;color:#9fd8ce}
+.alb-verso p{margin:0}
+.alb-verso ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.alb-verso li{display:flex;gap:6px;align-items:flex-start}
+.alb-verso li s{flex:0 0 auto;width:10px;height:10px;margin-top:2px;border-radius:50%;background:var(--vc);text-decoration:none}
+.alb-verso li s.bd{background:none;border:2px solid var(--vc);border-radius:3px;width:8px;height:8px}
+.alb-fig .alb-verso .av-ver{color:#1a1206!important;margin-top:auto;padding:8px 6px;border-radius:10px;text-align:center;font-size:12px;font-weight:900;color:#1a1206;background:#f2c45a}
+.alb-verso .av-ver::before{content:"";display:block;height:4px}
+.alb-verso .av-x{position:absolute;top:8px;right:9px;font-size:9px;font-weight:800;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.alb-fig.aperta{transform:none}}
