@@ -240,6 +240,12 @@ def main():
             os.makedirs(os.path.dirname(os.path.join(base, rel)), exist_ok=True)
             with open(os.path.join(base, rel), "wb") as f:
                 f.write(dados)
+    # página de download (docs/baixar): usa a mesma biblioteca do QR Code do app
+    baixar = os.path.join(os.path.dirname(DIST), "docs", "baixar")
+    os.makedirs(baixar, exist_ok=True)
+    qr = ler(APP, "parts", "qrcode_lib.js")
+    with open(os.path.join(baixar, "qr.js"), "w", encoding="utf-8") as f:
+        f.write(qr)
     java = montar_java(html)
     with open(os.path.join(DIST, "CasalFirmino_onCreate.java"), "w", encoding="utf-8") as f:
         f.write(java)

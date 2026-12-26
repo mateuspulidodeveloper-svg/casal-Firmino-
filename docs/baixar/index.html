@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Baixar o Pesca CF · App de pesca de Ubatuba</title>
+<meta name="description" content="Baixe grátis o Pesca CF (Casal Firmino): maré, clima e pesca de Ubatuba no seu Android.">
+<meta name="theme-color" content="#0a2c37">
+<meta property="og:title" content="Baixar o Pesca CF">
+<meta property="og:description" content="O app de pesca de Ubatuba. Grátis para Android.">
+<meta property="og:image" content="https://mateuspulidodeveloper-svg.github.io/casal-Firmino-/site/og.jpg">
+<meta property="og:url" content="https://mateuspulidodeveloper-svg.github.io/casal-Firmino-/baixar/">
+<link rel="icon" href="../site/icon512.png">
+<link rel="apple-touch-icon" href="../site/icon512.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+<style>
+:root{--mar:#43C5B0;--ouro:#e9b949;--texto:#f2f7f7;--suave:rgba(228,240,242,.72)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#05151b}
+body{font-family:Inter,Roboto,Arial,sans-serif;color:var(--texto);min-height:100vh;background:radial-gradient(120% 70% at 70% 0%,#14505f 0%,#0a2c37 45%,#05151b 100%) fixed;-webkit-font-smoothing:antialiased;line-height:1.5}
+a{color:inherit}
+main{max-width:460px;margin:0 auto;padding:34px 20px 40px;text-align:center}
+.logo{width:104px;height:104px;border-radius:26px;box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.1)}
+h1{font-family:"Playfair Display",serif;font-style:italic;font-size:40px;line-height:1.1;margin:16px 0 4px}
+h1 b{color:#f2c45a}
+.sub{color:var(--suave);font-size:15px}
+.cont{margin:22px auto 0;display:inline-flex;align-items:center;gap:12px;padding:12px 18px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);text-align:left}
+.cont[hidden]{display:none}
+.cont svg{width:30px;height:30px;color:var(--mar);flex:0 0 auto}
+.cont b{display:block;font-size:26px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.cont small{display:block;font-size:12.5px;color:var(--suave)}
+.btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;text-decoration:none;font-weight:900;font-size:19px;padding:18px 22px;border-radius:18px;border:0;cursor:pointer;margin-top:22px;background:linear-gradient(135deg,#f8e6b8,#e9b949 50%,#d4943a);color:#1d1503;box-shadow:0 14px 34px rgba(233,185,73,.3)}
+.btn:active{transform:scale(.98)}
+.btn svg{width:26px;height:26px}
+.btn small{display:block;font-size:12.5px;font-weight:700;opacity:.75;text-align:left}
+.btn.vidro{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#fff;box-shadow:none;font-size:15px;padding:13px 18px;margin-top:10px}
+.versao{font-size:13px;color:var(--suave);margin-top:10px;min-height:20px}
+.aviso{margin-top:18px;text-align:left;background:rgba(233,185,73,.1);border:1px solid rgba(233,185,73,.4);border-radius:16px;padding:14px 16px;font-size:14.5px;color:var(--suave)}
+.aviso[hidden]{display:none}
+.aviso>b{display:block;color:#f4d58e;font-size:16px;margin-bottom:4px}
+.qr{margin-top:26px;padding:18px;border-radius:22px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.qr[hidden]{display:none}
+.qr .cod{background:#fff;border-radius:16px;padding:8px;width:220px;margin:0 auto 12px}
+.qr .cod svg{display:block;width:100%;height:auto}
+.qr p{font-size:14px;color:var(--suave)}
+.passos{margin-top:26px;text-align:left;display:grid;gap:10px;counter-reset:p}
+.passos div{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.2);font-size:14.5px;color:var(--suave)}
+.passos div:before{counter-increment:p;content:counter(p);flex:0 0 26px;height:26px;border-radius:50%;background:var(--mar);color:#06211d;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:14px}
+.passos b{color:var(--texto)}
+.rod{margin-top:28px;font-size:13px;color:rgba(228,240,242,.5)}
+.rod a{margin:0 6px}
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="../site/icon512.png" alt="Ícone do Pesca CF">
+  <h1>Pesca <b>CF</b></h1>
+  <p class="sub">O app de pesca de Ubatuba · Casal Firmino<br>Grátis para Android</p>
+
+  <div class="cont" id="cont" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
+    <span><b id="contN">0</b><small id="contT">downloads</small></span>
+  </div>
+
+  <a class="btn" id="btn" href="../download/CasalFirmino.apk">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
+    <span>Baixar o app<small id="btnSub">procurando a versão mais nova…</small></span>
+  </a>
+  <div class="versao" id="versao"></div>
+
+  <div class="aviso" id="inApp" hidden>
+    <b>Abra no navegador do celular</b>
+    O navegador do Instagram e do WhatsApp não deixa baixar apps. Toque em <b>⋮</b> (ou <b>…</b>) no canto da tela e escolha <b>Abrir no navegador</b>.
+    <button class="btn vidro" id="copiar" type="button">Copiar o link desta página</button>
+  </div>
+
+  <div class="qr" id="qr" hidden>
+    <div class="cod" id="qrCod"></div>
+    <p><b>Está no computador?</b> Aponte a câmera do celular para o código e baixe direto nele.</p>
+  </div>
+
+  <div class="passos">
+    <div><span>Toque em <b>Baixar o app</b>. O arquivo <i>PescaCF.apk</i> vai para a pasta Downloads.</span></div>
+    <div><span>Abra o arquivo pela notificação ou pela pasta Downloads.</span></div>
+    <div><span>Se o celular pedir, toque em <b>Configurações</b> e ligue <b>Permitir desta fonte</b>. Volte e toque em <b>Instalar</b>.</span></div>
+  </div>
+
+  <p class="rod">
+    <a href="../">Conheça o app</a>·<a href="../termos.html">Termos e privacidade</a>·<a href="https://www.instagram.com/firminocasal/" target="_blank" rel="noopener">@firminocasal</a>
+  </p>
+</main>
+<script src="qr.js"></script>
+<script>
+(function(){
+  var REPO = "mateuspulidodeveloper-svg/casal-Firmino-";
+  var FIXO = "https://github.com/" + REPO + "/releases/latest/download/PescaCF.apk";
+  var $ = function(i){ return document.getElementById(i); };
+  var btn = $("btn"), sub = $("btnSub"), ver = $("versao");
+  var mb = function(n){ return (n / 1048576).toFixed(1).replace(".", ",") + " MB"; };
+  var fmt = function(n){ return n.toLocaleString("pt-BR"); };
+  var dia = function(d){ return new Date(d).toLocaleDateString("pt-BR"); };
+
+  var ua = navigator.userAgent || "";
+  if(/Instagram|FBAN|FBAV|FB_IAB|WhatsApp|Line\/|TikTok|musical_ly|; wv\)/i.test(ua)){
+    $("inApp").hidden = false;
+    $("copiar").onclick = function(){
+      var u = location.href.split("#")[0], b = this, ok = function(){ b.textContent = "Link copiado! Cole no Chrome"; };
+      if(navigator.clipboard) navigator.clipboard.writeText(u).then(ok, function(){ prompt("Copie o link:", u); });
+      else prompt("Copie o link:", u);
+    };
+  }
+  var celular = /Android|iPhone|iPad|Mobile/i.test(ua);
+  function mostrarQr(link){
+    if(celular || typeof qrcode !== "function") return;
+    var q = qrcode(0, "M"); q.addData(link); q.make();
+    var n = q.getModuleCount(), m = 4, t = n + m * 2, d = "";
+    for(var r = 0; r < n; r++) for(var c = 0; c < n; c++) if(q.isDark(r, c)) d += "M" + (c + m) + " " + (r + m) + "h1v1h-1z";
+    $("qrCod").innerHTML = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 " + t + " " + t + "' shape-rendering='crispEdges'><rect width='100%' height='100%' fill='#fff'/><path d='" + d + "' fill='#06222a'/></svg>";
+    $("qr").hidden = false;
+  }
+
+  /* contador: soma os downloads de todos os lançamentos do GitHub */
+  function contar(rels){
+    var site = 0, app = 0, ultimo = null;
+    rels.forEach(function(r){
+      if(r.draft) return;
+      if(!ultimo && !r.prerelease) ultimo = r;
+      (r.assets || []).forEach(function(a){
+        if(!/\.apk$/i.test(a.name)) return;
+        if(/atualiza/i.test(a.name)) app += a.download_count; else site += a.download_count;
+      });
+    });
+    return { site: site, app: app, ultimo: ultimo };
+  }
+  function mostrar(c){
+    var r = c.ultimo, apk = r && (r.assets || []).filter(function(a){ return /\.apk$/i.test(a.name) && !/atualiza/i.test(a.name); })[0];
+    if(!apk) return false;
+    var v = String(r.tag_name).replace(/^v/i, "");
+    btn.href = FIXO;
+    sub.textContent = "Android · versão " + v + " · " + mb(apk.size);
+    ver.textContent = "Versão " + v + ", de " + dia(r.published_at) + ". Direto do repositório oficial.";
+    $("contN").textContent = fmt(c.site);
+    $("contT").textContent = (c.site === 1 ? "download" : "downloads") + (c.app ? " · mais " + fmt(c.app) + (c.app === 1 ? " atualização" : " atualizações") + " pelo app" : "");
+    $("cont").hidden = false;
+    mostrarQr(FIXO);
+    return true;
+  }
+  function reserva(){
+    fetch("../download/versao.json", { cache: "no-cache" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
+      if(!v){ sub.textContent = "Android"; return; }
+      btn.href = "../download/" + v.arquivo + "?v=" + v.versao;
+      btn.setAttribute("download", "PescaCF.apk");
+      sub.textContent = "Android · versão " + v.versao + " · " + mb(v.tamanho);
+      ver.textContent = "Versão " + v.versao + ", de " + dia(v.data + "T12:00:00") + ".";
+      mostrarQr(location.href.split("#")[0]);
+    }).catch(function(){ sub.textContent = "Android"; });
+  }
+
+  var CH = "cf_baixar_cache", guard = null;
+  try{ guard = JSON.parse(localStorage.getItem(CH) || "null"); }catch(e){}
+  if(guard && Date.now() - guard.t < 5 * 60000 && mostrar(guard.c)) return;
+  fetch("https://api.github.com/repos/" + REPO + "/releases?per_page=100", { headers: { Accept: "application/vnd.github+json" } })
+    .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); })
+    .then(function(rels){
+      var c = contar(rels);
+      try{ localStorage.setItem(CH, JSON.stringify({ t: Date.now(), c: c })); }catch(e){}
+      if(!mostrar(c)) reserva();
+    })
+    .catch(function(){ if(!(guard && mostrar(guard.c))) reserva(); });
+})();
+</script>
+</body>
+</html>
