@@ -496,7 +496,8 @@ var Gestos = (function(){
         if(a === "sol"){ trocaSol(); montaMais(); return; }
         closeSheet("sheetMais");
         setTimeout(function(){
-          if(a === "busca") abrirBusca();
+          if(a.indexOf("st:") === 0){ try{ var t = a.slice(3); if(t === "menu") CF.stories.menu(); else if(t === "surpresa") CF.stories.surpresa(); else CF.stories.abrir(t, CF.stories.sortear(t)); }catch(er){} }
+          else if(a === "busca") abrirBusca();
           else if(a === "ajuda"){ try{ CF.ajuda.central(""); }catch(er){} }
           else { var alvo = document.getElementById(a); if(alvo) alvo.click(); }
         }, 220);
@@ -506,9 +507,20 @@ var Gestos = (function(){
   }
   function montaMais(){
     var el = document.getElementById("gsMaisB"); if(!el) return;
-    var hb = [].slice.call(document.querySelectorAll("#header .hdr-actions > .hdr-btn")).filter(function(x){ return x.id && x.id !== "hdrMais"; });
+    /* o botão de compartilhar abria a central de posts: agora ela tem a seção própria logo abaixo */
+    var temSt = !!(window.CF && CF.stories && CF.stories.menu);
+    var hb = [].slice.call(document.querySelectorAll("#header .hdr-actions > .hdr-btn")).filter(function(x){ return x.id && x.id !== "hdrMais" && !(temSt && x.id === "btnEnviarApp"); });
     var nome = { btnAtualizar: "Atualizar a previsão", btnEnviarApp: "Compartilhar o app", btnNos: "Nós dois", btnAjustes: "Ajustes" };
-    var h = "<div class='gs-mgrade'><button data-gsm='busca'>" + I("search") + "<span>Buscar</span></button>" +
+    var h = "";
+    if(temSt){
+      var nM = 0; try{ nM = Object.keys(CF.stories.M).length; }catch(e){}
+      var rap = [["sabia", "sparkle", "Você sabia?"], ["conheca", "fish", "Conheça o peixe"], ["quiz", "search", "Qual é esse peixe?"], ["mito", "info", "Verdade ou mito"]].filter(function(x){ try{ return CF.stories.M[x[0]].pode(); }catch(e){ return false; } });
+      h += "<div class='gs-stsec'><div class='gs-stt'><span class='gs-stic'>" + I("layers") + "</span><span><b>Posts e stories</b><small>" + (nM ? nM + " modelos prontos" : "Modelos prontos") + " para Instagram e WhatsApp</small></span></div>" +
+        "<div class='gs-stbts'><button class='gs-stpri' data-gsm='st:menu'>" + I("share") + "<span>Abrir os modelos</span></button><button class='gs-stsur' data-gsm='st:surpresa'>" + I("sync") + "<span>Post surpresa</span></button></div>" +
+        (rap.length ? "<div class='gs-strap'><small>Sorteia o conteúdo, mesmo modelo:</small><div>" + rap.map(function(x){ return "<button data-gsm='st:" + x[0] + "'>" + I(x[1], "i-xs") + "<span>" + x[2] + "</span></button>"; }).join("") + "</div></div>" : "") + "</div>";
+      h += "<div class='gs-msub'>Ferramentas</div>";
+    }
+    h += "<div class='gs-mgrade'><button data-gsm='busca'>" + I("search") + "<span>Buscar</span></button>" +
       hb.map(function(x){ var sv = x.querySelector("svg"); return "<button data-gsm='" + x.id + "'" + (x.id === "btnAjustes" && document.getElementById("navMais").classList.contains("tem-nova") ? " class='nova'" : "") + ">" + (sv ? sv.outerHTML : "") + "<span>" + esc(nome[x.id] || x.getAttribute("aria-label") || "") + "</span></button>"; }).join("") +
       "<button data-gsm='ajuda'>" + I("info") + "<span>Ajuda e cores</span></button></div>";
     h += "<button class='gs-msol' data-gsm='sol'>" + I("sun") + "<span><b>Modo sol forte</b><small>" + solTxt() + " · letras maiores e mais contraste para ler na praia</small></span><em>trocar</em></button>";

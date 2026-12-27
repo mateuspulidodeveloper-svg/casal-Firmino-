@@ -120,7 +120,7 @@ var P = [
    sobre: "Caranguejo nadador de patas azuladas. Bom de pegar com puçá.", onde: "Mangue, píer e beira de rio.", epoca: "O ano todo, melhor no verão.", isca: "Puçá com cabeça de peixe ou frango.", tam: "10–15 cm (carapaça)", dica: "Pegue por trás para fugir das garras.", aviso: "Fêmeas com ovos: devolva.",
    d: { f: "siri", h: .5, c: "#5c7d8f", b: "#d8dfe2", n: "#3f6fb0", m: [], r: "" } },
  { id: "polvo", nome: "Polvo", sci: "Octopus vulgaris / O. insularis", r: 2, hab: ["costao"], tipo: "outro", wiki: "Octopus insularis",
-   sobre: "Esperto e camuflado, vive em tocas nas pedras.", onde: "Costões e lajes rasas.", epoca: "O ano todo.", isca: "Isca artificial de polvo, caranguejo.", tam: "30–80 cm", dica: "Tocas com conchas na porta costumam ter polvo.", aviso: "Tem tamanho mínimo e defeso.",
+   sobre: "Esperto e camuflado, vive em tocas nas pedras.", onde: "Costões e lajes rasas.", epoca: "O ano todo.", isca: "Isca artificial de polvo, caranguejo.", tam: "30–80 cm", dica: "Tocas com conchas na porta costumam ter polvo.", aviso: "Regra para o amador em SP ainda não confirmada. Devolva os pequenos.",
    d: { f: "polvo", h: .6, c: "#a0574a", b: "#c98a7a", n: "#8a4638", m: [], r: "" } }
 ];
 var RAR = { 1: "Comum", 2: "Menos comum", 3: "Raro" };

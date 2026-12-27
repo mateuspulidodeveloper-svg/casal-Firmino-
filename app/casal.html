@@ -717,7 +717,10 @@ function buildDays(){
       if(i === 0) label = "HOJE";
       else if(daily[i]) label = weekdayShort(new Date(daily[i] + "T00:00:00"));
       else label = "DIA " + (i+1);
-      chip.textContent = label;
+      var dt = daily[i] ? new Date(daily[i] + "T00:00:00") : new Date(Date.now() + i * 864e5);
+      /* dia da semana e, embaixo, o dia do mês: centralizados no cartão */
+      chip.innerHTML = "<b>" + label + "</b><small>" + dt.getDate() + "</small>";
+      chip.setAttribute("aria-label", label + " " + dt.getDate());
       chip.setAttribute("data-day", i);
       chip.addEventListener("click", (function(idx){
         return function(){

@@ -2244,7 +2244,7 @@ var Stories = (function(){
       var id = SABI[op.sab] !== undefined ? op.sab : sabDia(), x = SAB[SABI[id]], X = { cd: {}, l: [] };
       try{ X.cd = CFPrev.conditions(Date.now()) || {}; }catch(e){} try{ X.mares = CFPrev.mares().filter(function(m){ return m.t >= dia0(0) && m.t < dia0(1); }); }catch(e){} try{ X.dia = resumoDia(0); }catch(e){}
       var pid = op.pid && CFPeixes.porId[op.pid] ? op.pid : null;
-      if(!pid && x.px){ var dl = CFPeixes.lista.filter(function(p){ return x.px === "regra" ? typeof LEGAL_PEIXES !== "undefined" && LEGAL_PEIXES[p.id] && LEGAL_PEIXES[p.id].min : x.px === "difere" ? p.difere && (p.parecidos || []).some(function(z){ return z !== p.id; }) : x.px === "dif" ? CF.album.dificuldade(p.id).n >= 4 : true; }); var d0x = Math.floor(Date.now() / 864e5); pid = (dl[d0x % dl.length] || CFPeixes.lista[0]).id; }
+      if(!pid && x.px){ var dl = CFPeixes.lista.filter(function(p){ return x.px === "regra" ? typeof LEGAL_PEIXES !== "undefined" && LEGAL_PEIXES[p.id] && LEGAL_PEIXES[p.id].min : x.px === "difere" ? p.difere && (p.parecidos || []).some(function(z){ return z !== p.id; }) : x.px === "dif" ? CF.album.dificuldade(p.id).n >= 4 : true; }); var d0x = op.sorte !== undefined && isFinite(+op.sorte) ? +op.sorte : Math.floor(Date.now() / 864e5); pid = (dl[d0x % dl.length] || CFPeixes.lista[0]).id; }
       var esp = x.s === 1 ? carregarAgua().then(function(){ X.l = avaliar(Date.now()); }) : Promise.resolve();
       return Promise.all([esp, pid && x.px !== "epoca" ? prepCarta(pid) : null]).then(function(r){
         var D = { id: id, x: x, X: X, q: r[1], pid: pid, num: SABI[id] + 1 };
@@ -2631,6 +2631,93 @@ var Stories = (function(){
       var so = D.p.sobre || D.p.dica || ""; if(so){ fnt(c, 30, 600); var l = quebra(c, so, W - 260).slice(0, o.feed ? 3 : 5); entra(c, 2.2, function(){ vidro(o, 80, yb + 40, W - 160, l.length * 44 + 60, 30); l.forEach(function(t, i){ tx(c, t, 120, yb + 100 + i * 44, 30, P.fg, 600); }); }); }
       rodape(o, { cta: "Ficha completa no app Pesca CF", cred: D.cred });
     } };
+
+  /* 5b. conheça o peixe: a ficha de um peixe de Ubatuba, só com o que está na ficha do app (sem inventar) */
+  var RARN = ["", "Comum", "Menos comum", "Raro", "Muito raro"];
+  var HABN = { praia: "Praia", costao: "Costão", pier: "Píer", mangue: "Mangue", rio: "Rio e canal", barco: "Barco", mar: "Mar aberto" };
+  function conhecaLista(){ var F = window.CFPeixesFotos || {}; return CFPeixes.lista.filter(function(p){ return F[p.id] && p.sobre; }); }
+  function conhecaLinhas(p){
+    var L = (typeof LEGAL_PEIXES !== "undefined" && LEGAL_PEIXES[p.id]) || null, l = [];
+    if(p.onde) l.push(["Onde vive", p.onde]);
+    if(p.epoca) l.push(["Época", p.epoca]);
+    if(p.isca) l.push(["Isca", p.isca]);
+    /* a regra vem antes do tamanho comum: é a informação mais importante se faltar espaço */
+    if(L && (L.n === "proibido" || L.n === "ameacado")) l.push(["Regra", "Não pode ser levado: devolva ao mar."]);
+    else if(L && L.min) l.push(["Tamanho mínimo", L.min]);
+    else if(L && L.obs) l.push(["Atenção", L.obs]);
+    else if(p.aviso) l.push(["Atenção", p.aviso]);
+    if(p.tam) l.push(["Tamanho", p.tam]);
+    return l;
+  }
+  M.conheca = { nome: "Conheça o peixe", ic: "fish", desc: "A ficha de um peixe de Ubatuba: onde vive, época, isca e tamanho. Use Sortear para trocar o peixe.", feed: true,
+    pode: function(){ return conhecaLista().length > 0; },
+    prep: function(op){
+      var L = conhecaLista(), p = op.pid && CFPeixes.porId[op.pid] ? CFPeixes.porId[op.pid] : L[(diaAno() * 11 + 5) % L.length];
+      return fotoPeixe(p.id).then(function(im){ return { p: p, pid: p.id, im: im, l: conhecaLinhas(p), cred: creditoPeixes([p.id]) }; });
+    },
+    est: function(){ return "info"; },
+    titulo: function(D){ return D.p.nome; },
+    frases: function(D){ return [D.p.nome, "Conheça esse peixe", "Peixe de Ubatuba"]; },
+    vivo: function(D){ return RARN[D.p.r || 1] || "Peixe de Ubatuba"; },
+    texto: function(op, D){ var p = D.p; return "Conheça: " + p.nome + (p.sci ? " (" + p.sci.split("/")[0].trim() + ")" : "") + ". " + (p.sobre || "") + " " + D.l.map(function(x){ return x[0] + ": " + x[1].replace(/\.$/, "") + "."; }).join(" ") + (D.l.some(function(x){ return x[0] === "Tamanho mínimo" || x[0] === "Regra"; }) ? " Regras conferidas em " + LEGAL_DATA + "; confira a norma atual antes de pescar." : ""); },
+    textos: function(op, D){ return [M.conheca.texto(op, D), "Você conhece: " + D.p.nome.toLowerCase() + "? " + (D.p.sobre || "") + " Ficha completa no app grátis Pesca CF.", D.p.nome + ": onde achar, época e isca em Ubatuba. Salva pra próxima pescaria."]; },
+    tags: function(D){ return ["#peixesdeubatuba", "#conhecaopeixe", "#" + semAcento(D.p.nome).replace(/[^a-z0-9]/g, "")]; },
+    alt: function(D){ return "Foto recortada (" + D.p.nome + "), com o nome em cima e a ficha embaixo: " + D.l.map(function(x){ return x[0] + ": " + x[1]; }).join("; ") + "."; },
+    opcoesHtml: function(op, D){ return grupo("Peixe", conhecaLista().map(function(p){ return chip("data-stos", "pid:" + p.id, esc(p.nome), D.pid === p.id); }), "st-rola"); },
+    cont: function(o, D){
+      var c = o.c, P = o.P, L = o.L, p = D.p, y = gancho(o, p.tipo === "outro" ? "Conheça a espécie" : "Conheça o peixe", L.top - 40, 0.3); y = titulo(o, y + 46);
+      y += 6;
+      if(p.sci) entra(c, 0.5, function(){ c.save(); c.font = "italic 600 30px 'CF Playfair', Georgia, serif"; c.fillStyle = P.f2; c.textAlign = "left"; c.fillText(p.sci.split("/")[0].trim(), 80, y); c.restore(); });
+      y += 30;
+      /* raridade e onde aparece: só o que está na ficha */
+      var sx = 80; sx += selo(o, (RARN[p.r || 1] || "Comum").toUpperCase(), sx, y, 0.7) + 12;
+      (p.hab || []).slice(0, 3).forEach(function(h, i){ if(HABN[h] && sx < W - 260) sx += selo(o, HABN[h].toUpperCase(), sx, y, 0.8 + i * 0.1, P.claro ? "rgba(12,29,36,.08)" : "rgba(255,255,255,.1)", P.fg) + 12; });
+      y += 74;
+      var fh = o.feed ? 270 : 360, cy = y + fh / 2;
+      entra(c, 1, function(){ palco(c, D.im, W / 2, cy, o.feed ? 640 : 780, rgba(P.ar, 0.28)); });
+      y += fh + 16;
+      fnt(c, 27, 600);
+      /* cada item entra inteiro ou não entra: nada cortado no meio da frase (a legenda leva todos) */
+      var lb = 230, tw = W - 160 - lb - 40, rows = [], hT = 0, fim = L.fim - 10, maxL = o.feed ? 3 : 4;
+      D.l.forEach(function(x){ var ls = quebra(c, x[1], tw); if(ls.length > maxL) return; var h = ls.length * 36 + 26; if(y + 30 + hT + h > fim) return; rows.push([x[0], ls, h]); hT += h; });
+      if(rows.length) entra(c, 1.6, function(){
+        vidro(o, 80, y, W - 160, hT + 34, 32);
+        var yy = y + 22;
+        rows.forEach(function(r, i){
+          if(i){ c.strokeStyle = P.lin; c.lineWidth = 2; c.beginPath(); c.moveTo(112, yy - 4); c.lineTo(W - 112, yy - 4); c.stroke(); }
+          fnt(c, 25, 800); quebra(c, r[0], lb - 16).forEach(function(t, j){ tx(c, t, 112, yy + 36 + j * 30, 25, P.a, 800); });
+          r[1].forEach(function(t, j){ tx(c, t, 112 + lb, yy + 36 + j * 36, 27, P.fg, 600); });
+          yy += r[2];
+        });
+      });
+      var regra = rows.some(function(x){ return x[0] === "Tamanho mínimo" || x[0] === "Regra"; });
+      rodape(o, { aviso: regra ? "Regra conferida em " + LEGAL_DATA + ". Confira a norma atual antes de pescar." : "", cta: "68 peixes de Ubatuba no app Pesca CF", cred: D.cred });
+    } };
+
+  /* ---- sorteio: o mesmo modelo com outro conteúdo, sem repetir os últimos sorteados ---- */
+  function sortIdx(chave, n){
+    if(n <= 1) return 0;
+    var h = lerLS("cf_sorteio", {}); if(!h || typeof h !== "object") h = {};
+    var l = Array.isArray(h[chave]) ? h[chave] : [], rec = l.slice(-Math.min(n - 1, 15)), livres = [];
+    for(var i = 0; i < n; i++) if(rec.indexOf(i) < 0) livres.push(i);
+    var k = livres.length ? livres[Math.floor(Math.random() * livres.length)] : Math.floor(Math.random() * n);
+    l.push(k); h[chave] = l.slice(-30); try{ localStorage.setItem("cf_sorteio", JSON.stringify(h)); }catch(e){}
+    return k;
+  }
+  var SORTEIO = {
+    sabia: function(){ var x = SAB[sortIdx("sabia", SAB.length)], o = { sab: x.id }; if(x.px && x.px !== "epoca") o.sorte = String(Math.floor(Math.random() * 997)); return o; },
+    quiz: function(){ var L = quizLista(); return { pid: L[sortIdx("quiz", L.length)].id }; },
+    conheca: function(){ var L = conhecaLista(); return { pid: L[sortIdx("conheca", L.length)].id }; },
+    mito: function(){ return { mito: String(sortIdx("mito", MITOS.length)) }; },
+    dica: function(){ return { dica: String(sortIdx("dica", DICAS.length)) }; }
+  };
+  var SORT_O = { sabia: "outro assunto", quiz: "outro peixe", conheca: "outro peixe", mito: "outro ditado", dica: "outra dica" };
+  function sortear(t){ return SORTEIO[t] ? SORTEIO[t]() : {}; }
+  /* post surpresa: sorteia o modelo e o conteúdo */
+  function surpresa(){
+    var ks = Object.keys(SORTEIO).filter(function(k){ return M[k] && podeK(k); }); if(!ks.length) return;
+    var t = ks[Math.floor(Math.random() * ks.length)]; abrir(t, sortear(t));
+  }
 
   /* 6. verdade ou mito de pescador */
   var MITOS = [
@@ -3251,7 +3338,7 @@ var Stories = (function(){
     cont: function(o, D){ denTela(o, D, D.x.telas[0], 1, D.x.telas.length === 1); },
     cenaN: function(o, D, cena){ D.ci = cena; var tl = D.x.telas[cena - 1]; if(tl) denTela(o, D, tl, cena, cena === D.x.telas.length); else denConvite(o, D); },
     extra: function(o, D){ M.dentro.cenaN(o, D, 2); } };
-  var ORDEM = ["mar", "feriado", "fds", "virou", "agua", "alerta", "chuva", "antes", "clima", "semana", "sabia", "dentro", "dica", "caicara", "estacao", "regras", "isca", "lua", "conta", "quiz", "mito", "enquete", "receita", "tainha", "pescaria", "ano", "pacote", "figurinha", "figdia", "variacoes", "album", "faltam", "dificeis", "compara", "conquista", "carteira", "mural", "mapa", "placar", "duelopx", "linha", "aniver", "trofeu", "recorde", "colecao", "lugar", "mes", "duelo", "convite", "agora", "numero", "radio", "ouvinte", "novidades", "cartaz"];
+  var ORDEM = ["mar", "feriado", "fds", "virou", "agua", "alerta", "chuva", "antes", "clima", "semana", "sabia", "conheca", "dentro", "dica", "caicara", "estacao", "regras", "isca", "lua", "conta", "quiz", "mito", "enquete", "receita", "tainha", "pescaria", "ano", "pacote", "figurinha", "figdia", "variacoes", "album", "faltam", "dificeis", "compara", "conquista", "carteira", "mural", "mapa", "placar", "duelopx", "linha", "aniver", "trofeu", "recorde", "colecao", "lugar", "mes", "duelo", "convite", "agora", "numero", "radio", "ouvinte", "novidades", "cartaz"];
 
   /* ---------- desenho de um quadro ---------- */
   function preparar(){ return LOGO ? Promise.resolve() : svg(LOGO_CF, 256).then(function(i){ LOGO = i; }); }
@@ -3327,6 +3414,7 @@ var Stories = (function(){
   var ADESIVOS = ["Partiu pesca", "Hoje não", "Quem vem?", "Bora!", "Feriado de pesca", "Fui!", "Peguei!", "Água limpa"];
   function opcoesHtml(){
     var m = M[S.tipo], op = S.op, h = "", D = S.D || {};
+    if(SORTEIO[S.tipo]) h += "<button class='st-sorteia' data-stsor='1'>" + I("sync") + "<span><b>Sortear outro</b><small>Mesmo modelo, " + SORT_O[S.tipo] + ". Não repete os últimos.</small></span></button>";
     if(S.tipo === "mar"){
       h += grupo("Dia", [0, 1, 2].map(function(d){ return chip("data-sto", "dia:" + d, cap(nomeDia(d)), (+op.dia || 0) === d); }));
       h += grupo("Quanto mostrar", [["leigo", "Sem números"], ["simples", "Simples"], ["completo", "Completo"], ["ceu", "Só o céu"]].map(function(x){ return chip("data-stos", "detalhe:" + x[0], x[1], (op.detalhe || "completo") === x[0]); }));
@@ -3901,7 +3989,7 @@ var Stories = (function(){
     mar: ["mar", "feriado", "fds", "virou", "agua", "alerta", "chuva", "antes", "clima", "semana", "tainha", "lua"],
     pesca: ["pescaria", "trofeu", "recorde", "pacote", "mes", "ano", "duelo", "mapa", "lugar", "agora", "mural", "desafio"],
     album: ["figurinha", "figdia", "variacoes", "album", "faltam", "dificeis", "compara", "conquista", "carteira", "placar", "duelopx", "linha", "colecao"],
-    saber: ["sabia", "dica", "caicara", "estacao", "regras", "isca", "quiz", "mito", "receita"],
+    saber: ["sabia", "conheca", "quiz", "dica", "caicara", "estacao", "regras", "isca", "mito", "receita"],
     convite: ["convite", "enquete", "conta", "aniver"],
     app: ["numero", "radio", "ouvinte", "novidades", "cartaz"]
   };
@@ -3910,9 +3998,9 @@ var Stories = (function(){
     antes: ["mar", "fds", "feriado", "clima", "semana", "virou", "agua", "chuva", "antes", "convite", "enquete", "conta", "lua", "alerta", "tainha", "isca"],
     pescando: ["agora", "radio", "ouvinte", "mar", "alerta"],
     depois: ["pescaria", "trofeu", "recorde", "pacote", "figurinha", "conquista", "lugar", "mes", "ano", "duelo", "mapa", "linha", "colecao", "mural", "desafio", "carteira"],
-    sem: ["sabia", "dentro", "dica", "caicara", "estacao", "regras", "quiz", "mito", "receita", "album", "faltam", "dificeis", "figdia", "variacoes", "compara", "placar", "duelopx", "novidades", "cartaz", "aniver", "lua", "conta", "enquete"]
+    sem: ["sabia", "conheca", "dentro", "dica", "caicara", "estacao", "regras", "quiz", "mito", "receita", "album", "faltam", "dificeis", "figdia", "variacoes", "compara", "placar", "duelopx", "novidades", "cartaz", "aniver", "lua", "conta", "enquete"]
   };
-  var NOVOS = ["dentro", "numero", "ouvinte", "quiz", "mito", "enquete", "lua", "isca", "receita", "conta", "clima", "caicara", "estacao", "virou", "dica", "regras", "ano"];
+  var NOVOS = ["conheca", "dentro", "numero", "ouvinte", "quiz", "mito", "enquete", "lua", "isca", "receita", "conta", "clima", "caicara", "estacao", "virou", "dica", "regras", "ano"];
   var MOTIVO = { alerta: "Aparece quando há alerta no mar", virou: "Aparece quando o tempo vai mudar", feriado: "Aparece até 15 dias antes de um feriado", tainha: "Aparece quando a tainha está chegando",
     chuva: "Aparece depois de chuva forte na serra", antes: "Aparece quando a água está turva", agua: "Abra a previsão com internet", aniver: "No dia do aniversário de pesca",
     duelo: "Cadastre a dupla e registre peixes neste mês", placar: "Cadastre outra pessoa neste celular", duelopx: "Registre a mesma espécie com a dupla", recorde: "Registre um peixe com peso",
@@ -4064,6 +4152,7 @@ var Stories = (function(){
       if((b = e.target.closest("[data-stt]"))){ haptic(6); var dAnt = destAtual(); S.tipo = b.getAttribute("data-stt"); S.op = S.tipo === "convite" ? { onde: nomeLugar(""), video: S.op.video } : { video: S.op.video }; if(!S.op.video) delete S.op.video; S.D = null; usarPref(S.tipo, S.op); if(!prefs()[S.tipo]) aplicarDest(dAnt); render(); botaoPrincipal(); return; }
       if((b = e.target.closest("[data-stdest]"))){ haptic(6); aplicarDest(b.getAttribute("data-stdest")); $("stOpc").innerHTML = opcoesHtml(); desenhar(); return; }
       if((b = e.target.closest("[data-stab]"))){ haptic(6); aba(b.getAttribute("data-stab")); return; }
+      if((b = e.target.closest("[data-stsor]"))){ haptic(10); var keep = {}; ["tema", "feed", "wa", "video", "partes"].forEach(function(k){ if(S.op[k] !== undefined) keep[k] = S.op[k]; }); S.op = Object.assign(keep, sortear(S.tipo)); $("stOpc").innerHTML = opcoesHtml(); desenhar(); return; }
       if((b = e.target.closest("[data-stos]"))){ haptic(6); var kv = b.getAttribute("data-stos"), i = kv.indexOf(":"), k = kv.slice(0, i), v = kv.slice(i + 1); if(v) S.op[k] = v; else delete S.op[k]; if(k === "feed") delete S.op.wa; if(k === "wa") delete S.op.feed; $("stOpc").innerHTML = opcoesHtml(); desenhar(); return; }
       if((b = e.target.closest("[data-sto]"))){ haptic(6); var kv2 = b.getAttribute("data-sto").split(":"); S.op[kv2[0]] = +kv2[1]; $("stOpc").innerHTML = opcoesHtml(); desenhar(); return; }
       if((b = e.target.closest("[data-stfr]"))){ haptic(6); var fr = b.getAttribute("data-stfr"); if(fr) S.op.frase = fr; else delete S.op.frase; $("stOpc").innerHTML = opcoesHtml(); desenhar(); return; }
@@ -4125,7 +4214,7 @@ var Stories = (function(){
     }catch(e){ return ""; }
   }
   document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("[data-sugx]"); if(!b) return; e.stopImmediatePropagation(); e.preventDefault(); try{ localStorage.setItem("cf_sug_x", isoDia(new Date())); }catch(x){} var r = b.closest(".st-sugh"); if(r) r.remove(); }, true);
-  return { _imgs: function(){ return imagensFinais(); }, _alt: function(){ return altTxt(); }, _leg: function(t){ return legendaPost(t); }, _conf: function(){ return conferir(); }, _cal: function(){ return calendario().map(function(x){ return x.t; }); }, sugHoje: sugHoje, livroAno: livroAno, paginaHD: paginaHD, folhaA4: folhaA4, cartaImg: cartaImg, wire: wire, abrir: abrir, menu: menu, gerar: gerar, disponiveis: disponiveis, desenhaEm: desenhaEm, prep: prep, M: M, _S: S, _AN: AN, _resumoDia: resumoDia, lembretes: lembretes, sugestao: function(){ return ordenarSug(disponiveis()); } };
+  return { _imgs: function(){ return imagensFinais(); }, _alt: function(){ return altTxt(); }, _leg: function(t){ return legendaPost(t); }, _conf: function(){ return conferir(); }, _cal: function(){ return calendario().map(function(x){ return x.t; }); }, sugHoje: sugHoje, livroAno: livroAno, paginaHD: paginaHD, folhaA4: folhaA4, cartaImg: cartaImg, wire: wire, abrir: abrir, menu: menu, sortear: sortear, surpresa: surpresa, gerar: gerar, disponiveis: disponiveis, desenhaEm: desenhaEm, prep: prep, M: M, _S: S, _AN: AN, _resumoDia: resumoDia, lembretes: lembretes, sugestao: function(){ return ordenarSug(disponiveis()); } };
 })();
 CF.stories = Stories;
 function wireStories(){ try{ Stories.wire(); }catch(e){} }
