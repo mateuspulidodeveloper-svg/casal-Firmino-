@@ -3388,3 +3388,140 @@ html.economia #oceanBg{opacity:.85}
 .alb-spips s{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.16)}
 .alb-spips s.on{background:#f2c45a;box-shadow:0 0 6px rgba(242,196,90,.5)}
 .alb-selos small.max{color:#f2c45a;font-weight:800}
+/* ===== gestos e experiência de uso ===== */
+/* 1, 4 e 7: entrada deslizando */
+@keyframes gsDeDir{from{transform:translateX(38px);opacity:.35}to{transform:none;opacity:1}}
+@keyframes gsDeEsq{from{transform:translateX(-38px);opacity:.35}to{transform:none;opacity:1}}
+.gs-de-dir{animation:gsDeDir .24s cubic-bezier(.2,.8,.3,1)}
+.gs-de-esq{animation:gsDeEsq .24s cubic-bezier(.2,.8,.3,1)}
+/* 2: puxar para atualizar */
+#gsPuxa{position:fixed;left:50%;top:90px;z-index:1400;transform:translate(-50%,0);display:flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border-radius:22px;background:rgba(9,30,38,.95);border:1px solid rgba(127,227,207,.35);box-shadow:0 8px 22px rgba(0,0,0,.45);color:#cfe;font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .15s}
+#gsPuxa.on{opacity:1}
+#gsPuxa .gs-boia{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#173d47;color:#7fe3cf}
+#gsPuxa .gs-boia .i{width:16px;height:16px}
+#gsPuxa.pronto .gs-boia{background:#43C5B0;color:#04211D}
+#gsPuxa.gira .gs-boia{animation:gsGira .8s linear infinite}
+@keyframes gsGira{to{transform:rotate(360deg)}}
+/* 3: deslizar no diário */
+#diaryList{position:relative}
+#diaryList .rec{position:relative;z-index:1;touch-action:pan-y}
+.gs-fundo{position:absolute;z-index:0;border-radius:16px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-weight:900;font-size:13px;color:#fff;background:#2b3b40}
+.gs-fundo span{display:flex;align-items:center;gap:6px;opacity:.4;transition:opacity .15s,transform .15s}
+.gs-fundo .i{width:20px;height:20px}
+.gs-fundo.del{background:#b8323a}.gs-fundo.fav{background:#b8862a}
+.gs-fundo.del .gs-fav,.gs-fundo.fav .gs-del{visibility:hidden}
+.gs-fundo.pronto span{opacity:1;transform:scale(1.12)}
+/* 5: segurar para ajuda */
+.gs-aperta{transform:scale(.97);transition:transform .4s ease;box-shadow:0 0 0 2px rgba(127,227,207,.55)!important}
+/* 6: coração do toque duplo */
+.gs-cor{position:fixed;z-index:9000;width:64px;height:64px;margin:-32px 0 0 -32px;color:#ff6b9a;pointer-events:none;animation:gsCor .85s ease-out forwards}
+.gs-cor .i{width:100%;height:100%;fill:#ff6b9a;stroke:#fff;stroke-width:1.2}
+@keyframes gsCor{0%{transform:scale(.2);opacity:0}30%{transform:scale(1.15);opacity:1}60%{transform:scale(.95)}100%{transform:scale(1.1) translateY(-30px);opacity:0}}
+/* 8: foto aproximada */
+#cfPhotoImg{transform-origin:center center;will-change:transform}
+#cfPhotoView{touch-action:none}
+/* 9: + apertado */
+#cfNav .nav-add.gs-aperta{transform:scale(.9);box-shadow:0 0 0 6px rgba(79,224,200,.35),0 8px 22px rgba(39,161,144,.45)!important}
+/* 10: +1 rápido na pescaria ao vivo */
+.gs-rapido{margin:10px 0 4px}
+.gs-rapido small{display:block;font-size:10.5px;color:var(--muted);margin:0 0 6px}
+.gs-rapido>div{display:flex;gap:8px}
+.gs-rapido button{flex:1;min-height:64px;border-radius:16px;border:0;background:linear-gradient(160deg,#2fbfa8,#1d8f7e);color:#04211D;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 6px 16px rgba(39,161,144,.35)}
+.gs-rapido b{font-size:22px;font-weight:900;line-height:1}
+.gs-rapido span{font-size:11.5px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
+.gs-pulo{animation:gsPulo .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes gsPulo{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
+/* 13: esqueleto enquanto carrega */
+@keyframes gsBrilho{0%{background-position:150% 0}100%{background-position:-50% 0}}
+#screen-home.gs-carrega .hero-temp,#screen-home.gs-carrega .hero-item .val,#screen-home.gs-carrega .hero-desc,#screen-home.gs-carrega #heroDateLabel,#screen-home.gs-carrega #heroHourLabel,#screen-home.gs-carrega #daySelector .chip{color:transparent!important;border-radius:8px;background:linear-gradient(90deg,rgba(255,255,255,.05) 25%,rgba(255,255,255,.14) 50%,rgba(255,255,255,.05) 75%)!important;background-size:200% 100%!important;animation:gsBrilho 1.3s linear infinite}
+#screen-home.gs-carrega .hero-item .val{min-width:60%;display:inline-block}
+/* 14: faixa de sem internet */
+#gsOff{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:1450;transform:translate(-50%,20px);display:flex;align-items:center;gap:7px;max-width:calc(100% - 24px);padding:7px 12px;border-radius:14px;background:rgba(60,38,8,.95);border:1px solid rgba(242,196,90,.5);color:#ffe7b0;font-size:11.5px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#gsOff.on{opacity:1;transform:translate(-50%,0)}
+#gsOff .i{color:#f2c45a;flex:0 0 auto}
+/* 16: busca única */
+.gs-bcampo{display:flex;align-items:center;gap:8px;padding:0 12px;min-height:48px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);margin-bottom:10px}
+.gs-bcampo .i{width:18px;height:18px;color:var(--muted)}
+.gs-bcampo input{flex:1;background:none;border:0;color:var(--text);font-size:16px;outline:none;min-height:46px}
+.gs-bsec{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#7fe3cf;margin:12px 0 6px}
+.gs-bsec em{font-style:normal;color:var(--muted)}
+#gsBres button{width:100%;display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 10px;margin-bottom:6px;border-radius:12px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.035);color:var(--text);text-align:left}
+#gsBres button>.i{width:20px;height:20px;color:#7fe3cf;flex:0 0 auto}
+#gsBres button b{display:block;font-size:14px}
+#gsBres button small{display:block;font-size:11.5px;color:var(--muted)}
+.gs-bvazio{color:var(--muted);font-size:13px;text-align:center;padding:16px 8px}
+/* 17: dica de primeira vez */
+#gsDica{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:1460;display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:16px;background:rgba(10,36,44,.97);border:1px solid rgba(127,227,207,.4);box-shadow:0 12px 30px rgba(0,0,0,.5);opacity:0;transform:translateY(14px);transition:opacity .25s,transform .25s;max-width:460px;margin:0 auto}
+#gsDica.on{opacity:1;transform:none}
+#gsDica .gs-mao{flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(127,227,207,.15);color:#7fe3cf}
+#gsDica p{flex:1;margin:0;font-size:12.5px;line-height:1.4;color:#e4f0f2}
+#gsDica button{flex:0 0 auto;min-height:40px;padding:0 12px;border-radius:12px;border:0;background:#43C5B0;color:#04211D;font-weight:900;font-size:12px}
+/* 18: pescaria voando até o diário */
+.gs-voa{position:fixed;z-index:9000;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#43C5B0;color:#04211D;box-shadow:0 8px 24px rgba(67,197,176,.6);pointer-events:none;transition:transform .6s cubic-bezier(.5,0,.3,1),opacity .6s ease}
+.gs-voa .i{width:28px;height:28px}
+/* 20: "Mais" na barra de baixo; os botões do topo passam para lá */
+body.gs-menu-baixo #header .hdr-actions>.hdr-btn{display:none!important}
+body.gs-menu-baixo #cfNav button[data-go="home"],body.gs-menu-baixo #cfNav button[data-go="diario"]{flex:1.5}
+#navMais{flex:1;background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:800;padding:6px 0;position:relative}
+#navMais .i{width:23px;height:23px;margin-top:6px}
+#navMais .gs-ponto{position:absolute;top:6px;left:50%;margin-left:7px;width:9px;height:9px;border-radius:50%;background:#f2c45a;box-shadow:0 0 0 2px rgba(7,20,27,.9);display:none}
+#navMais.tem-nova .gs-ponto{display:block}
+.gs-mgrade{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gs-mgrade button{min-height:84px;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:12px;font-weight:800;text-align:center;padding:8px 4px;position:relative}
+.gs-mgrade button .i{width:24px;height:24px;color:#7fe3cf}
+.gs-mgrade button .ea-txt{display:none}
+.gs-mgrade button.nova::after{content:"";position:absolute;top:10px;right:12px;width:9px;height:9px;border-radius:50%;background:#f2c45a}
+.gs-msol{width:100%;margin-top:10px;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 12px;border-radius:16px;border:1px solid rgba(242,196,90,.35);background:rgba(242,196,90,.08);color:var(--text);text-align:left}
+.gs-msol>.i{width:24px;height:24px;color:#f2c45a;flex:0 0 auto}
+.gs-msol span{flex:1}.gs-msol b{display:block;font-size:14px}.gs-msol small{display:block;font-size:11.5px;color:var(--muted)}
+.gs-msol em{font-style:normal;font-size:11px;font-weight:900;color:#f2c45a}
+/* 22: seções da ficha e cartões dos Ajustes que abrem e fecham */
+#sheetPeixe .gs-sec{margin:8px 0}
+#sheetPeixe .gs-sec>summary .ajuda{margin-left:auto}
+#sheetPeixe .gs-sec>summary b{flex:1}
+.gs-dobra>h3{cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;margin:-4px 0 0}
+.gs-dobra>h3 .gs-seta{margin-left:auto;text-decoration:none;display:flex;color:var(--muted);transition:transform .2s ease}
+.gs-dobra:not(.gs-fechado)>h3 .gs-seta{transform:rotate(180deg)}
+.gs-dobra.gs-fechado>:not(h3){display:none!important}
+.gs-dobra.gs-fechado{padding-bottom:6px!important}
+.gs-dobra.gs-fechado>h3{margin-bottom:0!important}
+/* 23: o logo também diminui quando o cabeçalho encolhe */
+#header .b-icone,#header .brand .b-firmino,#header .brand .b-casal{transition:all .25s var(--mola,ease)}
+body.ui-rolou #header .b-icone{flex-basis:34px;width:34px;height:34px;border-radius:10px}
+body.ui-rolou #header .brand .b-firmino{font-size:26px!important}
+body.ui-rolou #header .brand .b-casal{font-size:8px!important;letter-spacing:5px!important}
+/* 24: cores com forma junto (para quem não diferencia cores): bom = visto, regular = traço, ruim = x */
+.agenda-dot{display:flex;align-items:center;justify-content:center}
+.agenda-dot.good::after,.agenda-dot.mid::after,.agenda-dot.bad::after{content:"";display:block}
+.agenda-dot.good::after{width:3px;height:6px;margin-top:-2px;border:solid rgba(0,0,0,.7);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.agenda-dot.mid::after{width:6px;height:2px;background:rgba(0,0,0,.7)}
+.agenda-dot.bad::after{width:7px;height:7px;background:linear-gradient(45deg,transparent 40%,rgba(0,0,0,.75) 40% 60%,transparent 60%),linear-gradient(-45deg,transparent 40%,rgba(0,0,0,.75) 40% 60%,transparent 60%)}
+/* 25: animações curtas; nenhuma se o celular pede menos movimento */
+.sp-body{transition:max-height .28s ease,opacity .2s ease!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* 19: modo sol forte: fundo sólido, letras maiores e mais contraste para ler na praia */
+html.sol-forte{--muted:#d5e4e7;--text:#ffffff}
+html.sol-forte body{font-size:108%}
+html.sol-forte #oceanBg{opacity:.25}
+html.sol-forte .cf-card,html.sol-forte .panel-hero,html.sol-forte .hero-item,html.sol-forte .rec,html.sol-forte .alb-sec,html.sol-forte .section,html.sol-forte #uiResumo,html.sol-forte .cfs{background:#06141a!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:rgba(255,255,255,.45)!important}
+html.sol-forte .hero-item .lbl,html.sol-forte small,html.sol-forte .note,html.sol-forte .sub{color:#e6f2f4!important;opacity:1!important}
+html.sol-forte .hero-item .val,html.sol-forte .hero-temp{text-shadow:none!important;font-weight:800!important}
+html.sol-forte #cfNav{background:#020a0d!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-top:2px solid rgba(255,255,255,.4)!important}
+html.sol-forte #cfNav button{color:#e6f2f4;font-size:11px}
+html.sol-forte #cfNav button.on,html.sol-forte #cfNav button[data-go].on{color:#7fffe9}
+html.sol-forte .chip,html.sol-forte .pchip,html.sol-forte .tabbtn{border-width:2px!important;color:#fff!important}
+/* 21: alvos de toque com pelo menos 48px nos botões pequenos mais usados */
+@media (pointer:coarse){
+  #daySelector .chip,.tabbtn,.pchip,.dfiltro button,.px-filtros button,.px-tabs button,.seg button,.aj-x,.sheet-head [data-close],.cfs .x{min-height:48px}
+  .sheet-head [data-close],.cfs .x,.aj-x{min-width:48px}
+}
+/* 26: celular deitado com 6 botões na barra lateral; a bolha da rádio sai de cima da barra */
+@media (orientation:landscape) and (max-height:519px){
+  body.gs-menu-baixo #cfNav{gap:0}
+  body.gs-menu-baixo #cfNav button,body.gs-menu-baixo #cfNav button[data-go]{flex:0 0 auto!important;padding:3px 0;font-size:9.5px}
+  body.gs-menu-baixo #cfNav button .i,#navMais .i{width:19px;height:19px;margin-top:0}
+  body.gs-menu-baixo #cfNav .nav-add{width:44px!important;height:44px!important;margin:3px 0!important}
+  #navMais .gs-ponto{top:2px}
+  #cfRadioFab[data-lado="e"]{left:calc(88px + var(--sa-l,0px))!important}
+  #gsDica{left:calc(90px + var(--sa-l,0px))}
+}

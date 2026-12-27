@@ -80,7 +80,7 @@ function wirePlano(){
     var p = PL; PL = null;
     saveLocal(p).then(function(){ closeSheet("sheetPlano"); toast("Pescaria planejada. Na véspera o app avisa como vai estar o mar."); agendarAvisos(true); });
   });
-  $("plDel").addEventListener("click", function(){ if(!PL) return; var p = PL; ask("Apagar este plano?", function(){ PL = null; saveLocal({ id: p.id, tipo: "plano", apagado: true, ts: p.ts }).then(function(){ closeSheet("sheetPlano"); agendarAvisos(true); }); }, { yes: "APAGAR" }); });
+  $("plDel").addEventListener("click", function(){ if(!PL) return; var p = PL, copia = JSON.parse(JSON.stringify(regs[p.id] || p)); PL = null; saveLocal({ id: p.id, tipo: "plano", apagado: true, ts: p.ts }).then(function(){ closeSheet("sheetPlano"); agendarAvisos(true); toast("Plano apagado.", "DESFAZER", function(){ saveLocal(copia).then(function(){ agendarAvisos(true); toast("Plano de volta."); }); }); }); });
 }
 
 var CAT_EQ = [["vara", "Vara"], ["molinete", "Molinete"], ["carretilha", "Carretilha"], ["linha", "Linha"], ["artificial", "Isca artificial"], ["outro", "Outro"]];

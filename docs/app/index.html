@@ -4264,6 +4264,143 @@ html.economia #oceanBg{opacity:.85}
 .alb-spips s{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.16)}
 .alb-spips s.on{background:#f2c45a;box-shadow:0 0 6px rgba(242,196,90,.5)}
 .alb-selos small.max{color:#f2c45a;font-weight:800}
+/* ===== gestos e experiência de uso ===== */
+/* 1, 4 e 7: entrada deslizando */
+@keyframes gsDeDir{from{transform:translateX(38px);opacity:.35}to{transform:none;opacity:1}}
+@keyframes gsDeEsq{from{transform:translateX(-38px);opacity:.35}to{transform:none;opacity:1}}
+.gs-de-dir{animation:gsDeDir .24s cubic-bezier(.2,.8,.3,1)}
+.gs-de-esq{animation:gsDeEsq .24s cubic-bezier(.2,.8,.3,1)}
+/* 2: puxar para atualizar */
+#gsPuxa{position:fixed;left:50%;top:90px;z-index:1400;transform:translate(-50%,0);display:flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border-radius:22px;background:rgba(9,30,38,.95);border:1px solid rgba(127,227,207,.35);box-shadow:0 8px 22px rgba(0,0,0,.45);color:#cfe;font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .15s}
+#gsPuxa.on{opacity:1}
+#gsPuxa .gs-boia{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#173d47;color:#7fe3cf}
+#gsPuxa .gs-boia .i{width:16px;height:16px}
+#gsPuxa.pronto .gs-boia{background:#43C5B0;color:#04211D}
+#gsPuxa.gira .gs-boia{animation:gsGira .8s linear infinite}
+@keyframes gsGira{to{transform:rotate(360deg)}}
+/* 3: deslizar no diário */
+#diaryList{position:relative}
+#diaryList .rec{position:relative;z-index:1;touch-action:pan-y}
+.gs-fundo{position:absolute;z-index:0;border-radius:16px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-weight:900;font-size:13px;color:#fff;background:#2b3b40}
+.gs-fundo span{display:flex;align-items:center;gap:6px;opacity:.4;transition:opacity .15s,transform .15s}
+.gs-fundo .i{width:20px;height:20px}
+.gs-fundo.del{background:#b8323a}.gs-fundo.fav{background:#b8862a}
+.gs-fundo.del .gs-fav,.gs-fundo.fav .gs-del{visibility:hidden}
+.gs-fundo.pronto span{opacity:1;transform:scale(1.12)}
+/* 5: segurar para ajuda */
+.gs-aperta{transform:scale(.97);transition:transform .4s ease;box-shadow:0 0 0 2px rgba(127,227,207,.55)!important}
+/* 6: coração do toque duplo */
+.gs-cor{position:fixed;z-index:9000;width:64px;height:64px;margin:-32px 0 0 -32px;color:#ff6b9a;pointer-events:none;animation:gsCor .85s ease-out forwards}
+.gs-cor .i{width:100%;height:100%;fill:#ff6b9a;stroke:#fff;stroke-width:1.2}
+@keyframes gsCor{0%{transform:scale(.2);opacity:0}30%{transform:scale(1.15);opacity:1}60%{transform:scale(.95)}100%{transform:scale(1.1) translateY(-30px);opacity:0}}
+/* 8: foto aproximada */
+#cfPhotoImg{transform-origin:center center;will-change:transform}
+#cfPhotoView{touch-action:none}
+/* 9: + apertado */
+#cfNav .nav-add.gs-aperta{transform:scale(.9);box-shadow:0 0 0 6px rgba(79,224,200,.35),0 8px 22px rgba(39,161,144,.45)!important}
+/* 10: +1 rápido na pescaria ao vivo */
+.gs-rapido{margin:10px 0 4px}
+.gs-rapido small{display:block;font-size:10.5px;color:var(--muted);margin:0 0 6px}
+.gs-rapido>div{display:flex;gap:8px}
+.gs-rapido button{flex:1;min-height:64px;border-radius:16px;border:0;background:linear-gradient(160deg,#2fbfa8,#1d8f7e);color:#04211D;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 6px 16px rgba(39,161,144,.35)}
+.gs-rapido b{font-size:22px;font-weight:900;line-height:1}
+.gs-rapido span{font-size:11.5px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
+.gs-pulo{animation:gsPulo .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes gsPulo{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
+/* 13: esqueleto enquanto carrega */
+@keyframes gsBrilho{0%{background-position:150% 0}100%{background-position:-50% 0}}
+#screen-home.gs-carrega .hero-temp,#screen-home.gs-carrega .hero-item .val,#screen-home.gs-carrega .hero-desc,#screen-home.gs-carrega #heroDateLabel,#screen-home.gs-carrega #heroHourLabel,#screen-home.gs-carrega #daySelector .chip{color:transparent!important;border-radius:8px;background:linear-gradient(90deg,rgba(255,255,255,.05) 25%,rgba(255,255,255,.14) 50%,rgba(255,255,255,.05) 75%)!important;background-size:200% 100%!important;animation:gsBrilho 1.3s linear infinite}
+#screen-home.gs-carrega .hero-item .val{min-width:60%;display:inline-block}
+/* 14: faixa de sem internet */
+#gsOff{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:1450;transform:translate(-50%,20px);display:flex;align-items:center;gap:7px;max-width:calc(100% - 24px);padding:7px 12px;border-radius:14px;background:rgba(60,38,8,.95);border:1px solid rgba(242,196,90,.5);color:#ffe7b0;font-size:11.5px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#gsOff.on{opacity:1;transform:translate(-50%,0)}
+#gsOff .i{color:#f2c45a;flex:0 0 auto}
+/* 16: busca única */
+.gs-bcampo{display:flex;align-items:center;gap:8px;padding:0 12px;min-height:48px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);margin-bottom:10px}
+.gs-bcampo .i{width:18px;height:18px;color:var(--muted)}
+.gs-bcampo input{flex:1;background:none;border:0;color:var(--text);font-size:16px;outline:none;min-height:46px}
+.gs-bsec{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#7fe3cf;margin:12px 0 6px}
+.gs-bsec em{font-style:normal;color:var(--muted)}
+#gsBres button{width:100%;display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 10px;margin-bottom:6px;border-radius:12px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.035);color:var(--text);text-align:left}
+#gsBres button>.i{width:20px;height:20px;color:#7fe3cf;flex:0 0 auto}
+#gsBres button b{display:block;font-size:14px}
+#gsBres button small{display:block;font-size:11.5px;color:var(--muted)}
+.gs-bvazio{color:var(--muted);font-size:13px;text-align:center;padding:16px 8px}
+/* 17: dica de primeira vez */
+#gsDica{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:1460;display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:16px;background:rgba(10,36,44,.97);border:1px solid rgba(127,227,207,.4);box-shadow:0 12px 30px rgba(0,0,0,.5);opacity:0;transform:translateY(14px);transition:opacity .25s,transform .25s;max-width:460px;margin:0 auto}
+#gsDica.on{opacity:1;transform:none}
+#gsDica .gs-mao{flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(127,227,207,.15);color:#7fe3cf}
+#gsDica p{flex:1;margin:0;font-size:12.5px;line-height:1.4;color:#e4f0f2}
+#gsDica button{flex:0 0 auto;min-height:40px;padding:0 12px;border-radius:12px;border:0;background:#43C5B0;color:#04211D;font-weight:900;font-size:12px}
+/* 18: pescaria voando até o diário */
+.gs-voa{position:fixed;z-index:9000;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#43C5B0;color:#04211D;box-shadow:0 8px 24px rgba(67,197,176,.6);pointer-events:none;transition:transform .6s cubic-bezier(.5,0,.3,1),opacity .6s ease}
+.gs-voa .i{width:28px;height:28px}
+/* 20: "Mais" na barra de baixo; os botões do topo passam para lá */
+body.gs-menu-baixo #header .hdr-actions>.hdr-btn{display:none!important}
+body.gs-menu-baixo #cfNav button[data-go="home"],body.gs-menu-baixo #cfNav button[data-go="diario"]{flex:1.5}
+#navMais{flex:1;background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:800;padding:6px 0;position:relative}
+#navMais .i{width:23px;height:23px;margin-top:6px}
+#navMais .gs-ponto{position:absolute;top:6px;left:50%;margin-left:7px;width:9px;height:9px;border-radius:50%;background:#f2c45a;box-shadow:0 0 0 2px rgba(7,20,27,.9);display:none}
+#navMais.tem-nova .gs-ponto{display:block}
+.gs-mgrade{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gs-mgrade button{min-height:84px;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:12px;font-weight:800;text-align:center;padding:8px 4px;position:relative}
+.gs-mgrade button .i{width:24px;height:24px;color:#7fe3cf}
+.gs-mgrade button .ea-txt{display:none}
+.gs-mgrade button.nova::after{content:"";position:absolute;top:10px;right:12px;width:9px;height:9px;border-radius:50%;background:#f2c45a}
+.gs-msol{width:100%;margin-top:10px;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 12px;border-radius:16px;border:1px solid rgba(242,196,90,.35);background:rgba(242,196,90,.08);color:var(--text);text-align:left}
+.gs-msol>.i{width:24px;height:24px;color:#f2c45a;flex:0 0 auto}
+.gs-msol span{flex:1}.gs-msol b{display:block;font-size:14px}.gs-msol small{display:block;font-size:11.5px;color:var(--muted)}
+.gs-msol em{font-style:normal;font-size:11px;font-weight:900;color:#f2c45a}
+/* 22: seções da ficha e cartões dos Ajustes que abrem e fecham */
+#sheetPeixe .gs-sec{margin:8px 0}
+#sheetPeixe .gs-sec>summary .ajuda{margin-left:auto}
+#sheetPeixe .gs-sec>summary b{flex:1}
+.gs-dobra>h3{cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;margin:-4px 0 0}
+.gs-dobra>h3 .gs-seta{margin-left:auto;text-decoration:none;display:flex;color:var(--muted);transition:transform .2s ease}
+.gs-dobra:not(.gs-fechado)>h3 .gs-seta{transform:rotate(180deg)}
+.gs-dobra.gs-fechado>:not(h3){display:none!important}
+.gs-dobra.gs-fechado{padding-bottom:6px!important}
+.gs-dobra.gs-fechado>h3{margin-bottom:0!important}
+/* 23: o logo também diminui quando o cabeçalho encolhe */
+#header .b-icone,#header .brand .b-firmino,#header .brand .b-casal{transition:all .25s var(--mola,ease)}
+body.ui-rolou #header .b-icone{flex-basis:34px;width:34px;height:34px;border-radius:10px}
+body.ui-rolou #header .brand .b-firmino{font-size:26px!important}
+body.ui-rolou #header .brand .b-casal{font-size:8px!important;letter-spacing:5px!important}
+/* 24: cores com forma junto (para quem não diferencia cores): bom = visto, regular = traço, ruim = x */
+.agenda-dot{display:flex;align-items:center;justify-content:center}
+.agenda-dot.good::after,.agenda-dot.mid::after,.agenda-dot.bad::after{content:"";display:block}
+.agenda-dot.good::after{width:3px;height:6px;margin-top:-2px;border:solid rgba(0,0,0,.7);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.agenda-dot.mid::after{width:6px;height:2px;background:rgba(0,0,0,.7)}
+.agenda-dot.bad::after{width:7px;height:7px;background:linear-gradient(45deg,transparent 40%,rgba(0,0,0,.75) 40% 60%,transparent 60%),linear-gradient(-45deg,transparent 40%,rgba(0,0,0,.75) 40% 60%,transparent 60%)}
+/* 25: animações curtas; nenhuma se o celular pede menos movimento */
+.sp-body{transition:max-height .28s ease,opacity .2s ease!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* 19: modo sol forte: fundo sólido, letras maiores e mais contraste para ler na praia */
+html.sol-forte{--muted:#d5e4e7;--text:#ffffff}
+html.sol-forte body{font-size:108%}
+html.sol-forte #oceanBg{opacity:.25}
+html.sol-forte .cf-card,html.sol-forte .panel-hero,html.sol-forte .hero-item,html.sol-forte .rec,html.sol-forte .alb-sec,html.sol-forte .section,html.sol-forte #uiResumo,html.sol-forte .cfs{background:#06141a!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:rgba(255,255,255,.45)!important}
+html.sol-forte .hero-item .lbl,html.sol-forte small,html.sol-forte .note,html.sol-forte .sub{color:#e6f2f4!important;opacity:1!important}
+html.sol-forte .hero-item .val,html.sol-forte .hero-temp{text-shadow:none!important;font-weight:800!important}
+html.sol-forte #cfNav{background:#020a0d!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-top:2px solid rgba(255,255,255,.4)!important}
+html.sol-forte #cfNav button{color:#e6f2f4;font-size:11px}
+html.sol-forte #cfNav button.on,html.sol-forte #cfNav button[data-go].on{color:#7fffe9}
+html.sol-forte .chip,html.sol-forte .pchip,html.sol-forte .tabbtn{border-width:2px!important;color:#fff!important}
+/* 21: alvos de toque com pelo menos 48px nos botões pequenos mais usados */
+@media (pointer:coarse){
+  #daySelector .chip,.tabbtn,.pchip,.dfiltro button,.px-filtros button,.px-tabs button,.seg button,.aj-x,.sheet-head [data-close],.cfs .x{min-height:48px}
+  .sheet-head [data-close],.cfs .x,.aj-x{min-width:48px}
+}
+/* 26: celular deitado com 6 botões na barra lateral; a bolha da rádio sai de cima da barra */
+@media (orientation:landscape) and (max-height:519px){
+  body.gs-menu-baixo #cfNav{gap:0}
+  body.gs-menu-baixo #cfNav button,body.gs-menu-baixo #cfNav button[data-go]{flex:0 0 auto!important;padding:3px 0;font-size:9.5px}
+  body.gs-menu-baixo #cfNav button .i,#navMais .i{width:19px;height:19px;margin-top:0}
+  body.gs-menu-baixo #cfNav .nav-add{width:44px!important;height:44px!important;margin:3px 0!important}
+  #navMais .gs-ponto{top:2px}
+  #cfRadioFab[data-lado="e"]{left:calc(88px + var(--sa-l,0px))!important}
+  #gsDica{left:calc(90px + var(--sa-l,0px))}
+}
 
 </style>
 </head>
@@ -10980,7 +11117,7 @@ function wireForm(){
     else if(b.hasAttribute("data-cat")){ var c = b.getAttribute("data-cat"); F.categoria = F.categoria === c ? "" : c; renderForm(); }
     else if(b.hasAttribute("data-cli")){ var k = b.getAttribute("data-cli"), j = F.clima.indexOf(k); if(j >= 0) F.clima.splice(j, 1); else F.clima.push(k); renderForm(); }
     else if(b.hasAttribute("data-ci")){ openCatch(+b.getAttribute("data-ci")); return; }
-    else if(b.hasAttribute("data-esc")){ if(confirm("Apagar este \"escapou\"?")){ F.escapes.splice(+b.getAttribute("data-esc"), 1); renderForm(); saveDraft(); } return; }
+    else if(b.hasAttribute("data-esc")){ var ie = +b.getAttribute("data-esc"), ve = F.escapes.splice(ie, 1)[0]; renderForm(); saveDraft(); toast("Escapou removido.", "DESFAZER", function(){ if(F){ F.escapes.splice(ie, 0, ve); renderForm(); saveDraft(); } }); return; }
     else if(b.hasAttribute("data-nota")){ var n = +b.getAttribute("data-nota"); F.nota = F.nota === n ? 0 : n; renderForm(); haptic(); }
     else if(b.hasAttribute("data-delf")){ F.fotos.splice(+b.getAttribute("data-delf"), 1); renderFotos(); e.stopPropagation(); }
     else if(b.id === "fAddFoto"){ $("fFotoInput").click(); return; }
@@ -11088,6 +11225,7 @@ function wireForm(){
       else toast(novo ? "Registrado!" + (Sync.pertoNome() ? " Enviando para " + Sync.pertoNome() + "..." : "") : "Alterações salvas.");
       haptic(30);
       if(sheetStack.indexOf("sheetView") >= 0) openView(r.id);
+      if(novo) try{ Gestos.voaDiario(); }catch(e){}
       var pk = false; try{ pk = CF.album && CF.album.pacote(r, novo); }catch(e){}
       if(!pk){ if(novosPx.length) celebrar(r, novosPx); else if(novo && totalPeixes(r)) celebrar(r); try{ if(CF.album) CF.album.avisarNovidades(); }catch(e){} }
       try{ Ofertas.depoisDeSalvar(r, ofA); }catch(e){}
@@ -11104,7 +11242,7 @@ function wireForm(){
   });
   $("spDel").addEventListener("click", function(){
     if(!SP) return;
-    ask("Apagar o ponto \"" + SP.titulo + "\"?", function(){ var s = SP; SP = null; saveLocal({ id: s.id, tipo: "ponto", apagado: true }).then(function(){ closeSheet("sheetSpot"); closeSheet("sheetPlaceInfo"); toast("Ponto apagado."); }); }, { yes: "APAGAR" });
+    (function(){ var s = SP, copia = JSON.parse(JSON.stringify(regs[s.id] || s)); SP = null; saveLocal({ id: s.id, tipo: "ponto", apagado: true }).then(function(){ closeSheet("sheetSpot"); closeSheet("sheetPlaceInfo"); toast("Ponto apagado.", "DESFAZER", function(){ saveLocal(copia).then(function(){ toast("Ponto de volta."); }); }); }); })();
   });
 }
 function pickList(titulo, itens, cb, topo){
@@ -11219,7 +11357,7 @@ function wireView(){
     else if(a === "post"){ closeSheet("sheetView"); setTimeout(function(){ CF.stories.abrir("trofeu", { rid: r.id }); }, 220); }
     else if(a === "pdf") openMemoria(r.id);
     else if(a === "nav"){ if(hasLL(r)) navTo(r.lat, r.lon, r.local || r.titulo); }
-    else if(a === "del"){ ask("Apagar \"" + (r.titulo || "este registro") + "\"? Ele também some do celular do outro.", function(){ var copia = JSON.parse(JSON.stringify(r)); var tomb = { id: r.id, apagado: true, tipo: r.tipo, ts: r.ts, data: r.data }; saveLocal(tomb).then(function(){ closeSheet("sheetView"); toast("Pescaria apagada.", "DESFAZER", function(){ saveLocal(copia).then(function(){ toast("Pescaria de volta."); }); }); }); }, { yes: "APAGAR" }); }
+    else if(a === "del"){ /* apaga na hora e dá 5 s para desfazer, sem a pergunta "tem certeza?" */ var copia = JSON.parse(JSON.stringify(r)); var tomb = { id: r.id, apagado: true, tipo: r.tipo, ts: r.ts, data: r.data }; saveLocal(tomb).then(function(){ closeSheet("sheetView"); toast("Pescaria apagada.", "DESFAZER", function(){ saveLocal(copia).then(function(){ toast("Pescaria de volta."); }); }); });  }
   });
   $("vHero").addEventListener("click", function(){ var r = regs[viewId]; if(r && capaFoto(r)) showPhotos(fotoCaps(r), 0); });
 }
@@ -12382,7 +12520,7 @@ function wire(){
   });
   var sx = null;
   $("cfPhotoView").addEventListener("touchstart", function(e){ sx = e.touches[0].clientX; }, { passive: true });
-  $("cfPhotoView").addEventListener("touchend", function(e){ if(sx === null || PV.list.length < 2) return; var dx = e.changedTouches[0].clientX - sx; sx = null; if(Math.abs(dx) > 50){ PV.i = (PV.i + (dx < 0 ? 1 : -1) + PV.list.length) % PV.list.length; pvShow(); } }, { passive: true });
+  $("cfPhotoView").addEventListener("touchend", function(e){ if(sx === null || PV.list.length < 2 || window.__pvZ > 1 || window.__pvPinca){ sx = null; return; } var dx = e.changedTouches[0].clientX - sx; sx = null; if(Math.abs(dx) > 50){ PV.i = (PV.i + (dx < 0 ? 1 : -1) + PV.list.length) % PV.list.length; pvShow(); } }, { passive: true });
   $("cfConfirmNo").addEventListener("click", function(){ var n = CF._askNo; closeAsk(); if(n) n(); });
   $("cfConfirmYes").addEventListener("click", function(){ var cb = confirmCb, v = $("cfConfirmInput").value; closeAsk(); if(cb) cb(v); });
   $("diaryChips").addEventListener("click", function(e){ var b = e.target.closest("[data-df]"); if(b){ diaryFiltro = b.getAttribute("data-df"); renderDiary(); } });
@@ -12437,7 +12575,7 @@ function wire(){
     closeSheet("sheetMapFilter"); MapC.render(); MapC.fit();
   });
   $("mfClear").addEventListener("click", function(){ MapC.f = { tipo: "todos", pessoa: "", ano: "", esp: "", fav: false, spots: true, cluster: true }; closeSheet("sheetMapFilter"); MapC.render(); MapC.fit(); });
-  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6(); wireExtras7(); wireExtras8(); wireMarVivo(); wireMapaMais(); wireAgua(); wirePescaMais(); wireLuaMapa(); wireGirar(); wireFerramentas(); wireBarraTempo(); wireChuvaDir(); wireFiltros(); wireExtras9(); wireConquistas(); wireMaisPrev(); wireStories(); wireGps(); wireLegal(); wireTermos(); wireUbatuba(); wireUi2(); wireFeriados(); wireAlbum(); wireCaicara(); wireSemana(); wireAjuda(); wireTelas();
+  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6(); wireExtras7(); wireExtras8(); wireMarVivo(); wireMapaMais(); wireAgua(); wirePescaMais(); wireLuaMapa(); wireGirar(); wireFerramentas(); wireBarraTempo(); wireChuvaDir(); wireFiltros(); wireExtras9(); wireConquistas(); wireMaisPrev(); wireStories(); wireGps(); wireLegal(); wireTermos(); wireUbatuba(); wireUi2(); wireFeriados(); wireAlbum(); wireCaicara(); wireSemana(); wireAjuda(); wireTelas(); try{ Gestos.wire(); }catch(e){ console.log(e); }
   $("diaryView").addEventListener("click", function(e){ var b = e.target.closest("[data-dv]"); if(b){ diaryView = b.getAttribute("data-dv"); renderDiary(); } });
   $("diaryFish").addEventListener("click", function(e){ var b = e.target.closest("[data-fp]"); if(b){ diaryPeixe = b.getAttribute("data-fp"); renderDiary(); } });
   var pvOpen = document.createElement("button"); pvOpen.className = "pv-open"; pvOpen.id = "pvOpen"; pvOpen.innerHTML = I("book") + "<span>Ver pescaria</span>";
@@ -13074,7 +13212,7 @@ var TOUR = [
   { el: "#cfNav [data-go='diario']", t: "Diário", x: "Todas as pescarias, as fotos e as paisagens de cada dia." },
   { el: "#cfNav [data-go='peixes']", t: "Peixes", x: "A coleção de Ubatuba para desbloquear, as metas do casal e a caixa de iscas." },
   { el: "#cfNav [data-go='mapa']", t: "Mapa", x: "Toque em qualquer lugar do mapa para salvar um ponto ou registrar uma pescaria ali." },
-  { el: "#btnAjustes", t: "Ajustes", x: "Atualização do app (um ponto amarelo aparece aqui quando há versão nova), sincronizar os dois celulares, cadastro de pessoas com foto, lembretes de maré e o widget da tela inicial." },
+  { el: "#navMais", t: "Mais", x: "Buscar, atualizar a previsão, compartilhar, Nós dois e Ajustes ficam aqui. Ajustes: Atualização do app (um ponto amarelo aparece aqui quando há versão nova), sincronizar os dois celulares, cadastro de pessoas com foto, lembretes de maré e o widget da tela inicial." },
   { t: "Pronto!", x: "Boas pescarias para vocês dois. O tour fica nos Ajustes se quiserem ver de novo." }
 ];
 var tourI = -1;
@@ -14106,7 +14244,7 @@ function wirePlano(){
     var p = PL; PL = null;
     saveLocal(p).then(function(){ closeSheet("sheetPlano"); toast("Pescaria planejada. Na véspera o app avisa como vai estar o mar."); agendarAvisos(true); });
   });
-  $("plDel").addEventListener("click", function(){ if(!PL) return; var p = PL; ask("Apagar este plano?", function(){ PL = null; saveLocal({ id: p.id, tipo: "plano", apagado: true, ts: p.ts }).then(function(){ closeSheet("sheetPlano"); agendarAvisos(true); }); }, { yes: "APAGAR" }); });
+  $("plDel").addEventListener("click", function(){ if(!PL) return; var p = PL, copia = JSON.parse(JSON.stringify(regs[p.id] || p)); PL = null; saveLocal({ id: p.id, tipo: "plano", apagado: true, ts: p.ts }).then(function(){ closeSheet("sheetPlano"); agendarAvisos(true); toast("Plano apagado.", "DESFAZER", function(){ saveLocal(copia).then(function(){ agendarAvisos(true); toast("Plano de volta."); }); }); }); });
 }
 
 var CAT_EQ = [["vara", "Vara"], ["molinete", "Molinete"], ["carretilha", "Carretilha"], ["linha", "Linha"], ["artificial", "Isca artificial"], ["outro", "Outro"]];
@@ -18911,7 +19049,7 @@ var Filtros = (function(){
   function cliqueFolha(e){
     var c = e.target.closest("[data-fl],[data-flc],[data-fld]"); if(!c || !$("flBox") || !$("flBox").contains(c)) return;
     if(c.hasAttribute("data-flc")){ var cb = combos()[+c.getAttribute("data-flc")]; if(cb){ closeSheet("sheetMapFilter"); aplicarCombo(cb.e); toast("Mapa: " + cb.n); } return; }
-    if(c.hasAttribute("data-fld")){ var l = combos(), i = +c.getAttribute("data-fld"), nm = l[i] && l[i].n; ask("Apagar a combinação \"" + nm + "\"?", function(){ l.splice(i, 1); salvarCombos(l); montarFolha(); }); return; }
+    if(c.hasAttribute("data-fld")){ var l = combos(), i = +c.getAttribute("data-fld"), nm = l[i] && l[i].n; var vc = l.splice(i, 1)[0]; salvarCombos(l); montarFolha(); toast("Combinação \"" + nm + "\" apagada.", "DESFAZER", function(){ var l2 = combos(); l2.splice(i, 0, vc); salvarCombos(l2); montarFolha(); }); return; }
     var kv = c.getAttribute("data-fl").split(":"), k = kv[0], v = kv[1];
     if(k === "salvarCombo"){
       ask("Nome para esta combinação", function(nome){
@@ -27751,6 +27889,591 @@ var Telas = (function(){
 })();
 CF.telas = Telas;
 function wireTelas(){ try{ Telas.wire(); }catch(e){ console.log(e); } }
+
+/* ===== Gestos e experiência de uso: deslizar entre abas, puxar para atualizar, deslizar pescarias,
+   trocar o dia no cartão, segurar para ajuda, toque duplo, ficha e fotos, atalhos do "+", menu "Mais",
+   busca única, dicas de primeira vez, modo sol forte e memória de onde o usuário estava ===== */
+var Gestos = (function(){
+  var ORD = ["home", "diario", "peixes", "mapa"];
+  var CLIQUE_BLOQ = 0;
+  function agora(){ return Date.now(); }
+  function semMov(){ try{ return matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } }
+  function lsG(k, d){ try{ var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
+  function lsS(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  /* engole o clique que vem logo depois de um gesto (para não abrir o que estava embaixo do dedo) */
+  document.addEventListener("click", function(e){ if(agora() - CLIQUE_BLOQ < 450){ e.stopPropagation(); e.preventDefault(); } }, true);
+  function bloqueiaClique(){ CLIQUE_BLOQ = agora(); }
+
+  /* o dedo começou em algo que já rola de lado, num campo, num gráfico ou no mapa? */
+  function temDono(el, raiz){
+    for(var e = el; e && e !== raiz && e !== document.body; e = e.parentElement){
+      var t = e.tagName;
+      if(t === "INPUT" || t === "TEXTAREA" || t === "SELECT" || t === "CANVAS" || t === "VIDEO") return true;
+      if(e.hasAttribute && (e.hasAttribute("data-nosw") || e.hasAttribute("contenteditable"))) return true;
+      if(e.classList && (e.classList.contains("leaflet-container") || e.classList.contains("time-slider") || e.classList.contains("rec"))) return true;
+      if(e.scrollWidth > e.clientWidth + 4){ var ov = getComputedStyle(e).overflowX; if(ov === "auto" || ov === "scroll") return true; }
+    }
+    return false;
+  }
+  /* acompanha um toque e decide o eixo (de lado ou de cima para baixo) */
+  function toque(el, o){
+    var x0, y0, t0, eixo, ativo = false, dx = 0, dy = 0;
+    el.addEventListener("touchstart", function(e){
+      if(e.touches.length !== 1){ ativo = false; return; }
+      if(o.pode && !o.pode(e)){ ativo = false; return; }
+      ativo = true; eixo = ""; dx = dy = 0; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = agora();
+      if(o.ini) o.ini(e);
+    }, { passive: true });
+    el.addEventListener("touchmove", function(e){
+      if(!ativo || e.touches.length !== 1) return;
+      dx = e.touches[0].clientX - x0; dy = e.touches[0].clientY - y0;
+      if(!eixo && Math.abs(dx) + Math.abs(dy) > 10) eixo = Math.abs(dx) > Math.abs(dy) * 1.3 ? "x" : "y";
+      if(eixo && o.move) o.move(eixo, dx, dy, e);
+    }, { passive: true });
+    var fim = function(){ if(!ativo) return; ativo = false; if(o.fim) o.fim(eixo, dx, dy, agora() - t0); };
+    el.addEventListener("touchend", fim, { passive: true });
+    el.addEventListener("touchcancel", function(){ if(!ativo) return; ativo = false; if(o.fim) o.fim("", 0, 0, 0); }, { passive: true });
+  }
+  function telaAtual(){ try{ return screen; }catch(e){ return "home"; } }
+  function abertoPorCima(){ try{ return sheetStack.length > 0 || document.querySelector("#cfPhotoView.show,#cfConfirm.show,.alb-zoom.show,#sheetAlbum.show"); }catch(e){ return false; } }
+
+  /* ---------- 1: deslizar entre as abas de baixo ---------- */
+  function animaEntrada(nome, dir){
+    if(semMov()) return;
+    var s = document.getElementById("screen-" + nome); if(!s) return;
+    s.classList.remove("gs-de-dir", "gs-de-esq"); void s.offsetWidth; s.classList.add(dir > 0 ? "gs-de-dir" : "gs-de-esq");
+    setTimeout(function(){ s.classList.remove("gs-de-dir", "gs-de-esq"); }, 320);
+  }
+  function irVizinha(dir){
+    var i = ORD.indexOf(telaAtual()); if(i < 0) return false;
+    var j = i + dir; if(j < 0 || j >= ORD.length) return false;
+    haptic(8); go(ORD[j]); animaEntrada(ORD[j], dir); return true;
+  }
+  function abas(){
+    var app = document.getElementById("app"); if(!app) return;
+    toque(app, {
+      pode: function(e){ var s = telaAtual(); if(s === "mapa" || ORD.indexOf(s) < 0 || abertoPorCima()) return false; var t = e.target; if(!t.closest || !t.closest(".screen.active")) return false; if(t.closest("#uiResumo,.panel-hero")) return false; return !temDono(t, app); },
+      fim: function(eixo, dx, dy, dt){ if(eixo === "x" && Math.abs(dx) > 80 && Math.abs(dy) < Math.abs(dx) * 0.6 && dt < 800){ if(irVizinha(dx < 0 ? 1 : -1)) bloqueiaClique(); } }
+    });
+  }
+
+  /* ---------- 2: puxar para baixo na tela Hoje para atualizar ---------- */
+  function puxar(){
+    var home = document.getElementById("screen-home"); if(!home) return;
+    var ind = document.createElement("div"); ind.id = "gsPuxa"; ind.innerHTML = "<span class='gs-boia'>" + I("sync") + "</span><small>Puxe para atualizar</small>";
+    document.body.appendChild(ind);
+    var pode = false, girando = false;
+    var pos = function(){ var h = document.getElementById("header"); return h ? h.getBoundingClientRect().bottom : 90; };
+    toque(home, {
+      pode: function(e){ pode = home.scrollTop <= 0 && !girando && !abertoPorCima() && !(e.target.closest && e.target.closest(".leaflet-container,.time-slider,canvas")); return pode; },
+      ini: function(){ ind.style.top = pos() + "px"; },
+      move: function(eixo, dx, dy){
+        if(eixo !== "y" || dy <= 0 || home.scrollTop > 0){ ind.classList.remove("on"); return; }
+        var p = Math.min(1, dy / 110);
+        ind.classList.add("on"); ind.classList.toggle("pronto", p >= 1);
+        ind.style.transform = "translate(-50%," + Math.round(Math.min(dy, 140) * 0.5) + "px)";
+        ind.querySelector(".gs-boia").style.transform = "rotate(" + Math.round(p * 300) + "deg)";
+        ind.querySelector("small").textContent = p >= 1 ? "Solte para atualizar" : "Puxe para atualizar";
+      },
+      fim: function(eixo, dx, dy){
+        if(eixo === "y" && dy >= 110 && home.scrollTop <= 0){
+          girando = true; haptic(15); ind.classList.add("gira"); ind.querySelector("small").textContent = "Atualizando a previsão...";
+          var b = document.getElementById("btnAtualizar"); if(b) b.click();
+          var t0 = agora(), espera = setInterval(function(){
+            if(agora() - t0 < 900 || (b && b.classList.contains("girando") && agora() - t0 < 20000)) return;
+            clearInterval(espera); girando = false; ind.classList.remove("on", "gira", "pronto"); ind.style.transform = "";
+          }, 200);
+        }else{ ind.classList.remove("on", "pronto"); ind.style.transform = ""; }
+      }
+    });
+  }
+
+  /* ---------- 3: deslizar uma pescaria no diário (esquerda apaga com desfazer, direita favorita) ---------- */
+  function apagarReg(id){
+    var r = regs[id]; if(!r) return;
+    var copia = JSON.parse(JSON.stringify(r)), tomb = { id: r.id, apagado: true, tipo: r.tipo, ts: r.ts, data: r.data };
+    saveLocal(tomb).then(function(){ toast((r.tipo === "pesca" ? "Pescaria apagada" : "Registro apagado") + ".", "DESFAZER", function(){ saveLocal(copia).then(function(){ toast("De volta ao diário."); }); }); });
+  }
+  function favReg(id){
+    var r = regs[id]; if(!r) return;
+    var c = JSON.parse(JSON.stringify(r)); c.fav = !c.fav;
+    saveLocal(c).then(function(){ toast(c.fav ? "Marcada como favorita." : "Tirada das favoritas."); });
+  }
+  function diario(){
+    var lista = document.getElementById("diaryList"); if(!lista) return;
+    var card = null, fundo = null, larg = 1;
+    var limpa = function(volta){
+      if(!card) return; var c = card, f = fundo; card = null; fundo = null;
+      c.style.transition = "transform .22s ease"; c.style.transform = volta || "";
+      setTimeout(function(){ c.style.transition = ""; if(!volta) c.style.transform = ""; if(f && f.parentNode) f.parentNode.removeChild(f); }, 240);
+    };
+    toque(lista, {
+      pode: function(e){ return !!(e.target.closest && e.target.closest("[data-rec]")) && !abertoPorCima(); },
+      ini: function(e){ card = e.target.closest("[data-rec]"); larg = card.offsetWidth || 1; },
+      move: function(eixo, dx){
+        if(!card || eixo !== "x") return;
+        if(!fundo){
+          fundo = document.createElement("div"); fundo.className = "gs-fundo";
+          fundo.innerHTML = "<span class='gs-fav'>" + I("star") + "Favoritar</span><span class='gs-del'>Apagar" + I("trash") + "</span>";
+          fundo.style.top = card.offsetTop + "px"; fundo.style.left = card.offsetLeft + "px"; fundo.style.width = card.offsetWidth + "px"; fundo.style.height = card.offsetHeight + "px";
+          card.parentNode.insertBefore(fundo, card);
+        }
+        var lim = Math.max(-larg, Math.min(larg, dx));
+        card.style.transform = "translateX(" + lim + "px)";
+        fundo.classList.toggle("del", dx < 0); fundo.classList.toggle("fav", dx > 0);
+        fundo.classList.toggle("pronto", Math.abs(dx) > Math.min(110, larg * 0.32));
+      },
+      fim: function(eixo, dx){
+        if(!card) return;
+        if(eixo !== "x"){ limpa(); return; }
+        bloqueiaClique();
+        var id = card.getAttribute("data-rec"), passou = Math.abs(dx) > Math.min(110, larg * 0.32);
+        if(!passou){ limpa(); return; }
+        haptic(20);
+        if(dx < 0){ var c = card; c.style.transition = "transform .2s ease, opacity .2s"; c.style.transform = "translateX(-110%)"; c.style.opacity = "0"; card = null; setTimeout(function(){ if(fundo && fundo.parentNode) fundo.parentNode.removeChild(fundo); fundo = null; apagarReg(id); }, 210); }
+        else { limpa(); favReg(id); }
+      }
+    });
+  }
+
+  /* ---------- 4: deslizar no cartão principal troca o dia da previsão ---------- */
+  function trocaDia(dir){
+    var a = document.querySelector("#daySelector .chip.active"); if(!a) return false;
+    var alvo = dir > 0 ? a.nextElementSibling : a.previousElementSibling; if(!alvo) return false;
+    haptic(8); alvo.click();
+    try{ alvo.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); }catch(e){}
+    var h = document.querySelector("#screen-home .panel-hero");
+    if(h && !semMov()){ h.classList.remove("gs-de-dir", "gs-de-esq"); void h.offsetWidth; h.classList.add(dir > 0 ? "gs-de-dir" : "gs-de-esq"); setTimeout(function(){ h.classList.remove("gs-de-dir", "gs-de-esq"); }, 320); }
+    return true;
+  }
+  function dias(){
+    var home = document.getElementById("screen-home"); if(!home) return;
+    toque(home, {
+      pode: function(e){ return !!(e.target.closest && e.target.closest("#uiResumo,.panel-hero")) && !abertoPorCima(); },
+      fim: function(eixo, dx, dy, dt){ if(eixo === "x" && Math.abs(dx) > 60 && dt < 900){ if(trocaDia(dx < 0 ? 1 : -1)) bloqueiaClique(); } }
+    });
+  }
+
+  /* ---------- 5: segurar um cartão abre a explicação dele ---------- */
+  function segurarAjuda(){
+    var tm = null, x0 = 0, y0 = 0, alvo = null;
+    var para = function(){ if(tm){ clearTimeout(tm); tm = null; } if(alvo){ alvo.classList.remove("gs-aperta"); alvo = null; } };
+    var ajudaDe = function(el){
+      var tela = el.closest(".screen"); if(!tela) return null;
+      for(var e = el; e && e !== tela; e = e.parentElement){ var b = e.querySelector && e.querySelector(".ajuda[data-ajuda]"); if(b) return { b: b, c: e }; }
+      return null;
+    };
+    document.addEventListener("pointerdown", function(e){
+      para();
+      if(e.pointerType === "mouse" && e.button !== 0) return;
+      var t = e.target; if(!t.closest || !t.closest(".screen.active") || telaAtual() === "mapa" || abertoPorCima()) return;
+      if(t.closest(".ajuda,input,textarea,select,canvas,.leaflet-container,.time-slider,[data-rec],.pxc,#cfNav")) return;
+      var a = ajudaDe(t); if(!a) return;
+      x0 = e.clientX; y0 = e.clientY;
+      var cartao = t.closest(".hero-item,.cf-card,.panel-hero,#uiResumo,.section,.card,[class*='-card']") || a.c;
+      tm = setTimeout(function(){ tm = null; if(alvo) alvo.classList.remove("gs-aperta"); alvo = null; haptic(18); a.b.click(); bloqueiaClique(); }, 560);
+      alvo = cartao; setTimeout(function(){ if(tm && alvo) alvo.classList.add("gs-aperta"); }, 160);
+    }, true);
+    document.addEventListener("pointermove", function(e){ if(tm && Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) > 10) para(); }, true);
+    ["pointerup", "pointercancel"].forEach(function(n){ document.addEventListener(n, para, true); });
+    document.addEventListener("scroll", para, true);
+  }
+
+  /* ---------- 6: toque duplo num peixe vira meta (com coração) ---------- */
+  function metaDe(pid){ try{ return listMetas().filter(function(m){ return m.k === "especie" && m.pid === pid && !m.feita; })[0] || null; }catch(e){ return null; } }
+  function coracao(el){
+    var r = el.getBoundingClientRect(), c = document.createElement("div"); c.className = "gs-cor"; c.innerHTML = I("heart");
+    c.style.left = (r.left + r.width / 2) + "px"; c.style.top = (r.top + r.height / 2) + "px";
+    document.body.appendChild(c); setTimeout(function(){ if(c.parentNode) c.parentNode.removeChild(c); }, 900);
+  }
+  function alternaMeta(pid, el){
+    var p = CFPeixes.porId[pid]; if(!p) return;
+    var m = metaDe(pid);
+    if(m){
+      var cp = JSON.parse(JSON.stringify(m));
+      saveLocal({ id: m.id, tipo: "meta", apagado: true }).then(function(){ toast("Meta de " + p.nome.toLowerCase() + " tirada.", "DESFAZER", function(){ saveLocal(cp).then(function(){ if(telaAtual() === "peixes") renderPeixes(); }); }); if(telaAtual() === "peixes") renderPeixes(); });
+      return;
+    }
+    if(el) coracao(el); haptic(20);
+    var r = { id: newId("m"), tipo: "meta", k: "especie", pid: pid, n: 1, periodo: "sempre", quem: "casal", ts: Date.now(), autor: cfg.dono || "" };
+    saveLocal(r).then(function(){ toast("Meta criada: pegar " + (/a$/.test(p.nome) ? "uma " : "um ") + p.nome.toLowerCase() + ".", "DESFAZER", function(){ saveLocal({ id: r.id, tipo: "meta", apagado: true }).then(function(){ if(telaAtual() === "peixes") renderPeixes(); }); }); if(telaAtual() === "peixes") renderPeixes(); try{ checkMetas(); }catch(e){} });
+  }
+  function toqueDuplo(){
+    var tela = document.getElementById("screen-peixes"); if(!tela) return;
+    var esp = null, tm = null;
+    tela.addEventListener("click", function(e){
+      var c = e.target.closest && e.target.closest("#pxGrid .pxc[data-px]"); if(!c) return;
+      e.stopPropagation(); e.preventDefault();
+      var pid = c.getAttribute("data-px");
+      if(tm && esp === pid){ clearTimeout(tm); tm = null; esp = null; alternaMeta(pid, c); return; }
+      if(tm) clearTimeout(tm);
+      esp = pid; tm = setTimeout(function(){ tm = null; esp = null; openPeixe(pid); }, 260);
+    }, true);
+  }
+
+  /* ---------- 7: deslizar na ficha do peixe vai para o anterior ou o próximo ---------- */
+  function fichaVizinha(dir){
+    var atual = pxAtual; if(!atual) return false;
+    var l = [].slice.call(document.querySelectorAll("#pxGrid [data-px]")).map(function(x){ return x.getAttribute("data-px"); });
+    if(l.indexOf(atual) < 0) l = CFPeixes.lista.map(function(p){ return p.id; });
+    var i = l.indexOf(atual), j = i + dir; if(i < 0 || j < 0 || j >= l.length) return false;
+    haptic(8); openPeixe(l[j]);
+    var b = document.querySelector("#sheetPeixe .sheet-body");
+    if(b){ b.scrollTop = 0; if(!semMov()){ b.classList.remove("gs-de-dir", "gs-de-esq"); void b.offsetWidth; b.classList.add(dir > 0 ? "gs-de-dir" : "gs-de-esq"); setTimeout(function(){ b.classList.remove("gs-de-dir", "gs-de-esq"); }, 320); } }
+    return true;
+  }
+  function ficha(){
+    var s = document.getElementById("sheetPeixe"); if(!s) return;
+    toque(s, {
+      pode: function(e){ return s.classList.contains("show") && !(e.target.closest && e.target.closest(".sheet-handle,.sheet-head")) && !temDono(e.target, s); },
+      fim: function(eixo, dx, dy, dt){ if(eixo === "x" && Math.abs(dx) > 80 && dt < 800){ if(fichaVizinha(dx < 0 ? 1 : -1)) bloqueiaClique(); } }
+    });
+  }
+
+  /* ---------- 8: fotos com pinça, toque duplo para aproximar e arrastar a foto aproximada ---------- */
+  function fotos(){
+    var v = document.getElementById("cfPhotoView"), img = document.getElementById("cfPhotoImg"); if(!v || !img) return;
+    var Z = { s: 1, x: 0, y: 0 }, d0 = 0, s0 = 1, p0 = null, ultToque = 0, tmFecha = null;
+    var aplica = function(anim){ img.style.transition = anim ? "transform .22s ease" : "none"; img.style.transform = Z.s > 1 ? "translate(" + Z.x + "px," + Z.y + "px) scale(" + Z.s + ")" : ""; window.__pvZ = Z.s; };
+    var zera = function(anim){ Z.s = 1; Z.x = 0; Z.y = 0; aplica(anim); };
+    window.__pvZera = function(){ zera(false); };
+    var dist = function(t){ var a = t[0], b = t[1]; return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); };
+    v.addEventListener("touchstart", function(e){
+      if(e.touches.length === 2){ d0 = dist(e.touches); s0 = Z.s; window.__pvPinca = true; }
+      else if(e.touches.length === 1){ window.__pvPinca = false; p0 = { x: e.touches[0].clientX - Z.x, y: e.touches[0].clientY - Z.y }; }
+    }, { passive: true });
+    v.addEventListener("touchmove", function(e){
+      if(e.touches.length === 2 && d0){ Z.s = Math.max(1, Math.min(4, s0 * dist(e.touches) / d0)); if(Z.s === 1){ Z.x = Z.y = 0; } aplica(false); }
+      else if(e.touches.length === 1 && Z.s > 1 && p0){ Z.x = e.touches[0].clientX - p0.x; Z.y = e.touches[0].clientY - p0.y; aplica(false); }
+    }, { passive: true });
+    v.addEventListener("touchend", function(e){ if(e.touches.length < 2) d0 = 0; if(Z.s < 1.05) zera(true); }, { passive: true });
+    /* toque na foto: um toque fecha (como antes), dois aproximam ou voltam */
+    v.addEventListener("click", function(e){
+      if(e.target !== img) return;
+      e.stopPropagation();
+      var t = agora();
+      if(t - ultToque < 300){ clearTimeout(tmFecha); ultToque = 0; if(Z.s > 1) zera(true); else { var r = img.getBoundingClientRect(); Z.s = 2.5; Z.x = (r.left + r.width / 2 - e.clientX) * 1.5; Z.y = (r.top + r.height / 2 - e.clientY) * 1.5; aplica(true); } return; }
+      ultToque = t;
+      tmFecha = setTimeout(function(){ if(Z.s > 1){ zera(true); return; } try{ pvParaVideo(); }catch(er){} v.classList.remove("show"); }, 300);
+    }, true);
+    new MutationObserver(function(){ zera(false); }).observe(img, { attributes: true, attributeFilter: ["src"] });
+  }
+
+  /* ---------- 9: segurar o "+" abre atalhos rápidos ---------- */
+  function novoComPeixe(escapou){
+    var ab = pescaAberta();
+    if(ab){ vivoPeixe(); }
+    else { fillForm(novoReg(), true); setTimeout(function(){ try{ openCatch(-1); }catch(e){} }, 380); }
+    if(escapou) setTimeout(function(){ var c = document.getElementById("cEscapou"); if(c && !c.checked){ c.click(); } }, ab ? 380 : 760);
+  }
+  function atalhos(){
+    var ab = pescaAberta(), l = [];
+    l.push({ a: "peixe", html: "<div class='pk-row'>" + I("fish") + "<b>Peguei um peixe</b></div>" });
+    l.push({ a: "escapou", html: "<div class='pk-row'>" + I("release") + "<b>Escapou um peixe</b></div>" });
+    if(ab){ l.push({ a: "nota", html: "<div class='pk-row'>" + I("edit") + "<b>Anotação na pescaria</b></div>" }); l.push({ a: "fim", html: "<div class='pk-row'>" + I("check") + "<b>Finalizar a pescaria</b></div>" }); }
+    else l.push({ a: "vivo", html: "<div class='pk-row'>" + I("play") + "<b>Começar pescaria ao vivo</b></div>" });
+    l.push({ a: "nova", html: "<div class='pk-row'>" + I("plus") + "<b>Registro completo</b></div>" });
+    pickList("Atalhos rápidos", l, function(it){
+      if(!it || !it.a) return;
+      setTimeout(function(){
+        if(it.a === "peixe") novoComPeixe(false);
+        else if(it.a === "escapou") novoComPeixe(true);
+        else if(it.a === "vivo") comecarPescaria();
+        else if(it.a === "nota") vivoNota();
+        else if(it.a === "fim") finalizarPescaria();
+        else openForm(null);
+      }, 250);
+    });
+  }
+  function maisLongo(){
+    var b = document.getElementById("navAdd"); if(!b) return;
+    var tm = null, x0 = 0, y0 = 0;
+    b.addEventListener("pointerdown", function(e){ x0 = e.clientX; y0 = e.clientY; b.classList.add("gs-aperta"); tm = setTimeout(function(){ tm = null; b.classList.remove("gs-aperta"); haptic(25); bloqueiaClique(); atalhos(); }, 480); });
+    var para = function(){ if(tm){ clearTimeout(tm); tm = null; } b.classList.remove("gs-aperta"); };
+    b.addEventListener("pointermove", function(e){ if(Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) > 12) para(); });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(function(n){ b.addEventListener(n, para); });
+    b.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+  }
+
+  /* ---------- 10: na pescaria ao vivo, botões grandes de +1 peixe ---------- */
+  function rapidosDe(r){
+    var l = [], vistos = {};
+    (r.capturas || []).slice().reverse().forEach(function(c){ if(c.esp && !vistos[c.esp]){ vistos[c.esp] = 1; l.push(c.esp); } });
+    try{ especiesFrequentes().forEach(function(n){ if(n && !vistos[n]){ vistos[n] = 1; l.push(n); } }); }catch(e){}
+    return l.slice(0, 3);
+  }
+  function rapidosHtml(r){
+    var l = rapidosDe(r); if(!l.length) return "";
+    return "<div class='gs-rapido'><small>Toque para somar um peixe agora</small><div>" + l.map(function(n){ return "<button data-gs1='" + esc(n) + "'><b>+1</b><span>" + esc(n) + "</span></button>"; }).join("") + "</div></div>";
+  }
+  function somaUm(esp, el){
+    var ab = pescaAberta(); if(!ab) return;
+    var r = copiaReg(regs[ab.id] || ab), ult = (r.capturas || []).filter(function(c){ return c.esp === esp; }).slice(-1)[0];
+    var c = { cid: newId("c"), esp: esp, qtd: 1, hora: hm(new Date()), quem: (ult && ult.quem) || cfg.dono || "" };
+    var pid = pidDe(c); if(pid) c.pid = pid;
+    var antes = colecaoPids(r.id);
+    r.capturas = (r.capturas || []).concat([c]);
+    if(el){ el.classList.remove("gs-pulo"); void el.offsetWidth; el.classList.add("gs-pulo"); }
+    haptic(25);
+    salvarVivo(r).then(function(){ if(pid && !antes[pid]) celebrar(r, [pid]); else toast("+1 " + esp.toLowerCase() + " às " + c.hora + ".", "DESFAZER", function(){ var x = copiaReg(regs[r.id] || r); x.capturas = (x.capturas || []).filter(function(y){ return y.cid !== c.cid; }); salvarVivo(x); }); setTimeout(checkMetas, 2500); });
+  }
+  function aoVivo(){
+    var antes = vivoCardHtml;
+    vivoCardHtml = function(r){ var h = antes(r), k = h.indexOf("<div class='vv-acoes'>"); return k < 0 ? h + rapidosHtml(r) : h.slice(0, k) + rapidosHtml(r) + h.slice(k); };
+    document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("[data-gs1]"); if(b){ e.stopPropagation(); somaUm(b.getAttribute("data-gs1"), b); } });
+  }
+
+  /* ---------- 12: rascunho sempre guardado, também se o app fechar no meio ---------- */
+  function rascunho(){
+    var f = document.getElementById("sheetForm"); if(!f) return;
+    ["input", "change"].forEach(function(n){ f.addEventListener(n, function(){ if(F) saveDraft(); }); });
+    var agoraJa = function(){ if(!F || !f.classList.contains("show")) return; try{ collectForm(); localStorage.setItem(DRAFT_KEY, JSON.stringify({ t: Date.now(), r: F })); }catch(e){} };
+    document.addEventListener("visibilitychange", function(){ if(document.hidden) agoraJa(); });
+    window.addEventListener("pagehide", agoraJa);
+  }
+
+  /* ---------- 13: esqueleto enquanto a previsão carrega ---------- */
+  function esqueleto(){
+    var home = document.getElementById("screen-home"); if(!home) return;
+    var pronto = function(){ var st = estado(); return !!(st.weather && st.weather.hourly); };
+    if(pronto()) return;
+    home.classList.add("gs-carrega");
+    var n = 0, t = setInterval(function(){ if(pronto() || ++n > 120){ clearInterval(t); home.classList.remove("gs-carrega"); } }, 250);
+  }
+
+  /* ---------- 14: sem internet: diz de quando são os dados e atualiza sozinho quando a conexão volta ---------- */
+  function estado(){ try{ return CFPrev.state || {}; }catch(e){ return {}; } }
+  function semInternet(){
+    var dot = document.getElementById("statusDot"), txt = document.getElementById("statusText"); if(!dot || !txt) return;
+    var olha = function(){ var off = dot.classList.contains("off") && /sem internet|sem resposta|demorando/i.test(txt.textContent); document.body.classList.toggle("gs-offline", off); faixaOff(off, txt.textContent); };
+    if(window.MutationObserver){ var mo = new MutationObserver(olha); mo.observe(dot, { attributes: true, attributeFilter: ["class"] }); mo.observe(txt, { childList: true, characterData: true, subtree: true }); }
+    window.addEventListener("online", function(){
+      if(!document.body.classList.contains("gs-offline")) return;
+      toast("Internet de volta. Atualizando a previsão...");
+      try{ Promise.resolve(CFPrev.refresh()).then(function(){ try{ CFPrev.render(); }catch(e){} }); }catch(e){}
+    });
+    olha();
+  }
+  function faixaOff(on, q){
+    var f = document.getElementById("gsOff");
+    if(!on){ if(f) f.classList.remove("on"); return; }
+    if(!f){ f = document.createElement("div"); f.id = "gsOff"; f.setAttribute("role", "status"); document.body.appendChild(f); }
+    f.innerHTML = I("wifi", "i-xs") + "<span>" + esc(String(q || "Sem internet. Mostrando o que está salvo.").replace(/\.$/, "")) + ". Atualiza sozinho quando a conexão voltar.</span>";
+    f.classList.add("on");
+  }
+
+  /* ---------- 15: lembrar onde o usuário estava ---------- */
+  var KM = "cf_onde";
+  function guardaOnde(){
+    try{ lsS(KM, { t: Date.now(), tela: telaAtual(), df: diaryFiltro, dp: diaryPeixe, dv: diaryView, pt: pxTab, pf: pxFiltro, pv: pxVista, tab: (document.querySelector("#tabbar .tabbtn.active") || {}).getAttribute ? document.querySelector("#tabbar .tabbtn.active").getAttribute("data-tab") : "" }); }catch(e){}
+  }
+  function voltaOnde(){
+    var o = lsG(KM, null); if(!o || Date.now() - o.t > 12 * 3600e3) return;
+    try{ if(o.df) diaryFiltro = o.df; if(o.dp !== undefined) diaryPeixe = o.dp; if(o.dv) diaryView = o.dv; if(o.pt) pxTab = o.pt; if(o.pf) pxFiltro = o.pf; if(o.pv) pxVista = o.pv; }catch(e){}
+    if(o.tab){ var tb = document.querySelector("#tabbar [data-tab='" + o.tab + "']"); if(tb && !tb.classList.contains("active")) setTimeout(function(){ tb.click(); }, 600); }
+    if(window.__acao || window.__semTour) return;
+    if(o.tela && o.tela !== "home" && ORD.indexOf(o.tela) >= 0) setTimeout(function(){ if(telaAtual() === "home") go(o.tela); }, 900);
+  }
+
+  /* ---------- 16: busca única (peixe, isca, lugar e pescaria) ---------- */
+  function norm(t){ return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  function busca(q){
+    var n = norm(q).trim(), R = { px: [], is: [], lu: [], pe: [] }; if(n.length < 2) return R;
+    CFPeixes.lista.forEach(function(p){ if(norm(p.nome + " " + (p.outros || "")).indexOf(n) >= 0) R.px.push(p); });
+    if(window.CFIscas) CFIscas.lista.forEach(function(x){ if(norm(x.nome).indexOf(n) >= 0) R.is.push(x); });
+    try{ knownPlaces().forEach(function(g){ if(norm(g.nome).indexOf(n) >= 0) R.lu.push(g); }); }catch(e){}
+    listRegs().forEach(function(r){ var t = [r.titulo, r.local, r.obs, r.iscas, (r.capturas || []).map(function(c){ return c.esp; }).join(" ")].join(" "); if(norm(t).indexOf(n) >= 0) R.pe.push(r); });
+    R.pe.sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); });
+    return R;
+  }
+  function buscaHtml(q){
+    var R = busca(q), h = "", sec = function(t, l, f){ if(!l.length) return; h += "<div class='gs-bsec'>" + t + " <em>" + l.length + "</em></div>" + l.slice(0, 8).map(f).join(""); };
+    sec("Peixes", R.px, function(p){ return "<button data-gsb='px:" + p.id + "'>" + I("fish") + "<span><b>" + esc(p.nome) + "</b><small>" + esc(CFPeixes.RAR[p.r] || "") + "</small></span></button>"; });
+    sec("Iscas", R.is, function(x){ return "<button data-gsb='is:" + x.id + "'>" + I("worm") + "<span><b>" + esc(x.nome) + "</b><small>caixa de iscas</small></span></button>"; });
+    sec("Lugares", R.lu, function(g){ return "<button data-gsb='lu:" + g.id + "'>" + I("pin") + "<span><b>" + esc(g.nome) + "</b><small>" + g.regs.length + " registro" + (g.regs.length === 1 ? "" : "s") + "</small></span></button>"; });
+    sec("Pescarias", R.pe, function(r){ return "<button data-gsb='pe:" + r.id + "'>" + I("book") + "<span><b>" + esc(r.titulo || "Pescaria") + "</b><small>" + esc(brDate(r.data)) + (r.local ? " · " + esc(r.local) : "") + "</small></span></button>"; });
+    return h || (norm(q).trim().length < 2 ? "<p class='gs-bvazio'>Digite pelo menos 2 letras: um peixe, uma isca, um lugar ou algo que você anotou.</p>" : "<p class='gs-bvazio'>Nada encontrado para \"" + esc(q) + "\".</p>");
+  }
+  function abrirBusca(){
+    var s = document.getElementById("sheetBusca");
+    if(!s){
+      var o = document.createElement("div"); o.className = "cfo z2"; o.id = "foBusca"; document.body.appendChild(o);
+      o.addEventListener("click", function(){ closeSheet("sheetBusca"); });
+      s = document.createElement("div"); s.className = "cfs z2 tall"; s.id = "sheetBusca";
+      s.innerHTML = "<div class='sheet-handle'></div><div class='sheet-head'><div class='title'>Buscar no app</div><button class='close' data-close>" + I("close") + "</button></div><div class='sheet-body'><div class='gs-bcampo'>" + I("search") + "<input id='gsBusca' type='search' placeholder='Peixe, isca, lugar ou pescaria' autocomplete='off'></div><div id='gsBres'></div></div>";
+      document.body.appendChild(s);
+      var inp = s.querySelector("#gsBusca"), res = s.querySelector("#gsBres");
+      inp.addEventListener("input", function(){ res.innerHTML = buscaHtml(inp.value); });
+      res.addEventListener("click", function(e){
+        var b = e.target.closest("[data-gsb]"); if(!b) return; haptic(8);
+        var k = b.getAttribute("data-gsb").split(":"), t = k[0], id = k.slice(1).join(":");
+        closeSheet("sheetBusca");
+        setTimeout(function(){
+          if(t === "px") openPeixe(id);
+          else if(t === "pe") openView(id);
+          else if(t === "is"){ try{ openIsca(id); }catch(er){} }
+          else if(t === "lu"){ var g = knownPlaces().filter(function(x){ return x.id === id; })[0]; go("mapa"); if(g) setTimeout(function(){ try{ MapC.map.setView([g.lat, g.lon], 15); }catch(er){} }, 400); }
+        }, 250);
+      });
+    }
+    openSheet("sheetBusca");
+    var i = document.getElementById("gsBusca"); i.value = ""; document.getElementById("gsBres").innerHTML = buscaHtml("");
+    setTimeout(function(){ try{ i.focus(); }catch(e){} }, 300);
+  }
+
+  /* ---------- 17: dica de gesto na primeira vez em cada tela ---------- */
+  var DICAS = {
+    home: "Deslize o cartão do tempo para trocar o dia. Puxe a tela para baixo para atualizar. Segure um cartão para ver o que ele quer dizer.",
+    diario: "Deslize uma pescaria: para a esquerda apaga (dá para desfazer), para a direita favorita.",
+    peixes: "Toque duas vezes num peixe para criar a meta de pegá-lo. Dentro da ficha, deslize para ir ao próximo.",
+    nav: "Deslize para os lados para trocar de aba. Segure o + para os atalhos rápidos."
+  };
+  function dica(k){
+    if(window.__semTour || window.__semPromo || window.__semDicas) return;
+    var vistas = lsG("cf_dicas", {}); if(vistas[k] || !DICAS[k]) return;
+    vistas[k] = Date.now(); lsS("cf_dicas", vistas);
+    var d = document.getElementById("gsDica"); if(d) d.parentNode.removeChild(d);
+    d = document.createElement("div"); d.id = "gsDica"; d.setAttribute("role", "status");
+    d.innerHTML = "<span class='gs-mao'>" + I("sparkle") + "</span><p>" + DICAS[k] + "</p><button aria-label='Entendi'>Entendi</button>";
+    document.body.appendChild(d);
+    var some = function(){ d.classList.remove("on"); setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); }, 300); };
+    d.querySelector("button").addEventListener("click", some);
+    requestAnimationFrame(function(){ d.classList.add("on"); });
+    setTimeout(some, 9000);
+  }
+
+  /* ---------- 18: ao salvar, a pescaria "voa" até o Diário ---------- */
+  function voaDiario(){
+    var alvo = document.querySelector("#cfNav [data-go='diario']"); if(!alvo || semMov()) return;
+    var r = alvo.getBoundingClientRect(), v = document.createElement("div"); v.className = "gs-voa"; v.innerHTML = I("fish");
+    v.style.left = (innerWidth / 2) + "px"; v.style.top = (innerHeight / 2) + "px";
+    document.body.appendChild(v);
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ v.style.transform = "translate(" + (r.left + r.width / 2 - innerWidth / 2) + "px," + (r.top + r.height / 2 - innerHeight / 2) + "px) scale(.35)"; v.style.opacity = ".2"; }); });
+    setTimeout(function(){ if(v.parentNode) v.parentNode.removeChild(v); alvo.classList.remove("gs-pulo"); void alvo.offsetWidth; alvo.classList.add("gs-pulo"); }, 650);
+  }
+
+  /* ---------- 19: modo sol forte ---------- */
+  function solForte(){ var m = lsG("cf_sol", "0"), h = new Date().getHours(); return m === "1" || (m === "auto" && h >= 8 && h < 17); }
+  function aplicaSol(){ document.documentElement.classList.toggle("sol-forte", solForte()); }
+  function trocaSol(){
+    var m = lsG("cf_sol", "0"), prox = m === "0" ? "1" : m === "1" ? "auto" : "0"; lsS("cf_sol", prox); aplicaSol();
+    toast(prox === "1" ? "Modo sol forte ligado." : prox === "auto" ? "Sol forte automático: das 8h às 17h." : "Modo sol forte desligado.");
+    return prox;
+  }
+  function solTxt(){ var m = lsG("cf_sol", "0"); return m === "1" ? "ligado" : m === "auto" ? "automático (8h às 17h)" : "desligado"; }
+
+  /* ---------- 20: menu "Mais" embaixo, ao alcance do polegar ---------- */
+  function maisMenu(){
+    var nav = document.getElementById("cfNav"); if(!nav || document.getElementById("navMais")) return;
+    var b = document.createElement("button"); b.id = "navMais"; b.type = "button"; b.setAttribute("aria-label", "Mais opções");
+    b.innerHTML = "<svg class='i' viewBox='0 0 24 24'><circle cx='5' cy='12' r='1.9' fill='currentColor' stroke='none'/><circle cx='12' cy='12' r='1.9' fill='currentColor' stroke='none'/><circle cx='19' cy='12' r='1.9' fill='currentColor' stroke='none'/></svg>Mais<i class='gs-ponto'></i>";
+    nav.appendChild(b);
+    document.body.classList.add("gs-menu-baixo");
+    b.addEventListener("click", function(){ haptic(8); abrirMais(); });
+    /* o ponto amarelo de versão nova, que antes ficava na engrenagem, aparece também aqui */
+    var aj = document.getElementById("btnAjustes");
+    var copia = function(){ b.classList.toggle("tem-nova", !!(aj && aj.classList.contains("tem-atu"))); };
+    if(aj && window.MutationObserver){ new MutationObserver(copia).observe(aj, { attributes: true, childList: true, subtree: true }); copia(); }
+  }
+  function abrirMais(){
+    var s = document.getElementById("sheetMais");
+    if(!s){
+      var o = document.createElement("div"); o.className = "cfo"; o.id = "foMais"; document.body.appendChild(o);
+      o.addEventListener("click", function(){ closeSheet("sheetMais"); });
+      s = document.createElement("div"); s.className = "cfs"; s.id = "sheetMais";
+      s.innerHTML = "<div class='sheet-handle'></div><div class='sheet-head'><div class='title'>Mais</div><button class='close' data-close>" + I("close") + "</button></div><div class='sheet-body' id='gsMaisB'></div>";
+      document.body.appendChild(s);
+      s.addEventListener("click", function(e){
+        var x = e.target.closest("[data-gsm]"); if(!x) return; var a = x.getAttribute("data-gsm"); haptic(8);
+        if(a === "sol"){ trocaSol(); montaMais(); return; }
+        closeSheet("sheetMais");
+        setTimeout(function(){
+          if(a === "busca") abrirBusca();
+          else if(a === "ajuda"){ try{ CF.ajuda.central(""); }catch(er){} }
+          else { var alvo = document.getElementById(a); if(alvo) alvo.click(); }
+        }, 220);
+      });
+    }
+    montaMais(); openSheet("sheetMais");
+  }
+  function montaMais(){
+    var el = document.getElementById("gsMaisB"); if(!el) return;
+    var hb = [].slice.call(document.querySelectorAll("#header .hdr-actions > .hdr-btn")).filter(function(x){ return x.id && x.id !== "hdrMais"; });
+    var nome = { btnAtualizar: "Atualizar a previsão", btnEnviarApp: "Compartilhar o app", btnNos: "Nós dois", btnAjustes: "Ajustes" };
+    var h = "<div class='gs-mgrade'><button data-gsm='busca'>" + I("search") + "<span>Buscar</span></button>" +
+      hb.map(function(x){ var sv = x.querySelector("svg"); return "<button data-gsm='" + x.id + "'" + (x.id === "btnAjustes" && document.getElementById("navMais").classList.contains("tem-nova") ? " class='nova'" : "") + ">" + (sv ? sv.outerHTML : "") + "<span>" + esc(nome[x.id] || x.getAttribute("aria-label") || "") + "</span></button>"; }).join("") +
+      "<button data-gsm='ajuda'>" + I("info") + "<span>Ajuda e cores</span></button></div>";
+    h += "<button class='gs-msol' data-gsm='sol'>" + I("sun") + "<span><b>Modo sol forte</b><small>" + solTxt() + " · letras maiores e mais contraste para ler na praia</small></span><em>trocar</em></button>";
+    el.innerHTML = h;
+  }
+
+  /* ---------- 23: cabeçalho que encolhe: o logo também diminui (o resto já some ao rolar) ---------- */
+
+  /* ---------- 22: seções que abrem e fecham na ficha do peixe e nos Ajustes (mesmo padrão do álbum) ---------- */
+  var KS = "cf_secoes";
+  function secEstado(){ return lsG(KS, {}); }
+  function secGuarda(k, ab){ var e = secEstado(); e[k] = ab ? 1 : 0; lsS(KS, e); }
+  function testeAuto(){ try{ return !!navigator.webdriver && !window.__secFechadas; }catch(e){ return false; } }
+  var FICHA_ABERTAS = { "Figurinhas deste peixe": 1, "Conhecer": 1 };
+  function secoesFicha(){
+    var b = document.querySelector("#sheetPeixe .sheet-body"); if(!b || b.querySelector(":scope > details.gs-sec")) return;
+    var est = secEstado(), kids = [].slice.call(b.children), atual = null;
+    kids.forEach(function(el){
+      if(el.classList.contains("sec-t")){
+        var nome = el.textContent.trim(), k = "px:" + nome, ab = testeAuto() || (est[k] !== undefined ? !!est[k] : !!FICHA_ABERTAS[nome]);
+        atual = document.createElement("details"); atual.className = "alb-sec gs-sec"; atual.setAttribute("data-gsk", k); if(ab) atual.open = true;
+        var sm = document.createElement("summary"); var ic = el.querySelector("svg"); sm.innerHTML = (ic ? ic.outerHTML : "") + "<b>" + esc(nome) + "</b><s class='alb-sec-s'>" + I("down", "i-xs") + "</s>";
+        var aj = el.querySelector(".ajuda"); if(aj) sm.insertBefore(aj, sm.querySelector(".alb-sec-s"));
+        atual.appendChild(sm); var corpo = document.createElement("div"); corpo.className = "alb-sec-c"; atual.appendChild(corpo);
+        b.insertBefore(atual, el); el.parentNode.removeChild(el); return;
+      }
+      /* os botões do fim da ficha ficam sempre à vista, fora das seções */
+      if(el.classList.contains("px-btns")){ atual = null; return; }
+      if(atual) atual.querySelector(".alb-sec-c").appendChild(el);
+    });
+  }
+  function secoesAjustes(){
+    var tela = document.getElementById("screen-ajustes"); if(!tela) return;
+    var est = secEstado();
+    [].slice.call(tela.querySelectorAll(":scope > .cf-card")).forEach(function(c){
+      var h = c.querySelector(":scope > h3"); if(!h || c.hasAttribute("data-gsk")) return;
+      var k = "aj:" + h.textContent.replace(/\?/g, "").trim();
+      c.setAttribute("data-gsk", k); c.classList.add("gs-dobra");
+      var fechado = testeAuto() ? false : est[k] !== undefined ? !est[k] : !(c.id === "atuCard" && c.querySelector(".tem-atu,.atu-nova"));
+      c.classList.toggle("gs-fechado", fechado);
+      if(!h.querySelector(".gs-seta")) h.insertAdjacentHTML("beforeend", "<s class='gs-seta'>" + I("down", "i-xs") + "</s>");
+      h.setAttribute("role", "button"); h.setAttribute("tabindex", "0");
+      h.addEventListener("click", function(e){ if(e.target.closest(".ajuda,button:not(h3),a,input")) return; var f = !c.classList.contains("gs-fechado"); c.classList.toggle("gs-fechado", f); secGuarda(k, !f); haptic(6); });
+    });
+  }
+  /* quem chama algo de dentro de um cartão fechado (ex.: atalho para "Sincronizar") encontra ele aberto */
+  function abreCartaoDe(el){ var c = el && el.closest && el.closest(".gs-dobra.gs-fechado"); if(c) c.classList.remove("gs-fechado"); }
+  document.addEventListener("toggle", function(e){ var d = e.target; if(d && d.classList && d.classList.contains("gs-sec")) secGuarda(d.getAttribute("data-gsk"), d.open); }, true);
+
+  function depoisDeIr(n, de){
+    guardaOnde();
+    if(n === "home" || n === "diario" || n === "peixes") setTimeout(function(){ dica(n); }, 700);
+    if(n === "ajustes") setTimeout(secoesAjustes, 60);
+  }
+  function wire(){
+    aplicaSol(); setInterval(aplicaSol, 10 * 60e3);
+    abas(); puxar(); diario(); dias(); segurarAjuda(); toqueDuplo(); ficha(); fotos(); maisLongo(); aoVivo();
+    rascunho(); esqueleto(); semInternet(); maisMenu();
+    var opAntes = openPeixe; openPeixe = function(id){ opAntes(id); try{ secoesFicha(); }catch(e){} };
+    secoesAjustes();
+    var sivAntes = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function(){ try{ abreCartaoDe(this); }catch(e){} return sivAntes.apply(this, arguments); };
+    var goAntes = go;
+    go = function(n){ var de = telaAtual(); goAntes(n); depoisDeIr(n, de); };
+    CF.go = go;
+    ["diaryChips", "diaryFish", "diaryView", "pxTabs", "pxChips", "tabbar"].forEach(function(id){ var e = document.getElementById(id); if(e) e.addEventListener("click", function(){ setTimeout(guardaOnde, 50); }); });
+    voltaOnde();
+    setTimeout(function(){ dica("home"); setTimeout(function(){ dica("nav"); }, 9500); }, 6500);
+    try{ if(pescaAberta()) vivoUI(); }catch(e){}
+  }
+  return { wire: wire, abrirBusca: abrirBusca, abrirMais: abrirMais, voaDiario: voaDiario, trocaSol: trocaSol, irVizinha: irVizinha, trocaDia: trocaDia, alternaMeta: alternaMeta, somaUm: somaUm, atalhos: atalhos, apagarReg: apagarReg };
+})();
+CF.gestos = Gestos;
 
 function start(){
   try{ lastChange = +(localStorage.getItem("cf_lastChange") || 0); }catch(e){}

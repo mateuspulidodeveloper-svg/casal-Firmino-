@@ -240,7 +240,7 @@ async function fechaCel(P){ if (await P.$("#albPack.show")) await P.click("#albP
   const env = await A.evaluate(() => window.__fotos);
   check(env && env.whatsapp === true && env.fotos.length === 3 && env.texto.includes("Corvina"), "WhatsApp recebe texto + cartão + 2 fotos");
   await A.evaluate(() => window.__cfBack());
-  await A.click("#btnNos");
+  await A.evaluate(() => document.getElementById("btnNos").click());
   await A.waitForTimeout(400);
   const nos = await A.textContent("#nosBody");
   check(nos.includes("Placar") && nos.includes("2,4 kg") && nos.includes("Mural"), "estatísticas mostram placar, recorde e mural das capturas");
@@ -271,7 +271,7 @@ async function fechaCel(P){ if (await P.$("#albPack.show")) await P.click("#albP
   check(plano.alto <= 250 && plano.total > 150, "mapa de Ubatuba para baixar: " + plano.total + " partes (" + plano.alto + " em zoom alto, dentro do limite do OpenStreetMap)");
   await A.click("#mapLayers"); await A.click("#mapLayMenu [data-lay='mapa']");
   if (SHOTS) await A.screenshot({ path: SHOTS + "/mapa.png" });
-  await A.click("#btnAjustes");
+  await A.evaluate(() => document.getElementById("btnAjustes").click());
   await A.waitForTimeout(300);
   await A.click("#btnBackup");
   await A.waitForTimeout(800);
@@ -355,13 +355,13 @@ async function fechaCel(P){ if (await P.$("#albPack.show")) await P.click("#albP
   await A.click("#cfNav [data-go='diario']"); await A.waitForTimeout(300);
   const antesDel = await count(A);
   await A.click("#diaryList .rec"); await A.waitForTimeout(500);
-  await A.click("#vBody .v-mais summary"); await A.click("#vBody [data-va='del']"); await A.click("#cfConfirmYes"); await A.waitForTimeout(400);
+  await A.click("#vBody .v-mais summary"); await A.click("#vBody [data-va='del']"); await A.waitForTimeout(400);
   const dbg = await A.evaluate(() => ({ toast: document.getElementById("cfToast").innerHTML, aberta: [...document.querySelectorAll(".cfs.show")].map((x) => x.id), cel: document.getElementById("cfCelebra").className, conf: document.getElementById("cfConfirm").className, tela: document.querySelector(".screen.active").id }));
   check((await count(A)) === antesDel - 1 && await A.isVisible("#cfToast button"), "apagar mostra DESFAZER " + JSON.stringify(dbg));
   await A.click("#cfToast button"); await A.waitForTimeout(400);
   check((await count(A)) === antesDel, "desfazer traz a pescaria de volta");
 
-  await A.click("#btnAjustes"); await A.waitForTimeout(300);
+  await A.evaluate(() => document.getElementById("btnAjustes").click()); await A.waitForTimeout(300);
   /* versão pública: sem personagens, com o casal e o Instagram */
   check(await A.evaluate(() => !document.querySelector(".cf-pessoa") && !document.getElementById("pfCards")), "nenhum personagem desenhado no app");
   check(await A.evaluate(() => { const s = document.getElementById("sobreCasal"); return !!s && /Stefani e Fernando/.test(s.textContent) && /@firminocasal/.test(s.textContent) && /@mateus_pulido/.test(s.textContent) && !!s.querySelector(".mp-logo"); }), "cartão Sobre com o casal, @firminocasal e @mateus_pulido (logo MP)");

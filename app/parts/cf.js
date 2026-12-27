@@ -1199,7 +1199,7 @@ function wireForm(){
     else if(b.hasAttribute("data-cat")){ var c = b.getAttribute("data-cat"); F.categoria = F.categoria === c ? "" : c; renderForm(); }
     else if(b.hasAttribute("data-cli")){ var k = b.getAttribute("data-cli"), j = F.clima.indexOf(k); if(j >= 0) F.clima.splice(j, 1); else F.clima.push(k); renderForm(); }
     else if(b.hasAttribute("data-ci")){ openCatch(+b.getAttribute("data-ci")); return; }
-    else if(b.hasAttribute("data-esc")){ if(confirm("Apagar este \"escapou\"?")){ F.escapes.splice(+b.getAttribute("data-esc"), 1); renderForm(); saveDraft(); } return; }
+    else if(b.hasAttribute("data-esc")){ var ie = +b.getAttribute("data-esc"), ve = F.escapes.splice(ie, 1)[0]; renderForm(); saveDraft(); toast("Escapou removido.", "DESFAZER", function(){ if(F){ F.escapes.splice(ie, 0, ve); renderForm(); saveDraft(); } }); return; }
     else if(b.hasAttribute("data-nota")){ var n = +b.getAttribute("data-nota"); F.nota = F.nota === n ? 0 : n; renderForm(); haptic(); }
     else if(b.hasAttribute("data-delf")){ F.fotos.splice(+b.getAttribute("data-delf"), 1); renderFotos(); e.stopPropagation(); }
     else if(b.id === "fAddFoto"){ $("fFotoInput").click(); return; }
@@ -1307,6 +1307,7 @@ function wireForm(){
       else toast(novo ? "Registrado!" + (Sync.pertoNome() ? " Enviando para " + Sync.pertoNome() + "..." : "") : "Alterações salvas.");
       haptic(30);
       if(sheetStack.indexOf("sheetView") >= 0) openView(r.id);
+      if(novo) try{ Gestos.voaDiario(); }catch(e){}
       var pk = false; try{ pk = CF.album && CF.album.pacote(r, novo); }catch(e){}
       if(!pk){ if(novosPx.length) celebrar(r, novosPx); else if(novo && totalPeixes(r)) celebrar(r); try{ if(CF.album) CF.album.avisarNovidades(); }catch(e){} }
       try{ Ofertas.depoisDeSalvar(r, ofA); }catch(e){}
@@ -1323,7 +1324,7 @@ function wireForm(){
   });
   $("spDel").addEventListener("click", function(){
     if(!SP) return;
-    ask("Apagar o ponto \"" + SP.titulo + "\"?", function(){ var s = SP; SP = null; saveLocal({ id: s.id, tipo: "ponto", apagado: true }).then(function(){ closeSheet("sheetSpot"); closeSheet("sheetPlaceInfo"); toast("Ponto apagado."); }); }, { yes: "APAGAR" });
+    (function(){ var s = SP, copia = JSON.parse(JSON.stringify(regs[s.id] || s)); SP = null; saveLocal({ id: s.id, tipo: "ponto", apagado: true }).then(function(){ closeSheet("sheetSpot"); closeSheet("sheetPlaceInfo"); toast("Ponto apagado.", "DESFAZER", function(){ saveLocal(copia).then(function(){ toast("Ponto de volta."); }); }); }); })();
   });
 }
 function pickList(titulo, itens, cb, topo){
@@ -1438,7 +1439,7 @@ function wireView(){
     else if(a === "post"){ closeSheet("sheetView"); setTimeout(function(){ CF.stories.abrir("trofeu", { rid: r.id }); }, 220); }
     else if(a === "pdf") openMemoria(r.id);
     else if(a === "nav"){ if(hasLL(r)) navTo(r.lat, r.lon, r.local || r.titulo); }
-    else if(a === "del"){ ask("Apagar \"" + (r.titulo || "este registro") + "\"? Ele também some do celular do outro.", function(){ var copia = JSON.parse(JSON.stringify(r)); var tomb = { id: r.id, apagado: true, tipo: r.tipo, ts: r.ts, data: r.data }; saveLocal(tomb).then(function(){ closeSheet("sheetView"); toast("Pescaria apagada.", "DESFAZER", function(){ saveLocal(copia).then(function(){ toast("Pescaria de volta."); }); }); }); }, { yes: "APAGAR" }); }
+    else if(a === "del"){ /* apaga na hora e dá 5 s para desfazer, sem a pergunta "tem certeza?" */ var copia = JSON.parse(JSON.stringify(r)); var tomb = { id: r.id, apagado: true, tipo: r.tipo, ts: r.ts, data: r.data }; saveLocal(tomb).then(function(){ closeSheet("sheetView"); toast("Pescaria apagada.", "DESFAZER", function(){ saveLocal(copia).then(function(){ toast("Pescaria de volta."); }); }); });  }
   });
   $("vHero").addEventListener("click", function(){ var r = regs[viewId]; if(r && capaFoto(r)) showPhotos(fotoCaps(r), 0); });
 }
@@ -2601,7 +2602,7 @@ function wire(){
   });
   var sx = null;
   $("cfPhotoView").addEventListener("touchstart", function(e){ sx = e.touches[0].clientX; }, { passive: true });
-  $("cfPhotoView").addEventListener("touchend", function(e){ if(sx === null || PV.list.length < 2) return; var dx = e.changedTouches[0].clientX - sx; sx = null; if(Math.abs(dx) > 50){ PV.i = (PV.i + (dx < 0 ? 1 : -1) + PV.list.length) % PV.list.length; pvShow(); } }, { passive: true });
+  $("cfPhotoView").addEventListener("touchend", function(e){ if(sx === null || PV.list.length < 2 || window.__pvZ > 1 || window.__pvPinca){ sx = null; return; } var dx = e.changedTouches[0].clientX - sx; sx = null; if(Math.abs(dx) > 50){ PV.i = (PV.i + (dx < 0 ? 1 : -1) + PV.list.length) % PV.list.length; pvShow(); } }, { passive: true });
   $("cfConfirmNo").addEventListener("click", function(){ var n = CF._askNo; closeAsk(); if(n) n(); });
   $("cfConfirmYes").addEventListener("click", function(){ var cb = confirmCb, v = $("cfConfirmInput").value; closeAsk(); if(cb) cb(v); });
   $("diaryChips").addEventListener("click", function(e){ var b = e.target.closest("[data-df]"); if(b){ diaryFiltro = b.getAttribute("data-df"); renderDiary(); } });
@@ -2656,7 +2657,7 @@ function wire(){
     closeSheet("sheetMapFilter"); MapC.render(); MapC.fit();
   });
   $("mfClear").addEventListener("click", function(){ MapC.f = { tipo: "todos", pessoa: "", ano: "", esp: "", fav: false, spots: true, cluster: true }; closeSheet("sheetMapFilter"); MapC.render(); MapC.fit(); });
-  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6(); wireExtras7(); wireExtras8(); wireMarVivo(); wireMapaMais(); wireAgua(); wirePescaMais(); wireLuaMapa(); wireGirar(); wireFerramentas(); wireBarraTempo(); wireChuvaDir(); wireFiltros(); wireExtras9(); wireConquistas(); wireMaisPrev(); wireStories(); wireGps(); wireLegal(); wireTermos(); wireUbatuba(); wireUi2(); wireFeriados(); wireAlbum(); wireCaicara(); wireSemana(); wireAjuda(); wireTelas();
+  wireForm(); wireView(); wireAjustes(); wirePerfil(); wireShare(); wirePeixes(); wireIscas(); wireAvisos(); wireVivo(); wirePessoas(); wirePaisagem(); wireEfeitos(); wireMemoria(); wireLivro(); wireExtras4(); wireExtras5(); wireExtras6(); wireExtras7(); wireExtras8(); wireMarVivo(); wireMapaMais(); wireAgua(); wirePescaMais(); wireLuaMapa(); wireGirar(); wireFerramentas(); wireBarraTempo(); wireChuvaDir(); wireFiltros(); wireExtras9(); wireConquistas(); wireMaisPrev(); wireStories(); wireGps(); wireLegal(); wireTermos(); wireUbatuba(); wireUi2(); wireFeriados(); wireAlbum(); wireCaicara(); wireSemana(); wireAjuda(); wireTelas(); try{ Gestos.wire(); }catch(e){ console.log(e); }
   $("diaryView").addEventListener("click", function(e){ var b = e.target.closest("[data-dv]"); if(b){ diaryView = b.getAttribute("data-dv"); renderDiary(); } });
   $("diaryFish").addEventListener("click", function(e){ var b = e.target.closest("[data-fp]"); if(b){ diaryPeixe = b.getAttribute("data-fp"); renderDiary(); } });
   var pvOpen = document.createElement("button"); pvOpen.className = "pv-open"; pvOpen.id = "pvOpen"; pvOpen.innerHTML = I("book") + "<span>Ver pescaria</span>";

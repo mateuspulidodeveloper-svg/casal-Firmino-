@@ -166,7 +166,7 @@ var Filtros = (function(){
   function cliqueFolha(e){
     var c = e.target.closest("[data-fl],[data-flc],[data-fld]"); if(!c || !$("flBox") || !$("flBox").contains(c)) return;
     if(c.hasAttribute("data-flc")){ var cb = combos()[+c.getAttribute("data-flc")]; if(cb){ closeSheet("sheetMapFilter"); aplicarCombo(cb.e); toast("Mapa: " + cb.n); } return; }
-    if(c.hasAttribute("data-fld")){ var l = combos(), i = +c.getAttribute("data-fld"), nm = l[i] && l[i].n; ask("Apagar a combinação \"" + nm + "\"?", function(){ l.splice(i, 1); salvarCombos(l); montarFolha(); }); return; }
+    if(c.hasAttribute("data-fld")){ var l = combos(), i = +c.getAttribute("data-fld"), nm = l[i] && l[i].n; var vc = l.splice(i, 1)[0]; salvarCombos(l); montarFolha(); toast("Combinação \"" + nm + "\" apagada.", "DESFAZER", function(){ var l2 = combos(); l2.splice(i, 0, vc); salvarCombos(l2); montarFolha(); }); return; }
     var kv = c.getAttribute("data-fl").split(":"), k = kv[0], v = kv[1];
     if(k === "salvarCombo"){
       ask("Nome para esta combinação", function(nome){
