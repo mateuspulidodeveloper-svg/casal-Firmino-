@@ -373,11 +373,11 @@ var Gestos = (function(){
   /* ---------- 15: lembrar onde o usuário estava ---------- */
   var KM = "cf_onde";
   function guardaOnde(){
-    try{ lsS(KM, { t: Date.now(), tela: telaAtual(), df: diaryFiltro, dp: diaryPeixe, dv: diaryView, pt: pxTab, pf: pxFiltro, pv: pxVista, tab: (document.querySelector("#tabbar .tabbtn.active") || {}).getAttribute ? document.querySelector("#tabbar .tabbtn.active").getAttribute("data-tab") : "" }); }catch(e){}
+    try{ lsS(KM, { t: Date.now(), tela: telaAtual(), df: diaryFiltro, dp: diaryPeixe, dv: diaryView, pt: pxTab, pf: pxFiltro, tab: (document.querySelector("#tabbar .tabbtn.active") || {}).getAttribute ? document.querySelector("#tabbar .tabbtn.active").getAttribute("data-tab") : "" }); }catch(e){}
   }
   function voltaOnde(){
     var o = lsG(KM, null); if(!o || Date.now() - o.t > 12 * 3600e3) return;
-    try{ if(o.df) diaryFiltro = o.df; if(o.dp !== undefined) diaryPeixe = o.dp; if(o.dv) diaryView = o.dv; if(o.pt) pxTab = o.pt; if(o.pf) pxFiltro = o.pf; if(o.pv) pxVista = o.pv; }catch(e){}
+    try{ if(o.df) diaryFiltro = o.df; if(o.dp !== undefined) diaryPeixe = o.dp; if(o.dv) diaryView = o.dv; if(o.pt) pxTab = o.pt; if(o.pf) pxFiltro = o.pf; }catch(e){}
     if(o.tab){ var tb = document.querySelector("#tabbar [data-tab='" + o.tab + "']"); if(tb && !tb.classList.contains("active")) setTimeout(function(){ tb.click(); }, 600); }
     if(window.__acao || window.__semTour) return;
     if(o.tela && o.tela !== "home" && ORD.indexOf(o.tela) >= 0) setTimeout(function(){ if(telaAtual() === "home") go(o.tela); }, 900);
@@ -441,7 +441,7 @@ var Gestos = (function(){
     var vistas = lsG("cf_dicas", {}); if(vistas[k] || !DICAS[k]) return;
     vistas[k] = Date.now(); lsS("cf_dicas", vistas);
     var d = document.getElementById("gsDica"); if(d) d.parentNode.removeChild(d);
-    d = document.createElement("div"); d.id = "gsDica"; d.setAttribute("role", "status");
+    d = document.createElement("div"); d.id = "gsDica"; d.setAttribute("role", "status"); d.setAttribute("data-k", k);
     d.innerHTML = "<span class='gs-mao'>" + I("sparkle") + "</span><p>" + DICAS[k] + "</p><button aria-label='Entendi'>Entendi</button>";
     document.body.appendChild(d);
     var some = function(){ d.classList.remove("on"); setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); }, 300); };
@@ -517,6 +517,27 @@ var Gestos = (function(){
 
   /* ---------- 23: cabeçalho que encolhe: o logo também diminui (o resto já some ao rolar) ---------- */
 
+  /* ---------- cabeçalho organizado: marca e selo em cima; embaixo uma linha com o status e o Instagram ---------- */
+  function cabecalho(){
+    var h = document.getElementById("header"); if(!h || h.querySelector(".hdr-rodape")) return;
+    var up = h.querySelector(".updated"), ig = h.querySelector(".couple-names .cn-ig"), acts = h.querySelector(".hdr-actions");
+    var rod = document.createElement("div"); rod.className = "hdr-rodape";
+    if(up){ h.insertBefore(rod, up); rod.appendChild(up); }
+    else h.appendChild(rod);
+    if(up){
+      up.setAttribute("role", "button"); up.setAttribute("aria-label", "Atualizar a previsão");
+      if(!up.querySelector(".gs-atu")) up.insertAdjacentHTML("beforeend", "<span class='gs-atu'>" + I("sync", "i-xs") + "</span>");
+      up.addEventListener("click", function(){ var b = document.getElementById("btnAtualizar"); if(b){ haptic(8); b.click(); } });
+    }
+    if(ig){
+      var a = document.createElement("button"); a.type = "button"; a.className = "hdr-ig"; a.setAttribute("aria-label", "Instagram do casal");
+      a.innerHTML = ig.innerHTML; ig.parentNode.removeChild(ig); rod.appendChild(a);
+      a.addEventListener("click", function(e){ e.stopPropagation(); try{ CF.abrirPromo(); }catch(er){} });
+    }
+    /* o indicador do outro celular sai do canto (onde agora fica o selo) e vai para esta linha */
+    if(acts && document.body.classList.contains("gs-menu-baixo")) rod.appendChild(acts);
+  }
+
   /* ---------- 22: seções que abrem e fecham na ficha do peixe e nos Ajustes (mesmo padrão do álbum) ---------- */
   var KS = "cf_secoes";
   function secEstado(){ return lsG(KS, {}); }
@@ -560,13 +581,15 @@ var Gestos = (function(){
 
   function depoisDeIr(n, de){
     guardaOnde();
+    /* a dica de uma tela não fica aberta por cima de outra */
+    var dv = document.getElementById("gsDica"); if(dv && dv.getAttribute("data-k") !== "nav" && dv.getAttribute("data-k") !== n) dv.parentNode.removeChild(dv);
     if(n === "home" || n === "diario" || n === "peixes") setTimeout(function(){ dica(n); }, 700);
     if(n === "ajustes") setTimeout(secoesAjustes, 60);
   }
   function wire(){
     aplicaSol(); setInterval(aplicaSol, 10 * 60e3);
     abas(); puxar(); diario(); dias(); segurarAjuda(); toqueDuplo(); ficha(); fotos(); maisLongo(); aoVivo();
-    rascunho(); esqueleto(); semInternet(); maisMenu();
+    rascunho(); esqueleto(); semInternet(); maisMenu(); try{ cabecalho(); }catch(e){}
     var opAntes = openPeixe; openPeixe = function(id){ opAntes(id); try{ secoesFicha(); }catch(e){} };
     secoesAjustes();
     var sivAntes = Element.prototype.scrollIntoView;

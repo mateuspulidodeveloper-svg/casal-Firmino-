@@ -2177,9 +2177,6 @@ function renderPeixes(){
   if(pxTab === "iscas"){ renderIscas(); return; }
   if(pxTab === "equip"){ renderEquips(); return; }
   var ch = function(v, t){ return "<button class='chip " + (pxFiltro === v ? "on" : "") + "' data-pf='" + v + "'>" + t + "</button>"; };
-  var nFig = 0; try{ nFig = CF.album.dados().especies; }catch(e){}
-  if(!$("pxVista")){ var pv = document.createElement("div"); pv.id = "pxVista"; $("pxBib").insertBefore(pv, $("pxGrid")); pv.addEventListener("click", function(e){ var b = e.target.closest("[data-pxv]"); if(!b) return; haptic(6); var v = b.getAttribute("data-pxv"); if(v === "alb"){ if(CF.album) CF.album.abrir("fig"); return; } pxVista = v; renderPeixes(); }); }
-  $("pxVista").innerHTML = "<div class='px-vista'><div class='seg2'><button data-pxv='fotos' class='" + (pxVista === "fotos" ? "on" : "") + "'>" + I("fish", "i-xs") + "Peixes</button><button data-pxv='figs' class='" + (pxVista === "figs" ? "on" : "") + "'>" + I("layers", "i-xs") + "Nossas figurinhas</button></div><button class='px-alb' data-pxv='alb'>" + I("book", "i-xs") + "Álbum <b>" + nFig + "/" + L.length + "</b></button></div>";
   $("pxChips").innerHTML = ch("todos", "Todos") + ch("tem", "Na coleção") + ch("falta", "Faltando") + ch("estacao", "Da estação") + ch("r3", "Raros") + ch("cuidado", "Cuidado ao pegar") + ch("protegido", "Protegidos") + Object.keys(CFPeixes.HAB).map(function(k){ return ch(k, CFPeixes.HAB[k]); }).join("");
   var q = norm(pxBusca);
   var lista = L.filter(function(p){
@@ -2196,8 +2193,6 @@ function renderPeixes(){
   var cont = {}; listRegs().forEach(function(r){ (r.capturas || []).forEach(function(c){ var p = pidDe(c); if(p) cont[p] = (cont[p] || 0) + (+c.qtd || 1); }); });
   var nFotos = {};
   listRegs().forEach(function(r){ (r.capturas || []).forEach(function(c){ var p = pidDe(c); if(p && (c.fotos || []).length) nFotos[p] = (nFotos[p] || 0) + c.fotos.length; }); });
-  $("pxGrid").classList.toggle("figs", pxVista === "figs");
-  if(pxVista === "figs"){ gradeFigsColecao(lista); $("pxNota").textContent = "As figurinhas de vocês. Toque numa para ver de perto, virar e postar."; return; }
   $("pxGrid").innerHTML = lista.length ? lista.map(function(p){
     var ok = !!col[p.id];
     return "<div class='pxc r" + p.r + (ok ? "" : " lock") + "' data-px='" + p.id + "'><div class='pxa'>" + CFPeixes.desenho(p.id) + "</div>" +
@@ -2210,17 +2205,7 @@ function renderPeixes(){
   for(var k=0;k<fs.length;k++) (function(el){ fotoMini(el.getAttribute("data-pxf")).then(function(src){ if(src){ el.style.backgroundImage = "url(" + src + ")"; el.innerHTML = ""; } }); })(fs[k]);
   $("pxNota").textContent = "Fotos reais de cada espécie, recortadas e no mesmo padrão. Toque num peixe para conhecer.";
 }
-var pxAtual = null, pxModo = "", pxVista = "fotos", FIGC = {};
-/* coleção vista como figurinhas: as que vocês têm em carta, as que faltam em silhueta */
-function gradeFigsColecao(lista){
-  var D = null; try{ D = CF.album.dados(); }catch(e){} if(!D || !CF.stories){ pxVista = "fotos"; return; }
-  $("pxGrid").innerHTML = lista.length ? lista.map(function(p){ var f = D.F[p.id], ft = window.CFPeixesFotos && CFPeixesFotos[p.id];
-    return "<button class='pxfig" + (f ? "" : " falta") + "' data-pxfg='" + p.id + "'>" + (f ? "<span class='pxfig-c'></span>" : "<span class='pxfig-s'>" + (ft ? "<img loading='lazy' decoding='async' src='" + ft + "' alt=''>" : "") + "<em>?</em></span><b>" + esc(p.nome) + "</b>") + "</button>"; }).join("") : "<div class='empty-big' style='grid-column:1/-1'><b>Nenhum peixe</b>Tente outro filtro.</div>";
-  var els = $("pxGrid").querySelectorAll(".pxfig:not(.falta)");
-  Array.prototype.reduce.call(els, function(pr, el){ return pr.then(function(){ if(pxVista !== "figs" || !document.body.contains(el)) return; var pid = el.getAttribute("data-pxfg"), f = D.F[pid], k = pid + ":" + f.q + ":" + f.nv + ":" + Object.keys(f.ed).length + ":" + (f.foto || "");
-    if(FIGC[pid] && FIGC[pid].k === k){ el.firstChild.innerHTML = "<img src='" + FIGC[pid].u + "' alt=''>"; return; }
-    return CF.stories.cartaImg(pid, { mini: 1 }).then(function(u){ FIGC[pid] = { k: k, u: u }; el.firstChild.innerHTML = "<img src='" + u + "' alt=''>"; }, function(){}); }); }, Promise.resolve());
-}
+var pxAtual = null, pxModo = "";
 /* figurinhas do peixe na ficha da coleção: a normal e cada edição especial que você tem */
 function pxTri(el, id, f){ el.querySelectorAll("[data-tv]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); haptic(6); el.querySelectorAll("[data-tv]").forEach(function(y){ y.classList.toggle("on", y === b); }); var ti = el.querySelector("#albTriI"); if(ti) ti.innerHTML = CF.album.triInfo(id, f, b.getAttribute("data-tv")); }); }); }
 function figsPeixe(id){
@@ -2463,7 +2448,7 @@ function wirePeixes(){
   $("pxTabs").addEventListener("click", function(e){ var b = e.target.closest("[data-pt]"); if(b){ pxTab = b.getAttribute("data-pt"); renderPeixes(); } });
   $("pxChips").addEventListener("click", function(e){ var b = e.target.closest("[data-pf]"); if(b){ pxFiltro = b.getAttribute("data-pf"); renderPeixes(); } });
   $("pxBusca").addEventListener("input", function(){ pxBusca = this.value; renderPeixes(); });
-  $("pxGrid").addEventListener("click", function(e){ var g = e.target.closest("[data-pxfg]"); if(g){ haptic(8); var gp = g.getAttribute("data-pxfg"); if(g.classList.contains("falta")) openPeixe(gp); else CF.album.zoom(gp); return; } var c = e.target.closest("[data-px]"); if(c) openPeixe(c.getAttribute("data-px")); });
+  $("pxGrid").addEventListener("click", function(e){ var c = e.target.closest("[data-px]"); if(c) openPeixe(c.getAttribute("data-px")); });
   $("btnNovaMeta").addEventListener("click", function(){ openMeta(); });
   $("metasSug").addEventListener("click", function(e){ var b = e.target.closest("[data-sug]"); if(!b) return; var sg = JSON.parse(JSON.stringify(SUGESTOES[+b.getAttribute("data-sug")])); sg.id = newId("m"); sg.tipo = "meta"; sg.quem = "casal"; sg.ts = Date.now(); sg.autor = cfg.dono || ""; saveLocal(sg).then(function(){ toast("Meta criada: " + metaTitulo(sg)); checkMetas(); }); });
   $("metasList").addEventListener("click", function(e){

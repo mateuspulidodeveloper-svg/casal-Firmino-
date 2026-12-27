@@ -31,8 +31,9 @@ function ubaCartao(){
 function ubaSelo(){
   var h = $("header"); if(!h || $("ubaSelo")) return;
   var s = document.createElement("button"); s.id = "ubaSelo"; s.className = "uba-selo"; s.setAttribute("aria-label", "Feito em Ubatuba");
-  s.innerHTML = bandeiraUba() + "<span>Feito em Ubatuba</span>";
-  h.appendChild(s);
+  s.innerHTML = bandeiraUba() + "<span><small>Feito em</small><b>Ubatuba</b></span>";
+  /* fica na mesma linha da marca, à direita */
+  var bl = h.querySelector(".brand-linha"); (bl || h).appendChild(s);
   s.addEventListener("click", abrirUba);
 }
 function abrirUba(){

@@ -3481,16 +3481,7 @@ html.ui-txt #header .b-casal{letter-spacing:4px!important}
 .alb-cmp-c{display:grid;grid-template-columns:1fr 1fr;gap:8px}.alb-cmp-c img{width:100%;aspect-ratio:820/1148}
 .alb-cmp h4{margin:10px 0 4px;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:#43C5B0}.alb-cmp p{font-size:13px;line-height:1.45;margin:0 0 10px;text-align:left}
 /* coleção vista como figurinhas */
-.px-vista{display:flex;gap:8px;align-items:center;margin:0 0 10px}.px-vista .seg2{flex:1;margin:0}.px-vista .seg2 button{display:flex;align-items:center;justify-content:center;gap:5px}
-.px-alb{flex:0 0 auto;display:flex;align-items:center;gap:5px;border:1px solid #f2c45a;color:#f2c45a;background:rgba(242,196,90,.08);font:inherit;font-size:12px;font-weight:800;padding:9px 10px;border-radius:12px}
-.px-alb b{color:#fff}
 .px-grid.figs{grid-template-columns:repeat(3,1fr)}
-.pxfig{border:0;background:none;padding:0;color:var(--text);font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px}
-.pxfig-c{display:block;width:100%;aspect-ratio:820/1148;border-radius:10px;background:rgba(255,255,255,.04)}
-.pxfig-c img{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
-.pxfig-s{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:820/1148;border-radius:10px;border:2px dashed #33464c}
-.pxfig-s img{max-width:80%;max-height:40%;filter:brightness(0);opacity:.45}.pxfig-s em{position:absolute;font-style:normal;font-weight:900;font-size:24px;color:rgba(255,255,255,.6)}
-.pxfig b{font-size:11px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.alb-zcard.brilha::before,.alb-zc.auto .alb-zbri,.alb-fig.sobe,.alb-fig.sobe::before{animation:none}}
 /* lateral da carta dentro da arte (não aparece como risco branco na borda) */
 .alb-zesp{top:4.6%;bottom:4.6%;background:linear-gradient(#2a3a3e,#17262a 50%,#2a3a3e)}
@@ -4401,6 +4392,30 @@ html.sol-forte .chip,html.sol-forte .pchip,html.sol-forte .tabbtn{border-width:2
   #cfRadioFab[data-lado="e"]{left:calc(88px + var(--sa-l,0px))!important}
   #gsDica{left:calc(90px + var(--sa-l,0px))}
 }
+/* ===== cabeçalho organizado ===== */
+#header .brand-linha{gap:11px;padding-right:0}
+#header .brand-linha .brand{min-width:0}
+#header .brand-linha .uba-selo{position:static;margin-left:auto;flex:0 0 auto;align-self:center;gap:8px;padding:6px 10px 6px 7px;border-radius:12px;border:1px solid rgba(242,196,90,.28);background:linear-gradient(160deg,rgba(242,196,90,.10),rgba(255,255,255,.03));color:var(--text);min-height:44px}
+#header .brand-linha .uba-selo .uba-bd{width:30px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+#header .brand-linha .uba-selo span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;letter-spacing:0;text-transform:none}
+#header .brand-linha .uba-selo small{font-size:8.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#d9c48c}
+#header .brand-linha .uba-selo b{font-size:13px;font-weight:900;color:#fff;letter-spacing:.3px}
+#header .subtitle{margin-top:8px}
+#header .couple-names{margin-top:2px}
+#header .hdr-rodape{display:flex;align-items:center;gap:8px;margin-top:9px;max-height:52px;overflow:hidden;transition:max-height .25s ease,opacity .2s,margin .25s}
+#header .hdr-rodape .updated{margin:0;padding:0 6px 0 10px;min-height:30px;border-radius:15px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);cursor:pointer;max-height:none;min-width:0;flex:0 1 auto}
+#header .hdr-rodape .updated #statusText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#header .hdr-rodape .gs-atu{display:flex;color:var(--accent);margin-left:2px}
+#header .hdr-rodape .gs-atu .i{width:13px;height:13px}
+#header .hdr-rodape .hdr-ig{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 10px;border-radius:15px;border:1px solid rgba(244,160,192,.3);background:rgba(244,160,192,.08);color:#f4a0c0;font:inherit;font-size:11px;font-weight:800}
+#header .hdr-rodape .hdr-ig .ig-i{width:13px;height:13px}
+#header .hdr-rodape .hdr-actions{position:static;flex:0 0 auto}
+#header .hdr-rodape .sync-pill{width:30px;height:30px}
+body.ui-rolou #header .hdr-rodape,body.tela-mapa #header .hdr-rodape{max-height:0;opacity:0;margin:0}
+body.ui-rolou #header .brand-linha .uba-selo{opacity:1;transform:none;pointer-events:auto;min-height:36px;padding:4px 6px}
+body.ui-rolou #header .brand-linha .uba-selo span{display:none}
+@media (max-width:374px){#header .brand-linha .uba-selo{padding:5px 7px 5px 5px}#header .brand-linha .uba-selo .uba-bd{width:24px}#header .brand-linha .uba-selo b{font-size:11.5px}}
+@media (orientation:landscape) and (max-height:519px){#header .hdr-rodape{display:none!important}}
 
 </style>
 </head>
@@ -12095,9 +12110,6 @@ function renderPeixes(){
   if(pxTab === "iscas"){ renderIscas(); return; }
   if(pxTab === "equip"){ renderEquips(); return; }
   var ch = function(v, t){ return "<button class='chip " + (pxFiltro === v ? "on" : "") + "' data-pf='" + v + "'>" + t + "</button>"; };
-  var nFig = 0; try{ nFig = CF.album.dados().especies; }catch(e){}
-  if(!$("pxVista")){ var pv = document.createElement("div"); pv.id = "pxVista"; $("pxBib").insertBefore(pv, $("pxGrid")); pv.addEventListener("click", function(e){ var b = e.target.closest("[data-pxv]"); if(!b) return; haptic(6); var v = b.getAttribute("data-pxv"); if(v === "alb"){ if(CF.album) CF.album.abrir("fig"); return; } pxVista = v; renderPeixes(); }); }
-  $("pxVista").innerHTML = "<div class='px-vista'><div class='seg2'><button data-pxv='fotos' class='" + (pxVista === "fotos" ? "on" : "") + "'>" + I("fish", "i-xs") + "Peixes</button><button data-pxv='figs' class='" + (pxVista === "figs" ? "on" : "") + "'>" + I("layers", "i-xs") + "Nossas figurinhas</button></div><button class='px-alb' data-pxv='alb'>" + I("book", "i-xs") + "Álbum <b>" + nFig + "/" + L.length + "</b></button></div>";
   $("pxChips").innerHTML = ch("todos", "Todos") + ch("tem", "Na coleção") + ch("falta", "Faltando") + ch("estacao", "Da estação") + ch("r3", "Raros") + ch("cuidado", "Cuidado ao pegar") + ch("protegido", "Protegidos") + Object.keys(CFPeixes.HAB).map(function(k){ return ch(k, CFPeixes.HAB[k]); }).join("");
   var q = norm(pxBusca);
   var lista = L.filter(function(p){
@@ -12114,8 +12126,6 @@ function renderPeixes(){
   var cont = {}; listRegs().forEach(function(r){ (r.capturas || []).forEach(function(c){ var p = pidDe(c); if(p) cont[p] = (cont[p] || 0) + (+c.qtd || 1); }); });
   var nFotos = {};
   listRegs().forEach(function(r){ (r.capturas || []).forEach(function(c){ var p = pidDe(c); if(p && (c.fotos || []).length) nFotos[p] = (nFotos[p] || 0) + c.fotos.length; }); });
-  $("pxGrid").classList.toggle("figs", pxVista === "figs");
-  if(pxVista === "figs"){ gradeFigsColecao(lista); $("pxNota").textContent = "As figurinhas de vocês. Toque numa para ver de perto, virar e postar."; return; }
   $("pxGrid").innerHTML = lista.length ? lista.map(function(p){
     var ok = !!col[p.id];
     return "<div class='pxc r" + p.r + (ok ? "" : " lock") + "' data-px='" + p.id + "'><div class='pxa'>" + CFPeixes.desenho(p.id) + "</div>" +
@@ -12128,17 +12138,7 @@ function renderPeixes(){
   for(var k=0;k<fs.length;k++) (function(el){ fotoMini(el.getAttribute("data-pxf")).then(function(src){ if(src){ el.style.backgroundImage = "url(" + src + ")"; el.innerHTML = ""; } }); })(fs[k]);
   $("pxNota").textContent = "Fotos reais de cada espécie, recortadas e no mesmo padrão. Toque num peixe para conhecer.";
 }
-var pxAtual = null, pxModo = "", pxVista = "fotos", FIGC = {};
-/* coleção vista como figurinhas: as que vocês têm em carta, as que faltam em silhueta */
-function gradeFigsColecao(lista){
-  var D = null; try{ D = CF.album.dados(); }catch(e){} if(!D || !CF.stories){ pxVista = "fotos"; return; }
-  $("pxGrid").innerHTML = lista.length ? lista.map(function(p){ var f = D.F[p.id], ft = window.CFPeixesFotos && CFPeixesFotos[p.id];
-    return "<button class='pxfig" + (f ? "" : " falta") + "' data-pxfg='" + p.id + "'>" + (f ? "<span class='pxfig-c'></span>" : "<span class='pxfig-s'>" + (ft ? "<img loading='lazy' decoding='async' src='" + ft + "' alt=''>" : "") + "<em>?</em></span><b>" + esc(p.nome) + "</b>") + "</button>"; }).join("") : "<div class='empty-big' style='grid-column:1/-1'><b>Nenhum peixe</b>Tente outro filtro.</div>";
-  var els = $("pxGrid").querySelectorAll(".pxfig:not(.falta)");
-  Array.prototype.reduce.call(els, function(pr, el){ return pr.then(function(){ if(pxVista !== "figs" || !document.body.contains(el)) return; var pid = el.getAttribute("data-pxfg"), f = D.F[pid], k = pid + ":" + f.q + ":" + f.nv + ":" + Object.keys(f.ed).length + ":" + (f.foto || "");
-    if(FIGC[pid] && FIGC[pid].k === k){ el.firstChild.innerHTML = "<img src='" + FIGC[pid].u + "' alt=''>"; return; }
-    return CF.stories.cartaImg(pid, { mini: 1 }).then(function(u){ FIGC[pid] = { k: k, u: u }; el.firstChild.innerHTML = "<img src='" + u + "' alt=''>"; }, function(){}); }); }, Promise.resolve());
-}
+var pxAtual = null, pxModo = "";
 /* figurinhas do peixe na ficha da coleção: a normal e cada edição especial que você tem */
 function pxTri(el, id, f){ el.querySelectorAll("[data-tv]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); haptic(6); el.querySelectorAll("[data-tv]").forEach(function(y){ y.classList.toggle("on", y === b); }); var ti = el.querySelector("#albTriI"); if(ti) ti.innerHTML = CF.album.triInfo(id, f, b.getAttribute("data-tv")); }); }); }
 function figsPeixe(id){
@@ -12381,7 +12381,7 @@ function wirePeixes(){
   $("pxTabs").addEventListener("click", function(e){ var b = e.target.closest("[data-pt]"); if(b){ pxTab = b.getAttribute("data-pt"); renderPeixes(); } });
   $("pxChips").addEventListener("click", function(e){ var b = e.target.closest("[data-pf]"); if(b){ pxFiltro = b.getAttribute("data-pf"); renderPeixes(); } });
   $("pxBusca").addEventListener("input", function(){ pxBusca = this.value; renderPeixes(); });
-  $("pxGrid").addEventListener("click", function(e){ var g = e.target.closest("[data-pxfg]"); if(g){ haptic(8); var gp = g.getAttribute("data-pxfg"); if(g.classList.contains("falta")) openPeixe(gp); else CF.album.zoom(gp); return; } var c = e.target.closest("[data-px]"); if(c) openPeixe(c.getAttribute("data-px")); });
+  $("pxGrid").addEventListener("click", function(e){ var c = e.target.closest("[data-px]"); if(c) openPeixe(c.getAttribute("data-px")); });
   $("btnNovaMeta").addEventListener("click", function(){ openMeta(); });
   $("metasSug").addEventListener("click", function(e){ var b = e.target.closest("[data-sug]"); if(!b) return; var sg = JSON.parse(JSON.stringify(SUGESTOES[+b.getAttribute("data-sug")])); sg.id = newId("m"); sg.tipo = "meta"; sg.quem = "casal"; sg.ts = Date.now(); sg.autor = cfg.dono || ""; saveLocal(sg).then(function(){ toast("Meta criada: " + metaTitulo(sg)); checkMetas(); }); });
   $("metasList").addEventListener("click", function(e){
@@ -26329,8 +26329,9 @@ function ubaCartao(){
 function ubaSelo(){
   var h = $("header"); if(!h || $("ubaSelo")) return;
   var s = document.createElement("button"); s.id = "ubaSelo"; s.className = "uba-selo"; s.setAttribute("aria-label", "Feito em Ubatuba");
-  s.innerHTML = bandeiraUba() + "<span>Feito em Ubatuba</span>";
-  h.appendChild(s);
+  s.innerHTML = bandeiraUba() + "<span><small>Feito em</small><b>Ubatuba</b></span>";
+  /* fica na mesma linha da marca, à direita */
+  var bl = h.querySelector(".brand-linha"); (bl || h).appendChild(s);
   s.addEventListener("click", abrirUba);
 }
 function abrirUba(){
@@ -28265,11 +28266,11 @@ var Gestos = (function(){
   /* ---------- 15: lembrar onde o usuário estava ---------- */
   var KM = "cf_onde";
   function guardaOnde(){
-    try{ lsS(KM, { t: Date.now(), tela: telaAtual(), df: diaryFiltro, dp: diaryPeixe, dv: diaryView, pt: pxTab, pf: pxFiltro, pv: pxVista, tab: (document.querySelector("#tabbar .tabbtn.active") || {}).getAttribute ? document.querySelector("#tabbar .tabbtn.active").getAttribute("data-tab") : "" }); }catch(e){}
+    try{ lsS(KM, { t: Date.now(), tela: telaAtual(), df: diaryFiltro, dp: diaryPeixe, dv: diaryView, pt: pxTab, pf: pxFiltro, tab: (document.querySelector("#tabbar .tabbtn.active") || {}).getAttribute ? document.querySelector("#tabbar .tabbtn.active").getAttribute("data-tab") : "" }); }catch(e){}
   }
   function voltaOnde(){
     var o = lsG(KM, null); if(!o || Date.now() - o.t > 12 * 3600e3) return;
-    try{ if(o.df) diaryFiltro = o.df; if(o.dp !== undefined) diaryPeixe = o.dp; if(o.dv) diaryView = o.dv; if(o.pt) pxTab = o.pt; if(o.pf) pxFiltro = o.pf; if(o.pv) pxVista = o.pv; }catch(e){}
+    try{ if(o.df) diaryFiltro = o.df; if(o.dp !== undefined) diaryPeixe = o.dp; if(o.dv) diaryView = o.dv; if(o.pt) pxTab = o.pt; if(o.pf) pxFiltro = o.pf; }catch(e){}
     if(o.tab){ var tb = document.querySelector("#tabbar [data-tab='" + o.tab + "']"); if(tb && !tb.classList.contains("active")) setTimeout(function(){ tb.click(); }, 600); }
     if(window.__acao || window.__semTour) return;
     if(o.tela && o.tela !== "home" && ORD.indexOf(o.tela) >= 0) setTimeout(function(){ if(telaAtual() === "home") go(o.tela); }, 900);
@@ -28333,7 +28334,7 @@ var Gestos = (function(){
     var vistas = lsG("cf_dicas", {}); if(vistas[k] || !DICAS[k]) return;
     vistas[k] = Date.now(); lsS("cf_dicas", vistas);
     var d = document.getElementById("gsDica"); if(d) d.parentNode.removeChild(d);
-    d = document.createElement("div"); d.id = "gsDica"; d.setAttribute("role", "status");
+    d = document.createElement("div"); d.id = "gsDica"; d.setAttribute("role", "status"); d.setAttribute("data-k", k);
     d.innerHTML = "<span class='gs-mao'>" + I("sparkle") + "</span><p>" + DICAS[k] + "</p><button aria-label='Entendi'>Entendi</button>";
     document.body.appendChild(d);
     var some = function(){ d.classList.remove("on"); setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); }, 300); };
@@ -28409,6 +28410,27 @@ var Gestos = (function(){
 
   /* ---------- 23: cabeçalho que encolhe: o logo também diminui (o resto já some ao rolar) ---------- */
 
+  /* ---------- cabeçalho organizado: marca e selo em cima; embaixo uma linha com o status e o Instagram ---------- */
+  function cabecalho(){
+    var h = document.getElementById("header"); if(!h || h.querySelector(".hdr-rodape")) return;
+    var up = h.querySelector(".updated"), ig = h.querySelector(".couple-names .cn-ig"), acts = h.querySelector(".hdr-actions");
+    var rod = document.createElement("div"); rod.className = "hdr-rodape";
+    if(up){ h.insertBefore(rod, up); rod.appendChild(up); }
+    else h.appendChild(rod);
+    if(up){
+      up.setAttribute("role", "button"); up.setAttribute("aria-label", "Atualizar a previsão");
+      if(!up.querySelector(".gs-atu")) up.insertAdjacentHTML("beforeend", "<span class='gs-atu'>" + I("sync", "i-xs") + "</span>");
+      up.addEventListener("click", function(){ var b = document.getElementById("btnAtualizar"); if(b){ haptic(8); b.click(); } });
+    }
+    if(ig){
+      var a = document.createElement("button"); a.type = "button"; a.className = "hdr-ig"; a.setAttribute("aria-label", "Instagram do casal");
+      a.innerHTML = ig.innerHTML; ig.parentNode.removeChild(ig); rod.appendChild(a);
+      a.addEventListener("click", function(e){ e.stopPropagation(); try{ CF.abrirPromo(); }catch(er){} });
+    }
+    /* o indicador do outro celular sai do canto (onde agora fica o selo) e vai para esta linha */
+    if(acts && document.body.classList.contains("gs-menu-baixo")) rod.appendChild(acts);
+  }
+
   /* ---------- 22: seções que abrem e fecham na ficha do peixe e nos Ajustes (mesmo padrão do álbum) ---------- */
   var KS = "cf_secoes";
   function secEstado(){ return lsG(KS, {}); }
@@ -28452,13 +28474,15 @@ var Gestos = (function(){
 
   function depoisDeIr(n, de){
     guardaOnde();
+    /* a dica de uma tela não fica aberta por cima de outra */
+    var dv = document.getElementById("gsDica"); if(dv && dv.getAttribute("data-k") !== "nav" && dv.getAttribute("data-k") !== n) dv.parentNode.removeChild(dv);
     if(n === "home" || n === "diario" || n === "peixes") setTimeout(function(){ dica(n); }, 700);
     if(n === "ajustes") setTimeout(secoesAjustes, 60);
   }
   function wire(){
     aplicaSol(); setInterval(aplicaSol, 10 * 60e3);
     abas(); puxar(); diario(); dias(); segurarAjuda(); toqueDuplo(); ficha(); fotos(); maisLongo(); aoVivo();
-    rascunho(); esqueleto(); semInternet(); maisMenu();
+    rascunho(); esqueleto(); semInternet(); maisMenu(); try{ cabecalho(); }catch(e){}
     var opAntes = openPeixe; openPeixe = function(id){ opAntes(id); try{ secoesFicha(); }catch(e){} };
     secoesAjustes();
     var sivAntes = Element.prototype.scrollIntoView;

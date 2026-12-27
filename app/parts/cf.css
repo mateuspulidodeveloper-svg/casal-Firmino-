@@ -2605,16 +2605,7 @@ html.ui-txt #header .b-casal{letter-spacing:4px!important}
 .alb-cmp-c{display:grid;grid-template-columns:1fr 1fr;gap:8px}.alb-cmp-c img{width:100%;aspect-ratio:820/1148}
 .alb-cmp h4{margin:10px 0 4px;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:#43C5B0}.alb-cmp p{font-size:13px;line-height:1.45;margin:0 0 10px;text-align:left}
 /* coleção vista como figurinhas */
-.px-vista{display:flex;gap:8px;align-items:center;margin:0 0 10px}.px-vista .seg2{flex:1;margin:0}.px-vista .seg2 button{display:flex;align-items:center;justify-content:center;gap:5px}
-.px-alb{flex:0 0 auto;display:flex;align-items:center;gap:5px;border:1px solid #f2c45a;color:#f2c45a;background:rgba(242,196,90,.08);font:inherit;font-size:12px;font-weight:800;padding:9px 10px;border-radius:12px}
-.px-alb b{color:#fff}
 .px-grid.figs{grid-template-columns:repeat(3,1fr)}
-.pxfig{border:0;background:none;padding:0;color:var(--text);font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px}
-.pxfig-c{display:block;width:100%;aspect-ratio:820/1148;border-radius:10px;background:rgba(255,255,255,.04)}
-.pxfig-c img{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
-.pxfig-s{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:820/1148;border-radius:10px;border:2px dashed #33464c}
-.pxfig-s img{max-width:80%;max-height:40%;filter:brightness(0);opacity:.45}.pxfig-s em{position:absolute;font-style:normal;font-weight:900;font-size:24px;color:rgba(255,255,255,.6)}
-.pxfig b{font-size:11px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.alb-zcard.brilha::before,.alb-zc.auto .alb-zbri,.alb-fig.sobe,.alb-fig.sobe::before{animation:none}}
 /* lateral da carta dentro da arte (não aparece como risco branco na borda) */
 .alb-zesp{top:4.6%;bottom:4.6%;background:linear-gradient(#2a3a3e,#17262a 50%,#2a3a3e)}
@@ -3525,3 +3516,27 @@ html.sol-forte .chip,html.sol-forte .pchip,html.sol-forte .tabbtn{border-width:2
   #cfRadioFab[data-lado="e"]{left:calc(88px + var(--sa-l,0px))!important}
   #gsDica{left:calc(90px + var(--sa-l,0px))}
 }
+/* ===== cabeçalho organizado ===== */
+#header .brand-linha{gap:11px;padding-right:0}
+#header .brand-linha .brand{min-width:0}
+#header .brand-linha .uba-selo{position:static;margin-left:auto;flex:0 0 auto;align-self:center;gap:8px;padding:6px 10px 6px 7px;border-radius:12px;border:1px solid rgba(242,196,90,.28);background:linear-gradient(160deg,rgba(242,196,90,.10),rgba(255,255,255,.03));color:var(--text);min-height:44px}
+#header .brand-linha .uba-selo .uba-bd{width:30px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+#header .brand-linha .uba-selo span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;letter-spacing:0;text-transform:none}
+#header .brand-linha .uba-selo small{font-size:8.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#d9c48c}
+#header .brand-linha .uba-selo b{font-size:13px;font-weight:900;color:#fff;letter-spacing:.3px}
+#header .subtitle{margin-top:8px}
+#header .couple-names{margin-top:2px}
+#header .hdr-rodape{display:flex;align-items:center;gap:8px;margin-top:9px;max-height:52px;overflow:hidden;transition:max-height .25s ease,opacity .2s,margin .25s}
+#header .hdr-rodape .updated{margin:0;padding:0 6px 0 10px;min-height:30px;border-radius:15px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);cursor:pointer;max-height:none;min-width:0;flex:0 1 auto}
+#header .hdr-rodape .updated #statusText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#header .hdr-rodape .gs-atu{display:flex;color:var(--accent);margin-left:2px}
+#header .hdr-rodape .gs-atu .i{width:13px;height:13px}
+#header .hdr-rodape .hdr-ig{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 10px;border-radius:15px;border:1px solid rgba(244,160,192,.3);background:rgba(244,160,192,.08);color:#f4a0c0;font:inherit;font-size:11px;font-weight:800}
+#header .hdr-rodape .hdr-ig .ig-i{width:13px;height:13px}
+#header .hdr-rodape .hdr-actions{position:static;flex:0 0 auto}
+#header .hdr-rodape .sync-pill{width:30px;height:30px}
+body.ui-rolou #header .hdr-rodape,body.tela-mapa #header .hdr-rodape{max-height:0;opacity:0;margin:0}
+body.ui-rolou #header .brand-linha .uba-selo{opacity:1;transform:none;pointer-events:auto;min-height:36px;padding:4px 6px}
+body.ui-rolou #header .brand-linha .uba-selo span{display:none}
+@media (max-width:374px){#header .brand-linha .uba-selo{padding:5px 7px 5px 5px}#header .brand-linha .uba-selo .uba-bd{width:24px}#header .brand-linha .uba-selo b{font-size:11.5px}}
+@media (orientation:landscape) and (max-height:519px){#header .hdr-rodape{display:none!important}}

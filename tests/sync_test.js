@@ -374,7 +374,7 @@ async function fechaCel(P){ if (await P.$("#albPack.show")) await P.click("#albP
   check(await A.evaluate(() => window.__links.join(" ") === "https://www.instagram.com/firminocasal/ https://www.instagram.com/costaazulfm/ https://www.instagram.com/mateus_pulido/" && document.getElementById("cfPromo").classList.contains("show")), "cada botão abre o Instagram certo (sem rastreio) e o pop-up continua para seguir os outros");
   await A.click("#cfPromo .pr-pe [data-pr=fechar]"); await A.waitForTimeout(900);
   check(await A.evaluate(() => !document.querySelector("#cfPromo.show,#cfPromoRadio.show,#cfPromoDev.show")), "Fechar fecha e não abre outro pop-up em seguida");
-  check(await A.evaluate(() => /firminocasal/.test(document.querySelector("#header .couple-names").textContent)), "cabeçalho menciona @firminocasal");
+  check(await A.evaluate(() => /firminocasal/.test(document.querySelector("#header .hdr-ig").textContent)), "cabeçalho menciona @firminocasal");
   check(await A.evaluate(() => { const s = document.getElementById("sobreCasal"); return /@costaazulfm/.test(s.textContent) && !!s.querySelector(".sb-uba .uba-bd"); }), "Sobre tem o apoio da Costa Azul e o selo de Ubatuba");
   check(await A.evaluate(() => !!document.querySelector("#ubaSelo .uba-bd") && !!document.querySelector("#ubaSabia #ubaTxt b")), "bandeira de Ubatuba no cabeçalho e cartão Você sabia?");
   await A.evaluate(() => { document.getElementById("ubaSelo").click(); }); await A.waitForTimeout(400);
