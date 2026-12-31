@@ -3569,3 +3569,11 @@ body.ui-rolou #header .brand-linha .uba-selo span{display:none}
 .gs-strap button{min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.18);color:var(--text);display:flex;align-items:center;gap:7px;padding:0 10px;font:inherit;font-size:12px;font-weight:800;text-align:left}
 .gs-strap button .i{color:#f2c45a;flex:0 0 auto}
 .gs-msub{font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 2px 8px}
+/* letra grande do celular e telas estreitas: abas e botões em fila não empurram a tela para o lado */
+.seg2{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.seg2::-webkit-scrollbar{display:none}
+.seg2 button{flex:1 0 auto;white-space:nowrap}
+.btn-row{flex-wrap:wrap}
+.btn-row>.btn{flex:1 1 auto;min-width:0}
+body.hdr-aperto #header .brand-linha .uba-selo span{display:none}
+body.hdr-aperto #header .brand-linha .uba-selo{padding:5px 6px}

@@ -200,12 +200,18 @@ function newId(p){ return p + cfg.dev + Date.now().toString(36) + rnd8().slice(0
 
 var lastChange = 0;
 function saveLocal(r){
+  try{ marcarTirados(r); }catch(e){}
   r.alterado = Date.now();
   r.dev = cfg.dev;
   r.porQuem = cfg.dono || "";
   lastChange = r.alterado;
   try{ localStorage.setItem("cf_lastChange", String(lastChange)); }catch(e){}
-  return dbPutRegs([r]).then(function(){ Sync.pushLive([r]); refreshAll(); });
+  return dbPutRegs([r]).then(function(){ Sync.pushLive([r]); refreshAll(); }, function(e){ avisoGravar(e); throw e; });
+}
+/* gravação que falhou (celular sem espaço ou banco travado): avisa em vez de fingir que salvou */
+function avisoGravar(e){
+  var cheio = e && (e.name === "QuotaExceededError" || /quota|espa/i.test(String(e.message || e)));
+  try{ toast(cheio ? "Não consegui salvar: o celular está sem espaço. Libere espaço e toque em salvar de novo." : "Não consegui salvar agora. Toque em salvar de novo."); }catch(x){}
 }
 
 function resizeImage(file, max, q){
@@ -360,6 +366,17 @@ function closeSheet(id){
 window.__cfBack = function(){
   if($("cfPhotoView").classList.contains("show")){ pvParaVideo(); $("cfPhotoView").classList.remove("show"); return true; }
   if($("cfConfirm").classList.contains("show")){ closeAsk(); return true; }
+  /* janelas que ficam por cima da tela (atualização, QR, menus, festas, promoções): o voltar fecha a de cima */
+  var cima = ["qrApp", "atuBox", "hdrMenu", "albZoom", "albPack", "ofFesta", "cqFesta", "cfCelebra", "cfUba", "cfPromoRadio", "cfPromoDev", "cfPromo"];
+  for(var ci = 0; ci < cima.length; ci++){
+    var el = $(cima[ci]); if(!el || !el.getClientRects().length) continue;
+    var cs = getComputedStyle(el); if(cs.display === "none" || cs.visibility === "hidden" || +cs.opacity === 0) continue;
+    if(/^cf(Promo|Uba|Celebra)/.test(cima[ci]) && !el.classList.contains("show")) continue;
+    var fx = el.querySelector("[data-atu=depois], .cq-fx, [data-close], [data-pk=x], [data-qr=x], [data-qr=fechar], .of-x, .pr-x, [aria-label=Fechar]");
+    if(fx) fx.click(); else if(cima[ci] === "qrApp" || cima[ci] === "cfCelebra") el.dispatchEvent(new MouseEvent("click", { bubbles: true })); else el.remove();
+    if(document.body.contains(el) && (el.classList.contains("show") || !/^cf/.test(cima[ci]))) el.remove();
+    return true;
+  }
   if(MapC.picking){ MapC.endPick(false); return true; }
   if(sheetStack.length){ closeSheet(); return true; }
   if($("mapAddMenu").classList.contains("on")){ $("mapAddMenu").classList.remove("on"); return true; }
@@ -818,7 +835,7 @@ function chipsHtml(sel, attr, comPontos){
 }
 function pidDe(c){ if(!c) return null; if(c.pid && CFPeixes.porId[c.pid]) return c.pid; var p = CFPeixes.achar(c.esp); return p ? p.id : null; }
 function chavePeixe(c){ var p = pidDe(c); return p || "n:" + norm(c.esp); }
-function nomePeixe(c){ var p = pidDe(c); return p ? CFPeixes.porId[p].nome : c.esp; }
+function nomePeixe(c){ var p = pidDe(c); return p && CFPeixes.porId[p] ? CFPeixes.porId[p].nome : (c && (c.esp || c.peixe)) || "Peixe"; }
 function renderGaleria(list){
   var fotos = [];
   list.forEach(function(r){
@@ -1297,10 +1314,12 @@ function wireForm(){
     F.ts = new Date(F.data + "T" + (F.hora || "12:00") + ":00").getTime();
     F.tipo = "pesca";
     var novo = F._novo; delete F._novo;
-    var r = F; F = null; clearDraft();
+    var r = F; F = null;
+    try{ localStorage.setItem(DRAFT_KEY, JSON.stringify({ t: Date.now(), r: r })); }catch(e){}
     var antes = colecaoPids(r.id), novosPx = [], ofA = null; try{ if(novo) ofA = Ofertas.antesDeSalvar(r); }catch(e){}
     (r.capturas || []).forEach(function(c){ var p = pidDe(c); if(p && !antes[p] && novosPx.indexOf(p) < 0) novosPx.push(p); });
     saveLocal(r).then(function(){
+      clearDraft();
       closeSheet("sheetForm");
       var ib = novo ? iscaUsada(r) : null;
       if(ib) toast("Registrado! Tirar 1 " + unSing(ib.e.un) + " de " + ib.x.nome.toLowerCase() + " da caixa de iscas?", "TIRAR", function(){ salvarEstoque(ib.x.id, { qtd: Math.max(0, ib.e.qtd - 1) }).then(function(){ toast("Caixa de iscas: " + fmtQtd(Math.max(0, ib.e.qtd - 1), ib.e.un) + " de " + ib.x.nome.toLowerCase() + "."); }); });
@@ -1312,7 +1331,7 @@ function wireForm(){
       if(!pk){ if(novosPx.length) celebrar(r, novosPx); else if(novo && totalPeixes(r)) celebrar(r); try{ if(CF.album) CF.album.avisarNovidades(); }catch(e){} }
       try{ Ofertas.depoisDeSalvar(r, ofA); }catch(e){}
       setTimeout(checkMetas, novosPx.length || (novo && totalPeixes(r)) ? 2800 : 300);
-    });
+    }, function(){ F = r; if(novo) F._novo = true; });
   });
   $("spTipo").addEventListener("click", function(e){ var b = e.target.closest("[data-spt]"); if(b && SP){ SP.spTipo = b.getAttribute("data-spt"); renderSpotTipo(); } });
   $("spSave").addEventListener("click", function(){
@@ -1653,7 +1672,7 @@ var Sync = CF.Sync = {
       if(mandar.length || ids.length) this.addLog("Enviando " + mandar.length + " registro(s) e " + ids.length + " foto(s)");
     }
     else if(m.t === "regs"){
-      var novos = [];
+      var novos = [], escolhido = {};
       (m.r || []).forEach(function(inc){
         if(!inc || !inc.id) return;
         var cur = regs[inc.id];
@@ -1663,7 +1682,12 @@ var Sync = CF.Sync = {
           if(sem(mg) !== sem(cur)) novos.push(mg);
           return;
         }
-        if(!cur || (inc.alterado || 0) > (cur.alterado || 0) || ((inc.alterado || 0) === (cur.alterado || 0) && String(inc.dev || "") > String(cur.dev || ""))) novos.push(inc);
+        var ja = escolhido[inc.id]; if(ja) cur = ja;
+        if(!cur || (inc.alterado || 0) > (cur.alterado || 0) || ((inc.alterado || 0) === (cur.alterado || 0) && String(inc.dev || "") > String(cur.dev || ""))){
+          /* a mesma pescaria duas vezes no mesmo pacote: fica só a mais nova */
+          if(ja) novos.splice(novos.indexOf(ja), 1);
+          novos.push(inc); escolhido[inc.id] = inc;
+        }
       });
       if(novos.length){ s.rec += novos.length; this.recebidosAgora += novos.length; dbPutRegs(novos).then(function(){ refreshAll(); try{ checarRecadosNovos(); }catch(e){} }); }
       this.send(s, { t: "ok" });
@@ -2672,5 +2696,5 @@ function start(){
   });
 }
 if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
-CF._debug = { wiki: function(){ return Wiki; }, meta: function(){ return { prog: metaProg, check: checkMetas }; }, regs: function(){ return regs; }, cfg: cfg, save: saveLocal, go: go, openForm: openForm, map: MapC, offline: Offline, card: makeCard, perfil: openPerfil, view: openView };
+CF._debug = { abreFolha: openSheet, fechaFolha: closeSheet, pilha: function(){ return sheetStack; }, mescla: mesclarAberta, fotoPut: fotoPut, fotoIds: fotoIds, putRegs: dbPutRegs, backup: backup, restore: restore, wiki: function(){ return Wiki; }, meta: function(){ return { prog: metaProg, check: checkMetas }; }, regs: function(){ return regs; }, cfg: cfg, save: saveLocal, go: go, openForm: openForm, map: MapC, offline: Offline, card: makeCard, perfil: openPerfil, view: openView };
 })();

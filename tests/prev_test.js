@@ -23,7 +23,7 @@ function serie(url) {
   for (let d = 0; d < 7; d++) dias.push(t0 + d * 24 * H);
   const h = { time: times.map(iso) };
   hourly.forEach((k) => {
-    h[k] = times.map((t) => k === "sea_level_height_msl" ? +nivel(t).toFixed(3) : k === "wave_height" ? +onda(t).toFixed(2) : k.indexOf("direction") >= 0 ? 120 : k === "precipitation_probability" ? 10 : k === "visibility" ? 20000 : k === "pressure_msl" ? 1015 : k.indexOf("temperature") >= 0 ? 24 : 8);
+    h[k] = times.map((t) => k === "sea_level_height_msl" ? +nivel(t).toFixed(3) : k === "wave_height" ? +onda(t).toFixed(2) : k.indexOf("direction") >= 0 ? 120 : k === "precipitation_probability" ? 10 : k === "precipitation" ? 0 : k === "weather_code" ? 1 : k === "visibility" ? 20000 : k === "pressure_msl" ? 1015 : k.indexOf("temperature") >= 0 ? 24 : 8);
   });
   const dl = { time: dias.map((t) => iso(t).slice(0, 10)) };
   daily.forEach((k) => { dl[k] = dias.map((t) => k === "sunrise" ? iso(t + 5.5 * H) : k === "sunset" ? iso(t + 18.5 * H) : 1); });
@@ -146,14 +146,14 @@ function serie(url) {
   if (FOTOS) await p.screenshot({ path: path.join(OUT, "v30_topo.png"), clip: { x: 0, y: 0, width: 390, height: 560 } });
   if (FOTOS) { await p.$eval("#heroLow", (e) => e.scrollIntoView({ block: "start" })); await p.evaluate(() => { const sc = document.scrollingElement; sc.scrollTop -= 0; }); await p.waitForTimeout(300); await p.screenshot({ path: path.join(OUT, "v30_previsao.png") }); }
 
-  /* botão atualizar no cabeçalho */
-  await p.click("#btnAtualizar");
+  /* tocar em "Atualizado às" no cabeçalho atualiza */
+  await p.click("#header .hdr-rodape .updated"); /* linha "Atualizado às" do cabeçalho */
   await p.waitForFunction(() => /atualizados às/.test(document.getElementById("cfToast").textContent), null, { timeout: 8000 });
   check(true, "atualizar no cabeçalho: " + (await p.textContent("#cfToast")).trim());
   await p.waitForTimeout(Math.max(0, 13000 - (Date.now() - inicio)));
   check(/^Atualizado às/.test(await p.textContent("#statusText")), "status continua certo depois de 12 s: " + (await p.textContent("#statusText")));
   online = false;
-  await p.click("#btnAtualizar");
+  await p.click("#header .hdr-rodape .updated");
   await p.waitForFunction(() => /Sem internet/.test(document.getElementById("cfToast").textContent), null, { timeout: 15000 });
   check((await p.evaluate(() => CFPrev.mares().length)) > 4, "sem internet: avisa e continua com a última previsão");
 

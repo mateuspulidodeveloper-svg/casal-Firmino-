@@ -100,8 +100,18 @@ var Gestos = (function(){
   function apagarReg(id){
     var r = regs[id]; if(!r) return;
     var copia = JSON.parse(JSON.stringify(r)), tomb = { id: r.id, apagado: true, tipo: r.tipo, ts: r.ts, data: r.data };
-    saveLocal(tomb).then(function(){ toast((r.tipo === "pesca" ? "Pescaria apagada" : "Registro apagado") + ".", "DESFAZER", function(){ saveLocal(copia).then(function(){ toast("De volta ao diário."); }); }); });
+    saveLocal(tomb).then(function(){
+      /* apagou várias seguidas: o DESFAZER do último aviso traz todas de volta, não só a última */
+      if(Date.now() - lote.t > 5000) lote.l = [];
+      lote.l.push(copia); lote.t = Date.now();
+      var meu = lote.l.slice(), n = meu.length;
+      toast(n > 1 ? n + " registros apagados." : (r.tipo === "pesca" ? "Pescaria apagada" : "Registro apagado") + ".", "DESFAZER", function(){
+        lote.l = []; lote.t = 0;
+        meu.reduce(function(pr, c){ return pr.then(function(){ return saveLocal(c); }); }, Promise.resolve()).then(function(){ toast(n > 1 ? n + " registros de volta ao diário." : "De volta ao diário."); });
+      });
+    });
   }
+  var lote = { l: [], t: 0 };
   function favReg(id){
     var r = regs[id]; if(!r) return;
     var c = JSON.parse(JSON.stringify(r)); c.fav = !c.fav;
@@ -530,7 +540,14 @@ var Gestos = (function(){
   /* ---------- 23: cabeçalho que encolhe: o logo também diminui (o resto já some ao rolar) ---------- */
 
   /* ---------- cabeçalho organizado: marca e selo em cima; embaixo uma linha com o status e o Instagram ---------- */
+  /* letra grande do celular: se o nome do app não cabe ao lado do selo, o selo fica só com a bandeira */
+  function aperto(){
+    var b = document.querySelector("#header .brand-linha .brand"); if(!b) return;
+    document.body.classList.remove("hdr-aperto");
+    if(b.scrollWidth > b.clientWidth + 1) document.body.classList.add("hdr-aperto");
+  }
   function cabecalho(){
+    aperto(); window.addEventListener("resize", aperto); setTimeout(aperto, 1200); try{ document.fonts.ready.then(aperto); }catch(e){}
     var h = document.getElementById("header"); if(!h || h.querySelector(".hdr-rodape")) return;
     var up = h.querySelector(".updated"), ig = h.querySelector(".couple-names .cn-ig"), acts = h.querySelector(".hdr-actions");
     var rod = document.createElement("div"); rod.className = "hdr-rodape";
@@ -598,8 +615,29 @@ var Gestos = (function(){
     if(n === "home" || n === "diario" || n === "peixes") setTimeout(function(){ dica(n); }, 700);
     if(n === "ajustes") setTimeout(secoesAjustes, 60);
   }
+  /* ---------- botões só com ícone ganham nome para o leitor de tela (TalkBack) ---------- */
+  var NOME_IC = { close: "Fechar", star: "Favorita", minus: "Diminuir", plus: "Aumentar", filter: "Filtros", down: "Recolher", trash: "Apagar", share: "Compartilhar",
+    edit: "Editar", left: "Voltar", right: "Avançar", search: "Buscar", gps: "Minha localização", play: "Tocar", pause: "Pausar", stop: "Parar", info: "Informações",
+    check: "Confirmar", camera: "Foto", download: "Baixar", upload: "Enviar", sync: "Sincronizar", gear: "Ajustes", expand: "Expandir", heart: "Curtir", chat: "Mensagem",
+    msg: "Mensagem", calendar: "Calendário", map: "Mapa", layers: "Camadas do mapa", copy: "Copiar", save: "Salvar", mic: "Gravar áudio", image: "Imagem", list: "Lista",
+    grid: "Grade", home: "Início", tela: "Tela cheia", "tela-sai": "Sair da tela cheia", bell: "Avisos", user: "Perfil", users: "Pessoas", pin: "Marcar no mapa", ruler: "Medir" };
+  function nomeia(raiz){
+    (raiz || document).querySelectorAll("button:not([aria-label]):not([title]), [role=button]:not([aria-label]):not([title])").forEach(function(b){
+      if((b.textContent || "").trim()) return;
+      var u = b.querySelector("use"), ic = u ? String(u.getAttribute("href") || u.getAttribute("xlink:href") || "").replace("#i-", "") : "";
+      var n = NOME_IC[ic] || (b.classList.contains("close") || b.classList.contains("v-close") || b.classList.contains("cq-fx") ? "Fechar" : "");
+      if(n) b.setAttribute("aria-label", n);
+    });
+    (raiz || document).querySelectorAll(".leaflet-marker-icon:not([aria-label])").forEach(function(m){ m.setAttribute("aria-label", m.getAttribute("title") || "Marcador no mapa"); });
+  }
+  function acessivel(){
+    nomeia(document);
+    var t = null; new MutationObserver(function(){ if(t) return; t = setTimeout(function(){ t = null; nomeia(document); }, 400); }).observe(document.body, { childList: true, subtree: true });
+  }
+
   function wire(){
     aplicaSol(); setInterval(aplicaSol, 10 * 60e3);
+    try{ acessivel(); }catch(e){}
     abas(); puxar(); diario(); dias(); segurarAjuda(); toqueDuplo(); ficha(); fotos(); maisLongo(); aoVivo();
     rascunho(); esqueleto(); semInternet(); maisMenu(); try{ cabecalho(); }catch(e){}
     var opAntes = openPeixe; openPeixe = function(id){ opAntes(id); try{ secoesFicha(); }catch(e){} };

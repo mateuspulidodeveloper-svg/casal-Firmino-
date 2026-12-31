@@ -599,6 +599,9 @@ int pc = tot > 0 ? (int) (lido * 100 / tot) : -1;
 if (pc != ult) { ult = pc; js("window.CF&&CF.atu&&CF.atu.prog(" + pc + "," + lido + ")"); }
 }
 in.close(); os.close();
+/* conexão que fecha no meio sem erro: o tamanho não bate e o arquivo é descartado */
+if (tot > 0 && lido != tot) throw new Exception("download incompleto (" + lido + " de " + tot + " bytes)");
+if (lido < 1000000) throw new Exception("download incompleto");
 android.content.pm.PackageManager pm = getPackageManager();
 android.content.pm.PackageInfo novo = pm.getPackageArchiveInfo(f.getPath(), android.content.pm.PackageManager.GET_SIGNATURES);
 android.content.pm.PackageInfo atual = pm.getPackageInfo(getPackageName(), android.content.pm.PackageManager.GET_SIGNATURES);

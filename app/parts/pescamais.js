@@ -25,7 +25,7 @@ var PescaMais = (function(){
     var pl = CFPrev.place(), lugar = pl.lat.toFixed(2) + "," + pl.lon.toFixed(2);
     if(!forcar && X.extra && X.extraLugar === lugar && Date.now() - X.extraTs < 3 * 3600000) return Promise.resolve(X.extra);
     if(X.buscando) return X.buscando;
-    var u = "https://api.open-meteo.com/v1/forecast?latitude=" + pl.lat.toFixed(3) + "&longitude=" + pl.lon.toFixed(3) + "&hourly=wind_speed_10m,precipitation,uv_index&models=best_match,ecmwf_ifs025,gfs_seamless&forecast_days=7&timezone=America%2FSao_Paulo";
+    var u = "https://api.open-meteo.com/v1/forecast?latitude=" + pl.lat.toFixed(2) + "&longitude=" + pl.lon.toFixed(2) + "&hourly=wind_speed_10m,precipitation,uv_index&models=best_match,ecmwf_ifs025,gfs_seamless&forecast_days=7&timezone=America%2FSao_Paulo";
     X.buscando = fetch(u).then(function(r){ if(!r.ok) throw new Error("http"); return r.json(); }).then(function(j){
       var h = j.hourly || {};
       X.extra = { time: h.time || [], uv: h.uv_index_best_match || [], we: h.wind_speed_10m_ecmwf_ifs025 || [], wg: h.wind_speed_10m_gfs_seamless || [], pe: h.precipitation_ecmwf_ifs025 || [], pg: h.precipitation_gfs_seamless || [] };

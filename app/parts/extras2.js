@@ -57,9 +57,21 @@ function finalizarPescaria(){
     });
   }, { yes: "FINALIZAR" });
 }
+/* chave de cada item de uma pescaria ao vivo (foto, peixe, anotação), para saber o que foi tirado */
+function chaveItem(x){ return typeof x === "string" ? x : x.cid ? x.cid : x.t ? "n" + x.t + "|" + (x.txt || "") + "|" + (x.audio || "") : JSON.stringify(x); }
+/* ao salvar uma pescaria ao vivo, guarda o que saiu dela; assim a cópia antiga do outro celular não traz de volta */
+function marcarTirados(r){
+  var ant = regs[r.id]; if(!ant || ant.apagado || !r.aberta && !ant.aberta) return;
+  var tem = {}; ["fotos", "paisagem", "capturas", "notas"].forEach(function(c){ (r[c] || []).forEach(function(x){ if(x) tem[chaveItem(x)] = 1; }); });
+  var t = (r.tirados || ant.tirados || []).slice();
+  ["fotos", "paisagem", "capturas", "notas"].forEach(function(c){ (ant[c] || []).forEach(function(x){ if(!x) return; var k = chaveItem(x); if(!tem[k] && t.indexOf(k) < 0) t.push(k); }); });
+  if(t.length) r.tirados = t.slice(-300);
+}
 function mesclarAberta(a, b){
   var base = (b.alterado || 0) >= (a.alterado || 0) ? copiaReg(b) : copiaReg(a);
-  var uniq = function(arr){ var o = [], k = {}; arr.forEach(function(x){ if(!x) return; var key = typeof x === "string" ? x : (x.cid || x.t + "|" + (x.txt || "") + "|" + JSON.stringify(x)); if(!k[key]){ k[key] = 1; o.push(x); } }); return o; };
+  var fora = {}; (a.tirados || []).concat(b.tirados || []).forEach(function(k){ fora[k] = 1; });
+  var uniq = function(arr){ var o = [], k = {}; arr.forEach(function(x){ if(!x) return; var key = chaveItem(x); if(!k[key] && !fora[key]){ k[key] = 1; o.push(x); } }); return o; };
+  var tir = Object.keys(fora); if(tir.length) base.tirados = tir.slice(-300);
   base.fotos = uniq((a.fotos || []).concat(b.fotos || []));
   base.paisagem = uniq((a.paisagem || []).concat(b.paisagem || []));
   base.capturas = uniq((a.capturas || []).concat(b.capturas || []));

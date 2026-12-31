@@ -633,7 +633,7 @@ var Agua = (function(){
       if(cmpL){ var y = cmpL.filter(function(z){ return z.i === x.i; })[0]; fim = "<em class='at-cmp'><i style='background:" + N.c + "'></i>" + I("right", "i-xs") + (y ? "<i style='background:" + NIV[y.nv].c + "'></i><b style='color:" + NIV[y.nv].c + "'>" + NIV[y.nv].t + "</b>" : "--") + "</em>"; }
       h += "<button class='at-it' data-atir='" + x.i + "'><span class='at-st" + (fav ? " on" : "") + "' data-atfav='" + P.id + "' role='button' aria-label='Minha praia'>" + I("star", "i-xs") + "</span><i style='background:" + N.c + "'></i><span><b>" + esc(P.n.split(" e ")[0].split(" (")[0]) + (x.conf >= 2 ? I("check", "i-xs at-ok") : "") + "</b><small>" + info + "</small></span>" + fim + "</button>";
     });
-    h += "</div><p class='at-nota'>Estimativa feita com a chuva na serra, as ondas, a maré e os barcos parados perto dos píeres. Toque numa praia no mapa para avisar como está a água: o app aprende com você.</p>";
+    h += "</div><p class='at-nota'>Estimativa feita com a chuva na serra, as ondas, a maré e os barcos parados perto dos píeres. Não é boletim da CETESB: para saber se dá para nadar, veja a CETESB. Toque numa praia no mapa para avisar como está a água: o app aprende com você.</p>";
     return h;
   }
   function enquadrar(reg){

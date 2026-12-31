@@ -3639,7 +3639,7 @@ var Stories = (function(){
   function longaExtra(t, op, D){
     var out = [], c = catDe(t);
     if(c === "prev"){ var d0 = diaDoPost(t, op, D); for(var i = d0; i < d0 + 3; i++){ var l = linhaDia(i); if(l) out.push(l); } }
-    if(D && D.pts && D.pts.length) D.pts.forEach(function(x){ out.push("• " + x); });
+    if(D && D.pts && D.pts.length) D.pts.forEach(function(x){ if(typeof x === "string" && x) out.push("• " + x); });
     if(D && D.fazer && D.fazer.length) out.push("O que fazer: " + D.fazer.join("; ") + ".");
     if(D && D.leva && D.leva.length) out.push("Leve: " + D.leva.join(", ") + ".");
     var r = D && (D.r && D.r.cond ? D.r : D.k && D.k.r);
